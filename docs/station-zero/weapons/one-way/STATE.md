@@ -147,12 +147,38 @@ ZoneTool was once killed mid-build (exit 0xC000013A, no log line), the rebuild s
 **Name.** `make_zone.py --name "ALLER SIMPLE"`: localize `WEAPON_SZONEWAY` (`localizedstrings/szoneway.json`), zone z6
 built (ZoneTool parsed it); not seen in game yet.
 
-**fxprobe-2 did not run**: twice Forge INFRA "the client did not reach its first match within 240 s" (ledger `forge-joined-mod-no-first-match`). It is the first plan with GameLab `fx` steps in a joined run, so first check whether `fx` steps keep a joined client from its match (the probe plan without them, effects played by `owt_fx` after `owt_fxmap`).
+## Resumed 28 Nov night: the joined runs, the effects' sizes, the name, ADS, melee
 
-**Next, in order:** (1) run `plans/sz-oneway-fxprobe.json` (z6: door as built vs stock glow vs light alone vs leaf alone, first raise,
-ADS toggle, melee) and fix the door from what shows; (2) rerun `sz-oneway-fx.json` on the fixed zone for door/card frames;
-(3) the audio twin through the network lab: fire level against the old bed, bell, doors, lamp ticks; (4) the name in the
-HUD; (5) world model, sprint, inspect, the impact (still the Atomizer's row 16).
+**Why fxprobe-2 never reached its match (read from Forge's code, no blind rerun).** A plan `fx` step needs a client
+(`gamelab.py steps`: "an effect is only seen by a client"), and `forge run --joined` is then silently dropped: engine.py
+822-831 compiles the plan for a plain client cell (the client hosts its own match), whose error is the one we saw
+(clientcell.py:199; a joined cell says "did not join and play"). That plain client with the mod never reached its match;
+its logs are gone because a failed start removes the cell folder. Ledger: `forge-joined-flag-dropped-for-client-steps`,
+`forge-failed-start-keeps-no-log`. **Fix:** no `fx` steps; `boot/szoneway_fxboot.gsc`, sent with
+`--file boot/szoneway_fxboot.gsc=iw7-mod/custom_scripts/cp/szoneway_fxboot.gsc`, loads the effects in its `init()` (at
+load, like GameLab's `gl_precache`) into `level.owb_fx`; `owt_fxmap` and `owt_fx` use them. Every plan below ran joined.
+
+**Measured (Forge, joined client, cp_zmb, real time):**
+- fxprobe-3 (z6) PASS 9/9: the six effects mapped, the four probes loaded; ADS by `toggleads_throw` 0 then 1, the machine
+  at the eye (`runs\frames\fp3_mv_ads.png`); **the name ALLER SIMPLE shows on the HUD** at the raise (`fp3_mv_raise_b.png`).
+- **Sizes.** The door leaf drew as a dot (1 unit) and the card not at all. Data: with a SIZE_GRAPH the drawn half-size is
+  curve value x curve scale, times the attribute size only when `m_useNonUniformInterpolationForSize` is false; the
+  oriented paper (identity orientation) lies flat and is never seen. `make_fx.py` now sets sizes 1.0 where the graph sizes
+  (`graph_sized`), `resize` scales the graph, the card is the camera-facing paper. Door leaves 40 x 76 now show
+  (`fp4_pr_door.png`); three doors read as doors of light (`fx4_fx_carry.png`), six at a bell washed the frame: leaves
+  dimmed through their colour (the glow adds light, alpha does little), now x 0.2, light 150 / 0.8.
+- **Melee is the character's, not ours** (`plans/sz-oneway-melee.json`, melee-1): at the key the game switches to
+  `iw7_knife_zm_rapper` (the character's knife, a fist swing) and back to ONE WAY by 0.2 s; `vm_szoneway_melee` is never
+  played. Every zombies gun does this; giving ONE WAY its bell-strike melee needs the engine or script rule that swaps to
+  the knife (not found yet: no decompiled cp scripts on this machine).
+- The frame a plan names is taken a few tenths of a second late: fx-2's `fx_tickets` (before the bell) already shows the
+  doors opening (thin leaves).
+- z10 (`fx\f6`, built 28 Nov night): fx-5 PASS 10/10 and ticket-4 PASS 3/3. Six doors at a bell read as warm doors of
+  light without washing the frame (`fx5_fx_doors_a.png`, `_b`, contact sheet `runs\frames\z10_sheet.png`); a ticket is the
+  camera-facing card with a faint glow of its colour, seen in the world and among the taken (`ticket4_tk_world.png`).
+  Not judged by an independent reviewer yet; the cards on a walking zombie's chest are still hard to see in these frames.
+- fx-2, fx-3, fx-4 (z7, z8, z9): `sz-oneway-fx.json` PASS 10/10 each (press 12 to 11, 6 booked, 9 tickets, bell 6 doors,
+  6 taken, 3 carried and put back alive, 3 + 3 doors).
 ## The exact next steps
 
 1. Next proofs of the mechanic: a player walking through a carried zombie's place; 24 and about 55 alive; the stock specials; real time. (Old note, kept for the command) When `--library-dir` fails for a missing tool cache: `python -B make_gamelab.py --server <iw7-paris-server checkout> --out C:\studio-data\sz\weapons\one-way\gamelab`,

@@ -117,10 +117,12 @@ def one_shot(e, burst, life, delay=(0.0, 0.0)):
         sp["m_curves"][0]["numControlPoints"] = 2
 
 
-# Size, measured in game (28 Nov 2026, plans/sz-oneway-fxprobe.json, frames pr_glow / pr_leaf): with a SIZE_GRAPH the drawn
-# half-size is the curve's value x its `scale`; INIT_ATTRIBUTES' m_sizeMin/Max does not multiply it (a leaf with sizes
-# 40 x 76 and curves of scale 1 drew about 1 unit; the stock glow, sizes 10, curves 0.35-0.47 x 12, drew about 5).
-# The graph's six curves are two sets (min, max) of x, y, z; a sprite uses x (width) and y (height), z stays 0.
+# Size, measured in game (28 Nov 2026, plans/sz-oneway-fxprobe.json and sz-oneway-ticketprobe.json): with a SIZE_GRAPH
+# the drawn half-size is the curve's value x its `scale`, times INIT_ATTRIBUTES' m_sizeMin..Max when
+# m_useNonUniformInterpolationForSize is false (a billboard card, sizes 0.035-0.175, curves 3.5, drew about 0.6 units),
+# not when it is true (a leaf, sizes 40 x 76, curves of scale 1, drew about 1 unit). An effect whose size the graph sets
+# gets sizes 1.0 (`graph_sized`), right under either rule. The graph's six curves are two sets (min, max) of x, y, z; a
+# sprite uses x (width) and y (height), z stays 0.
 X, Y, Z = {0, 3}, {1, 4}, {2, 5}
 XY = X | Y
 
@@ -135,21 +137,32 @@ def nominal_size(e):
     if lerp:
         return max(lerp["m_sizeEnd"][0], lerp["m_sizeBegin"][0])
     g = mod(e, "SIZE_GRAPH")
-    if g:
-        return curve_peak(g["m_curves"][0]) or 1.0
     a = mod(e, "INIT_ATTRIBUTES")
+    if g:
+        k = 1.0
+        if a is not None and not a.get("m_useNonUniformInterpolationForSize"):
+            k = max(a["m_sizeMax"][0], a["m_sizeMin"][0]) or 1.0
+        return (curve_peak(g["m_curves"][0]) or 1.0) * k
     return max(a["m_sizeMax"][0], a["m_sizeMin"][0]) or 1.0
+
+
+def graph_sized(e):
+    """Sizes 1.0: the SIZE_GRAPH alone sets the drawn size."""
+    a = mod(e, "INIT_ATTRIBUTES")
+    if a is not None:
+        a["m_sizeMin"] = [1.0, 1.0, 1.0, 0.0]
+        a["m_sizeMax"] = [1.0, 1.0, 1.0, 0.0]
 
 
 def resize(e, target):
     """Scale every size of the emitter so its nominal size becomes `target` units."""
     k = target / nominal_size(e)
     g = mod(e, "SIZE_GRAPH")
-    if g:       # the graph sets the drawn size (see curve_peak)
+    a = mod(e, "INIT_ATTRIBUTES")
+    if g:       # the graph's scale (the sizes, when they multiply, keep the stock spread)
         for c in g["m_curves"]:
             c["scale"] = c["scale"] * k
-    a = mod(e, "INIT_ATTRIBUTES")
-    if a is not None:
+    elif a is not None:
         a["m_sizeMin"] = [x * k for x in a["m_sizeMin"]]
         a["m_sizeMax"] = [x * k for x in a["m_sizeMax"]]
     lerp = mod(e, "SIZE_LERP")
@@ -283,7 +296,7 @@ def ticket(S, name, rgb, band=None):
     c = emitter(kick, find_by_material(kick, PAPER, "BILLBOARD_SPRITE"))
     one_shot(c, (1, 1), (6.5, 6.5))
     drop(c, "SIZE_LERP")
-    resize(c, 3.5)
+    graph_sized(c)
     velocity(c, (0, 0, 0), (0, 0, 0))
     drop(c, "INIT_ROTATION")
     colour(c, rgb, rgb)
@@ -296,6 +309,21 @@ def ticket(S, name, rgb, band=None):
         box["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
         box["m_dimensionsMax"] = [0.0, 0.0, 0.0, 0.0]
     out = [c]
+    # a faint glow of the card's colour around it: unlit paper alone hardly read at night (ticket-3, tk_axes)
+    atom = S["atom_w"]
+    g = emitter(atom, find_by_material(atom, GLOW))
+    one_shot(g, (1, 1), (6.5, 6.5))
+    velocity(g, (0, 0, 0), (0, 0, 0))
+    drop(g, "INIT_ROTATION", "INIT_MIRROR_TEXTURE", "INIT_ATLAS", "SIZE_LERP")
+    graph_sized(g)
+    graph(g, "SIZE_GRAPH", card, scale=6.0, curves=XY)
+    graph(g, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
+    glow = tuple(x * 0.18 for x in rgb)
+    colour(g, glow, glow, alpha=(0.85, 0.85))
+    gbox = mod(g, "INIT_SPAWN_SHAPE_BOX")
+    gbox["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
+    gbox["m_dimensionsMax"] = [0.0, 0.0, 0.0, 0.0]
+    out.append(g)
     if band:
         b = copy.deepcopy(c)
         graph(b, "SIZE_GRAPH", card, scale=2.2, curves=XY)
@@ -313,20 +341,20 @@ def door(S, name, rgb, brightness):
         one_shot(leaf, (1, 1), (1.0, 1.0))
         velocity(leaf, (0, 0, 0), (0, 0, 0))
         drop(leaf, "INIT_ROTATION", "INIT_MIRROR_TEXTURE", "INIT_ATLAS", "SIZE_LERP")
-        a = mod(leaf, "INIT_ATTRIBUTES")
-        a["m_sizeMin"] = [40.0, 76.0, 40.0, 0.0]
-        a["m_sizeMax"] = [40.0, 76.0, 40.0, 0.0]
-        a["m_useNonUniformInterpolationForSize"] = True
+        graph_sized(leaf)
+        mod(leaf, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
         # the drawn size is the graph's (curve_peak): width 40 (half 20) opens in 0.25 s, holds, shuts in the last 0.25 s;
         # height 76 (half 38) stays
         graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], scale=20.0, curves=X)
         graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=38.0, curves=Y)
         graph(leaf, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
         graph(leaf, "INTENSITY_GRAPH", [(0.0, 0.2), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)], scale=brightness)
-        # (the glow emitter has no INTENSITY_GRAPH: its brightness is the colour's alpha.) 0.85 read well for one
-        # door alone (fxprobe-4, pr_door) but six at a bell washed out the frame (fx-2, fx_doors_a): 0.4
-        a = min(1.0, 0.4 * brightness)
-        colour(leaf, rgb, rgb, alpha=(a, a))
+        # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
+        # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
+        # at a bell still washed the frame: x 0.2
+        k = min(1.0, 0.2 * brightness)
+        tint = tuple(x * k for x in rgb)
+        colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
         if box is None:
             raise SystemExit("door leaf template has no spawn box")
@@ -334,7 +362,7 @@ def door(S, name, rgb, brightness):
         box["m_dimensionsMax"] = [0.0, side * 21.0, 38.0, 0.0]
         out.append(leaf)
     li = emitter(atom, find_by_element(atom, "LIGHT_OMNI"))
-    light(li, rgb, radius=150.0, intensity=2.5 * brightness, life=(1.0, 1.0))
+    light(li, rgb, radius=150.0, intensity=0.8 * brightness, life=(1.0, 1.0))
     graph(li, "INTENSITY_GRAPH", [(0.0, 0.0), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)])
     box = mod(li, "INIT_SPAWN_SHAPE_BOX")
     if box:
