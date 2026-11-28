@@ -7,7 +7,7 @@
   "cp_sz_oneway",
   "szoneway_driver"
  ],
- "about": "ONE WAY's own effects with a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff>): a real press (card dust, chips, press spark, the ticket tracer) at six round-10 zombies set in front of the player, tickets stuck to their chests (three of them a first-class card too), the bell: six doors of carriage light and the cards of the taken; then three round-25 zombies carried (three doors) and put back (three doors). The beat is held by the test (owt_beat: a 10-minute period, so the match clock rings nothing) and rung by owt_ring at fixed plan times so frames fall inside the doors' second. Stock spawning off; zombies ignore the player. The weapon's effects are precached by the plan's first fx steps (loadfx after load returns nothing) and handed to the mechanic by owt_fxmap.",
+ "about": "ONE WAY's own effects with a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff>): a real press (card dust, chips, press spark, the ticket tracer) at six round-10 zombies set in front of the player, tickets stuck to their chests (three of them a first-class card too), the bell: six doors of carriage light and the cards of the taken; then three round-25 zombies carried (three doors) and put back (three doors). The beat is held by the test (owt_beat: a 10-minute period, so the match clock rings nothing) and rung by owt_ring at fixed plan times so frames fall inside the doors' second. Stock spawning off; zombies ignore the player. The weapon's effects are loaded at load by boot/szoneway_fxboot.gsc (forge run --file boot/szoneway_fxboot.gsc=iw7-mod/custom_scripts/cp/szoneway_fxboot.gsc; loadfx after load returns nothing, and a plan fx step makes Forge start a plain client instead of the joined pair) and handed to the mechanic by owt_fxmap.",
  "steps": [
   {
    "do": "waves",
@@ -16,60 +16,6 @@
   {
    "do": "ignore",
    "on": true
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_2",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_1",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_r",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door_full",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_taken",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
   },
   {
    "do": "tp",
@@ -424,6 +370,12 @@
   {
    "do": "kill",
    "tag": "b"
+  },
+  {
+   "do": "expect",
+   "that": "probe:fxmap.mapped",
+   "eq": 6,
+   "why": "the six effects loaded at load (boot/szoneway_fxboot.gsc) and handed to the mechanic"
   },
   {
    "do": "expect",

@@ -18,60 +18,6 @@
    "on": true
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_2",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_1",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_r",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door_full",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_taken",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
    "do": "tp",
    "at": [
     1467.65,
@@ -138,13 +84,15 @@
    "s": 0.1
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door",
-   "at": [
-    1667,
-    4134,
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_door",
+    "ow_door",
+    200,
     0
-   ]
+   ],
+   "s": 0.1
   },
   {
    "do": "wait",
@@ -160,13 +108,15 @@
    "s": 1.6
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_probe_glow",
-   "at": [
-    1667,
-    4134,
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_glow",
+    "ow_probe_glow",
+    200,
     40
-   ]
+   ],
+   "s": 0.1
   },
   {
    "do": "wait",
@@ -182,13 +132,15 @@
    "s": 1.6
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_probe_light",
-   "at": [
-    1667,
-    4134,
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_light",
+    "ow_probe_light",
+    200,
     40
-   ]
+   ],
+   "s": 0.1
   },
   {
    "do": "wait",
@@ -204,13 +156,15 @@
    "s": 1.6
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_probe_leaf",
-   "at": [
-    1667,
-    4134,
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_leaf",
+    "ow_probe_leaf",
+    200,
     0
-   ]
+   ],
+   "s": 0.1
   },
   {
    "do": "wait",
@@ -226,13 +180,15 @@
    "s": 1.6
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_taken",
-   "at": [
-    1587,
-    4134,
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_taken",
+    "ow_taken",
+    120,
     0
-   ]
+   ],
+   "s": 0.1
   },
   {
    "do": "wait",
@@ -336,6 +292,42 @@
   {
    "do": "wait",
    "s": 0.5
+  },
+  {
+   "do": "expect",
+   "that": "probe:fxmap.mapped",
+   "eq": 6,
+   "why": "the six effects loaded at load (boot/szoneway_fxboot.gsc) and handed to the mechanic"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_door.defined",
+   "eq": 1,
+   "why": "ow_door is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_glow.defined",
+   "eq": 1,
+   "why": "ow_probe_glow is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_light.defined",
+   "eq": 1,
+   "why": "ow_probe_light is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_leaf.defined",
+   "eq": 1,
+   "why": "ow_probe_leaf is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_taken.defined",
+   "eq": 1,
+   "why": "ow_taken is loaded"
   },
   {
    "do": "expect",

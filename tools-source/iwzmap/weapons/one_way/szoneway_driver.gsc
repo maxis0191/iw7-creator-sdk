@@ -321,16 +321,20 @@ owt_ads( name )
 // Play one of the weapon's effects in front of the player (dist units ahead, up units above the feet): the effect probes.
 owt_fx( name, fx, dist, up )
 {
-    id = loadfx( "vfx/iwz/oneway/" + fx );
+    if ( isdefined( level.owb_fx ) && isdefined( level.owb_fx[fx] ) )
+        id = level.owb_fx[fx];          // loaded at load by boot/szoneway_fxboot.gsc
+    else
+        id = loadfx( "vfx/iwz/oneway/" + fx );
     at = self.origin + anglestoforward( ( 0, self.angles[1], 0 ) ) * dist + ( 0, 0, up );
     if ( isdefined( id ) )
         playfx( id, at );
     print( "[IWZ local] GL PROBE name=" + name + " fx=" + fx + " defined=" + isdefined( id ) + " t=" + gettime() );
 }
 
-// loadfx after the level has loaded returns nothing (measured 28 Nov: defined=0), so a test precaches the weapon's effects
-// with the plan's own fx steps (GameLab loads them in gl_precache, in the order they first appear: OWT_FX below) and hands
-// their ids to the mechanic here. The map module calls ow_init() at load and needs none of this.
+// loadfx after the level has loaded returns nothing (measured 28 Nov: defined=0), so a test loads the weapon's effects at
+// load with boot/szoneway_fxboot.gsc (forge run --file, level.owb_fx) and hands their ids to the mechanic here; else from
+// plan fx steps (level.gl_fx, in the order they first appear; such a step makes Forge start a plain client, not the joined
+// pair). The map module calls ow_init() at load and needs none of this.
 owt_fxmap( name )
 {
     names = [];
@@ -343,7 +347,12 @@ owt_fxmap( name )
     n = 0;
     for ( i = 0; i < names.size; i++ )
     {
-        if ( isdefined( level.gl_fx ) && isdefined( level.gl_fx["fx" + i] ) )
+        if ( isdefined( level.owb_fx ) && isdefined( level.owb_fx[names[i]] ) )
+        {
+            level.ow_fx[names[i]] = level.owb_fx[names[i]];
+            n++;
+        }
+        else if ( isdefined( level.gl_fx ) && isdefined( level.gl_fx["fx" + i] ) )
         {
             level.ow_fx[names[i]] = level.gl_fx["fx" + i];
             n++;

@@ -18,60 +18,6 @@
    "on": true
   },
   {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_2",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_1",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_ticket_r",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_door_full",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
-   "do": "fx",
-   "effect": "vfx/iwz/oneway/ow_taken",
-   "at": [
-    1467,
-    4134,
-    -3000
-   ]
-  },
-  {
    "do": "tp",
    "at": [
     1467.65,
@@ -450,6 +396,12 @@
    "that": "probe:b_back.alive",
    "eq": 3,
    "why": "and alive"
+  },
+  {
+   "do": "expect",
+   "that": "probe:fxmap.mapped",
+   "eq": 6,
+   "why": "the six effects loaded at load (boot/szoneway_fxboot.gsc, a server copy) and handed to the mechanic"
   }
  ]
 }
