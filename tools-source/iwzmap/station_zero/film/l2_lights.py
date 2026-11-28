@@ -39,6 +39,10 @@ FRONT_CONE = (22.0, 52.0)
 PANEL_PLAN = [(1.0, True), (0.3, False), (1.0, True), (0.8, False), (1.0, True), (0.3, False),
               (0.9, True), (1.0, False), (0.3, False), (1.0, True), (0.8, False), (1.0, True)]
 
+TAME = _f('R4_TAME', 0.45)             # R4: how far a saturated interior colour is mixed toward warm white (review 3: a flat saturated magenta wall)
+TAME_WHITE = (1.0, 0.92, 0.85)
+TAME_SAT = 0.45                        # a light whose channels spread over this share of its peak is tamed
+
 REPORT = {}
 
 
@@ -107,6 +111,26 @@ def interiors(m, A):
     REPORT['fronts'] = nf
 
 
+def tame(m, A):
+    """R4: the shops' saturated interior colours (Hole Number Nine's pink 1 / 0.48 / 0.72 and violet 0.86 / 0.25 / 1 on a cream wall) made one flat saturated magenta wall in
+    review 3: the shop's lit surfaces take the colour of their light, and a beige wall under a saturated light has no tone of its own left. A light inside a unit whose colour
+    spreads over TAME_SAT of its peak is mixed TAME toward warm white (the peak kept, so the energy is the same); the signs and the pools outside keep their full colour"""
+    n = 0
+    for o in _lights(m):
+        if o.get('runtime') or o.get('origin') is None or not o.get('color'):
+            continue
+        x, y = o['origin'][0], o['origin'][1]
+        if not (y > A.Y1 + 4.0 and any(x0 <= x <= x1 for x0, x1 in A.UNITS.values())):
+            continue
+        c = list(o['color'])
+        pk = max(c)
+        if pk <= 0 or (pk - min(c)) / pk < TAME_SAT:
+            continue
+        m.update(o['id'], color=[round(v * (1 - TAME) + w * TAME, 4) for v, w in zip(c, TAME_WHITE)])
+        n += 1
+    REPORT['tamed'] = n
+
+
 def spills(m, A):
     """a shop's own light over its shutter line, aimed out at the hall"""
     import sys
@@ -129,5 +153,6 @@ def apply(m, A):
     pools(m)
     fills(m)
     interiors(m, A)
+    tame(m, A)
     spills(m, A)
     return dict(REPORT)

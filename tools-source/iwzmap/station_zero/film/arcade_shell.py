@@ -37,8 +37,8 @@ MAT = {
     'floor': 'w/sz_arcade_quarry',                # the brown / burnt orange floor: OUR quarry tiles (OWN below; pass 2: the stock
                                                   # linoleum_floor_tiles_orange_01 read as large plain orange squares)
     'slab': 'w/plaster_wall_04_grey_dark_02',     # the structural soffit above the suspended ceiling
-    'ceil': 'w/ceiling_tile_01',                  # ceiling panels
-    'ceil_stain': 'w/ceiling_waterstains1',       # stained panels
+    'ceil': 'w/sz_arcade_ceiling',                # ceiling panels: OUR dirty grey tile (R4: the stock pale `ceiling_tile_01` returned the ceiling's light 4 to 14 times more than stock's dark ceilings)
+    'ceil_stain': 'w/sz_arcade_ceiling_stain',    # stained panels
     'panel_on': 'w/emissive_light_panel_white',   # lit panel (emissive; pass 3: plastic_wall_panel_light_02_on read dim grey)
     'panel_off': 'w/plastic_wall_panel_light_02_off',  # dead panel
     'hole': 'w/plaster_wall_04_grey_dark_02',     # a missing panel: the concrete soffit above the plenum (AC2: not flat black)
@@ -65,12 +65,14 @@ MAT = {
 TILES = r'C:\studio-data\sz\film\art\arcade\tiles'        # drawn by film/tiles.py
 OWN = {   # B.material: name -> its pictures; the table above names them as w/<name>
     'sz_arcade_quarry': dict(color=TILES + r'\floor_quarry2_c.png', gloss=TILES + r'\floor_quarry2_g.png', tile=384.0),   # L1 (C4): muted, see tiles.floor2
+    'sz_arcade_ceiling': dict(color=TILES + r'\ceiling_c.png', gloss=0.12, tile=96.0),
+    'sz_arcade_ceiling_stain': dict(color=TILES + r'\ceiling_stain_c.png', gloss=0.12, tile=96.0),
     'sz_arcade_pegboard': dict(color=TILES + r'\pegboard_c.png', gloss=0.25, tile=32.0),
 }
 SHOP_MAT = {   # per shop: walls, floor, ceiling, frame, fascia box, accent, joinery
     'needle_drop': dict(wall='w/plaster_wall_04_grey_dark_01', floor='w/stone_marble_tile_checker_01', ceil='w/plaster_wall_04_grey_dark_02',
                         frame=MAT['alu_black'], fascia=MAT['alu_black'], accent=MAT['band'], join=MAT['alu_black']),
-    'copy_stop': dict(wall='w/plaster_wall_04_white', floor='w/linoleum_floor_tiles_02', ceil='w/ceiling_tile_01',
+    'copy_stop': dict(wall='w/plaster_wall_04_white', floor='w/linoleum_floor_tiles_02', ceil='w/sz_arcade_ceiling',
                       frame=MAT['alu_white'], fascia='w/zmb_brushed_metal_01_blue', accent='w/plastic_wall_plain_blue_01', join=MAT['alu_white']),
     'hole_nine': dict(wall='w/plaster_wall_04_beige', floor='w/stone_marble_tile_checker_01_brown', ceil='w/plaster_wall_04_beige',
                       frame=MAT['alu'], fascia='w/wood_antique_panel_trim_01', accent='w/wood_antique_panel_trim_01', join='w/wood_antique_panel_trim_01'),
@@ -87,6 +89,7 @@ X0, X1, Y0, Y1, YB, H = -3000.0, -1200.0, 3736.0, 4300.0, 4600.0, 256.0     # AC
 WT = 16.0
 XW, XE, YS = X0 + WT, X1 - WT, Y0 + WT          # inner faces: west, east, south
 DOOR_Y0, DOOR_Y1, DOOR_Z = 3804.0, 3996.0, 224.0
+FASCIA_GLOW, LIGHTBOX_GLOW = 1.0, 1.2        # R4: 1.4 / 1.6 before; the signs owned 37 % of the top band's luminance (top_band.py), stock's lit sign panel is 0.8
 GRID_Z = 244.0                                   # the suspended ceiling (hall clear height)
 BULK_Y, BULK_Z = 4232.0, 240.0                   # the bulkhead over the shop line: face y, underside z
 FASCIA = (172.0, 240.0, 4268.0)                  # z0, z1, face y of the fascia boxes
@@ -276,7 +279,7 @@ def fascia(m, name, parts):
     sm = SHOP_MAT[name]
     for k, (fname, cx, w) in enumerate(parts):
         rbox(m, 'fascia_%s_%d' % (name, k), [cx - w / 2 - 2.0, fy, z0, cx + w / 2 + 2.0, Y1 - 8.0, z1], sm['fascia'])     # above head height: no collision
-        picture(m, 'sign_fascia_%s_%d' % (name, k), fname, (cx, fy, (z0 + z1) / 2), (0.0, -1.0, 0.0), (w, z1 - z0), emissive=1.4)     # illuminated fascia boxes (pass 1: unlit plates did not read)
+        picture(m, 'sign_fascia_%s_%d' % (name, k), fname, (cx, fy, (z0 + z1) / 2), (0.0, -1.0, 0.0), (w, z1 - z0), emissive=FASCIA_GLOW)     # illuminated fascia boxes (pass 1: unlit plates did not read)
 
 
 def frame_v(m, id, x, y, z0, z1, mat, w=3.0, d=3.0):
@@ -644,7 +647,7 @@ def south_wall(m):
     for k, (x, nm) in enumerate(((-2360.0, 'lightbox_orbit.png'), (-2270.0, 'lightbox_lodestar.png'), (-2020.0, 'lightbox_channel9.png'), (-1930.0, 'lightbox_zero_line.png'))):
         rbox(m, 'lightbox_%d' % k, [x - 36.0, y, 60.0, x + 36.0, y + 8.0, 164.0], MAT['alu'])
         rbox(m, 'lightbox_%d_lip' % k, [x - 36.0, y + 8.0, 60.0, x + 36.0, y + 9.0, 64.0], MAT['alu_black'])
-        picture(m, 'lightbox_%d_face' % k, nm, (x, y + 8.0, 112.0), (0.0, 1.0, 0.0), (64.0, 96.0), emissive=1.6)
+        picture(m, 'lightbox_%d_face' % k, nm, (x, y + 8.0, 112.0), (0.0, 1.0, 0.0), (64.0, 96.0), emissive=LIGHTBOX_GLOW)
     # the directory board, the landmark of the entrance, lit by a sign lamp bar above it
     dx = -1560.0          # pass 1: near the entrance, in the entrance view, seen through D4 from the ticket hall
     rbox(m, 'directory_frame', [dx - 66.0, y, 68.0, dx + 66.0, y + 6.0, 236.0], 'w/wood_antique_panel_trim_01')
