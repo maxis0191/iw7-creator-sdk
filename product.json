@@ -714,6 +714,7 @@
     "tools-source/iwzmap/station_zero/film/station_doc.py",
     "tools-source/iwzmap/station_zero/film/terminus.py",
     "tools-source/iwzmap/station_zero/film/tiles.py",
+    "tools-source/iwzmap/station_zero/film/top_band.py",
     "tools-source/iwzmap/station_zero/luma.py",
     "tools-source/iwzmap/station_zero/plans_r8/lib/sz8arc.gsc",
     "tools-source/iwzmap/station_zero/plans_r8/make_plans.py",

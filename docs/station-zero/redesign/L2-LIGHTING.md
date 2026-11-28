@@ -55,3 +55,35 @@ What changed, by record (the document's light records: counts in section 4):
   (no sun in an interior).
 Not done: flickering panels (the `flicker` group is a runtime row with no bounce and one network record each; the dim panels are static, 0.3 of a bright one); glow and smoke cards (LIGHTING-GAP C6).
 The darkness logic is untouched: every light stays in group `emergency` (on in both states of the lit-first base), no `power` or `flicker` light is added.
+
+## 5. R4 (29 Nov): what lights the top 30 % of the frames, measured (worker R4)
+Question: L2 v2 narrowed the troffers to stock's cones and `ceil_over_floor` stayed at 1.5 (stock 0.36 to 0.55). Tools made: `top_band.py` (Studio `pick` rays over a band, each ray's first hit
+classed and weighted by the frame's linear luminance at that pixel, no game; 5 minutes for 15 frames), and the use of `studio bake --draft --keep` + `bake.npz` (`Edir` / `Eind` per texel) to split a surface's baked light into direct and bounced.
+
+Evidence files: `C:\studio-data\sz\film\station\r4\`: `top_band_l2v2.json` (L2 v2 frames), `top_band_r4.json`, `fm_r4wip.json` (floor_map), `keep_wip` and `keep_ctl` (kept draft bakes of the Arcade and of the control room `control\r2\docs\v4`, same baker, 3 bounces).
+
+| candidate | measurement | verdict |
+|---|---|---|
+| (a) direct light on the ceiling | floor_map, hall, L2 WIP strengths: ceiling / floor direct irradiance 0.024 (v1 0.082; stock control room 0.004) | not the cause (2 % of the ceiling's baked light is troffer light: baked direct 0.031) |
+| (b) bounce on the ceiling | kept draft bake, hall: ceiling direct 0.031 + bounced 0.138 (82 % bounced); floor 0.117 + 0.083; walls 0.070 + 0.106. SAME split on stock's control room (platform): ceiling 0.498 + 0.177 (26 % bounced), floor 0.098 + 0.130, lower floor 0.165 + 0.119 | the ceiling's TOTAL irradiance is NOT excessive: Arcade ceiling / floor = 0.85, stock's 2.9 (its lamps hang at the ceiling); our bounced light on the ceiling (0.138) is below stock's (0.177), the floor's (0.083) below stock's (0.12 to 0.13). The baker's bounce count is therefore NOT changed (the lead's test: the control room shows no deficit of ours) |
+| (c1) ceiling ALBEDO | effective albedo ratio (frame ceiling luminance / baked ceiling irradiance) over (floor luminance / floor irradiance): Arcade 1.56 (pale `ceiling_tile_01`), stock control room 0.11 | **the cause of the ceiling's own share**: 14 times stock's, so a ceiling lit less than the floor returned more light than the floor. Top band by class (L2 v2 frames, 15 frames): ceiling 27 % of the band's luminance, mean 0.096 against the floor's 0.073 |
+| (c2) emissive signs | the band's luminance by class, L2 v2: **signs 37 %** (fascia boxes 1.4 emissive, directory, lightboxes; mean 0.14), ceiling 27 %, walls and columns 16 %, shop fronts 9 %, base 7 %, shop interiors 4 %, lamp faces 0.6 %. Per frame the signs own 42 to 76 % where a shop front fills the view | **the second cause**: stock's subway has no lit fascia at the top of its frames; the Arcade's shop signs sit there by design. The troffer faces themselves are 0.6 %: not the cause |
+| (d) walls and shop fronts in long views | 16 % + 9 % of the band, wall mean 0.043 (dim) | not a cause: their luminance is low, only their area is large |
+| (e) fog, exposure | ceiling pixels: mean 0.117 at 200 to 400 units, 0.087 at 400 to 600, 0.070 at 800 (falls with distance; fog would raise it) | not the cause. Note: auto exposure re-centres the frame when the ceiling goes dark, which is why a 4x darker ceiling moves the frame mean by only 3 % |
+
+What was changed, by the table: (c1) our own ceiling tile `sz_arcade_ceiling` (and `_stain`), a dirty nicotine-grey acoustic panel of mean linear albedo 0.11 (`tiles.ceiling`), for the hall, the stained panels and Copy Stop's ceiling; (c2) fascia glow 1.4 to 1.0 and lightbox glow 1.6 to 1.2
+(`arcade_shell.FASCIA_GLOW`, stock's lit sign panel is 0.8); the L2 WIP strengths are KEPT (floor_map: floor median 0.696 against v2's 0.703, p90 1.66 against 1.77, ceiling / floor direct 0.024 against 0.082: the narrower, stronger troffers move light off the ceiling and keep the floor level, no floor blow-out, clip 0.0009).
+Review-3 complaint "saturated flat magenta wall": Hole Number Nine's pink and violet interior fills (1 / 0.48 / 0.72, 0.86 / 0.25 / 1) are mixed 45 % toward warm white by `l2_lights.tame` (the peak kept): the wall now reads as cream plaster with the pink band as its own colour.
+
+Result (15 Arcade frames, medians; `m_r4.json`, `top_band_r4.json`):
+
+| set | lum | ceil_lum | ceil_over_floor | tile_sd | floor_lp_ps | clip |
+|---|---|---|---|---|---|---|
+| Arcade before L2 | 0.094 | 0.105 | 1.47 | 1.17 | 11.9 | 0.0009 |
+| Arcade L2 v2 | 0.077 | 0.081 | 1.51 | 1.08 | 6.9 | 0.0009 |
+| **Arcade R4** | 0.075 | 0.080 | **1.08** | 1.14 | 6.8 | 0.0009 |
+| stock subway | 0.057 | 0.032 | 0.55 | 1.41 | 7.5 | 0.0001 |
+| stock control room | 0.065 | 0.033 | 0.36 | 1.51 | 9.9 | 0.0002 |
+
+The ceiling itself is now at stock: its mean luminance in the band 0.096 to 0.037 (stock's whole band 0.032), ceiling-only / floor 0.47 (stock 0.36 to 0.55), and its share of the band 27 % to 12 %. The band metric stays above stock (1.08) because the signs now own 42 % of the band's luminance
+(mean 0.138, unchanged: auto exposure compensated the darker ceiling): the metric as defined cannot reach stock's 0.4 to 0.6 in a frame whose top band holds lit shop fascias, and a frame-level fix would be to lower the fascia glow again or to put the fascias lower, a look decision, not a light-design fault. Not solved: tile_sd 1.14 against 1.4 to 1.5 (the floor's bounce 0.083 is as flat as stock's, the unevenness stock has comes from its direct lamps: floor cv 1.3 and 41 % dark floor against ours 0.74 and 19 %); more contrast needs fewer or narrower direct sources, a design change for a next lot.
