@@ -34,7 +34,7 @@ usage: kit_import.py <work dir> <map> --dump <zone>=<dump root>[;<root>...] [--d
 A zone csv with no world rows (`com_map,`) gets the rows at its end: the same import fills a mod zone (char_pack.py).
 Exit 1 when a model, surface, material, state file or image is missing (nothing is written to the csv then).
 """
-import argparse, json, os, re, sys
+import argparse, json, os, re, shutil, sys
 
 WORLD_FIRST = 'com_map,'
 HEX16 = re.compile(r'^[0-9a-f]{16}$')
@@ -457,6 +457,13 @@ def main(argv=None):
         if len(rep['materials']['new']) > before:
             rows.append('material,' + mname)
 
+    # every file the import puts into the zone folder (relative path, bytes), also in a dry run: the size of the zone source
+    seen_dst = {}
+    for src, d in plan:
+        seen_dst.setdefault(d, os.path.getsize(src) if os.path.exists(src) else 0)
+    for data, d in writes:
+        seen_dst[d] = len(data)
+    rep['plan'] = [[os.path.relpath(d, dst).replace(os.sep, '/'), n] for d, n in sorted(seen_dst.items())]
     rep['missing'] = missing
     rep['rows'] = rows
     rep['refRows'] = ref_rows
@@ -467,7 +474,11 @@ def main(argv=None):
             if os.path.exists(d):
                 continue                       # stock file of the same name already there: keep it
             os.makedirs(os.path.dirname(d), exist_ok=True)
-            os.link(src, d); linked += 1
+            try:
+                os.link(src, d)
+            except OSError:                    # another volume: a copy (the pack is still correct, only bigger on disk)
+                shutil.copyfile(src, d)
+            linked += 1
             rep['linkedBytes'] += os.path.getsize(src)
         for data, d in writes:
             if os.path.exists(d):

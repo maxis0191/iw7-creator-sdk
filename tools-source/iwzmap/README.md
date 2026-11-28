@@ -61,6 +61,7 @@ The table above explains the main pieces. The three tables below list every file
 | `assemble.py` | assembles `zonetool/<map>/` (hard links) and `zone_source/<map>.csv` |
 | `kit_import.py`, `kit_proof.py` | stock models of other zones into a usermap zone; drawn / textured / lit proof on capture frames |
 | `char_pack.py`, `build-charpack.ps1` | stock player characters of other zones (body, head, arms) as the source of a mod zone, with their table; one command dumps, packs and builds (see "Character pack") |
+| `look_variant.py`, `find_ghost_techsets.py`, `looks_paris.json` | look variants: a renamed copy of a stock skinned model whose materials are clones of a stock donor material (a translucent ghost shader) with the source's own colour images and a tint, as mod zone source; the donor finder (see "Look variants") |
 | `build_art.py`, `make_art.py` | map browser art zone and its images from engine renders |
 | `iwz_emitcheck.py`, `iwz_zonecheck.py`, `iwz_probe_forensics.py` | offline gates on an emit and on a zone tree; forensics of recorded route probes (tests in `tests/`) |
 | `volume_check.py`, `test_volume_check.py` | offline check of a compiled map's trigger and spawn volumes, and its unit tests |
@@ -115,6 +116,7 @@ The table above explains the main pieces. The three tables below list every file
 | `sz2_submodels.json` | `sz2_submodels.py` | `station_zero2.py` |
 | `sz2_lm_table.json` | `sz2_lmpick.py` | `station_zero2.py` |
 | `characters_5_8.json` | by hand (the four guest characters: key, source zone, body, head, arms; the table name) | `char_pack.py`, `build-charpack.ps1` |
+| `looks_paris.json` | by hand (the look variants of the Paris mod: model, donor material, prefix, tint, texture slots) | `look_variant.py` |
 
 ### Sub-folders
 
@@ -467,6 +469,56 @@ leaves `dump\.charpack-<map>.done`.
 - `kit_import.py` fills a zone csv with no world rows (no `com_map,` row) by appending: that is how a mod zone takes it.
 - The Paris mod takes the pack with `Build-ParisMod.ps1 -CharacterPack <Out>` (server repository,
   `docs/CHARACTER-PACK.md` there, with the measured size, memory and per-map proof).
+
+## Look variants: a stock skinned model with another stock material
+
+`look_variant.py` makes a renamed copy of a stock skinned xmodel whose materials are clones of one stock *donor*
+material (another shader: a translucent glowing ghost, for instance), keeps the source model's own colour images,
+and tints it. First user: an ethereal blue Mephistopheles, `zmb_mephistopheles` of cp_final -> `paris_meph_spirit`
+(`looks_paris.json`). The output is the pack layout of the character pack (`zone_source/<zone>.csv` +
+`zonetool/<zone>/...`), through `kit_import.py` (surfaces, physics, image headers, techsets, rows):
+
+```powershell
+# the dumps of cp_final: zonetool -dumpzonetypes cp_final xmodel,xmodelsurfs,material,image,physicsasset,physicsfxshape
+#                        and zonetool -dumpzone techsets_cp_final   (same layout as the character pack's dumps)
+python -I -B look_variant.py <new pack folder> --spec looks_paris.json --dump "cp_final=<W>\dump\cp_final;<W>\dump	echsets_cp_final" --dry-run
+python -I -B look_variant.py <new pack folder> --spec looks_paris.json --dump "cp_final=..."          # then without --dry-run
+python -I -B look_variant.py <character pack folder> --into --spec looks_paris.json --dump "cp_final=..."   # rows join a pack
+python -I -B find_ghost_techsets.py <dump roots of a zone> [--top 25] [--json out.json]               # which donor?
+```
+
+Layout facts (read from the dumps of cp_rave, cp_town and cp_final):
+
+- The model's name is the string token `06 01 <name> 00` (the first string of the .xmb, equal to the file name; found
+  exactly once, and some models also hold `07 01 <own name> 00`, another asset, which is left). A material is the asset
+  token `07 01 <folder>/<material> 00` (later uses are offset tokens, no byte position is stored, so a longer name is
+  safe); each token is renamed to `<folder>/<prefix><material>` and must exist exactly once, or nothing is written.
+- Materials are bound in the .xmb only: the .xsb surfaces hold their own name and no material, so the source surfaces
+  are linked unchanged. `_lod*.hkx` files of the model are renamed.
+- A material json has no name field (the path is the name). The colour map is the texture entry with
+  `typeHash` 2695565377 (`c`..`p`; semantic 14 on lit model materials, 2 or 0 elsewhere); normal is 1507003663,
+  emissive 878789447, `s`..`p` 2771134132, detail 3948059469. Constant names are cut to 12 characters.
+- The constant values are also in the compiled `.cbt` (tagged blobs `08 01 <u32 length> <float4s>`): the tint is
+  patched in the json and in every float4 slot of the `.cbt` that held the donor's value (the report says where; if
+  the donor's value is in no slot, or two constants share it, the report says `json only`).
+- Texture slots (spec `slots`): the colour slot takes the source's colour image; any other slot keeps the donor's image
+  (authored for the donor's UV layout; the report flags it `uvRisk`) unless the spec says `"normal": "source"`,
+  `"emissive": "colour"`, `"s": "$white"` or an image name. Images are header copies only (the pixels stream from the
+  base game's imagefile*.pak); a `.dds` that would embed pixels is refused.
+- The donor's techset is embedded from the techsets dump unless a shared zone defines it (a reference row). A donor
+  whose techset only a map zone defines (the DJ's watch glass `mopw_l_sm_rim_ndw_blendadd...`, cp_zmb and cp_disco) is
+  embedded too, never referenced: the mod zone outlives the map.
+- `Build-ParisMod.ps1 -CharacterPack <folder>` (server repository) takes one pack folder with one `zone_source/<zone>.csv`
+  whose row kinds are `require`, `xmodel`, `material`, `techset`, `image`, the four shader kinds, `physicsasset`,
+  `physicsfxshape`, `proceduralbones`, `vfx`, `stringtable` (all that a look variant writes) and at least one `xmodel`
+  row; so a look-variant pack passes alone, and next to the character pack it goes in with `--into <character pack>`
+  (only one `-CharacterPack` is accepted).
+- The report `<pack>/lookvariants-report.json` lists the renamed tokens, per material the slot origins, the constants
+  set and where the `.cbt` was patched, every file with its bytes (`sizes` by category, `zoneSourceBytes`) and
+  `unproven`. The zone grows by the xsurface files (the model's geometry, the bulk), a few tens of kB of image headers
+  and materials, and the techset when it is not shared. Nothing is built or looked at in game by this tool: the donor
+  shader on the source's vertex layout and the tint effect are proven only by a build and a frame.
+- Tests: `tests/test_look_variant.py` (synthetic dumps always; Kevin as a ghost on the cp_rave dump when it exists).
 
 ## Ambient FX (fx/)
 
