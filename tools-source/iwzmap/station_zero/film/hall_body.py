@@ -158,6 +158,10 @@ def build(A, m):
     west = P.wall_face('y', XW + 0.5, YS, A.BULK_Y, 0.0, G, +1, openings=[(3852.0, 3948.0, 0.0, 112.0)])
     east = P.wall_face('y', XE - 0.5, YS, A.BULK_Y, 0.0, G, -1, openings=[(A.DOOR_Y0, A.DOOR_Y1, 0.0, A.DOOR_Z)])
     put(m, WALL_FIELD, south + west + east, 'hall_walls_render', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0})
+    # R5: the ticket hall's side of the hall's east end: the base's black charcoal dado and dark tile filled the left third of arc_directory as a detail-less slab; the
+    # same layered tile face as the hall's own walls, 0.8 proud of the base wall (the base's posters, band and skirting stand 2 to 3 in front of it)
+    ext = P.wall_face('y', A.X1 + 0.8, 3400.0, A.DOOR_Y0 - 2.0, 0.0, 200.0, +1)
+    put(m, WALL_FIELD, ext, 'hall_east_outer_render', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0})
     n_mesh += 1
     # ---- the courses and the kerb (stock plain tile, bevelled)
     soup = P.Soup()

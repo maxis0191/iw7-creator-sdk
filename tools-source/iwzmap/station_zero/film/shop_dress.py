@@ -135,7 +135,7 @@ def copy_stop(A, m):
     put(m, 'desk_light_fn_01', -2096.0, 4380.0, 40.0, 180.0)
     put(m, 'com_clipboard', -2150.0, 4390.0, 40.0, 10.0)
     put(m, 'com_office_book_set1', -2200.0, 4388.0, 40.0, 20.0)
-    put(m, 'office_paper_stack01_iw6', -2240.0, 4390.0, 40.0, 40.0)
+    put(m, 'office_paper_stack01_iw6', -2178.0, 4390.0, 40.0, 40.0, scale=0.8)         # R5: it stood 50 from the arc_copy_stop_inside lens and filled its lower left; further east on the counter, at 0.8
     put(m, 'desk_light_fn_01', -2590.0, 4380.0, 36.0, 0.0)
     put(m, 'com_clipboard', -2596.0, 4366.0, 36.0, 80.0)
     # wall furniture: the clock over the counter, the staff phone, a notice of the hours

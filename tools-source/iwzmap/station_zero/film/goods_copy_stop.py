@@ -125,8 +125,9 @@ def window_east(K):
     it = K.item('sample_board')
     bx, by = -2196.0, 4314.0
     K.box(it, 'board', [bx - 22.0, by - 0.5, 96.0, bx + 22.0, by + 0.5, 126.0], 'w/wood_antique_panel_trim_01')      # AC2: a pinboard of wood (its back, seen from inside, was the blue metal in shadow: a black cutout)
-    for k, dx in enumerate((-18.0, 18.0)):
-        K.box(it, 'chain%d' % k, [bx + dx - 0.2, by - 0.2, 126.0, bx + dx + 0.2, by + 0.2, 132.0], M['chrome'])
+    for k, dx in enumerate((-18.0, 18.0)):             # R5: the board read as a wood slab floating in the air from inside (the chains were 0.4 thick and above the frame): two chrome posts from the sill carry it
+        K.box(it, 'chain%d' % k, [bx + dx - 0.8, by + 0.5, 40.0, bx + dx + 0.8, by + 2.1, 126.0], M['chrome'])
+    K.box(it, 'rail', [bx - 23.0, by - 0.8, 124.5, bx + 23.0, by + 2.1, 126.5], M['chrome'])
     for k, (dx, pic, w, h) in enumerate(((-13.0, 'cs_copy_page.png', 12.0, 15.5), (0.5, 'cs_card_3.png', 12.0, 7.5), (14.0, 'cs_copy_page.png', 12.0, 15.5))):
         K.sign(it, 'sample%d' % k, art_b(pic), (bx + dx, by - 0.5, 111.0 + (3.0 if k == 1 else 0.0)), (0.0, -1.0, 0.0), (w, h), rot=(-3.0, 0.0, 2.5)[k], lift=0.12 + 0.03 * k)
     K.sign(it, 'programme', art_b('mat_cs_programme.png'), (bx + 0.5, by - 0.5, 102.0), (0.0, -1.0, 0.0), (5.0, 7.5), lift=0.2)

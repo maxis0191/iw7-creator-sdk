@@ -111,7 +111,8 @@ def build(A, m):
     for k, (i, j) in enumerate(A.HOLES):
         x0, y0, x1, y1 = A.module(i, j)
         cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-        B.prop(m, 'ceiling_mob_wire_bundle_01', (cx, cy, G - 100.0), yaw=37.0 * k, scale=0.9, layer=LAYER, id='dr_bundle_%d' % k)
+        if k != 5:            # R5: bundle 5 hung in front of the '1' of the New Year banner as seen from Hole Number Nine (arc_hole_nine_inside)
+            B.prop(m, 'ceiling_mob_wire_bundle_01', (cx, cy, G - 100.0), yaw=37.0 * k, scale=0.9, layer=LAYER, id='dr_bundle_%d' % k)
         if True:
             B.prop(m, 'hanging_wires_01_multicolored', (cx + 10.0, cy - 6.0, G - 0.5), yaw=90.0 * k + 20.0, layer=LAYER, id='dr_wires_%d' % k)
     x0, y0, x1, y1 = A.module(*A.HOLES[1])

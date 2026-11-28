@@ -46,7 +46,7 @@ MAT = {
     'girder': 'w/metal_painted_02_dark',          # AC1: the girders of the colonnade (stock girder, K1 2.4)
     'girder_trim': 'w/frag_metal_trim_gray',
     'alu': 'w/metal_aluminum_brushed_clearcoat',  # shopfront frames
-    'alu_black': 'w/metal_painted_02_dark',       # AC2: the stock dark painted metal (the girders'), not the flat black of review 3
+    'alu_black': 'w/metal_painted_01_black',      # R5: 02_dark read as speckled stone under warm light (arc_needle_drop_inside); was AC2: the stock dark painted metal (the girders'), not the flat black of review 3
     'alu_white': 'w/metal_panel_painted_01_white',
     'glass': 'w/glass_clear_generic_01',
     'shutter': 'w/cp_disco_metal_door_rollup_01',   # pass 2: door_metal_rollup_grey_large_01 read as rows of white plates
