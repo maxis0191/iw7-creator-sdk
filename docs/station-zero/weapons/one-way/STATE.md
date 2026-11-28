@@ -177,8 +177,22 @@ load, like GameLab's `gl_precache`) into `level.owb_fx`; `owt_fxmap` and `owt_fx
   light without washing the frame (`fx5_fx_doors_a.png`, `_b`, contact sheet `runs\frames\z10_sheet.png`); a ticket is the
   camera-facing card with a faint glow of its colour, seen in the world and among the taken (`ticket4_tk_world.png`).
   Not judged by an independent reviewer yet; the cards on a walking zombie's chest are still hard to see in these frames.
+- **Heard in game** (z10, `plans/sz-oneway-fxsound.json` through the classic network lab with audio capture, joined
+  client, PASS 10/10; `runs\fxsound-3\client-audio.wav`, 48.4 s; scratchpad `match.py`, normalized cross-correlation):
+  the press (forwarded at 15.7 s) plays our fire alias at 15.84 s (0.40-0.49); no broadband bed after it (high band -38.5
+  dB over 16.5-20 s against -32.7 before the press: the `loaded` fire rows fixed it); the bell at 28.36 s (0.57); the lamp
+  ticks 1 to 6 exactly one second apart, twice (34.44-39.44 s and 40.44-45.44 s, up to 0.88), the double at 39.44 s
+  (0.56). Weak or not found: the door engine at the bell (0.21), `ow_taken` (0.06): too quiet or masked, to level next.
+  (The lab script now takes Forge's current workspace from `C:\forge\forge.json`; the old `ws-eafd7018` was gone.)
 - fx-2, fx-3, fx-4 (z7, z8, z9): `sz-oneway-fx.json` PASS 10/10 each (press 12 to 11, 6 booked, 9 tickets, bell 6 doors,
   6 taken, 3 carried and put back alive, 3 + 3 doors).
+
+**Next, in order:** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
+a walking zombie's chest (the axis probe `ow_probe_axes` on `j_spine4` showed red/green/magenta cards beside the body:
+read which axis faces out from a closer frame, then offset the card along it); (2) level `ow_door_engine` and `ow_taken`
+up against the bell and re-hear; (3) the melee: find the rule that swaps any zombies gun to the character's knife
+(cp scripts decompiled, or the engine's melee path) so ONE WAY plays its own bell strike; (4) world model, sprint,
+inspect, impact row (still the Atomizer's 16, shared with the AKe); (5) the mechanic at 24 and about 55 alive.
 ## The exact next steps
 
 1. Next proofs of the mechanic: a player walking through a carried zombie's place; 24 and about 55 alive; the stock specials; real time. (Old note, kept for the command) When `--library-dir` fails for a missing tool cache: `python -B make_gamelab.py --server <iw7-paris-server checkout> --out C:\studio-data\sz\weapons\one-way\gamelab`,
