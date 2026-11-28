@@ -331,6 +331,54 @@ owt_fx( name, fx, dist, up )
     print( "[IWZ local] GL PROBE name=" + name + " fx=" + fx + " defined=" + isdefined( id ) + " t=" + gettime() );
 }
 
+// Play one of the weapon's sounds alone, `dist` units ahead of the player (0: on the player, as the holder hears the
+// bell), for the level probe (plans/sz-oneway-sndlevels.json).
+owt_snd( name, alias, dist )
+{
+    if ( dist <= 0 )
+        self playsound( alias );
+    else
+        playsoundatpos( self.origin + anglestoforward( ( 0, self.angles[1], 0 ) ) * dist + ( 0, 0, 40 ), alias );
+    print( "[IWZ local] GL PROBE name=" + name + " alias=" + alias + " dist=" + dist + " t=" + gettime() );
+}
+
+// The melee slot while ONE WAY is held: is our melee weapon given, which knife was taken, is the knife still held.
+owt_melee( name )
+{
+    mw = "none";
+    if ( isdefined( level.ow_melee_weapon ) )
+        mw = level.ow_melee_weapon;
+    knife = "none";
+    if ( isdefined( self.ow_knife ) )
+        knife = self.ow_knife;
+    cur = "none";
+    if ( isdefined( self.currentmeleeweapon ) )
+        cur = self.currentmeleeweapon;
+    print( "[IWZ local] GL PROBE name=" + name + " ours=" + self hasweapon( mw ) + " knife=" + knife + " knife_held=" + self hasweapon( cur ) + " weapon=" + getweaponbasename( self getcurrentweapon() ) + " t=" + gettime() );
+}
+
+// Which axis of a bone faces out of the chest: the dot products of the bone's x (forward), -y (right) and z (up) with
+// the zombie's facing, and the bone's offset from the zombie's origin along its facing. playfxontag spawns in the bone's
+// frame, so the card is offset along the axis that faces out.
+owt_axes( name, tag, bone )
+{
+    zs = self owt_tagged( tag );
+    if ( zs.size == 0 )
+    {
+        print( "[IWZ local] GL PROBE name=" + name + " zombies=0" );
+        return;
+    }
+    z = zs[0];
+    a = z gettagangles( bone );
+    o = z gettagorigin( bone );
+    f = anglestoforward( ( 0, z.angles[1], 0 ) );
+    fx = vectordot( anglestoforward( a ), f );
+    rt = vectordot( anglestoright( a ), f );
+    up = vectordot( anglestoup( a ), f );
+    ahead = vectordot( o - z.origin, f );
+    print( "[IWZ local] GL PROBE name=" + name + " bone=" + bone + " x_dot=" + fx + " right_dot=" + rt + " z_dot=" + up + " ahead=" + ahead + " height=" + ( o[2] - z.origin[2] ) + " t=" + gettime() );
+}
+
 // Play one of the boot-loaded effects on a bone of the first zombie of a plan tag (the ticket axis probe).
 owt_fxtag( name, tag, fx, bone )
 {

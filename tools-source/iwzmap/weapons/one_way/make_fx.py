@@ -35,6 +35,11 @@ SRC = {
 DUST_UNLIT = "eq/vfx_vol_smk_wispy_swirl_lg_unlit"      # unlit: lit particles read black in a dark map
 PAPER = "eq/vfx_debris_paper_torn_a_atl"
 GLOW = "eq/vfx_vol_light_glow_abstract_03"
+# A starburst: as door leaves it read as flares, "no two-leaf structure" (independent review of fx-5, 28 Nov 2026). Leaves
+# take a vertical beam of the stock zombies effects (loaded in cp_zmb), the card a stock UI square.
+BEAM = "eq/gfx_zmbmgcwheel_beam_no_cull_z100"     # vfx_magicwheel_beam
+GODRAY = "eq/gfx_godray_dtl_z40"                    # vfx_magicwheel_beam
+SQUARE = "eq/vfx_ui_square"                         # vfx_zmb_pillage_box
 CARD = (1.0, 0.95, 0.84)            # ticket card, buff
 CARD_RED = (0.95, 0.32, 0.25)
 CARD_GREEN = (0.72, 0.95, 0.74)
@@ -261,7 +266,7 @@ def issue(S, scale, world):
     if lerp:
         lerp["m_sizeBegin"] = [x * 0.45 for x in lerp["m_sizeEnd"]]
     velocity(d, (25 * scale, -6 * scale, 3 * scale), (55 * scale, 6 * scale, 12 * scale), turbulence=8 * scale)
-    colour(d, CARD, (0.86, 0.80, 0.70), alpha=(0.5, 0.32))
+    colour(d, CARD, (0.86, 0.80, 0.70), alpha=(0.75, 0.5))     # 0.5 / 0.32 read as a faint grey haze (review of fx-5)
     box = mod(d, "INIT_SPAWN_SHAPE_BOX")
     if box:
         box["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
@@ -269,6 +274,8 @@ def issue(S, scale, world):
     out.append(d)
     # card chips: tumbling oriented paper bits flicked out of the slot
     c = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
+    set_material(c, SQUARE)          # the lit paper atlas read dark at night: small bright card squares
+    drop(c, "INIT_ATLAS")
     one_shot(c, (3, 6), (0.45, 0.75))
     resize(c, 0.9 * scale)
     velocity(c, (60 * scale, -30 * scale, 8 * scale), (130 * scale, 30 * scale, 45 * scale), turbulence=25 * scale)
@@ -294,50 +301,43 @@ def ticket(S, name, rgb, band=None):
     # a camera-facing card: the kickup's oriented paper (identity orientation) lies flat and was never seen, in the world or
     # on a zombie's chest (28 Nov 2026, plans/sz-oneway-ticketprobe.json)
     c = emitter(kick, find_by_material(kick, PAPER, "BILLBOARD_SPRITE"))
+    # the stock UI square: unlit paper hardly read at night and its atlas gave torn bits, a glow behind it read as an orb
+    # (independent review of fx-5 / ticket-4)
+    set_material(c, SQUARE)
     one_shot(c, (1, 1), (6.5, 6.5))
-    drop(c, "SIZE_LERP")
+    drop(c, "SIZE_LERP", "INIT_ATLAS", "INIT_ROTATION")
     graph_sized(c)
     velocity(c, (0, 0, 0), (0, 0, 0))
-    drop(c, "INIT_ROTATION")
     colour(c, rgb, rgb)
-    # half-size 3.5 (a card 7 units across), a 15% pop as it sticks, gone at the end
+    # a portrait card 5 x 7 units (half 2.5 x 3.5), a 15% pop as it sticks, gone at the end
     card = [(0.0, 0.0), (0.02, 1.15), (0.04, 1.0), (0.97, 1.0), (1.0, 0.0)]
-    graph(c, "SIZE_GRAPH", card, scale=3.5, curves=XY)
+    mod(c, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
+    graph(c, "SIZE_GRAPH", card, scale=2.5, curves=X)
+    graph(c, "SIZE_GRAPH", card, scale=3.5, curves=Y)
     graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
+    # 3 units out of the chest, in the bone's frame (playfxontag): j_spine4's x and right axes both face along the
+    # zombie's facing (dot 0.70 and 0.70, measured 29 Nov 2026, ticket-5 owt_axes), right = -y, so out = (x - y) / sqrt 2
     box = mod(c, "INIT_SPAWN_SHAPE_BOX")
     if box:
-        box["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
-        box["m_dimensionsMax"] = [0.0, 0.0, 0.0, 0.0]
+        box["m_dimensionsMin"] = [2.1, -2.1, 0.3, 0.0]
+        box["m_dimensionsMax"] = [2.1, -2.1, 0.3, 0.0]
     out = [c]
-    # a faint glow of the card's colour around it: unlit paper alone hardly read at night (ticket-3, tk_axes)
-    atom = S["atom_w"]
-    g = emitter(atom, find_by_material(atom, GLOW))
-    one_shot(g, (1, 1), (6.5, 6.5))
-    velocity(g, (0, 0, 0), (0, 0, 0))
-    drop(g, "INIT_ROTATION", "INIT_MIRROR_TEXTURE", "INIT_ATLAS", "SIZE_LERP")
-    graph_sized(g)
-    graph(g, "SIZE_GRAPH", card, scale=6.0, curves=XY)
-    graph(g, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
-    glow = tuple(x * 0.18 for x in rgb)
-    colour(g, glow, glow, alpha=(0.85, 0.85))
-    gbox = mod(g, "INIT_SPAWN_SHAPE_BOX")
-    gbox["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
-    gbox["m_dimensionsMax"] = [0.0, 0.0, 0.0, 0.0]
-    out.append(g)
-    if band:
+    if band:      # first class: a red band across the card
         b = copy.deepcopy(c)
-        graph(b, "SIZE_GRAPH", card, scale=2.2, curves=XY)
+        graph(b, "SIZE_GRAPH", card, scale=2.5, curves=X)
+        graph(b, "SIZE_GRAPH", card, scale=0.9, curves=Y)
         colour(b, band, band)
         out.append(b)
     return system(name, kick, out)
 
 
-def door(S, name, rgb, brightness):
+def door(S, name, rgb, brightness, material=GODRAY):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
     """Two leaves of carriage light 76 high, opening for 1.0 s and shutting, and the light they throw."""
     atom = S["atom_w"]
     out = []
     for side in (-1, 1):
         leaf = emitter(atom, find_by_material(atom, GLOW))
+        set_material(leaf, material)
         one_shot(leaf, (1, 1), (1.0, 1.0))
         velocity(leaf, (0, 0, 0), (0, 0, 0))
         drop(leaf, "INIT_ROTATION", "INIT_MIRROR_TEXTURE", "INIT_ATLAS", "SIZE_LERP")
@@ -351,8 +351,8 @@ def door(S, name, rgb, brightness):
         graph(leaf, "INTENSITY_GRAPH", [(0.0, 0.2), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)], scale=brightness)
         # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
         # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
-        # at a bell still washed the frame: x 0.2
-        k = min(1.0, 0.2 * brightness)
+        # at a bell still washed the frame: x 0.2. (Measured with the starburst; the beam material is re-judged.)
+        k = min(1.0, 0.35 * brightness)
         tint = tuple(x * k for x in rgb)
         colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
@@ -376,8 +376,9 @@ def probes(S):
     """Door parts alone, for the in-game A/B (plans/sz-oneway-fxprobe.json): the stock glow with only its life
     changed, the light alone, one leaf alone."""
     atom = S["atom_w"]
-    g = emitter(atom, find_by_material(atom, GLOW))
-    one_shot(g, (1, 1), (1.5, 1.5))
+    # ow_probe_glow: one leaf of the god-ray material (the A/B against the beam leaf, ow_probe_leaf)
+    g = door(S, "x", WARM, 1.0, material=GODRAY)["system"]["emitterDefs"][0]
+    g["particleLife"] = {"min": 1.5, "max": 1.5}
     li = emitter(atom, find_by_element(atom, "LIGHT_OMNI"))
     light(li, WARM, radius=190.0, intensity=14.0, life=(1.5, 1.5))
     leaf = door(S, "x", WARM, 1.0)["system"]["emitterDefs"][0]
@@ -403,6 +404,8 @@ def probes(S):
 def taken(S):
     kick = S["kickup"]
     c = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
+    set_material(c, SQUARE)          # the cards of the taken: lit paper read dark at night
+    drop(c, "INIT_ATLAS")
     one_shot(c, (2, 3), (1.4, 2.0))
     resize(c, 4.5)
     velocity(c, (-20, -20, 30), (20, 20, 70), turbulence=60)

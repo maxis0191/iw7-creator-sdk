@@ -43,6 +43,24 @@ localize format) and the row `localize,szoneway`, and sets the weapon's `szDispl
 holds one language: the Paris servers' players read French, so the built zone says ALLER SIMPLE (English ONE WAY,
 DESIGN.md section 12, until Neon rewrites the copy).
 
+## Melee weapon (`make_melee.py`)
+
+    python -B make_melee.py --dump <IW7-Runtime>/iwz-map-ref-a/dump --zone <zone dir> [--template iw7_knife_zm_rapper]
+
+Why (measured 28 Nov 2026): quick melee switches the player to the weapon in the engine's MELEE slot (weapon field `slot` 3),
+which is the character's knife (`iw7_knife_zm_<char>`, given by `cp\zombies\zombies_loadout.gsc`). `iw7_szoneway_zm` never plays
+its own `vm_szoneway_melee`. The script writes `iw7_szoneway_melee_zm` into the zone (run it after `make_zone.py`): the stock knife
+(`patch_cp_zmb`) keeping its melee identity (slot 3, meleeOnly, meleeOverrideValues, supportsAlternateMelee, ranges, damage,
+impact type, playerAnimType), with ONE WAY's view model, world model, anim package (all `WEAP_ANIM_MELEE_*` slots map to
+`vm_szoneway_melee`, iMeleeTime 700), sfx package, notetrack sound map (`ow_melee_bell`) and display name; `knifeModel` and
+`worldKnifeModel` emptied. Adds `weapon,iw7_szoneway_melee_zm` after the ONE WAY row of `mod.csv` and writes
+`make_melee_report.json` (every field old/new, kept fields, strings that are neither ours nor in a stock list).
+
+What the mechanic's script must do in game: `giveweapon("iw7_szoneway_melee_zm")` while the player holds ONE WAY (the engine's
+melee then switches to it, since a player has one melee-slot weapon: give it in place of the character knife, and take the knife
+away if the engine refuses two), and on switching away from ONE WAY (or losing it) take it and `giveweapon` the character knife
+back. Not proven in game.
+
 ## What the zone holds
 
 - Embedded: 3 materials (`mo/weapon_iwz_oneway_acc`, `_glass`, `_body`), the view model `weapon_iwz_oneway_vm`

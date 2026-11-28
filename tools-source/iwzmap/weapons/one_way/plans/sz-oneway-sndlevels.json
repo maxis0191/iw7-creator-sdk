@@ -1,0 +1,174 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_sndlevels",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "ONE WAY's sounds one at a time, 4.5 s apart, recorded on the joined client (classic network lab, -AudioCapture): the bell on the holder, the door engine and the taken stroke 150 and 330 units ahead, the full-train stroke, a lamp tick, the npc issue at 150, the bell again. Their levels are read window by window from the recording. 28 Nov 2026: at a bell the door engine and the taken stroke were hardly found under the bell.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_bell",
+    "ow_bell",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_door150",
+    "ow_door_engine",
+    150
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_taken150",
+    "ow_taken",
+    150
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_door330",
+    "ow_door_engine",
+    330
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_taken330",
+    "ow_taken",
+    330
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_full",
+    "ow_full_train",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_tick",
+    "ow_lamp_tick_1",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_issue",
+    "ow_issue_npc",
+    150
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_snd",
+   "args": [
+    "s_bell2",
+    "ow_bell",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 4.5
+  },
+  {
+   "do": "expect",
+   "that": "probe:s_bell2.alias",
+   "eq": "ow_bell",
+   "why": "the sequence ran to its end"
+  }
+ ]
+}

@@ -7,7 +7,7 @@
   "cp_sz_oneway",
   "szoneway_driver"
  ],
- "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff>): a frame before and seven frames across the 0.7 s melee (0.05 to 0.9 s after the key), and at each the weapon the server says the player holds (owt_ads prints it). 28 Nov 2026: at 0.22 s the machine was off screen though the authored melee clip moves it only 5 inches and 28 degrees.",
+ "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff>): a frame before and seven frames across the 0.7 s melee (0.05 to 0.9 s after the key), and at each the weapon the server says the player holds (owt_ads prints it). 28 Nov 2026: at 0.22 s the machine was off screen though the authored melee clip moves it only 5 inches and 28 degrees. Since 29 Nov: the module puts ONE WAY's own melee weapon iw7_szoneway_melee_zm (make_melee.py) in the melee slot while ONE WAY is held; the plan checks the slot, the weapon at the key, and the knife's return when another gun is held.",
  "steps": [
   {
    "do": "waves",
@@ -33,6 +33,28 @@
   {
    "do": "give",
    "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "call",
+   "fn": "owt_start",
+   "args": [
+    "start",
+    "szoneway",
+    0
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_melee",
+   "args": [
+    "slot_held"
+   ],
+   "s": 0.05
   },
   {
    "do": "wait",
@@ -193,10 +215,50 @@
    "s": 0.3
   },
   {
+   "do": "give",
+   "weapon": "iw7_g18_zmr"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_melee",
+   "args": [
+    "slot_away"
+   ],
+   "s": 0.05
+  },
+  {
    "do": "expect",
    "that": "probe:end.oneway",
    "eq": 1,
    "why": "the player still holds ONE WAY after the melee"
+  },
+  {
+   "do": "expect",
+   "that": "probe:slot_held.ours",
+   "eq": 1,
+   "why": "holding ONE WAY, the melee slot holds iw7_szoneway_melee_zm"
+  },
+  {
+   "do": "expect",
+   "that": "probe:w_120.weapon",
+   "eq": "iw7_szoneway_melee_zm",
+   "why": "the melee key switches to OUR melee weapon, not the knife"
+  },
+  {
+   "do": "expect",
+   "that": "probe:slot_away.ours",
+   "eq": 0,
+   "why": "holding another gun, our melee weapon is taken back"
+  },
+  {
+   "do": "expect",
+   "that": "probe:slot_away.knife_held",
+   "eq": 1,
+   "why": "and the character's knife is back"
   }
  ]
 }

@@ -53,9 +53,53 @@ ow_init()
     level.ow_prev_reward = level.eligable_for_reward_func;
     level.eligable_for_reward_func = ::ow_reward;
     ow_fx_init();
+    level.ow_melee_weapon = "iw7_szoneway_melee_zm";
     level thread ow_clock();
     level thread ow_lamps();
+    level thread ow_melee_watch();
     print( "[SZ oneway] INIT period=" + level.ow_period + " closing=" + level.ow_closing );
+}
+
+// ONE WAY's own melee. Quick melee is the engine's: it switches to the weapon in the melee slot (weapon field `slot` 3),
+// the character's knife (zombies_loadout.gsc gives `currentmeleeweapon`), so a gun's own melee clip never plays (measured
+// 28 Nov 2026: getcurrentweapon() = iw7_knife_zm_rapper at the key). While ONE WAY is held, the melee slot holds
+// `iw7_szoneway_melee_zm` (make_melee.py: the knife's melee definition on ONE WAY's view model, animations and sounds),
+// swapped the way the stock scripts change a melee weapon (cp_town: takeweapon, giveweapon); the knife comes back when
+// the player holds anything else. `currentmeleeweapon` keeps the knife, so the stock scripts that restore it are unchanged.
+ow_melee_watch()
+{
+    level endon( "game_ended" );
+    for ( ;; )
+    {
+        foreach ( p in level.players )
+        {
+            if ( !isdefined( p ) || !isalive( p ) )
+                continue;
+            w = p getcurrentweapon();
+            holding = isdefined( w ) && issubstr( getweaponbasename( w ), level.ow_match );
+            if ( holding && !isdefined( p.ow_knife ) )
+            {
+                p.ow_knife = "none";
+                if ( isdefined( p.currentmeleeweapon ) && p hasweapon( p.currentmeleeweapon ) )
+                {
+                    p.ow_knife = p.currentmeleeweapon;
+                    p takeweapon( p.currentmeleeweapon );
+                }
+                p giveweapon( level.ow_melee_weapon );
+                print( "[SZ oneway] MELEE on player=" + p getentitynumber() + " knife=" + p.ow_knife );
+            }
+            else if ( !holding && isdefined( p.ow_knife ) )
+            {
+                if ( p hasweapon( level.ow_melee_weapon ) )
+                    p takeweapon( level.ow_melee_weapon );
+                if ( p.ow_knife != "none" && !p hasweapon( p.ow_knife ) )
+                    p giveweapon( p.ow_knife );
+                print( "[SZ oneway] MELEE off player=" + p getentitynumber() + " knife=" + p.ow_knife );
+                p.ow_knife = undefined;
+            }
+        }
+        wait 0.1;
+    }
 }
 
 // The weapon's own effects (make_fx.py, zone `mod`) and sounds (bank mod.all). A missing effect is left undefined
@@ -106,8 +150,9 @@ ow_fx_clear()
 {
     if ( !isdefined( self.ow_cards ) )
         return;
+    // killfxontag, not stopfxontag: a stopped card's particle lived on where the zombie had been (fx-5, white leftovers)
     foreach ( c in self.ow_cards )
-        stopfxontag( c.fx, self, c.tag );
+        killfxontag( c.fx, self, c.tag );
     self.ow_cards = [];
 }
 
