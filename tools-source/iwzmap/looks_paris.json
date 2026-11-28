@@ -1,0 +1,15 @@
+{
+  "variants": [
+    {
+      "name": "paris_meph_spirit",
+      "zone": "cp_final",
+      "model": "zmb_mephistopheles",
+      "donor": {"zone": "cp_final", "material": "mopw/zmb_zombie_ghost_body"},
+      "prefix": "paris_spirit_",
+      "tint": [0.35, 0.75, 1.6, 0.55],
+      "tintConstant": "colorTint",
+      "constants": {},
+      "slots": {"normal": "source", "emissive": "source", "s": "source"}
+    }
+  ]
+}
