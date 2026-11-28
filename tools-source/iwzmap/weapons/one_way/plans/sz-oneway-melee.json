@@ -7,7 +7,7 @@
   "cp_sz_oneway",
   "szoneway_driver"
  ],
- "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff> --file boot/...): the module puts ONE WAY's own melee weapon iw7_szoneway_melee_zm (make_melee.py) in the melee slot while ONE WAY is held (giveweapon + assignweaponmeleeslot, the knife taken). A round-1 zombie 42 units ahead; at the melee key, eight frames (0.03 to 0.7 s) and at each the weapon held and ismeleeing(); its health before and after (did the melee hit). Then another gun: our melee weapon goes, the knife comes back. 28 Nov: the knife took the key (iw7_knife_zm_rapper); 29 Nov melee-2 (given only, not assigned): the key kept ONE WAY.",
+ "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff> --file boot/...): the module puts ONE WAY's own melee weapon iw7_szoneway_melee_zm (make_melee.py) in the melee slot while ONE WAY is held (giveweapon + assignweaponmeleeslot, the knife taken). A round-1 zombie 42 units ahead; at the melee key, eight frames (0.03 to 0.7 s) and at each the weapon held and ismeleeing(); its health before and after (did the melee hit). Then another gun: our melee weapon goes, the knife comes back. 28 Nov: the knife took the key (iw7_knife_zm_rapper); 29 Nov melee-2 (given only, not assigned): the key kept ONE WAY. 29 Nov: the key is held to 0.4 s (released at 0.08 s the swing ended at 0.14 s).",
  "steps": [
   {
    "do": "waves",
@@ -80,7 +80,7 @@
     "m_spread",
     "m",
     1,
-    42
+    30
    ],
    "s": 0.3
   },
@@ -142,15 +142,6 @@
    "fn": "owt_ads",
    "args": [
     "w_080"
-   ],
-   "s": 0.02
-  },
-  {
-   "do": "call",
-   "fn": "owt_key",
-   "args": [
-    "m2",
-    "keyup:melee_zoom"
    ],
    "s": 0.02
   },
@@ -219,6 +210,15 @@
    "fn": "owt_ads",
    "args": [
     "w_360"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "m2",
+    "keyup:melee_zoom"
    ],
    "s": 0.02
   },

@@ -107,10 +107,38 @@ def main(argv=None):
         if key != "weapDef" and val == own:
             put(w, key, MELEE, key)
 
+    knife_pkg_name = d.get("szXAnims")
     for key in FROM_OURS:
         if key not in od:
             sys.exit("%s has no weapDef.%s" % (OURS, key))
         put(d, key, od[key], "weapDef." + key)
+
+    # Its own animation package (29 Nov 2026): with ONE WAY's package the swing ended after about 0.1 s and the frames
+    # showed no strike (melee-4). A melee-slot knife takes its timing and its ALT_MELEE clips from its package
+    # (supportsAlternateMelee); ONE WAY's package has the alt slots empty and the alt timers 0. So: the knife's package
+    # (its melee timers), every MELEE and ALT_MELEE slot our bell strike, every other slot ONE WAY's clip or empty (no
+    # knife-rig clip on our model), the melee times our clip's length.
+    adir = os.path.join(args.zone, "zonetool", "mod", "animpkg")
+    kp_hits = sorted(glob.glob(os.path.join(args.dump, "*", "animpkg", knife_pkg_name + ".json")))
+    if not kp_hits:
+        sys.exit("knife package %s not found under %s/*/animpkg" % (knife_pkg_name, args.dump))
+    kp = load(kp_hits[0])
+    op = load(os.path.join(adir, od["szXAnims"] + ".json"))
+    pkg_name = MELEE + "_package"
+    for k, v in list(kp.items()):
+        if v == knife_pkg_name:
+            kp[k] = pkg_name
+    clip = op["anims"].get("WEAP_ANIM_MELEE_HIT") or "vm_szoneway_melee"
+    for slot, v in list(kp["anims"].items()):
+        if "MELEE" in slot and v:
+            kp["anims"][slot] = clip
+        else:
+            kp["anims"][slot] = op["anims"].get(slot, "") or ""
+    for t in ("iMeleeTime", "altMeleeTime"):
+        kp["timers"][t] = op["timers"].get("iMeleeTime", 700) or 700
+    with open(os.path.join(adir, pkg_name + ".json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(kp, f, indent=1)
+    put(d, "szXAnims", pkg_name, "weapDef.szXAnims")
     for key in EMPTIED:
         put(d, key, "", "weapDef." + key)
     for key in TOP_FROM_OURS:
@@ -131,12 +159,16 @@ def main(argv=None):
     eol = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(eol)
     row = "weapon," + MELEE
-    if row in lines:
+    prow = "animpkg," + pkg_name
+    if row in lines and prow in lines:
         csv_state = "present"
     else:
         if "weapon," + OURS not in lines:
             sys.exit("mod.csv has no row weapon," + OURS)
-        lines.insert(lines.index("weapon," + OURS) + 1, row)
+        if prow not in lines:
+            lines.insert(lines.index("weapon," + OURS), prow)          # the package before the weapons that use it
+        if row not in lines:
+            lines.insert(lines.index("weapon," + OURS) + 1, row)
         with open(csv_path, "w", encoding="utf-8", newline="") as f:
             f.write(eol.join(lines))
         csv_state = "added"

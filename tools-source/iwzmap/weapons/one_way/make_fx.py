@@ -246,7 +246,34 @@ def graph(e, kind, pairs, scale=1.0, curves=None):
     return True
 
 
+# State flags that say a module is there (structs.hpp PARTICLE_STATE_DEF_FLAG). `drop` removed modules and left these
+# set: the ticket claimed a rotation init and three velocity curves it no longer had (29 Nov 2026, against the stock
+# zombie eye glow, which follows its bone), and the cards drifted off the body and outlived the effect.
+FLAG_OF_MODULE = (
+    (0x40, ("INIT_ROTATION",)),
+    (0x80, ("INIT_ROTATION_3D",)),
+    (0x10, ("ROTATION_GRAPH",)),
+    (0x20, ("ROTATION_GRAPH_3D",)),
+    (0x300 | 0xC00, ("VELOCITY_GRAPH",)),
+    (0x1E000, ("INIT_MIRROR_TEXTURE",)),
+    (0x2000000, ("EMISSIVE_GRAPH",)),
+    (0x4000000, ("INTENSITY_GRAPH",)),
+)
+
+
+def fix_state_flags(e):
+    have = {m["moduleType"][len("PARTICLE_MODULE_"):] for _, m in modules(e)}
+    st = e["stateDefs"][0]
+    flags = int(st["flags"])
+    for bits, kinds in FLAG_OF_MODULE:
+        if not any(k in have for k in kinds):
+            flags &= ~bits
+    st["flags"] = flags
+
+
 def system(name, template, emitters):
+    for e in emitters:
+        fix_state_flags(e)
     m = copy.deepcopy(template)
     m["system"]["name"] = PREFIX + name
     m["system"]["emitterDefs"] = emitters
@@ -356,7 +383,7 @@ def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fx
         # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
         # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
         # at a bell still washed the frame: x 0.2. (Measured with the starburst; the beam material is re-judged.)
-        k = min(1.0, 0.35 * brightness)
+        k = min(1.0, 1.0 * brightness)      # our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
         tint = tuple(x * k for x in rgb)
         colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
