@@ -196,3 +196,7 @@ train, Converter Hall (rectifiers), Lodestar Exchange, Signal Cabin, the Cordon,
   main e227c56 (`--argfile`), else Studio builds fail.
 - Resume: rebuild AC2 and L2, merge both onto `claude/sz-film` (they touch different files), one build, blind review 4 with
   the review-3 brief; then merge Studio `claude/argfile`.
+
+**Resumed 28 Nov 2026, evening.** AC2 and L2 are merged on `claude/sz-r4` (one document). L2's v2 build did not move the
+ceiling-to-floor ratio of the frames (1.51 against stock 0.36 to 0.55): worker R4 first measures what lights the top of the
+frames, then fixes that cause, one final bake, frames and metrics; the lead then runs blind review 4 and merges onto `claude/sz-film`.
