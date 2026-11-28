@@ -80,13 +80,19 @@ class Spots:
         return any(b[0] - pad <= x <= b[3] + pad and b[1] - pad <= y <= b[4] + pad for b in self.boxes if len(b) == 6) or \
             any(b[0] - pad <= x <= b[2] + pad and b[1] - pad <= y <= b[3] + pad for b in self.boxes if len(b) == 4)
 
-    def put(self, models, region, n, seed, id, min_dist=14.0, pad=10.0, scale=(1.0, 1.0), z=0.0, tries=60, yaw=(0.0, 360.0), angles=None):
+    def put(self, models, region, n, seed, id, min_dist=14.0, pad=10.0, scale=(1.0, 1.0), z=0.0, tries=60, yaw=(0.0, 360.0), angles=None, clusters=None):
         rnd = random.Random(seed)
         got = 0
         for k in range(n):
             for _ in range(tries):
                 r = rnd.choice(region) if isinstance(region[0], (list, tuple)) else region
                 x, y = rnd.uniform(r[0], r[2]), rnd.uniform(r[1], r[3])
+                cl = [c for c in (clusters or ()) if r[0] <= c[0] <= r[2] and r[1] <= c[1] <= r[3]]
+                if cl and rnd.random() < 0.8:                # R5: litter gathers where it would (the foot of the piers, the corners), it is not spread evenly
+                    c = rnd.choice(cl)
+                    x, y = rnd.gauss(c[0], c[2]), rnd.gauss(c[1], c[2])
+                    if not (r[0] <= x <= r[2] and r[1] <= y <= r[3]):
+                        continue
                 if self.blocked(x, y, pad) or any(math.hypot(x - p[0], y - p[1]) < min_dist for p in self.placed):
                     continue
                 mdl = rnd.choice(models)
@@ -151,9 +157,11 @@ def build(A, m):
     avoid = [[x - 20.0, CY - 20.0, 0.0, x + 20.0, CY + 20.0, 20.0] for x in COLS]
     sp = Spots(A, m, avoid)
     lane = [-2930.0, 4064.0, -1250.0, 4204.0]            # the lane in front of the shops: the walking path of the last crowd
-    sp.put(['newspaper_single_fn_01'], lane, 14, 11, 'dr_news_sheet', min_dist=34.0, yaw=(0, 360))
-    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], lane, 12, 12, 'dr_papers', min_dist=40.0, scale=(0.8, 1.0))
-    sp.put(['office_paper_piece01_iw6'], [lane, [-2930.0, 3770.0, -1250.0, 3840.0]], 32, 13, 'dr_loose', min_dist=22.0)
+    CL = [(-2900.0, 4192.0, 28.0), (-2650.0, 4196.0, 24.0), (-1990.0, 4196.0, 24.0), (-1660.0, 4190.0, 24.0), (-1290.0, 4188.0, 30.0), (-2935.0, 4076.0, 30.0), (-1275.0, 4082.0, 30.0),
+          (-2310.0, 4070.0, 26.0), (-2935.0, 3775.0, 30.0), (-1262.0, 3776.0, 30.0), (-2262.0, 3782.0, 26.0), (-1780.0, 3780.0, 26.0)]
+    sp.put(['newspaper_single_fn_01'], lane, 14, 11, 'dr_news_sheet', min_dist=34.0, yaw=(0, 360), clusters=CL)
+    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], lane, 12, 12, 'dr_papers', min_dist=40.0, scale=(0.8, 1.0), clusters=CL)
+    sp.put(['office_paper_piece01_iw6'], [lane, [-2930.0, 3770.0, -1250.0, 3840.0]], 32, 13, 'dr_loose', min_dist=22.0, clusters=CL)
     south = [-2930.0, 3760.0, -1250.0, 3838.0]           # under the benches, phones and bins: the commuters' litter
     sp.put(['food_trash_cigarettes'], south, 20, 14, 'dr_butts', min_dist=16.0, pad=4.0)
     sp.put(['com_magazine_english_single_01_dyn'], [south, [-2930.0, 3880.0, -1250.0, 4020.0]], 10, 15, 'dr_mag', min_dist=30.0)

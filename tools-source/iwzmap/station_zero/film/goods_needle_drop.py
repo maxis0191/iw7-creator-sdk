@@ -75,6 +75,7 @@ def window(s, A):
     iid = s.item('F', 'window_rack')
     for k, x in enumerate((-2806.0, -2690.0)):
         s.box(iid, 'upright%d' % k, [x - 1.0, 4336.0, z0, x + 1.0, 4340.0, 104.0], 'black')
+    s.box(iid, 'back_panel', [-2806.0, 4340.0, z0 + 40.0, -2690.0, 4341.0, 104.0], 'black')      # R5: closes the slits between the rails: the OPEN neon showed through them edge-on as magenta and blue pixels (arc_needle_drop_inside)
     for r, (zc, order) in enumerate(((64.0, 'ab'), (80.0, 'ca'), (96.0, 'bc'))):
         ledge(s, 'window_rail', [-2806.0, 4334.0, zc - 7.5, -2690.0, 4340.0, zc - 6.5], 'y', 's')
         for j, xc in enumerate((-2776.0, -2720.0)):

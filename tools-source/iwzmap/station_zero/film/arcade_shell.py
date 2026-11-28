@@ -713,7 +713,7 @@ def polisher(m):
     its cable run to a wall socket. Static."""
     m.use('south')
     cx, cy = -1590.0, 3940.0          # pass 1: the foreground of the entrance view, as in the target (AC1: y 3850 -> 3940, clear of the colonnade line)
-    picture_decal(m, 'polish_circle', 'floor_polish_circle.png', (cx - 30.0, cy, 0.0), (220.0, 220.0))
+    # R5: the polished circle is painted in the floor's stain mask (hall_body.floor_mask, weight 0 = clean tile) instead of a pale picture laid on it: the picture read as a flat glow ring
     px, py, yaw = cx, cy, 160.0
     loc = G.merge(G.cylinder((0, 0, 0.0), (0, 0, 3.0), 10.0, 20), G.cylinder((0, 0, 3.0), (0, 0, 8.0), 9.4, 20))
     mesh(m, 'polisher_skirt', MAT['rubber'], (G.yaw_points(loc[0], (px, py, 0), yaw), loc[1]))

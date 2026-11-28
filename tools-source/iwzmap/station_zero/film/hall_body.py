@@ -91,6 +91,10 @@ def floor_mask(A, path, scale=0.5):
         d.line(q, fill=v, width=int(w * scale), joint='curve')
         for p in pts:
             blob(p[0], p[1], w * 0.55, v, 3)
+    # R5 (painted first, the paths and leaks over it): the stain layer also drifts in broad patches (a mopped area, a dried spill) so that the tile field does not repeat as one clean surface
+    nz = random.Random(77)
+    for _ in range(46):
+        blob(nz.uniform(A.XW + 60.0, A.XE - 60.0), nz.uniform(A.YS + 60.0, A.Y1 - 40.0), nz.uniform(50.0, 130.0), nz.choice((45, 70, 95, 120)), 4)
     # the walking paths: D4 -> the lane in front of the shops -> each door
     lane_y = 4120.0
     stroke([(A.XE, 3900.0), (-1330.0, 3960.0), (-1500.0, 4060.0), (-1700.0, lane_y), (-2100.0, lane_y + 6), (-2500.0, lane_y - 4), (-2900.0, lane_y + 8)], 78.0, 150)
@@ -111,6 +115,9 @@ def floor_mask(A, path, scale=0.5):
     for k, (i, j) in enumerate(A.HOLES + A.STAINS[:3]):
         x0, y0, x1, y1 = A.module(i, j)
         blob((x0 + x1) / 2.0, (y0 + y1) / 2.0, 36.0, 235, 6)
+    # the polisher's circle (arcade_shell.polisher): clean tile in the middle of the stained field
+    cx_, cy_ = px(-1620.0, 3940.0)
+    d.ellipse([cx_ - 96.0 * scale, cy_ - 96.0 * scale, cx_ + 96.0 * scale, cy_ + 96.0 * scale], fill=0)
     im = im.filter(ImageFilter.GaussianBlur(4.0 * scale + 1.0))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path)
@@ -148,9 +155,21 @@ def build(A, m):
     for x0_, x1_ in A.UNITS.values():
         cx_ = (x0_ + x1_) / 2.0
         inlay += P.quad((cx_ - 64.0, 4176.0, 0.25), (cx_ + 64.0, 4176.0, 0.25), (cx_ + 64.0, 4236.0, 0.25), (cx_ - 64.0, 4236.0, 0.25))
-    for x_, y_, w_, d_ in ((-2400.0, 4090.0, 96.0, 64.0), (-1900.0, 4010.0, 128.0, 48.0), (-2650.0, 3930.0, 64.0, 96.0), (-1500.0, 3900.0, 96.0, 96.0), (-2150.0, 3820.0, 80.0, 48.0),
-                           (-2860.0, 4100.0, 72.0, 56.0), (-1760.0, 4110.0, 64.0, 64.0)):
-        inlay += P.quad((x_, y_, 0.25), (x_ + w_, y_, 0.25), (x_ + w_, y_ + d_, 0.25), (x_, y_ + d_, 0.25))
+    # R5: the patches are not rectangles any more: each is an L (one corner of tiles never relaid) and the biggest ones lose a strip, so they read as relaid areas, not as decals
+    rr = random.Random(5)
+    for k, (x_, y_, w_, d_) in enumerate(((-2400.0, 4090.0, 96.0, 64.0), (-1900.0, 4010.0, 128.0, 48.0), (-2650.0, 3930.0, 64.0, 96.0), (-1500.0, 3900.0, 96.0, 96.0), (-2150.0, 3820.0, 80.0, 48.0),
+                                          (-2860.0, 4100.0, 72.0, 56.0), (-1760.0, 4110.0, 64.0, 64.0), (-2020.0, 4160.0, 56.0, 40.0), (-1300.0, 4120.0, 48.0, 72.0))):
+        cw, cd = rr.choice((0.35, 0.5)) * w_, rr.choice((0.4, 0.55)) * d_            # the missing corner
+        cx_, cy_ = rr.choice((0, 1)), rr.choice((0, 1))
+        rects = [(x_, y_, x_ + w_, y_ + d_ - cd)] if cy_ == 0 else [(x_, y_ + cd, x_ + w_, y_ + d_)]       # the full-width band on the side away from the cut
+        top = (y_ + d_ - cd, y_ + d_) if cy_ == 0 else (y_, y_ + cd)
+        rects.append((x_ + cw, top[0], x_ + w_, top[1]) if cx_ == 0 else (x_, top[0], x_ + w_ - cw, top[1]))
+        if k % 3 == 1:                                                           # a strip of tiles taken out of the long band
+            a0, a1, b0, b1 = rects[0]
+            g = rr.uniform(0.35, 0.6) * (rects[0][2] - rects[0][0])
+            rects = [(a0, a1, a0 + g, b1), (a0 + g + 14.0, a1, rects[0][2], b1), rects[1]]
+        for r0, r1, r2, r3 in rects:
+            inlay += P.quad((r0, r1, 0.25), (r2, r1, 0.25), (r2, r3, 0.25), (r0, r3, 0.25))
     put(m, '*763n_4', inlay, 'hall_floor_inlay', blend={'paint': [], 'z0': 0.0}, size=64.0)
     n_mesh += 1
     # ---- the walls: layered tile face with the foot's grime, 0.5 proud
