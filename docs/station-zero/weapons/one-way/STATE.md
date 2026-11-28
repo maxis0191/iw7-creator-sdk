@@ -187,7 +187,35 @@ load, like GameLab's `gl_precache`) into `level.owb_fx`; `owt_fxmap` and `owt_fx
 - fx-2, fx-3, fx-4 (z7, z8, z9): `sz-oneway-fx.json` PASS 10/10 each (press 12 to 11, 6 booked, 9 tickets, bell 6 doors,
   6 taken, 3 carried and put back alive, 3 + 3 doors).
 
-**Next, in order:** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
+### 29 Nov: independent review, card axis, sound levels, the melee (lead's order)
+
+- **Independent review** (Sonnet, fresh context, frames of z10): doors read as sunburst flares (no two-leaf shape), the
+  cards invisible on chests and an orb in the world, the shot a faint grey haze, white leftovers after the bell. Taken
+  as the verdict; z11/z12 changed materials (UI square card, god-ray leaf) and cleared cards with `killfxontag`. Result
+  (z12, fx-7, ticket-6): the god-ray leaves vanish at a bell (the material feathers by depth, `z40`), the UI square is a
+  thin outline (reads as a HUD marker), the cards of the taken lie flat on the ground as large outlines, tickets still
+  float after the bell. **Stock materials are the limit**: a worker is making our own particle materials on our own
+  images (`make_fx_materials.py`: an unlit printed ticket card, an additive carriage-door leaf, after the map studio's
+  `fxvariants` recipe). Not good-looking yet: no visual claim stands.
+- **Card axis, measured** (ticket-5, `owt_axes`): `j_spine4` faces out of the chest along (x - y)/sqrt 2 of its own
+  frame (x.facing 0.70, right.facing 0.70, z 0.11), 8.5 units ahead of the zombie's origin, 46 high. The card is offset
+  3 units along it (`make_fx.py`); the card is seen on the chest (ticket-5 `tk_zombie_a`).
+- **Sound levels, measured** (`plans/sz-oneway-sndlevels.json`, network lab audio, each sound alone 4.5 s apart,
+  loudest 100 ms): bell -23.3 dB, door engine at 150 / 330 units -27.0 / -24.3, taken -20.4 / -22.6, full train -16.7,
+  lamp tick -21.3. Door and taken are not too quiet: at a bell they start in the same frame as the bell and six of them
+  overlap (masking). `ow_issue_npc` through `playsoundatpos` was silent (-50.5): its row is the Atomizer's third-person
+  fire row (`weap_npc` channel, context `atmosphere`), meant for the engine's weapon path; it needs a second shooter to
+  be judged.
+- **The melee, measured.** The knife comes from the engine's melee slot (weapon field `slot` 3; the knives are slot 3,
+  `meleeOnly`; zombies_loadout.gsc gives `currentmeleeweapon`). Our own melee-slot weapon `iw7_szoneway_melee_zm`
+  (`make_melee.py`: the knife's melee definition on ONE WAY's view model, package and sounds) is swapped in while ONE
+  WAY is held (`ow_melee_watch`: takeweapon knife, giveweapon + `assignweaponmeleeslot` ours; back on switching away).
+  melee-2 (given only) and melee-3 (also assigned): the knife no longer comes, **but neither does ours**: `ismeleeing()`
+  is 1 for about 0.1 s, the current weapon stays ONE WAY, the frames show a short dip of the machine (not our 0.7 s
+  clip), a zombie 42 units ahead keeps 150 health. Next: the engine's choice of the melee weapon, read from the code
+  (assignweaponmeleeslot 0x140B04AC0, ismeleeing 0x140B07960; a worker decompiles them with the RE lab's Ghidra project).
+
+**Next, in order (older list):** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
 a walking zombie's chest (the axis probe `ow_probe_axes` on `j_spine4` showed red/green/magenta cards beside the body:
 read which axis faces out from a closer frame, then offset the card along it); (2) level `ow_door_engine` and `ow_taken`
 up against the bell and re-hear; (3) the melee: find the rule that swaps any zombies gun to the character's knife

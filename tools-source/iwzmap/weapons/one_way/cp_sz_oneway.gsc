@@ -86,14 +86,19 @@ ow_melee_watch()
                     p takeweapon( p.currentmeleeweapon );
                 }
                 p giveweapon( level.ow_melee_weapon );
+                // given alone, it did not take the key (melee-2: the key kept ONE WAY); the stock MP scripts name the
+                // melee weapon with assignweaponmeleeslot (dm.gsc, gun.gsc)
+                p assignweaponmeleeslot( level.ow_melee_weapon );
                 print( "[SZ oneway] MELEE on player=" + p getentitynumber() + " knife=" + p.ow_knife );
             }
             else if ( !holding && isdefined( p.ow_knife ) )
             {
-                if ( p hasweapon( level.ow_melee_weapon ) )
-                    p takeweapon( level.ow_melee_weapon );
+                p takeweapon( level.ow_melee_weapon );      // unconditional: hasweapon said 0 here and 1 just after (melee-3)
                 if ( p.ow_knife != "none" && !p hasweapon( p.ow_knife ) )
+                {
                     p giveweapon( p.ow_knife );
+                    p assignweaponmeleeslot( p.ow_knife );
+                }
                 print( "[SZ oneway] MELEE off player=" + p getentitynumber() + " knife=" + p.ow_knife );
                 p.ow_knife = undefined;
             }

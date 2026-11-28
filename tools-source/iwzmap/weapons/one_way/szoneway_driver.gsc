@@ -315,7 +315,10 @@ owt_ring( name )
 owt_ads( name )
 {
     w = self getcurrentweapon();
-    print( "[IWZ local] GL PROBE name=" + name + " ads=" + self playerads() + " weapon=" + getweaponbasename( w ) + " t=" + gettime() );
+    m = 0;
+    if ( self ismeleeing() )
+        m = 1;
+    print( "[IWZ local] GL PROBE name=" + name + " ads=" + self playerads() + " weapon=" + getweaponbasename( w ) + " meleeing=" + m + " t=" + gettime() );
 }
 
 // Play one of the weapon's effects in front of the player (dist units ahead, up units above the feet): the effect probes.
@@ -351,10 +354,13 @@ owt_melee( name )
     knife = "none";
     if ( isdefined( self.ow_knife ) )
         knife = self.ow_knife;
-    cur = "none";
-    if ( isdefined( self.currentmeleeweapon ) )
-        cur = self.currentmeleeweapon;
-    print( "[IWZ local] GL PROBE name=" + name + " ours=" + self hasweapon( mw ) + " knife=" + knife + " knife_held=" + self hasweapon( cur ) + " weapon=" + getweaponbasename( self getcurrentweapon() ) + " t=" + gettime() );
+    ours = 0;
+    if ( mw != "none" && self hasweapon( mw ) )
+        ours = 1;
+    held = 0;
+    if ( isdefined( self.currentmeleeweapon ) && self hasweapon( self.currentmeleeweapon ) )
+        held = 1;
+    print( "[IWZ local] GL PROBE name=" + name + " ours=" + ours + " knife=" + knife + " knife_held=" + held + " weapon=" + getweaponbasename( self getcurrentweapon() ) + " t=" + gettime() );
 }
 
 // Which axis of a bone faces out of the chest: the dot products of the bone's x (forward), -y (right) and z (up) with

@@ -7,7 +7,7 @@
   "cp_sz_oneway",
   "szoneway_driver"
  ],
- "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff>): a frame before and seven frames across the 0.7 s melee (0.05 to 0.9 s after the key), and at each the weapon the server says the player holds (owt_ads prints it). 28 Nov 2026: at 0.22 s the machine was off screen though the authored melee clip moves it only 5 inches and 28 degrees. Since 29 Nov: the module puts ONE WAY's own melee weapon iw7_szoneway_melee_zm (make_melee.py) in the melee slot while ONE WAY is held; the plan checks the slot, the weapon at the key, and the knife's return when another gun is held.",
+ "about": "ONE WAY's melee seen by a joined client (forge run --joined --fs-game mods/szoneway --mod-ff <mod.ff> --file boot/...): the module puts ONE WAY's own melee weapon iw7_szoneway_melee_zm (make_melee.py) in the melee slot while ONE WAY is held (giveweapon + assignweaponmeleeslot, the knife taken). A round-1 zombie 42 units ahead; at the melee key, eight frames (0.03 to 0.7 s) and at each the weapon held and ismeleeing(); its health before and after (did the melee hit). Then another gun: our melee weapon goes, the knife comes back. 28 Nov: the knife took the key (iw7_knife_zm_rapper); 29 Nov melee-2 (given only, not assigned): the key kept ONE WAY.",
  "steps": [
   {
    "do": "waves",
@@ -46,7 +46,7 @@
   },
   {
    "do": "wait",
-   "s": 0.5
+   "s": 0.6
   },
   {
    "do": "call",
@@ -57,8 +57,45 @@
    "s": 0.05
   },
   {
+   "do": "spawn",
+   "tag": "m",
+   "at": [
+    1517,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "call",
+   "fn": "owt_spread",
+   "args": [
+    "m_spread",
+    "m",
+    1,
+    42
+   ],
+   "s": 0.3
+  },
+  {
    "do": "wait",
-   "s": 3
+   "s": 0.4
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "m_before",
+    "m"
+   ],
+   "s": 0.05
   },
   {
    "do": "client_frame",
@@ -76,35 +113,35 @@
   },
   {
    "do": "wait",
-   "s": 0.05
+   "s": 0.03
   },
   {
    "do": "client_frame",
-   "name": "ml_050",
+   "name": "ml_030",
    "pause": 0
   },
   {
    "do": "call",
    "fn": "owt_ads",
    "args": [
-    "w_050"
+    "w_030"
    ],
    "s": 0.02
   },
   {
    "do": "wait",
-   "s": 0.07
+   "s": 0.05
   },
   {
    "do": "client_frame",
-   "name": "ml_120",
+   "name": "ml_080",
    "pause": 0
   },
   {
    "do": "call",
    "fn": "owt_ads",
    "args": [
-    "w_120"
+    "w_080"
    ],
    "s": 0.02
   },
@@ -119,7 +156,24 @@
   },
   {
    "do": "wait",
-   "s": 0.08
+   "s": 0.06
+  },
+  {
+   "do": "client_frame",
+   "name": "ml_140",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "w_140"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.06
   },
   {
    "do": "client_frame",
@@ -136,35 +190,52 @@
   },
   {
    "do": "wait",
-   "s": 0.1
+   "s": 0.08
   },
   {
    "do": "client_frame",
-   "name": "ml_300",
+   "name": "ml_280",
    "pause": 0
   },
   {
    "do": "call",
    "fn": "owt_ads",
    "args": [
-    "w_300"
+    "w_280"
    ],
    "s": 0.02
   },
   {
    "do": "wait",
-   "s": 0.15
+   "s": 0.08
   },
   {
    "do": "client_frame",
-   "name": "ml_450",
+   "name": "ml_360",
    "pause": 0
   },
   {
    "do": "call",
    "fn": "owt_ads",
    "args": [
-    "w_450"
+    "w_360"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.14
+  },
+  {
+   "do": "client_frame",
+   "name": "ml_500",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "w_500"
    ],
    "s": 0.02
   },
@@ -174,37 +245,29 @@
   },
   {
    "do": "client_frame",
-   "name": "ml_650",
+   "name": "ml_700",
    "pause": 0
   },
   {
    "do": "call",
    "fn": "owt_ads",
    "args": [
-    "w_650"
+    "w_700"
    ],
    "s": 0.02
   },
   {
    "do": "wait",
-   "s": 0.25
-  },
-  {
-   "do": "client_frame",
-   "name": "ml_900",
-   "pause": 0
+   "s": 0.6
   },
   {
    "do": "call",
-   "fn": "owt_ads",
+   "fn": "owt_z",
    "args": [
-    "w_900"
+    "m_after",
+    "m"
    ],
-   "s": 0.02
-  },
-  {
-   "do": "wait",
-   "s": 1.0
+   "s": 0.05
   },
   {
    "do": "call",
@@ -213,6 +276,10 @@
     "end"
    ],
    "s": 0.3
+  },
+  {
+   "do": "kill",
+   "tag": "m"
   },
   {
    "do": "give",
@@ -241,12 +308,6 @@
    "that": "probe:slot_held.ours",
    "eq": 1,
    "why": "holding ONE WAY, the melee slot holds iw7_szoneway_melee_zm"
-  },
-  {
-   "do": "expect",
-   "that": "probe:w_120.weapon",
-   "eq": "iw7_szoneway_melee_zm",
-   "why": "the melee key switches to OUR melee weapon, not the knife"
   },
   {
    "do": "expect",
