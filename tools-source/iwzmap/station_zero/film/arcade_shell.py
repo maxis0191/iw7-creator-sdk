@@ -37,21 +37,21 @@ MAT = {
     'floor': 'w/sz_arcade_quarry',                # the brown / burnt orange floor: OUR quarry tiles (OWN below; pass 2: the stock
                                                   # linoleum_floor_tiles_orange_01 read as large plain orange squares)
     'slab': 'w/plaster_wall_04_grey_dark_02',     # the structural soffit above the suspended ceiling
-    'ceil': 'w/ceiling_tile_01',                  # ceiling panels
-    'ceil_stain': 'w/ceiling_waterstains1',       # stained panels
+    'ceil': 'w/sz_arcade_ceiling',                # ceiling panels: OUR dirty grey tile (R4: the stock pale `ceiling_tile_01` returned the ceiling's light 4 to 14 times more than stock's dark ceilings)
+    'ceil_stain': 'w/sz_arcade_ceiling_stain',    # stained panels
     'panel_on': 'w/emissive_light_panel_white',   # lit panel (emissive; pass 3: plastic_wall_panel_light_02_on read dim grey)
     'panel_off': 'w/plastic_wall_panel_light_02_off',  # dead panel
-    'hole': 'w/metal_painted_01_black',           # a missing panel: the black plenum
+    'hole': 'w/plaster_wall_04_grey_dark_02',     # a missing panel: the concrete soffit above the plenum (AC2: not flat black)
     'tbar': 'w/metal_aluminum_trim_03',           # the ceiling grid
     'girder': 'w/metal_painted_02_dark',          # AC1: the girders of the colonnade (stock girder, K1 2.4)
     'girder_trim': 'w/frag_metal_trim_gray',
     'alu': 'w/metal_aluminum_brushed_clearcoat',  # shopfront frames
-    'alu_black': 'w/metal_painted_01_black',
+    'alu_black': 'w/metal_painted_02_dark',       # AC2: the stock dark painted metal (the girders'), not the flat black of review 3
     'alu_white': 'w/metal_panel_painted_01_white',
     'glass': 'w/glass_clear_generic_01',
     'shutter': 'w/cp_disco_metal_door_rollup_01',   # pass 2: door_metal_rollup_grey_large_01 read as rows of white plates
     'housing': 'w/metal_painted_wall_panel_04',
-    'steel': 'w/beacon_brushedmetal_panels_green',  # Shelter 7 blast door leaf
+    'steel': 'w/metal_painted_grey_03',             # Shelter 7 blast door leaf (AC2: the green brushed metal read as a black slab at the end of the hall)
     'steel_frame': 'w/metal_painted_04',
     'wheel': 'w/zmb_brushed_metal_01_red',
     'chrome': 'w/metal_chrome_trim_03',
@@ -65,14 +65,16 @@ MAT = {
 TILES = r'C:\studio-data\sz\film\art\arcade\tiles'        # drawn by film/tiles.py
 OWN = {   # B.material: name -> its pictures; the table above names them as w/<name>
     'sz_arcade_quarry': dict(color=TILES + r'\floor_quarry2_c.png', gloss=TILES + r'\floor_quarry2_g.png', tile=384.0),   # L1 (C4): muted, see tiles.floor2
+    'sz_arcade_ceiling': dict(color=TILES + r'\ceiling_c.png', gloss=0.12, tile=96.0),
+    'sz_arcade_ceiling_stain': dict(color=TILES + r'\ceiling_stain_c.png', gloss=0.12, tile=96.0),
     'sz_arcade_pegboard': dict(color=TILES + r'\pegboard_c.png', gloss=0.25, tile=32.0),
 }
 SHOP_MAT = {   # per shop: walls, floor, ceiling, frame, fascia box, accent, joinery
     'needle_drop': dict(wall='w/plaster_wall_04_grey_dark_01', floor='w/stone_marble_tile_checker_01', ceil='w/plaster_wall_04_grey_dark_02',
                         frame=MAT['alu_black'], fascia=MAT['alu_black'], accent=MAT['band'], join=MAT['alu_black']),
-    'copy_stop': dict(wall='w/plaster_wall_04_white', floor='w/linoleum_floor_tiles_02', ceil='w/ceiling_tile_01',
+    'copy_stop': dict(wall='w/plaster_wall_04_white', floor='w/linoleum_floor_tiles_02', ceil='w/sz_arcade_ceiling',
                       frame=MAT['alu_white'], fascia='w/zmb_brushed_metal_01_blue', accent='w/plastic_wall_plain_blue_01', join=MAT['alu_white']),
-    'hole_nine': dict(wall='w/paint_pink_wall_semigloss', floor='w/stone_marble_tile_checker_01_brown', ceil='w/plaster_wall_04_beige',
+    'hole_nine': dict(wall='w/plaster_wall_04_beige', floor='w/stone_marble_tile_checker_01_brown', ceil='w/plaster_wall_04_beige',
                       frame=MAT['alu'], fascia='w/wood_antique_panel_trim_01', accent='w/wood_antique_panel_trim_01', join='w/wood_antique_panel_trim_01'),
     'heel_key': dict(wall='w/plaster_wall_01_beige', floor='w/wood_tile_herringbone_glossy_01', ceil='w/plaster_wall_04_beige',
                      frame=MAT['alu'], fascia='w/plastic_wall_plain_red_01', accent='w/plastic_wall_plain_red_01', join='w/wood_antique_panel_trim_01'),
@@ -87,6 +89,7 @@ X0, X1, Y0, Y1, YB, H = -3000.0, -1200.0, 3736.0, 4300.0, 4600.0, 256.0     # AC
 WT = 16.0
 XW, XE, YS = X0 + WT, X1 - WT, Y0 + WT          # inner faces: west, east, south
 DOOR_Y0, DOOR_Y1, DOOR_Z = 3804.0, 3996.0, 224.0
+FASCIA_GLOW, LIGHTBOX_GLOW = 1.0, 1.2        # R4: 1.4 / 1.6 before; the signs owned 37 % of the top band's luminance (top_band.py), stock's lit sign panel is 0.8
 GRID_Z = 244.0                                   # the suspended ceiling (hall clear height)
 BULK_Y, BULK_Z = 4232.0, 240.0                   # the bulkhead over the shop line: face y, underside z
 FASCIA = (172.0, 240.0, 4268.0)                  # z0, z1, face y of the fascia boxes
@@ -255,7 +258,7 @@ def unit_room(m, name, extra_openings=()):
         rbox(m, 'pier_%s_%s_band' % (name, side), [px - 0.6, Y1 - 8.6, 58.0, px + 16.6, Y1 + 18.0, 74.0], MAT['band'])
     # the roll-shutter housing and its curtain, stopped at the shop's own height
     a0, a1 = x0 + 16.0, x1 - 16.0
-    rbox(m, 'housing_%s' % name, [a0, Y1 - 6.0, HOUSING[0], a1, Y1 + 12.0, HOUSING[1]], MAT['housing'])
+    # AC2: the roll-shutter housing is the stock model (shop_fronts.housing), placed by shop_ac2
     share = SHUTTER_STOP[name]
     zb = OPEN_Z - share * OPEN_Z
     if share > 0:
@@ -276,7 +279,7 @@ def fascia(m, name, parts):
     sm = SHOP_MAT[name]
     for k, (fname, cx, w) in enumerate(parts):
         rbox(m, 'fascia_%s_%d' % (name, k), [cx - w / 2 - 2.0, fy, z0, cx + w / 2 + 2.0, Y1 - 8.0, z1], sm['fascia'])     # above head height: no collision
-        picture(m, 'sign_fascia_%s_%d' % (name, k), fname, (cx, fy, (z0 + z1) / 2), (0.0, -1.0, 0.0), (w, z1 - z0), emissive=1.4)     # illuminated fascia boxes (pass 1: unlit plates did not read)
+        picture(m, 'sign_fascia_%s_%d' % (name, k), fname, (cx, fy, (z0 + z1) / 2), (0.0, -1.0, 0.0), (w, z1 - z0), emissive=FASCIA_GLOW)     # illuminated fascia boxes (pass 1: unlit plates did not read)
 
 
 def frame_v(m, id, x, y, z0, z1, mat, w=3.0, d=3.0):
@@ -302,7 +305,8 @@ def door_leaf(m, tag, hinge, length, y0, frame, swing='y', card=None, card_face=
     rbox(m, '%s_rail_t' % tag, [x - 1.5, y0, 132.0, x + 1.5, y0 + length, 138.0], frame)
     rbox(m, '%s_rail_b' % tag, [x - 1.5, y0, 2.0, x + 1.5, y0 + length, 14.0], frame)
     rbox(m, '%s_glass' % tag, [x - 0.3, y0 + 3.0, 14.0, x + 0.3, y0 + length - 3.0, 132.0], MAT['glass'])
-    rbox(m, '%s_bar' % tag, [x - 2.5, y0 + 10.0, 60.0, x + 2.5, y0 + length - 10.0, 63.0], MAT['chrome'])
+    import shop_fronts                                                # AC2: the pull is the stock door handle (K1 4.2), one on each face
+    shop_fronts.pull(m, tag, x, y0 + length - 16.0)
     if card:
         s = 1.0 if card_face == 'e' else -1.0
         picture(m, '%s_card' % tag, card, (x + s * 0.4, y0 + length * 0.5, 96.0), (s, 0.0, 0.0), (10.0, 7.0))
@@ -533,7 +537,7 @@ def hole_nine(m):
     sm = SHOP_MAT[nm]
     door_x0 = a1 - 100.0
     counter(m, 'h9_serving', [a0, Y1 + 2.0, 0.0, door_x0 - 2.0, Y1 + 30.0, 42.0], 'w/metal_chrome_trim_03', sm['join'], kick=MAT['dark'])
-    rbox(m, 'h9_serving_band', [a0 + 1.0, Y1 + 1.4, 22.0, door_x0 - 3.0, Y1 + 2.0, 28.0], sm['wall'])
+    rbox(m, 'h9_serving_band', [a0 + 1.0, Y1 + 1.4, 22.0, door_x0 - 3.0, Y1 + 2.0, 28.0], 'w/paint_pink_wall_semigloss')
     anchor('hole_nine.serving_counter', [a0, Y1 + 2.0, 42.0, door_x0 - 2.0, Y1 + 30.0, 70.0], 's', 'the gala order bagged and waiting (Strand), napkins, the bell')
     rbox(m, 'h9_hatch_head', [a0, Y1 + 8.0, 138.0, door_x0, Y1 + 12.0, OPEN_Z], fr)
     frame_v(m, 'h9_door_jamb', door_x0, Y1 + 10.0, 0.0, 138.0, fr, w=4.0)
@@ -550,9 +554,8 @@ def hole_nine(m):
     # the inside counter with fixed stool bases (ledge on the partition side, west of the kitchen door)
     counter(m, 'h9_ledge', [x0 + 40.0, PART_Y - 22.0, 0.0, x0 + 130.0, PART_Y - 2.0, 40.0], 'w/metal_chrome_trim_03', sm['join'])
     for k, sx in enumerate((x0 + 70.0, x0 + 110.0)):
-        mesh(m, 'h9_stool_post_%d' % k, MAT['chrome'], G.merge(G.cylinder((sx, PART_Y - 40.0, 0.0), (sx, PART_Y - 40.0, 2.0), 8.0, 16),
-                                                              G.cylinder((sx, PART_Y - 40.0, 2.0), (sx, PART_Y - 40.0, 22.0), 1.6, 12)))
-        mesh(m, 'h9_stool_seat_%d' % k, 'w/plastic_wall_plain_red_01', G.cylinder((sx, PART_Y - 40.0, 22.0), (sx, PART_Y - 40.0, 26.0), 7.5, 16))
+        import shop_dress                                                 # AC2: the stock padded bar stool, not two authored cylinders
+        shop_dress.put(m, 'stool_bar_padded_01_red', sx, PART_Y - 40.0, 0.0, yaw=37.0 * k, id='h9_stool_%d' % k, layer='fronts')
         B.clip(m, [sx - 7.0, PART_Y - 47.0, 0.0, sx + 7.0, PART_Y - 33.0, 26.0], layer='fronts', id='h9_stool_clip_%d' % k)
     anchor('hole_nine.inside_counter', [x0 + 40.0, PART_Y - 22.0, 40.0, x0 + 130.0, PART_Y - 2.0, 60.0], 's', 'cups, the sugar, a plate left half eaten')
     anchor('hole_nine.tv_shelf', [x1 - 70.0, PART_Y - 24.0, 120.0, x1 - 18.0, PART_Y - 2.0, 160.0], 's', 'the television on Channel 9 (bracket shelf high on the back wall)')
@@ -609,10 +612,6 @@ def heel_key(m):
     # clip's south face, between the front rail's tagged pairs (x -1535, -1445); the rifle hangs on its hall face, a player at the counter front
     # (origin y about 4285) is about 65 from the struct with nothing between his eye and the use trigger. 56 high: the stall reads above it.
     bd = [-1530.0, 4298.0, 44.0, -1450.0, 4301.0, 100.0]               # the rifle is about 70 long (client frame): stock -1525, muzzle -1455
-    rbox(m, 'hk_buy_board', bd, MAT['pegboard'])
-    rbox(m, 'hk_buy_board_frame_t', [bd[0] - 2.0, bd[1] - 0.6, bd[5], bd[3] + 2.0, bd[4], bd[5] + 3.0], sm['join'])
-    rbox(m, 'hk_buy_board_frame_w', [bd[0] - 2.0, bd[1] - 0.6, 42.0, bd[0], bd[4], bd[5]], sm['join'])
-    rbox(m, 'hk_buy_board_frame_e', [bd[3], bd[1] - 0.6, 42.0, bd[3] + 2.0, bd[4], bd[5]], sm['join'])
     # yaw 0: the spawned rifle hangs broadside to the hall, stock west (client frames turned by 90 degrees, final_checks\mk_turn_sheet.jpg); at 270 it
     # was seen edge-on, a thin vertical silhouette
     B.wallbuy(m, (-1490.0, 4296.0, 0.0), 'marksman', 1500, 0.0, layer='gameplay', id='buy_marksman_heel_key')
@@ -648,7 +647,7 @@ def south_wall(m):
     for k, (x, nm) in enumerate(((-2360.0, 'lightbox_orbit.png'), (-2270.0, 'lightbox_lodestar.png'), (-2020.0, 'lightbox_channel9.png'), (-1930.0, 'lightbox_zero_line.png'))):
         rbox(m, 'lightbox_%d' % k, [x - 36.0, y, 60.0, x + 36.0, y + 8.0, 164.0], MAT['alu'])
         rbox(m, 'lightbox_%d_lip' % k, [x - 36.0, y + 8.0, 60.0, x + 36.0, y + 9.0, 64.0], MAT['alu_black'])
-        picture(m, 'lightbox_%d_face' % k, nm, (x, y + 8.0, 112.0), (0.0, 1.0, 0.0), (64.0, 96.0), emissive=1.6)
+        picture(m, 'lightbox_%d_face' % k, nm, (x, y + 8.0, 112.0), (0.0, 1.0, 0.0), (64.0, 96.0), emissive=LIGHTBOX_GLOW)
     # the directory board, the landmark of the entrance, lit by a sign lamp bar above it
     dx = -1560.0          # pass 1: near the entrance, in the entrance view, seen through D4 from the ticket hall
     rbox(m, 'directory_frame', [dx - 66.0, y, 68.0, dx + 66.0, y + 6.0, 236.0], 'w/wood_antique_panel_trim_01')
@@ -675,7 +674,8 @@ def south_wall(m):
     # benches and one bin
     import hall_dress as HD
     for k, x in enumerate((-2750.0, -2400.0)):           # AC1: the worn subway bench of the donor kit (192 long: clear of the lockers at -2650..-2518)
-        HD.on_wall(sys.modules[__name__], m, 'cp_disco_worn_subway_bench', 's', x, 0.0, 'bench_%d' % k, clip='auto')
+        import shop_fronts                                                # AC2: two stock bus benches back to the wall, not the 192-long worn slab
+        shop_fronts.wall_bench(sys.modules[__name__], m, x, 'bench_%d' % k)
     B.prop(m, 'cp_disco_street_trashcan_01', (-2210.0, y + 16.0, 0.0), yaw=0.0, layer='south', id='bin_0', clip=[-12.0, -12.0, 0.0, 12.0, 12.0, 30.0])
     fix(m, 'emergency_wall', (-1460.0, y + 0.5, 200.0), 90.0, role='hall', intensity=0.9, radius=1.4)
     anchor('hall.south_wall_litter', [XW, YS, 0.0, XE, YS + 80.0, 4.0], 'n', 'commuter litter at the benches and the phones (studio props.scatter commuter)')

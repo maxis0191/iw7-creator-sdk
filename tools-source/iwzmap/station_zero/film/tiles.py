@@ -97,6 +97,38 @@ def tiletest(im, path):
     s.resize((min(1536, w * 3), min(1536, h * 3))).save(path)
 
 
+def ceiling(px=512, stain=False, seed=1985):
+    """R4 (28 Nov): a suspended-ceiling panel, 96 units a repeat (two 48-unit modules a side), nicotine-grey and dirty. Why: the stock `ceiling_tile_01` is a pale tile:
+    the Arcade's baked light on the ceiling is no stronger than stock's (R4-measured: the ceiling's irradiance is 0.85 of the floor's against the control room's 3.0), but a pale
+    ceiling returns it 4 to 14 times more than stock's dark ones, so the top band of every frame read as lit as the floor. Mean linear albedo about 0.12 (sRGB 98 to 108),
+    fissure and pin-hole texture, stains (`stain`: a big brown water blotch)."""
+    rnd = random.Random(seed + (7 if stain else 0))
+    base = (104, 96, 84) if not stain else (88, 76, 62)
+    col = Image.new('RGB', (px, px), base)
+    n1 = Image.effect_noise((px, px), 40).filter(ImageFilter.GaussianBlur(1.1))
+    n2 = Image.effect_noise((px // 8, px // 8), 60).filter(ImageFilter.GaussianBlur(2.0)).resize((px, px), Image.BICUBIC)
+    lum = Image.blend(n1, n2, 0.5).point(lambda v: int(60 + v * 0.4))          # a mid grey mottle
+    col = Image.blend(col, Image.merge('RGB', (lum, lum, lum)), 0.22)
+    d = ImageDraw.Draw(col)
+    for _ in range(px * 3):                                                     # pin-holes and fissures: short dark dashes
+        x, y = rnd.randrange(px), rnd.randrange(px)
+        l = rnd.choice((1, 1, 2, 3))
+        c = rnd.randint(52, 70)
+        d.line([x, y, x + l, y + rnd.choice((0, 1))], fill=(c, c - 4, c - 10))
+    for _ in range(14 if not stain else 30):                                   # water stains: soft brown blotches
+        x, y, r = rnd.randrange(px), rnd.randrange(px), rnd.randint(px // 24, px // 6)
+        sp = Image.new('L', (px, px), 0)
+        ImageDraw.Draw(sp).ellipse([x - r, y - r, x + r, y + r], fill=rnd.randint(40, 90) if not stain else rnd.randint(80, 150))
+        sp = sp.filter(ImageFilter.GaussianBlur(r * 0.45))
+        col = Image.composite(Image.new('RGB', (px, px), (62, 46, 30)), col, sp)
+        d = ImageDraw.Draw(col)
+    half = px // 2                                                             # the 48-unit module's edge: a faint darker seam
+    for k in (0, half):
+        d.line([k, 0, k, px], fill=(70, 64, 56), width=2)
+        d.line([0, k, px, k], fill=(70, 64, 56), width=2)
+    return col
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     c, g = floor()
@@ -111,6 +143,10 @@ def main():
     p = pegboard()
     p.save(os.path.join(OUT, 'pegboard_c.png'))
     tiletest(p, os.path.join(OUT, 'pegboard_tiletest.jpg'))
+    for nm, st in (('ceiling_c', False), ('ceiling_stain_c', True)):
+        c3 = ceiling(stain=st)
+        c3.save(os.path.join(OUT, nm + '.png'))
+        tiletest(c3, os.path.join(OUT, nm + '_tiletest.jpg'))
     print(OUT)
 
 
