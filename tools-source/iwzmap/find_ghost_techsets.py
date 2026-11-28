@@ -2,7 +2,8 @@
 
 Reads dump roots (a zone dump or a techsets_<zone> dump: each holds `materials/**/*.json`, `techsets/*.techset.txt` and
 `xmodel/*.xmb`; give all the roots of a zone). Per techset:
-  - skinned: its technique list (`techsets/<t>.techset.txt`) names `_vskn` techniques (skinned vertex shaders) -> `vskn`;
+  - skinned: its technique list (`techsets/<t>.techset.txt`) names `_vskn` techniques (skinned prepass / velocity) -> `vskn`.
+    It discriminates (262 of 558 translucent techsets of the chars58 dumps have none); the next line is the stronger evidence;
   - a skinned model draws it: a material that uses it is named by an .xmb that looks like a skinned character (>= 8 bone
     name tokens `j_...`) -> `skinnedModels` (the strongest evidence: a stock skinned model already wears this techset);
   - translucent: the techset name has a blend / add / falloff / trans / glass / distort token, and/or its materials have a
@@ -74,14 +75,17 @@ def main(argv=None):
     roots = [r for r in a.roots if os.path.isdir(r)]
     techsets, materials = scan(roots)
     skinned = skinned_models(roots, materials)
-    rows = []
+    rows, no_vskn = [], 0
     for ts, info in techsets.items():
         if ts.startswith('2d') or (a.name_filter and not re.search(a.name_filter, ts)):
             continue
         ms = materials.get(ts, [])
         tr_mats = [m for m in ms if (m[1] or 0) >= 13 and m[2] in (3, 4)]
         tr_name = bool(NAME_TOKENS.search(ts))
-        if not (tr_name or tr_mats) or not info['vskn']:
+        if not (tr_name or tr_mats):
+            continue
+        if not info['vskn']:
+            no_vskn += 1
             continue
         rows.append({'techset': ts, 'vskn': info['vskn'], 'translucentName': tr_name,
                      'translucentMaterials': len(tr_mats), 'materials': len(ms),
@@ -91,10 +95,12 @@ def main(argv=None):
     rows.sort(key=lambda r: (-(r['skinnedModelCount'] > 0), -(r['translucentMaterials'] > 0), -r['skinnedModelCount'],
                              -r['translucentMaterials'], r['techset']))
     for r in rows[:a.top]:
-        print('%s\n    vskn=%d techniques-translucent-name=%s translucent-materials=%d/%d sortKey/camera/state=%s\n    skinned models (%d): %s\n    materials: %s' % (
+        print('%s\n    vskn techniques=%d, translucent name=%s, translucent materials=%d/%d sortKey/camera/state=%s\n    skinned models (%d): %s\n    materials: %s' % (
             r['techset'], r['vskn'], r['translucentName'], r['translucentMaterials'], r['materials'], r['sortKey/camera/state'],
             r['skinnedModelCount'], ', '.join(r['skinnedModels']) or '-', ', '.join(r['sampleMaterials']) or '-'))
     print('%d candidate techsets (skinned technique list and translucent/blend), %d printed' % (len(rows), min(len(rows), a.top)))
+    print('%d further translucent techsets have no _vskn technique%s' % (no_vskn, (
+        '' if no_vskn > 5 else ' (almost none: `vskn` hardly discriminates, `skinned models` is the evidence)')))
     if a.json:
         with open(a.json, 'w', encoding='utf-8') as f:
             json.dump(rows, f, indent=1)

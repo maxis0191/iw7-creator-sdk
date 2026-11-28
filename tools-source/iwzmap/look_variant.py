@@ -137,6 +137,14 @@ def f32(v):
     return struct.unpack('<f', struct.pack('<f', v))[0]
 
 
+def lit32(lit):
+    """a constant's float4 literal rounded to float32 (as the .cbt holds it); None when it is not a float4"""
+    try:
+        return [f32(x) for x in lit] if len(lit) == 4 else None
+    except (TypeError, struct.error):
+        return None
+
+
 def clone_material(donor_md, src_md, slots, constants, fields, report):
     """the donor material json with the texture slots and constants of the spec; `report` gets the slot origins"""
     md = copy.deepcopy(donor_md)
@@ -365,8 +373,8 @@ def _run(a, dumps, variants, out, work, staging, csvp):
                         if ext == '.cbt':
                             tab = {c['name']: c['literal'] for c in dmd.get('constantTable') or []}
                             for cname, new in consts.items():
-                                old = [f32(x) for x in tab[cname]]
-                                n_same = sum(1 for k2, l2 in tab.items() if [f32(x) for x in l2] == old)
+                                old = lit32(tab[cname])
+                                n_same = sum(1 for k2, l2 in tab.items() if lit32(l2) == old)
                                 hits = cbt_find(blob, old)
                                 if n_same > 1:
                                     mrep['cbt'][cname] = 'not patched: the donor holds the same float4 in %d constants' % n_same
@@ -396,53 +404,62 @@ def _run(a, dumps, variants, out, work, staging, csvp):
     if rep['missing']:
         return finish(a, rep, out, work, None)
 
-    # the work pack: the zone source csv kit_import fills
-    os.makedirs(os.path.join(work, 'zone_source'), exist_ok=True)
-    wcsv = os.path.join(work, 'zone_source', a.zone + '.csv')
+    # the zone source csv kit_import fills: a fresh pack's require rows, or --into the pack's rows without the earlier
+    # rows of these variants
     if a.into:
-        lines = open(csvp).read().splitlines()
-        if a.dry_run:
-            with open(wcsv, 'w', newline='\n') as f:
-                f.write('\n'.join(lines) + '\n')
+        with open(csvp) as f:
+            base_lines = [l for l in f.read().splitlines() if l not in gen_rows]
     else:
-        with open(wcsv, 'w', newline='\n') as f:
-            f.write(''.join('require,%s\n' % z for z in char_pack.SHARED_TECHSET_ZONES))
+        base_lines = ['require,%s' % z for z in char_pack.SHARED_TECHSET_ZONES]
     zdir = os.path.join(work, 'zonetool', a.zone)
-    os.makedirs(zdir, exist_ok=True)
 
-    if a.into and not a.dry_run:                 # a re-run replaces the files and rows of these variants
-        for rel in gen_dest:
-            p = os.path.join(zdir, *rel.split('/'))
-            if os.path.exists(p):
-                os.remove(p)
-        keep_lines = [l for l in lines if l not in gen_rows]
-        with open(wcsv, 'w', newline='\n') as f:
-            f.write('\n'.join(keep_lines) + '\n')
-    elif a.into:
-        with open(wcsv, 'w', newline='\n') as f:
-            f.write('\n'.join(l for l in lines if l not in gen_rows) + '\n')
+    def kit(workdir, dry):
+        """kit_import on one synthetic zone: the staging root first, then the source and donor dumps, then the stock
+        dumps for physics. Returns (exit code, its report)"""
+        os.makedirs(os.path.join(workdir, 'zone_source'), exist_ok=True)
+        with open(os.path.join(workdir, 'zone_source', a.zone + '.csv'), 'w', newline='\n') as f:
+            f.write('\n'.join(base_lines) + '\n')
+        krep = os.path.join(workdir, 'lookvariants-kit-report.json')
+        args = [workdir, a.zone, '--models', ','.join(r['name'] for r in rep['variants']), '--share-runtime',
+                '--drop-procedural-bones', '--report', krep] + runtime + [
+                '--dump', 'lookvariants=' + ';'.join([staging] + all_roots + extra)]
+        if dry:
+            args.append('--dry-run')
+        buf, old = io.StringIO(), sys.stdout
+        sys.stdout = buf
+        try:
+            code = kit_import.main(args)
+        finally:
+            sys.stdout = old
+        with open(krep, encoding='utf-8') as f:
+            report = json.load(f)
+        os.remove(krep)
+        report['summary'] = buf.getvalue().strip()
+        return code, report
 
-    krep = os.path.join(work, 'lookvariants-kit-report.json')
-    # one synthetic zone: the staging root first, then the source and donor dumps, then the stock dumps for physics
-    args = [work, a.zone, '--models', ','.join(r['name'] for r in rep['variants']), '--share-runtime',
-            '--drop-procedural-bones', '--report', krep] + runtime + ['--dump', 'lookvariants=' + ';'.join([staging] + all_roots + extra)]
-    if a.dry_run:
-        args.append('--dry-run')
-    buf = io.StringIO()
-    old = sys.stdout
-    sys.stdout = buf
+    # a dry run first, on a scratch folder: every refusal (a missing file, a .dds that would embed pixels) comes before
+    # a file of the pack is written, linked or deleted
+    scratch = tempfile.mkdtemp(prefix='lookvariant-dry-', dir=os.path.dirname(out))
     try:
-        rc = kit_import.main(args)
+        rc, kr = kit(scratch, True)
     finally:
-        sys.stdout = old
-    with open(krep, encoding='utf-8') as f:
-        kr = json.load(f)
-    os.remove(krep)
-    rep['kitImport'] = {k: kr.get(k) for k in ('missing', 'rows', 'refRows', 'require', 'techsets', 'images', 'materials', 'linked')}
-    rep['kitImport']['summary'] = buf.getvalue().strip()
-    rep['missing'] += kr.get('missing') or []
+        shutil.rmtree(scratch, ignore_errors=True)
     if kr['images'].get('embedded'):
         rep['missing'].append('%d image(s) would embed pixels (.dds): refused' % kr['images']['embedded'])
+    rep['missing'] += kr.get('missing') or []
+    if rep['missing']:
+        return finish(a, rep, out, work, rc)
+    if not a.dry_run:
+        if a.into:                               # a re-run replaces the files of these variants
+            for rel in gen_dest:
+                pth = os.path.join(zdir, *rel.split('/'))
+                if os.path.exists(pth):
+                    os.remove(pth)
+        os.makedirs(zdir, exist_ok=True)
+        rc, kr = kit(work, False)
+        rep['missing'] += kr.get('missing') or []
+    rep['kitImport'] = {k: kr.get(k) for k in ('missing', 'rows', 'refRows', 'require', 'techsets', 'images', 'materials', 'linked')}
+    rep['kitImport']['summary'] = kr['summary']
     for r in rep['variants']:
         mod = kr['models'].get(r['name'], {})
         r['kit'] = {k: mod.get(k) for k in ('surfaces', 'physics', 'shared', 'droppedProceduralBones', 'droppedScriptable', 'status')}

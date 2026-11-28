@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -57,6 +58,7 @@ class LookVariantTest(unittest.TestCase):
                     + asset('mopw/hero_head') + b'\x08\x00')
         write(self.src, 'xmodel/hero.xmb', self.xmb)
         write(self.src, 'xsurface/hero_lod0.xsb', b'S' * 100)
+        write(self.src, 'xmodel/hero_lod.hkx', b'K' * 30)               # the model's physics LOD data
         for m in ('hero_body', 'hero_head'):
             write(self.src, 'materials/mopw/%s.json' % m, json.dumps({
                 'techniqueSet->name': 'ts_lit', 'sortKey': 2, 'constantTable': [],
@@ -123,6 +125,13 @@ class LookVariantTest(unittest.TestCase):
         self.assertIn(asset('mopw/paris_spirit_hero_body'), new)
         self.assertIn(name_tok('paris_hero_spirit'), new)
         self.assertIn(asset('hero_lod0'), new)                 # the surface is the source's, unchanged
+        self.assertEqual(open(os.path.join(t, 'xmodel', 'paris_hero_spirit_lod.hkx'), 'rb').read(), b'K' * 30)   # renamed
+        self.assertFalse(os.path.exists(os.path.join(t, 'xmodel', 'hero_lod.hkx')))
+        # every material token of the new .xmb (found in the bytes, not in the report) resolves to a written material
+        found = re.findall(rb'\x07\x01(m\w*/[\x21-\x7e]+)\x00', new)
+        self.assertEqual(sorted(x.decode() for x in found), sorted(matmap.values()))
+        for x in found:
+            self.assertTrue(os.path.isfile(os.path.join(t, 'materials', *(x.decode() + '.json').split('/'))))
         # every material token resolves to a written material; every image of it is a header in the pack
         blobs = look_variant.cbt_blobs(self.cbt)
         for m in matmap.values():
@@ -193,6 +202,16 @@ class LookVariantTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('embed', out)
         self.assertFalse(os.path.exists(os.path.join(self.tree(), 'images', 'hero_head_c.dds')))
+
+    def test_into_failure_leaves_the_earlier_pack_untouched(self):
+        self.assertEqual(self.run_lv()[0], 0)
+        before = open(os.path.join(self.tree(), 'materials', 'mopw', 'paris_spirit_hero_body.json')).read()
+        os.remove(os.path.join(self.src, 'images', 'hero_head_c.iw7Image'))     # a later run that cannot finish
+        self.write(self.src, 'images/hero_head_c.dds', b'D' * 1000)
+        self.set_spec(tint=[0.1, 0.2, 0.3, 0.4])
+        self.assertEqual(self.run_lv('--into')[0], 1)
+        self.assertEqual(open(os.path.join(self.tree(), 'materials', 'mopw', 'paris_spirit_hero_body.json')).read(), before)
+        self.assertIn('xmodel,paris_hero_spirit', open(os.path.join(self.out, 'zone_source', 'mod.csv')).read().split())
 
     def test_unknown_constant_is_refused(self):
         self.set_spec(constants={'noSuchConst': [1, 1, 1, 1]})

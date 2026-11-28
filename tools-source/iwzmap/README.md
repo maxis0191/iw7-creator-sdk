@@ -500,7 +500,11 @@ Layout facts (read from the dumps of cp_rave, cp_town and cp_final):
   emissive 878789447, `s`..`p` 2771134132, detail 3948059469. Constant names are cut to 12 characters.
 - The constant values are also in the compiled `.cbt` (tagged blobs `08 01 <u32 length> <float4s>`): the tint is
   patched in the json and in every float4 slot of the `.cbt` that held the donor's value (the report says where; if
-  the donor's value is in no slot, or two constants share it, the report says `json only`).
+  the donor's value is in no slot, or two constants share it, the report says `json only`). Checked on pairs of stock
+  materials of one techset whose json `colorTint` differs: the bytes of the two `.cbt` differ exactly at the slots the
+  value search returns (the 16-byte vertex blob and slot 0 of the pixel blob, e.g. offsets 273 and 307), and a third hit
+  appears only when another constant holds the same float4. Not known: whether ZoneTool builds from the `.cbt` or the
+  json (both are written, consistent).
 - Texture slots (spec `slots`): the colour slot takes the source's colour image; any other slot keeps the donor's image
   (authored for the donor's UV layout; the report flags it `uvRisk`) unless the spec says `"normal": "source"`,
   `"emissive": "colour"`, `"s": "$white"` or an image name. Images are header copies only (the pixels stream from the
