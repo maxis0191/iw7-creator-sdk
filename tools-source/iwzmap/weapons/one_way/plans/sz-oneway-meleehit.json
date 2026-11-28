@@ -1,0 +1,439 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_meleehit",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "Does ONE WAY's own melee play its clip and hit (audio twin: run through the classic network lab with -AudioCapture): a round-1 zombie set 32 units ahead by script (owt_place), the melee key held 0.45 s, health before and after; twice with ONE WAY's melee weapon, then the character's knife as the control. The clip vm_szoneway_melee carries the note ow_melee_bell at 0.28 s, which plays the alias ow_melee_bell: found in the client recording, it proves the clip plays.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "call",
+   "fn": "owt_start",
+   "args": [
+    "start",
+    "szoneway",
+    0
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_melee",
+   "args": [
+    "slot_held"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "spawn",
+   "tag": "m",
+   "at": [
+    1567,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_place",
+   "args": [
+    "m_pl",
+    "m",
+    32
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "m_hb",
+    "m"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "m_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "m_100"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "m_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "m_450"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "m_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "m_ha",
+    "m"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "kill",
+   "tag": "m"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "spawn",
+   "tag": "n",
+   "at": [
+    1567,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_place",
+   "args": [
+    "n_pl",
+    "n",
+    32
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "n_hb",
+    "n"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "n_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "n_100"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "n_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "n_450"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "n_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "n_ha",
+    "n"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "kill",
+   "tag": "n"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_g18_zmr"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_melee",
+   "args": [
+    "slot_away"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "spawn",
+   "tag": "k",
+   "at": [
+    1567,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_place",
+   "args": [
+    "k_pl",
+    "k",
+    32
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "k_hb",
+    "k"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "k_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "k_100"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "k_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "k_450"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "k_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "k_ha",
+    "k"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "kill",
+   "tag": "k"
+  },
+  {
+   "do": "wait",
+   "s": 2.5
+  },
+  {
+   "do": "expect",
+   "that": "probe:slot_held.ours",
+   "eq": 1,
+   "why": "holding ONE WAY, the melee slot holds iw7_szoneway_melee_zm"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m_250.weapon",
+   "eq": "iw7_szoneway_melee_zm",
+   "why": "the key takes OUR melee weapon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:slot_away.knife_held",
+   "eq": 1,
+   "why": "the knife is back with another gun"
+  }
+ ]
+}

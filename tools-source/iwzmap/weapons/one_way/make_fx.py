@@ -344,7 +344,10 @@ def ticket(S, name, rgb, band=None):
     # a portrait card 5 x 7 units (half 2.5 x 3.5), a 15% pop as it sticks, gone at the end
     card = [(0.0, 0.0), (0.02, 1.15), (0.04, 1.0), (0.97, 1.0), (1.0, 0.0)]
     mod(c, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
-    graph(c, "SIZE_GRAPH", card, scale=5.5 * CARD_Q, curves=XY)     # the printed card 8 x 11 units (5 x 7 read as a speck at range, review of z13)
+    graph(c, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=5.5 * CARD_Q, curves=XY)     # the printed card 8 x 11 units (5 x 7 read as a speck at range, review of z13)
+    # held until the bell kills it, and following the bone: a finite-life card stayed in the world where the zombie was
+    # hit and outlived killfxontag (z14-z16); the stock eye glow, which follows its bone, is burst + infinite life
+    c["flags"] = int(c.get("flags", 0)) | 0x2 | 0x8
     graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
     # 3 units out of the chest, in the bone's frame (playfxontag): j_spine4's x and right axes both face along the
     # zombie's facing (dot 0.70 and 0.70, measured 29 Nov 2026, ticket-5 owt_axes), right = -y, so out = (x - y) / sqrt 2
@@ -383,7 +386,7 @@ def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fx
         # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
         # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
         # at a bell still washed the frame: x 0.2. (Measured with the starburst; the beam material is re-judged.)
-        k = min(1.0, 1.0 * brightness)      # our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
+        k = min(1.0, 0.5 * brightness)      # x 1.0 overexposed six doors (z16); our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
         tint = tuple(x * k for x in rgb)
         colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")

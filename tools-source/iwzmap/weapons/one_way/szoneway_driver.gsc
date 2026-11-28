@@ -363,6 +363,22 @@ owt_melee( name )
     print( "[IWZ local] GL PROBE name=" + name + " ours=" + ours + " knife=" + knife + " knife_held=" + held + " weapon=" + getweaponbasename( self getcurrentweapon() ) + " t=" + gettime() );
 }
 
+// Put the first zombie of a plan tag `dist` units in front of the player, facing him (owt_spread measured nothing for a
+// lone zombie: nearest=100000, and the zombie stood 100+ units away).
+owt_place( name, tag, dist )
+{
+    zs = self owt_tagged( tag );
+    if ( zs.size == 0 )
+    {
+        print( "[IWZ local] GL PROBE name=" + name + " placed=0" );
+        return;
+    }
+    f = anglestoforward( ( 0, self.angles[1], 0 ) );
+    zs[0] setorigin( self.origin + f * dist );
+    zs[0].angles = ( 0, self.angles[1] + 180, 0 );
+    print( "[IWZ local] GL PROBE name=" + name + " placed=1 dist=" + distance2d( zs[0].origin, self.origin ) + " t=" + gettime() );
+}
+
 // The player's weapon list, in the engine's order (getweaponslistall).
 owt_wlist( name )
 {

@@ -1,0 +1,392 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_meleecmp",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "The same melee (our melee weapon iw7_szoneway_melee_zm in the melee slot, key held 0.6 s, a round-1 zombie 30 units ahead) from a stock pistol (g) and from ONE WAY (o), module not started: the weapon and ismeleeing at 0.05-0.6 s, frames at 0.12, 0.25, 0.4 s, the zombie's health before and after. 29 Nov: from ONE WAY the swing ended at 0.14 s; from the pistol it still ran at 0.25 s.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_g18_zmr"
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "call",
+   "fn": "owt_mswap",
+   "args": [
+    "swap",
+    "iw7_szoneway_melee_zm",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_g18_zmr"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "spawn",
+   "tag": "g",
+   "at": [
+    1497,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "call",
+   "fn": "owt_spread",
+   "args": [
+    "g_sp",
+    "g",
+    1,
+    30
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "g_hb",
+    "g"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "g_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "g_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "g_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "g_f120",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "g_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "g_f250",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "g_400"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "g_f400",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "g_600"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "g_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "g_ha",
+    "g"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "kill",
+   "tag": "g"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "spawn",
+   "tag": "o",
+   "at": [
+    1497,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 1
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "call",
+   "fn": "owt_spread",
+   "args": [
+    "o_sp",
+    "o",
+    1,
+    30
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "o_hb",
+    "o"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "o_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "o_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "o_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "o_f120",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "o_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "o_f250",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.15
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "o_400"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "o_f400",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "o_600"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "o_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "o_ha",
+    "o"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "kill",
+   "tag": "o"
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "expect",
+   "that": "probe:swap.has",
+   "eq": 1,
+   "why": "our melee weapon is held"
+  }
+ ]
+}
