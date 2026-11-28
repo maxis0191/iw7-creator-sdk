@@ -26,5 +26,8 @@ init()
         if ( isdefined( level.owb_fx[names[i]] ) )
             n++;
     }
-    print( "[IWZ local] SZONEWAY fxboot loaded=" + n + "/" + names.size );
+    // ONE WAY's melee-slot weapon is given by script, never by a plan step, so nothing else precaches it; given without
+    // a precache it never entered the weapon list (getweaponslistall, plans/sz-oneway-meleeswap.json, 29 Nov 2026)
+    precacheitem( "iw7_szoneway_melee_zm" );
+    print( "[IWZ local] SZONEWAY fxboot loaded=" + n + "/" + names.size + " melee precached" );
 }

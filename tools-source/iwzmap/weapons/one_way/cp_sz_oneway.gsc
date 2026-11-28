@@ -66,6 +66,13 @@ ow_init()
 // `iw7_szoneway_melee_zm` (make_melee.py: the knife's melee definition on ONE WAY's view model, animations and sounds),
 // swapped the way the stock scripts change a melee weapon (cp_town: takeweapon, giveweapon); the knife comes back when
 // the player holds anything else. `currentmeleeweapon` keeps the knife, so the stock scripts that restore it are unchanged.
+// Called by the map at load, before any wait: a weapon given only by script must be precached, else giveweapon leaves
+// it out of the weapon list (measured 29 Nov 2026: hasweapon 1, getweaponslistall without it, the melee not taken).
+ow_precache()
+{
+    precacheitem( "iw7_szoneway_melee_zm" );
+}
+
 ow_melee_watch()
 {
     level endon( "game_ended" );
@@ -515,6 +522,7 @@ ow_bell( dep )
             ow_door( origin, 0 );
             ow_play( "ow_taken", origin );
             playsoundatpos( origin, "ow_taken" );
+            z.nocorpse = 1;         // taken through the door, no body left (the stock disintegrators' way, cp_weapon.gsc)
             z ow_rated( sum, origin, owner, now[0].weapon );
             continue;
         }

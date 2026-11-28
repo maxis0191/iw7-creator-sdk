@@ -39,7 +39,12 @@ GLOW = "eq/vfx_vol_light_glow_abstract_03"
 # take a vertical beam of the stock zombies effects (loaded in cp_zmb), the card a stock UI square.
 BEAM = "eq/gfx_zmbmgcwheel_beam_no_cull_z100"     # vfx_magicwheel_beam
 GODRAY = "eq/gfx_godray_dtl_z40"                    # vfx_magicwheel_beam
-SQUARE = "eq/vfx_ui_square"                         # vfx_zmb_pillage_box
+SQUARE = "eq/vfx_ui_square"                         # vfx_zmb_pillage_box (a thin outline: read as a HUD marker, z12)
+# Our own (make_fx_materials.py, zone mod): a printed 1986 ticket card, unlit alpha blend, the card 344 x 480 of a 512
+# square; a carriage-door leaf of light, additive, the leaf 200 x 464 of a 512 square. Neither feathers by depth.
+OW_CARD = "eq/iwz_ow_card"
+OW_DOOR = "eq/iwz_ow_door"
+CARD_Q = 512.0 / 480.0                              # quad half-size per card half-height
 CARD = (1.0, 0.95, 0.84)            # ticket card, buff
 CARD_RED = (0.95, 0.32, 0.25)
 CARD_GREEN = (0.72, 0.95, 0.74)
@@ -261,7 +266,7 @@ def issue(S, scale, world):
     d = emitter(kick, find_by_material(kick, "eq/vfx_vol_smk_wispy_swirl_lg"))
     set_material(d, DUST_UNLIT)
     one_shot(d, (2, 3), (0.35, 0.6))
-    resize(d, 4.5 * scale)
+    resize(d, 6.5 * scale)          # 4.5 read as a grey smudge (review of z13)
     lerp = mod(d, "SIZE_LERP")
     if lerp:
         lerp["m_sizeBegin"] = [x * 0.45 for x in lerp["m_sizeEnd"]]
@@ -274,9 +279,9 @@ def issue(S, scale, world):
     out.append(d)
     # card chips: tumbling oriented paper bits flicked out of the slot
     c = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
-    set_material(c, SQUARE)          # the lit paper atlas read dark at night: small bright card squares
+    set_material(c, OW_CARD)         # small printed cards (the lit paper atlas read dark at night)
     drop(c, "INIT_ATLAS")
-    one_shot(c, (3, 6), (0.45, 0.75))
+    one_shot(c, (5, 8), (0.45, 0.75))      # 3-6 read as one card (review of z13)
     resize(c, 0.9 * scale)
     velocity(c, (60 * scale, -30 * scale, 8 * scale), (130 * scale, 30 * scale, 45 * scale), turbulence=25 * scale)
     colour(c, CARD, (0.88, 0.83, 0.72))
@@ -303,7 +308,7 @@ def ticket(S, name, rgb, band=None):
     c = emitter(kick, find_by_material(kick, PAPER, "BILLBOARD_SPRITE"))
     # the stock UI square: unlit paper hardly read at night and its atlas gave torn bits, a glow behind it read as an orb
     # (independent review of fx-5 / ticket-4)
-    set_material(c, SQUARE)
+    set_material(c, OW_CARD)
     one_shot(c, (1, 1), (6.5, 6.5))
     drop(c, "SIZE_LERP", "INIT_ATLAS", "INIT_ROTATION")
     graph_sized(c)
@@ -312,15 +317,14 @@ def ticket(S, name, rgb, band=None):
     # a portrait card 5 x 7 units (half 2.5 x 3.5), a 15% pop as it sticks, gone at the end
     card = [(0.0, 0.0), (0.02, 1.15), (0.04, 1.0), (0.97, 1.0), (1.0, 0.0)]
     mod(c, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
-    graph(c, "SIZE_GRAPH", card, scale=2.5, curves=X)
-    graph(c, "SIZE_GRAPH", card, scale=3.5, curves=Y)
+    graph(c, "SIZE_GRAPH", card, scale=5.5 * CARD_Q, curves=XY)     # the printed card 8 x 11 units (5 x 7 read as a speck at range, review of z13)
     graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
     # 3 units out of the chest, in the bone's frame (playfxontag): j_spine4's x and right axes both face along the
     # zombie's facing (dot 0.70 and 0.70, measured 29 Nov 2026, ticket-5 owt_axes), right = -y, so out = (x - y) / sqrt 2
     box = mod(c, "INIT_SPAWN_SHAPE_BOX")
     if box:
-        box["m_dimensionsMin"] = [2.1, -2.1, 0.3, 0.0]
-        box["m_dimensionsMax"] = [2.1, -2.1, 0.3, 0.0]
+        box["m_dimensionsMin"] = [3.5, -3.5, 0.5, 0.0]
+        box["m_dimensionsMax"] = [3.5, -3.5, 0.5, 0.0]
     out = [c]
     if band:      # first class: a red band across the card
         b = copy.deepcopy(c)
@@ -331,7 +335,7 @@ def ticket(S, name, rgb, band=None):
     return system(name, kick, out)
 
 
-def door(S, name, rgb, brightness, material=GODRAY):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
+def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
     """Two leaves of carriage light 76 high, opening for 1.0 s and shutting, and the light they throw."""
     atom = S["atom_w"]
     out = []
@@ -345,8 +349,8 @@ def door(S, name, rgb, brightness, material=GODRAY):    # BEAM drew nothing (fxp
         mod(leaf, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
         # the drawn size is the graph's (curve_peak): width 40 (half 20) opens in 0.25 s, holds, shuts in the last 0.25 s;
         # height 76 (half 38) stays
-        graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], scale=20.0, curves=X)
-        graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=38.0, curves=Y)
+        graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], scale=20.0 * 512.0 / 200.0, curves=X)
+        graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=38.0 * 512.0 / 464.0, curves=Y)
         graph(leaf, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
         graph(leaf, "INTENSITY_GRAPH", [(0.0, 0.2), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)], scale=brightness)
         # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
@@ -404,11 +408,11 @@ def probes(S):
 def taken(S):
     kick = S["kickup"]
     c = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
-    set_material(c, SQUARE)          # the cards of the taken: lit paper read dark at night
+    set_material(c, OW_CARD)         # the cards of the taken (lit paper read dark at night)
     drop(c, "INIT_ATLAS")
-    one_shot(c, (2, 3), (1.4, 2.0))
-    resize(c, 4.5)
-    velocity(c, (-20, -20, 30), (20, 20, 70), turbulence=60)
+    one_shot(c, (3, 4), (0.8, 1.1))
+    resize(c, 1.6 * CARD_Q)          # cards 3 units high (4.5 lay on the ground as big outlines, z12)
+    velocity(c, (-30, -30, -40), (30, 30, -10), turbulence=20)     # falling (they rose and hung in the air, review of z13)
     colour(c, CARD, (0.9, 0.85, 0.74))
     box = mod(c, "INIT_SPAWN_SHAPE_BOX")
     if box:
@@ -442,7 +446,7 @@ def main():
         issue(S, 1.0, world=False),
         issue(S, 1.0, world=True),
         ticket(S, "ow_ticket_2", CARD),
-        ticket(S, "ow_ticket_1", CARD, band=CARD_RED),
+        ticket(S, "ow_ticket_1", (1.0, 0.62, 0.55)),      # first class: a rose card (a band drawn over the printed card hid it)
         ticket(S, "ow_ticket_r", CARD_GREEN),
         door(S, "ow_door", WARM, 1.0),
         door(S, "ow_door_full", WHITE, 1.6),

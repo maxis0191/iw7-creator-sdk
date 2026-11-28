@@ -1,0 +1,374 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_meleeswap",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "Which melee-slot weapon takes the melee key, holding a stock gun (the ONE WAY module is not started): (a) the character's knife; (b) the stock knife iw7_knife_zm_wyler swapped in mid-game the stock way (takeweapon, giveweapon); (c) ours iw7_szoneway_melee_zm the same way; (d) ours again with assignweaponmeleeslot. At each: the weapon list (getweaponslistall), the weapon held at 0.05, 0.12, 0.25 s after the key, ismeleeing, a frame at 0.05 s. Decides between 'a mid-game swap never takes the melee' and 'our zone-built weapon does not' (engine path read 29 Nov: FUN_1407227e0 takes the first list entry with inventoryType 0 and slot 3).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_g18_zmr"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "call",
+   "fn": "owt_wlist",
+   "args": [
+    "a_knife_list"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "a_knife_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "a_knife_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "a_knife_frame",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "a_knife_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "a_knife_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "a_knife_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_mswap",
+   "args": [
+    "swap_stock",
+    "iw7_knife_zm_wyler",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_wlist",
+   "args": [
+    "b_stock_list"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "b_stock_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "b_stock_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "b_stock_frame",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "b_stock_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "b_stock_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "b_stock_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_mswap",
+   "args": [
+    "swap_ours",
+    "iw7_szoneway_melee_zm",
+    0
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_wlist",
+   "args": [
+    "c_ours_list"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "c_ours_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "c_ours_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "c_ours_frame",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "c_ours_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "c_ours_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "c_ours_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_mswap",
+   "args": [
+    "swap_ours_assign",
+    "iw7_szoneway_melee_zm",
+    1
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_wlist",
+   "args": [
+    "d_ours_asg_list"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "d_ours_asg_k1",
+    "keydown:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "d_ours_asg_050"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "client_frame",
+   "name": "d_ours_asg_frame",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.07
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "d_ours_asg_120"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 0.13
+  },
+  {
+   "do": "call",
+   "fn": "owt_ads",
+   "args": [
+    "d_ours_asg_250"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "call",
+   "fn": "owt_key",
+   "args": [
+    "d_ours_asg_k2",
+    "keyup:melee_zoom"
+   ],
+   "s": 0.02
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "expect",
+   "that": "probe:swap_ours.has",
+   "eq": 1,
+   "why": "our melee weapon is in the inventory"
+  }
+ ]
+}

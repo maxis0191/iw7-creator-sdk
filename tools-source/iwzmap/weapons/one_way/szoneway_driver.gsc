@@ -363,6 +363,36 @@ owt_melee( name )
     print( "[IWZ local] GL PROBE name=" + name + " ours=" + ours + " knife=" + knife + " knife_held=" + held + " weapon=" + getweaponbasename( self getcurrentweapon() ) + " t=" + gettime() );
 }
 
+// The player's weapon list, in the engine's order (getweaponslistall).
+owt_wlist( name )
+{
+    s = "";
+    foreach ( w in self getweaponslistall() )
+        s = s + getweaponbasename( w ) + ",";
+    print( "[IWZ local] GL PROBE name=" + name + " list=" + s + " t=" + gettime() );
+}
+
+// Swap the melee-slot weapon the stock way (cp_town: takeweapon the current one, giveweapon the new one), optionally
+// naming it with assignweaponmeleeslot: the A/B of a stock knife against ours (plans/sz-oneway-meleeswap.json).
+owt_mswap( name, weapon, assign )
+{
+    old = "none";
+    if ( isdefined( self.currentmeleeweapon ) )
+    {
+        old = self.currentmeleeweapon;
+        if ( self hasweapon( old ) )
+            self takeweapon( old );
+    }
+    self giveweapon( weapon );
+    if ( assign )
+        self assignweaponmeleeslot( weapon );
+    self.currentmeleeweapon = weapon;
+    has = 0;
+    if ( self hasweapon( weapon ) )
+        has = 1;
+    print( "[IWZ local] GL PROBE name=" + name + " old=" + old + " new=" + weapon + " has=" + has + " t=" + gettime() );
+}
+
 // Which axis of a bone faces out of the chest: the dot products of the bone's x (forward), -y (right) and z (up) with
 // the zombie's facing, and the bone's offset from the zombie's origin along its facing. playfxontag spawns in the bone's
 // frame, so the card is offset along the axis that faces out.
