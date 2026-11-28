@@ -481,7 +481,7 @@ and tints it. First user: an ethereal blue Mephistopheles, `zmb_mephistopheles` 
 ```powershell
 # the dumps of cp_final: zonetool -dumpzonetypes cp_final xmodel,xmodelsurfs,material,image,physicsasset,physicsfxshape
 #                        and zonetool -dumpzone techsets_cp_final   (same layout as the character pack's dumps)
-python -I -B look_variant.py <new pack folder> --spec looks_paris.json --dump "cp_final=<W>\dump\cp_final;<W>\dump	echsets_cp_final" --dry-run
+python -I -B look_variant.py <new pack folder> --spec looks_paris.json --dump "cp_final=<W>\dump\cp_final;<W>\dump\techsets_cp_final" --dry-run
 python -I -B look_variant.py <new pack folder> --spec looks_paris.json --dump "cp_final=..."          # then without --dry-run
 python -I -B look_variant.py <character pack folder> --into --spec looks_paris.json --dump "cp_final=..."   # rows join a pack
 python -I -B find_ghost_techsets.py <dump roots of a zone> [--top 25] [--json out.json]               # which donor?
