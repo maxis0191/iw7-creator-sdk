@@ -706,6 +706,8 @@
     "tools-source/iwzmap/station_zero/film/shellgeo.py",
     "tools-source/iwzmap/station_zero/film/shellparts.py",
     "tools-source/iwzmap/station_zero/film/shop_ac2.py",
+    "tools-source/iwzmap/station_zero/film/shop_dress.py",
+    "tools-source/iwzmap/station_zero/film/shop_fronts.py",
     "tools-source/iwzmap/station_zero/film/shop_parts.json",
     "tools-source/iwzmap/station_zero/film/shop_surfaces.py",
     "tools-source/iwzmap/station_zero/film/standins.py",
