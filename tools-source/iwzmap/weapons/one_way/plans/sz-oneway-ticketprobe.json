@@ -1,0 +1,225 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_ticketprobe",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "What a ticket looks like (joined client; forge run --joined ... --file boot/szoneway_fxboot.gsc=...): the second-class card played alone in the world 90 units ahead, then on one booked zombie (playfxontag j_spine4), frames 0.3 s and 1.5 s after each. 28 Nov 2026: fx-2's frame before the bell showed thin warm pillars about 76 units tall at the booked zombies instead of cards. Then six coloured cards 7 units out along the bone's axes (+x red, -x cyan, +y green, -y magenta, +z blue, -z yellow) on the same bone: the ones in front show which axis faces out.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "owt_start",
+   "args": [
+    "start",
+    "szoneway",
+    0
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxmap",
+   "args": [
+    "fxmap"
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_beat",
+   "args": [
+    "beat",
+    600000
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "p_card",
+    "ow_ticket_2",
+    90,
+    50
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_world",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_world_b",
+   "pause": 0
+  },
+  {
+   "do": "spawn",
+   "tag": "a",
+   "at": [
+    1617,
+    4134,
+    0
+   ],
+   "count": 1,
+   "round": 10
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 1,
+   "s": 20
+  },
+  {
+   "do": "call",
+   "fn": "owt_spread",
+   "args": [
+    "a_spread",
+    "a",
+    1,
+    110
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_zombie_before",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_issue",
+   "args": [
+    "a_issue",
+    "a",
+    1,
+    0,
+    0
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.3
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_zombie_a",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.2
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_zombie_b",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxtag",
+   "args": [
+    "p_axes",
+    "a",
+    "ow_probe_axes",
+    "j_spine4"
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_axes",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.0
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_axes_b",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_z",
+   "args": [
+    "a_booked",
+    "a"
+   ],
+   "s": 0.3
+  },
+  {
+   "do": "kill",
+   "tag": "a"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_card.defined",
+   "eq": 1,
+   "why": "the card effect is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a_booked.booked",
+   "eq": 1,
+   "why": "the zombie is booked"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p_axes.played",
+   "eq": 1,
+   "why": "the axis cards played on the zombie's chest bone"
+  }
+ ]
+}

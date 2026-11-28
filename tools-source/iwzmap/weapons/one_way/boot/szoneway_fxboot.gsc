@@ -17,6 +17,7 @@ init()
     names[names.size] = "ow_probe_glow";
     names[names.size] = "ow_probe_light";
     names[names.size] = "ow_probe_leaf";
+    names[names.size] = "ow_probe_axes";
     level.owb_fx = [];
     n = 0;
     for ( i = 0; i < names.size; i++ )

@@ -117,28 +117,39 @@ def one_shot(e, burst, life, delay=(0.0, 0.0)):
         sp["m_curves"][0]["numControlPoints"] = 2
 
 
+# Size, measured in game (28 Nov 2026, plans/sz-oneway-fxprobe.json, frames pr_glow / pr_leaf): with a SIZE_GRAPH the drawn
+# half-size is the curve's value x its `scale`; INIT_ATTRIBUTES' m_sizeMin/Max does not multiply it (a leaf with sizes
+# 40 x 76 and curves of scale 1 drew about 1 unit; the stock glow, sizes 10, curves 0.35-0.47 x 12, drew about 5).
+# The graph's six curves are two sets (min, max) of x, y, z; a sprite uses x (width) and y (height), z stays 0.
+X, Y, Z = {0, 3}, {1, 4}, {2, 5}
+XY = X | Y
+
+
+def curve_peak(c):
+    pts = c.get("controlPoints") or []
+    return max([p["value"] for p in pts] or [1.0]) * (c.get("scale") or 0.0)
+
+
 def nominal_size(e):
-    a = mod(e, "INIT_ATTRIBUTES")
-    if a is None:       # size carried by the graph alone (stock spark_death)
-        return mod(e, "SIZE_GRAPH")["m_curves"][0]["scale"]
-    s = max(a["m_sizeMax"][0], a["m_sizeMin"][0]) or 1.0
     lerp = mod(e, "SIZE_LERP")
     if lerp:
         return max(lerp["m_sizeEnd"][0], lerp["m_sizeBegin"][0])
     g = mod(e, "SIZE_GRAPH")
     if g:
-        return s * (g["m_curves"][0]["scale"] or 1.0)
-    return s
+        return curve_peak(g["m_curves"][0]) or 1.0
+    a = mod(e, "INIT_ATTRIBUTES")
+    return max(a["m_sizeMax"][0], a["m_sizeMin"][0]) or 1.0
 
 
 def resize(e, target):
     """Scale every size of the emitter so its nominal size becomes `target` units."""
     k = target / nominal_size(e)
-    a = mod(e, "INIT_ATTRIBUTES")
-    if a is None:
-        for c in mod(e, "SIZE_GRAPH")["m_curves"]:
+    g = mod(e, "SIZE_GRAPH")
+    if g:       # the graph sets the drawn size (see curve_peak)
+        for c in g["m_curves"]:
             c["scale"] = c["scale"] * k
-    else:   # the graph multiplies the attributes: scaling the attributes is enough
+    a = mod(e, "INIT_ATTRIBUTES")
+    if a is not None:
         a["m_sizeMin"] = [x * k for x in a["m_sizeMin"]]
         a["m_sizeMax"] = [x * k for x in a["m_sizeMax"]]
     lerp = mod(e, "SIZE_LERP")
@@ -198,7 +209,7 @@ def light(e, rgb, radius, intensity, life):
 
 
 def graph(e, kind, pairs, scale=1.0, curves=None):
-    """Replace every curve of a SIZE_GRAPH / INTENSITY_GRAPH with `pairs` (time, value)."""
+    """Replace every curve of a SIZE_GRAPH / INTENSITY_GRAPH with `pairs` (time, value); scale None keeps each curve's scale."""
     g = mod(e, kind)
     if g is None:
         return False
@@ -207,7 +218,8 @@ def graph(e, kind, pairs, scale=1.0, curves=None):
             continue
         c["controlPoints"] = vfx.new_curve_points(pairs)
         c["numControlPoints"] = len(pairs)
-        c["scale"] = float(scale)
+        if scale is not None:
+            c["scale"] = float(scale)
     return True
 
 
@@ -266,13 +278,19 @@ def issue(S, scale, world):
 def ticket(S, name, rgb, band=None):
     """A card stuck to the booked zombie's chest, held for the rest of the departure (up to 6.5 s)."""
     kick = S["kickup"]
-    c = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
+    # a camera-facing card: the kickup's oriented paper (identity orientation) lies flat and was never seen, in the world or
+    # on a zombie's chest (28 Nov 2026, plans/sz-oneway-ticketprobe.json)
+    c = emitter(kick, find_by_material(kick, PAPER, "BILLBOARD_SPRITE"))
     one_shot(c, (1, 1), (6.5, 6.5))
+    drop(c, "SIZE_LERP")
     resize(c, 3.5)
     velocity(c, (0, 0, 0), (0, 0, 0))
     drop(c, "INIT_ROTATION")
     colour(c, rgb, rgb)
-    graph(c, "SIZE_GRAPH", [(0.0, 0.0), (0.02, 1.15), (0.04, 1.0), (0.97, 1.0), (1.0, 0.0)])
+    # half-size 3.5 (a card 7 units across), a 15% pop as it sticks, gone at the end
+    card = [(0.0, 0.0), (0.02, 1.15), (0.04, 1.0), (0.97, 1.0), (1.0, 0.0)]
+    graph(c, "SIZE_GRAPH", card, scale=3.5, curves=XY)
+    graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
     box = mod(c, "INIT_SPAWN_SHAPE_BOX")
     if box:
         box["m_dimensionsMin"] = [0.0, 0.0, 0.0, 0.0]
@@ -280,7 +298,7 @@ def ticket(S, name, rgb, band=None):
     out = [c]
     if band:
         b = copy.deepcopy(c)
-        resize(b, 2.2)
+        graph(b, "SIZE_GRAPH", card, scale=2.2, curves=XY)
         colour(b, band, band)
         out.append(b)
     return system(name, kick, out)
@@ -299,11 +317,16 @@ def door(S, name, rgb, brightness):
         a["m_sizeMin"] = [40.0, 76.0, 40.0, 0.0]
         a["m_sizeMax"] = [40.0, 76.0, 40.0, 0.0]
         a["m_useNonUniformInterpolationForSize"] = True
-        # width opens in 0.25 s, holds, shuts in the last 0.25 s; height stays
-        graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], curves={0})
-        graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], curves={1, 2, 3, 4, 5})
+        # the drawn size is the graph's (curve_peak): width 40 (half 20) opens in 0.25 s, holds, shuts in the last 0.25 s;
+        # height 76 (half 38) stays
+        graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], scale=20.0, curves=X)
+        graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=38.0, curves=Y)
+        graph(leaf, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
         graph(leaf, "INTENSITY_GRAPH", [(0.0, 0.2), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)], scale=brightness)
-        colour(leaf, rgb, rgb, alpha=(0.85, 0.85))
+        # (the glow emitter has no INTENSITY_GRAPH: its brightness is the colour's alpha.) 0.85 read well for one
+        # door alone (fxprobe-4, pr_door) but six at a bell washed out the frame (fx-2, fx_doors_a): 0.4
+        a = min(1.0, 0.4 * brightness)
+        colour(leaf, rgb, rgb, alpha=(a, a))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
         if box is None:
             raise SystemExit("door leaf template has no spawn box")
@@ -311,7 +334,7 @@ def door(S, name, rgb, brightness):
         box["m_dimensionsMax"] = [0.0, side * 21.0, 38.0, 0.0]
         out.append(leaf)
     li = emitter(atom, find_by_element(atom, "LIGHT_OMNI"))
-    light(li, rgb, radius=190.0, intensity=4.0 * brightness, life=(1.0, 1.0))
+    light(li, rgb, radius=150.0, intensity=2.5 * brightness, life=(1.0, 1.0))
     graph(li, "INTENSITY_GRAPH", [(0.0, 0.0), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)])
     box = mod(li, "INIT_SPAWN_SHAPE_BOX")
     if box:
@@ -331,7 +354,22 @@ def probes(S):
     light(li, WARM, radius=190.0, intensity=14.0, life=(1.5, 1.5))
     leaf = door(S, "x", WARM, 1.0)["system"]["emitterDefs"][0]
     leaf["particleLife"] = {"min": 1.5, "max": 1.5}
-    return [system("ow_probe_glow", atom, [g]), system("ow_probe_light", atom, [li]), system("ow_probe_leaf", atom, [leaf])]
+    out = [system("ow_probe_glow", atom, [g]), system("ow_probe_light", atom, [li]), system("ow_probe_leaf", atom, [leaf])]
+    # which axis of a chest bone faces out (plans/sz-oneway-ticketprobe.json): six cards in one effect, 7 units out along
+    # +x red, -x cyan, +y green, -y magenta, +z blue, -z yellow, played on the bone with playfxontag
+    base = ticket(S, "x", CARD)["system"]["emitterDefs"][0]
+    cards = []
+    for off, rgb in (((7, 0, 0), (1, 0.1, 0.1)), ((-7, 0, 0), (0.1, 1, 1)), ((0, 7, 0), (0.1, 1, 0.1)),
+                     ((0, -7, 0), (1, 0.1, 1)), ((0, 0, 7), (0.2, 0.3, 1)), ((0, 0, -7), (1, 1, 0.1))):
+        c = copy.deepcopy(base)
+        graph(c, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=2.5, curves=XY)
+        colour(c, rgb, rgb)
+        box = mod(c, "INIT_SPAWN_SHAPE_BOX")
+        box["m_dimensionsMin"] = [float(off[0]), float(off[1]), float(off[2]), 0.0]
+        box["m_dimensionsMax"] = [float(off[0]), float(off[1]), float(off[2]), 0.0]
+        cards.append(c)
+    out.append(system("ow_probe_axes", S["kickup"], cards))
+    return out
 
 
 def taken(S):

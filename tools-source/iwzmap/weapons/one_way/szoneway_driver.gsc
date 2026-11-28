@@ -331,6 +331,19 @@ owt_fx( name, fx, dist, up )
     print( "[IWZ local] GL PROBE name=" + name + " fx=" + fx + " defined=" + isdefined( id ) + " t=" + gettime() );
 }
 
+// Play one of the boot-loaded effects on a bone of the first zombie of a plan tag (the ticket axis probe).
+owt_fxtag( name, tag, fx, bone )
+{
+    zs = self owt_tagged( tag );
+    ok = 0;
+    if ( zs.size > 0 && isdefined( level.owb_fx ) && isdefined( level.owb_fx[fx] ) )
+    {
+        playfxontag( level.owb_fx[fx], zs[0], bone );
+        ok = 1;
+    }
+    print( "[IWZ local] GL PROBE name=" + name + " fx=" + fx + " bone=" + bone + " played=" + ok + " zombies=" + zs.size + " t=" + gettime() );
+}
+
 // loadfx after the level has loaded returns nothing (measured 28 Nov: defined=0), so a test loads the weapon's effects at
 // load with boot/szoneway_fxboot.gsc (forge run --file, level.owb_fx) and hands their ids to the mechanic here; else from
 // plan fx steps (level.gl_fx, in the order they first appear; such a step makes Forge start a plain client, not the joined
