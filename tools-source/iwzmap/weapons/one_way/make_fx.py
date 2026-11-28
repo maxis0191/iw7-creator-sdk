@@ -386,7 +386,7 @@ def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fx
         # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
         # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
         # at a bell still washed the frame: x 0.2. (Measured with the starburst; the beam material is re-judged.)
-        k = min(1.0, 0.5 * brightness)      # x 1.0 overexposed six doors (z16); our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
+        k = min(1.0, 0.3 * brightness)      # x 0.5: a door opening beside the player washed the whole frame (z17); x 1.0 overexposed six doors (z16); our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
         tint = tuple(x * k for x in rgb)
         colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")

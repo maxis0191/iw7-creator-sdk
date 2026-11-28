@@ -215,6 +215,37 @@ load, like GameLab's `gl_precache`) into `level.owb_fx`; `owt_fxmap` and `owt_fx
   clip), a zombie 42 units ahead keeps 150 health. Next: the engine's choice of the melee weapon, read from the code
   (assignweaponmeleeslot 0x140B04AC0, ismeleeing 0x140B07960; a worker decompiles them with the RE lab's Ghidra project).
 
+### 29 Nov: ONE WAY's own melee works (engine path read, measured in game)
+
+- **The engine's rule, read from the code** (RE lab engine database, retail image; worker report): the quick-melee
+  handler `FUN_1407227e0` takes the first weapon of the player's list with `inventoryType` 0 and list slot 3 (set at
+  give from `WeaponDef.slot`); if there is one and the held weapon is not `meleeOnly` / a ball / weapType 7-8, it
+  switches to it (`FUN_140719af0`), else the held gun does a short melee of its own (`FUN_14071f270`).
+- **Why ours did not take it, measured** (`plans/sz-oneway-meleeswap.json`): a stock knife swapped in mid-game takes the
+  key; ours had `hasweapon` 1 but was **absent from `getweaponslistall()`**: a weapon given only by script must be
+  precached at load. Fixed: `precacheitem("iw7_szoneway_melee_zm")` (test boot script; the map calls `ow_precache()` at
+  load). Then the key takes `iw7_szoneway_melee_zm` from a stock pistol and from ONE WAY.
+- **Its own package** (`make_melee.py`): the knife's package (melee timing; the knife uses the ALT_MELEE clips too),
+  every MELEE and ALT_MELEE slot `vm_szoneway_melee`, the other slots ONE WAY's clips, melee times 700 ms.
+- **Proof** (`plans/sz-oneway-meleehit.json`, network lab with audio capture, z17, PASS 3/3): a zombie set 32 units
+  ahead, twice: the key takes our melee weapon (`ismeleeing` through 0.45 s) and the zombie dies (150 to dead); the
+  character's knife as control kills too. **The clip plays**: its note `ow_melee_bell` (0.28 s into the clip) is found in
+  the client's recording 0.39 s and 0.33 s after the two ONE WAY keys (NCC 0.32, 0.19) and not after the knife's.
+  While ONE WAY is held the knife is taken (module `ow_melee_watch`), and given back with any other gun (slot_away).
+- Not yet: frames of the strike (the frames show the raise; their timing is a few tenths late), the strike's own damage
+  value (the knife's 150 is kept), a review of how the swing looks.
+
+### 29 Nov: our own particle materials
+
+`make_fx_materials.py` (after the map studio's `fxvariants` recipe: a stock donor material's techset, state and
+constant-buffer copies under our names, our own BC7 images): `eq/iwz_ow_card` (a printed 1986 ticket, unlit alpha
+blend, no depth feather) and `eq/iwz_ow_door` (a carriage-door leaf of light, additive). Measured since (z13-z17): the
+tickets read as printed cards (second review: texture 7/10); **the cards no longer linger** once they are infinite-life
+(burst + `INFINITE_PARTICLE_LIFE`, like the stock eye glow that follows its bone) and killed at the bell; `make_fx.py`
+recomputes the state flags of modules it drops (the card claimed a rotation init and velocity curves it no longer had);
+taken zombies leave no body (`nocorpse`, the stock disintegrators' way). The doors are still being balanced (a door
+opening beside the player washed the frame at x 0.5, z17).
+
 **Next, in order (older list):** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
 a walking zombie's chest (the axis probe `ow_probe_axes` on `j_spine4` showed red/green/magenta cards beside the body:
 read which axis faces out from a closer frame, then offset the card along it); (2) level `ow_door_engine` and `ow_taken`
