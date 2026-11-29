@@ -32,8 +32,26 @@ def main(argv=None):
     for x in keep:
         g[x.get('group', 'power')] = g.get(x.get('group', 'power'), 0) + 1
     lay['light_groups'] = g
-    json.dump(lay, open(p, 'w', encoding='utf-8', newline=''), indent=1 if raw.startswith('{\n ') else None, separators=None if raw.startswith('{\n ') else (',', ':'))
-    print(json.dumps({'out': a.out, 'lights_before': len(old), 'lights_after': len(keep), 'removed': len(old) - len(keep), 'light_groups': g}))
+    # F2: the old room's trash fire (fx row of zone ticket_hall at (-100, 4440, 10)), its line in the level script's ambient FX table, the hall's placed ambient kit rows
+    fx_old = lay.get('fx') or []
+    fx_drop = [x for x in fx_old if x.get('zone') == 'ticket_hall']
+    lay['fx'] = [x for x in fx_old if x.get('zone') != 'ticket_hall']
+    placed = lay.get('fx_placed') or []
+    placed_drop = [x for x in placed if str(x.get('name', '')).startswith('hall_')]
+    lay['fx_placed'] = [x for x in placed if x not in placed_drop]
+    pretty = raw.startswith('{' + chr(10) + ' ')
+    with open(p, 'w', encoding='utf-8', newline='') as f:
+        json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
+    gp = os.path.join(a.out, 'cp_iwz.gsc')
+    gtxt = open(gp, encoding='utf-8', newline='').read()
+    needle = 'iwz_fx( "iwz_fx_0", ( -100, 4440, 10 ), 1 );'
+    lines = gtxt.split(chr(10))
+    kept = [ln for ln in lines if needle not in ln]
+    with open(gp, 'w', encoding='utf-8', newline='') as f:
+        f.write(chr(10).join(kept))
+    print(json.dumps({'out': a.out, 'lights_before': len(old), 'lights_after': len(keep), 'light_groups': g,
+                      'fx_removed': [x['fx'].split('/')[-1] + ' ' + str(x['origin']) for x in fx_drop], 'fx_placed_removed': [x['name'] for x in placed_drop],
+                      'gsc_lines_removed': len(lines) - len(kept)}))
 
 
 if __name__ == '__main__':

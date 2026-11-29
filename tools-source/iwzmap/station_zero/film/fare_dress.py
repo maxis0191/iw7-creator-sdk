@@ -48,12 +48,19 @@ def lights(F, m):
         ids = B.fixture(m, 'ceiling_tube', (x, y, F.BEAM[0]), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
         key(m, ids, 0.2 * f)
         n += 1
-    for k, (x, y) in enumerate(((-864, 3700), (-288, 3700), (288, 4020), (576, 4020), (-864, 4020), (0, 4380), (864, 3700))):        # the dead tubes
+    for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
     for k, dx in enumerate((-80.0, 0.0, 80.0)):
         spot(m, 'fare_board_wash_%d' % k, (cx + dx, fy - 6.0, z0 - 12.0), (cx + dx, fy + 120.0, 0.0), (1.0, 0.64, 0.22), 0.22, radius=360.0, inner=24.0, outer=52.0)
+        n += 1
+    # the wall around the board: a warm amber wash on the tile behind it (two spots from over the board, aimed at the wall), and a wash on the gates' header
+    for k, dx in enumerate((-90.0, 90.0)):
+        spot(m, 'fare_board_wall_%d' % k, (cx + dx, fy - 30.0, z1 + 14.0), (cx + dx, F.YS + 1.0, 190.0), (1.0, 0.7, 0.32), 0.3, radius=240.0, inner=30.0, outer=62.0, shadows=False)
+        n += 1
+    for k, y in enumerate((3600.0, 3950.0)):                                          # the banquet table under the white cloth
+        spot(m, 'fare_table_wash_%d' % k, (700.0, y, F.BEAM[0]), (700.0, y, 42.0), (1.0, 0.86, 0.62), 0.22, radius=260.0, inner=18.0, outer=44.0)
         n += 1
     # token booths: the desk lamp inside, the spill out through the glass, a wash on the sign
     for tag, k in F.KIOSKS.items():
@@ -139,6 +146,77 @@ def wall_dressing(F, m):
     REPORT['wall_props'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
 
 
+def pictures(F, m):
+    """notices, posters, lit advertising boxes and transit maps on the tile (the Arcade's pictures; the map is drawn here): the wall dressing of R9's density"""
+    import os
+    from PIL import Image, ImageDraw, ImageFont
+    art = r'C:/studio-data/sz/film/art/arcade'
+    mp = os.path.join(F.ART, 'map_zero.png')
+    if not os.path.isfile(mp):
+        os.makedirs(F.ART, exist_ok=True)
+        im = Image.new('RGB', (768, 448), (238, 232, 214))
+        d = ImageDraw.Draw(im)
+        fnt = ImageFont.truetype(os.path.join(os.environ.get('WINDIR', r'C:\Windows'), 'Fonts', 'arialbd.ttf'), 40)
+        d.rectangle([0, 0, 767, 447], outline=(30, 30, 30), width=8)
+        d.rectangle([0, 0, 767, 76], fill=(20, 20, 20))
+        d.text((24, 38), 'ZERO LINE', font=fnt, fill=(250, 170, 20), anchor='lm')
+        d.line([60, 250, 700, 250], fill=(250, 170, 20), width=22)
+        for x in (60, 190, 320, 450, 580, 700):
+            d.ellipse([x - 20, 230, x + 20, 270], fill=(250, 250, 250), outline=(20, 20, 20), width=6)
+        d.ellipse([360, 220, 420, 280], fill=(20, 20, 20))
+        d.text((390, 340), 'STATION 0', font=fnt, fill=(20, 20, 20), anchor='mm')
+        im.save(mp)
+    n0 = sum(1 for o in m.objects() if o['kind'] in ('sign', 'prop'))
+    S_, N_, E_, W_ = (0.0, 1.0), (0.0, -1.0), (-1.0, 0.0), (1.0, 0.0)
+
+    def pic(file, wall, along, z, size, emis=None, id=None):
+        if wall == 's':
+            at, nm = (along, F.YS + 0.6, z), (0.0, 1.0, 0.0)
+        elif wall == 'n':
+            at, nm = (along, F.YN - 0.6, z), (0.0, -1.0, 0.0)
+        elif wall == 'w':
+            at, nm = (F.XW + 2.2, along, z), (1.0, 0.0, 0.0)
+        else:
+            at, nm = (F.XE - 0.6, along, z), (-1.0, 0.0, 0.0)
+        path = file if os.path.isabs(file) else os.path.join(art, file)
+        B.sign(m, image=path, at=at, normal=nm, size=size, emissive=emis, layer='fare_joinery', id=id or F.nid('fp'))
+    boxes = ['lightbox_zero_line.png', 'lightbox_lodestar.png', 'lightbox_orbit.png', 'lightbox_channel9.png']
+    k = 0
+    for x in (-1120.0, -1040.0, -240.0, 20.0, 260.0, 600.0, 880.0):                              # south wall: lit advertising boxes and maps between the phones, lockers, speakers
+        if k % 3 == 2:
+            pic(mp, 's', x, 130.0, (72.0, 42.0), None)
+        else:
+            pic(boxes[k % 4], 's', x, 130.0, (48.0, 72.0), 0.4)
+        k += 1
+    for x in (-1000.0, -720.0, -440.0, 160.0, 400.0, 540.0, 820.0):                              # north wall
+        if k % 3 == 0:
+            pic(mp, 'n', x, 140.0, (72.0, 42.0), None)
+        else:
+            pic(boxes[k % 4], 'n', x, 140.0, (48.0, 72.0), 0.4)
+        k += 1
+    for y in (3560.0, 3700.0, 4020.0, 4250.0, 4480.0):                                         # west wall
+        pic(('notice_%d.png' % (1 + k % 4)), 'w', y, 130.0 + 14.0 * (k % 3), (16.0, 22.0))
+        k += 1
+    pic('poster_station_zero.png', 'w', 4110.0, 140.0, (64.0, 96.0), None)
+    for y in (3260.0, 3420.0, 3560.0, 3640.0, 4200.0, 4350.0, 4500.0):                         # east wall
+        if y in (3260.0, 4350.0):
+            pic(mp, 'e', y, 140.0, (72.0, 42.0), None)
+        else:
+            pic(('notice_%d.png' % (1 + k % 4)), 'e', y, 130.0 + 12.0 * (k % 3), (16.0, 22.0))
+        k += 1
+    for x in (-1100.0, -980.0, -860.0, 30.0, 260.0, 520.0, 700.0, 940.0):                       # notices in pairs on the south and north walls
+        pic(('notice_%d.png' % (1 + k % 4)), 's', x, 112.0, (16.0, 22.0))
+        pic(('notice_%d.png' % (1 + (k + 1) % 4)), 'n', x + 40.0, 118.0, (16.0, 22.0))
+        k += 1
+    # conduit runs and their risers (R9's run), under the cornice on the south and north walls
+    import hall_dress_r9 as R9_
+    for nm, x0_, x1_, y_ in (('s1', -1190.0, -740.0, F.YS + 3.0), ('s2', -480.0, 975.0, F.YS + 3.0), ('n1', -1190.0, -330.0, F.YN - 3.0), ('n2', 130.0, 975.0, F.YN - 3.0)):
+        R9_.conduit(m, x0_, x1_, y_, 290.0, 'fd_conduit_' + nm)
+    for i, x in enumerate((-1000.0, -300.0, 200.0, 700.0)):
+        B.prop(m, 'industrial_conduit_metal_1_straight_64', (x, F.YS + 3.0, 226.0), scale=1.0, layer='hall_dress', id='fd_riser_%d' % i)
+    REPORT['pictures'] = sum(1 for o in m.objects() if o['kind'] in ('sign', 'prop')) - n0
+
+
 def furniture(F, m):
     n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
     P = F.place
@@ -193,12 +271,25 @@ def litter(F, m):
     sp.put(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], [full], 20, 80, 'fl_glass', min_dist=30.0, pad=3.0, clusters=cl)
     sp.put(['cp_disco_birthday_flyer'], [lane, full], 8, 81, 'fl_flyer', min_dist=40.0, pad=3.0, z=0.3, scale=(0.5, 0.65), clusters=cl) if False else None
     sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 14, 82, 'fl_box', min_dist=40.0, pad=4.0)
+    sp.put(['newspaper_single_fn_01'], [lane, full], 43, 171, 'fl_news2', min_dist=30.0, pad=4.0, clusters=cl)
+    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], [lane, full], 28, 172, 'fl_paper2', min_dist=40.0, pad=4.0, scale=(0.8, 1.0), clusters=cl)
+    sp.put(['office_paper_piece01_iw6'], [lane, full], 64, 173, 'fl_loose2', min_dist=18.0, pad=3.0, clusters=cl)
+    sp.put(['food_trash_cigarettes'], [full], 26, 174, 'fl_butts2', min_dist=16.0, pad=3.0, clusters=cl)
+    sp.put(['com_magazine_english_single_01_dyn'], [full], 14, 175, 'fl_mag2', min_dist=30.0, pad=4.0)
+    sp.put(['newspaper_stack_fn_01'], [full], 8, 176, 'fl_stack2', min_dist=44.0, pad=6.0, clusters=cl)
+    sp.put(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], [full], 14, 177, 'fl_bag2', min_dist=44.0, pad=6.0, clusters=cl)
+    sp.put(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'] if 'cp_disco_trash_pile_01' in F.PARTS else ['trash_can_garbagebin_trashbundle_static_no_logo'], [full], 5, 178, 'fl_heap2', min_dist=60.0, pad=6.0, clusters=cl,
+           scale=(0.4, 0.6))
+    sp.put(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], [full], 11, 179, 'fl_clothes2', min_dist=50.0, pad=4.0, scale=(0.95, 1.1), clusters=cl)
+    sp.put(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], [full], 14, 180, 'fl_glass2', min_dist=30.0, pad=3.0, clusters=cl)
+    sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 9, 182, 'fl_box2', min_dist=40.0, pad=4.0)
     REPORT['litter'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
 
 
 def build(F, m):
     lights(F, m)
     wall_dressing(F, m)
+    pictures(F, m)
     furniture(F, m)
     litter(F, m)
     F.REPORT['dress'] = REPORT
