@@ -87,3 +87,19 @@ Result (15 Arcade frames, medians; `m_r4.json`, `top_band_r4.json`):
 
 The ceiling itself is now at stock: its mean luminance in the band 0.096 to 0.037 (stock's whole band 0.032), ceiling-only / floor 0.47 (stock 0.36 to 0.55), and its share of the band 27 % to 12 %. The band metric stays above stock (1.08) because the signs now own 42 % of the band's luminance
 (mean 0.138, unchanged: auto exposure compensated the darker ceiling): the metric as defined cannot reach stock's 0.4 to 0.6 in a frame whose top band holds lit shop fascias, and a frame-level fix would be to lower the fascia glow again or to put the fascias lower, a look decision, not a light-design fault. Not solved: tile_sd 1.14 against 1.4 to 1.5 (the floor's bounce 0.083 is as flat as stock's, the unevenness stock has comes from its direct lamps: floor cv 1.3 and 41 % dark floor against ours 0.74 and 19 %); more contrast needs fewer or narrower direct sources, a design change for a next lot.
+
+## 6. R5 (29 Nov): the floor's pools and shade, to stock's distribution (worker R5)
+Question: REVIEW-4 "floor light is flat / the pool looks like a decal" (frames' tile_sd 1.14 against stock 1.4 to 1.5; floor cv 0.74 and 19 % dark against stock 1.30 and 41 %). Offline loop: `floor_map.py --floor-z 0` on the hall (`-3000,3736,-1200,4232`, 6000 points, about 4 minutes, no game; without `--floor-z 0` the closed hall's commonest up-facing height is the ceiling and the run reports an empty floor). Variants built by env knobs of `l2_lights.py` (`C:\studio-data\sz\film\station\r5\lv`: `run.sh`, `fm_<name>.json`).
+
+| variant | troffer cone in / out, radius | pool cone | other | floor p50 | cv | dark share | pool share (above 2.5 x median) |
+|---|---|---|---|---|---|---|---|
+| base (R4) | 12 / 40, 360 | 22 / 58 | tubes x 0.3, spill 0.65 | 0.705 | 0.72 | 0.196 | 0.075 |
+| v1 | 6 / 24, 330 | 10 / 36 | tubes 0.2, all troffers shadow casting | 0.274 | 1.04 | 0.256 | 0.252 |
+| v2 | 4 / 20, 300 | 8 / 30 | tubes 0.15, spill 0.5 | 0.196 | 1.15 | 0.247 | 0.284 |
+| **v4 (shipped)** | **3 / 16, 280** | **6 / 24** | tubes 0.1, spill 0.4, fronts 0.3, all troffers shadow casting | 0.103 | **1.39** | 0.226 | 0.288 |
+| v5 | 3 / 13, 270, row 2.2 | 5 / 20, pool x 0.25 | tubes 0.08, spill 0.3 | 0.072 | 1.43 | 0.215 | 0.284 |
+| v6 | 3 / 15, 280, row 1.8 | 6 / 24, pool x 0.3 | tubes 0.03, spill 0.25 | 0.056 | 1.51 | 0.261 | 0.339 |
+| stock control room | 20 / 40 / 45 | | | 0.087 | 1.30 | 0.410 | 0.317 |
+
+Shipped: v4. cv 1.39 (stock 1.30), pool share 0.29 (0.32), floor median 0.10 (stock 0.087, so the level is also at stock's). NOT reached: the dark share, 0.23 against 0.41: under every variant the floor between pools keeps the pools' skirts, the shop pools and the spills, and in the game the bounce adds a floor fill (R4: 0.083 against the direct 0.117). The frame metrics (`m_r5.json`) say what the game shows.
+The shop pools' cone 58 to 24 turns the glow discs in front of the shops into pools with an edge; the polisher's pale circle (a picture laid on the floor, the "flat decal glow ring") is gone, its clean circle is painted in the floor's stain mask.

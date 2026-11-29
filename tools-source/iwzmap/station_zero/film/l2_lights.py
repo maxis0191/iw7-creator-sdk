@@ -23,23 +23,23 @@ def _f(name, default):
 
 
 TROF_ROW = _f('L2_TROF', 1.5)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
-TROF_RADIUS = _f('L2_TROF_R', 360.0)
-TROF_CONE = (_f('L2_TROF_IN', 12.0), _f('L2_TROF_OUT', 40.0))
+TROF_RADIUS = _f('L2_TROF_R', 280.0)
+TROF_CONE = (_f('L2_TROF_IN', 3.0), _f('L2_TROF_OUT', 16.0))
 POOL_K = _f('L2_POOL_K', 0.35)           # the four pools' strength against what they were
-POOL_CONE = (_f('L2_POOL_IN', 22.0), _f('L2_POOL_OUT', 58.0))
-SPILL_I = _f('L2_SPILL', 0.65)
+POOL_CONE = (_f('L2_POOL_IN', 6.0), _f('L2_POOL_OUT', 24.0))
+SPILL_I = _f('L2_SPILL', 0.4)
 SPILL_RADIUS = _f('L2_SPILL_R', 380.0)
-TUBE_K = _f('L2_TUBE_K', 0.3)
+TUBE_K = _f('L2_TUBE_K', 0.1)
 INT_K = _f('L2_INT_K', 0.75)
 INT_CONE = (28.0, 62.0)
-FRONT_K = _f('L2_FRONT_K', 0.45)      # the wide spots under the bulkhead that throw each shop's front fixtures onto the hall floor evenly
+FRONT_K = _f('L2_FRONT_K', 0.3)      # the wide spots under the bulkhead that throw each shop's front fixtures onto the hall floor evenly
 FRONT_CONE = (22.0, 52.0)
 
 # the live panels, in arcade_shell.LIVE order: (strength factor, shadows)   dim = a failing tube, 0.3
 PANEL_PLAN = [(1.0, True), (0.3, False), (1.0, True), (0.8, False), (1.0, True), (0.3, False),
               (0.9, True), (1.0, False), (0.3, False), (1.0, True), (0.8, False), (1.0, True)]
 
-SHADOW_ALL = _f('L2_SHADOW_ALL', 0.0) > 0.5          # R5: stock's engine lights are 90 % shadow casting (26 of 29)
+SHADOW_ALL = _f('L2_SHADOW_ALL', 1.0) > 0.5          # R5: stock's engine lights are 90 % shadow casting (26 of 29)
 TAME = _f('R4_TAME', 0.45)             # R4: how far a saturated interior colour is mixed toward warm white (review 3: a flat saturated magenta wall)
 TAME_WHITE = (1.0, 0.92, 0.85)
 TAME_SAT = 0.45                        # a light whose channels spread over this share of its peak is tamed
