@@ -33,9 +33,9 @@ SPILL_DEPTH = _f('L2_SPILL_DEPTH', 170.0)     # R5: 70 put the light 33 from the
 TUBE_K = _f('L2_TUBE_K', 0.1)
 INT_K = _f('L2_INT_K', 0.75)
 INT_CONE = (28.0, 62.0)
-WASH_I = _f('R6_WASH', 0.9)                # R6: the south wall's poster washes (runtime, shadowed)
+WASH_I = _f('R6_WASH', 0.7)                # R6: the south wall's poster washes (runtime, shadowed)
 WASH_RADIUS = _f('R6_WASH_R', 260.0)
-WASH_CONE = (_f('R6_WASH_IN', 22.0), _f('R6_WASH_OUT', 46.0))
+WASH_CONE = (_f('R6_WASH_IN', 14.0), _f('R6_WASH_OUT', 32.0))
 FRONT_K = _f('L2_FRONT_K', 0.3)      # the wide spots under the bulkhead that throw each shop's front fixtures onto the hall floor evenly
 FRONT_CONE = (22.0, 52.0)
 
