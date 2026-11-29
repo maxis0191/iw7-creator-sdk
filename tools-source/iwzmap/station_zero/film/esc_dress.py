@@ -17,9 +17,22 @@ import fare_hall as F  # noqa: E402
 F.PARTS.update(json.load(open(os.path.join(HERE, 'parts_esc.json'), encoding='utf-8')))
 ART = r'C:\studio-data\sz\film\art\arcade'
 IDN = {}
-AD_WEST = ['lightbox_orbit.png', None, 'lightbox_lodestar.png', 'lightbox_channel9.png', None, 'lightbox_zero_line.png']
-AD_EAST = ['lightbox_zero_line.png', 'lightbox_channel9.png', None, 'lightbox_orbit.png', 'lightbox_lodestar.png', None]
-VENT_AT = {('w', 2), ('w', 3), ('e', 3)}              # ad slots with a wall vent under the box (the three wall spawners)
+AD_WEST = ['lightbox_orbit.png', 'D:lightbox_lodestar.png', 'lightbox_channel9.png', 'lightbox_zero_line.png', 'D:lightbox_channel9.png']
+AD_EAST = ['lightbox_lodestar.png', 'lightbox_zero_line.png', None, 'lightbox_orbit.png', 'D:lightbox_zero_line.png']
+DERIVED = 'C:/studio-data/sz/film/station/fare/art_esc'
+VENT_AT = {('w', 1), ('w', 3), ('e', 1)}              # ad slots with a wall vent under the box (the three wall spawners)
+
+
+def dead_art(name):
+    """the same picture unlit: darkened and desaturated (a derived copy of the existing art, no new text)"""
+    from PIL import Image, ImageEnhance
+    os.makedirs(DERIVED, exist_ok=True)
+    out = os.path.join(DERIVED, 'dead_' + name)
+    im = Image.open(os.path.join(ART, name)).convert('RGBA')
+    rgb = ImageEnhance.Color(im.convert('RGB')).enhance(0.3)
+    rgb = ImageEnhance.Brightness(rgb).enhance(0.42)
+    rgb.save(out)
+    return out
 
 
 def nid(p):
@@ -78,22 +91,21 @@ def build(E, m):
         for i in range(8):
             S.add(E.MAT['dark'], P.bevel_box(x0 + 4.0 + 15.5 * i, E.Y_F0 - 7.0, E.Z_FOOT + 1.8, x0 + 4.0 + 15.5 * i + 8.0, E.Y_F0 + 1.0, E.Z_FOOT + 2.4, c=0.1, top=0.1))
         place('sign_wet_floor', (x0 + x1) / 2.0 + 30.0, E.Y_F1 + 30.0, yaw=200.0, id=nid('e_oos'))      # a floor sign at the top of each dead escalator (no clip: a barrier across the exit cut the lane's route)
-    # advertising boxes: ONE regular row down each wall, identical boxes at one height above the treads, equally spaced, stepping down parallel to the slope.
-    # lit ones glow from inside (emissive art, no lamp), dead ones are the same box with a dark face
+    # advertising boxes: ONE regular row down each wall: identical boxes (48 along the wall x 64 high x 8 deep, thin dark frame), the bottom 70 above the tread line, 112 apart,
+    # so they step down parallel to the slope. Lit ones glow from inside (emissive art, no lamp); dead ones are the same art unlit, darkened and desaturated
     vents = []
     for side, seq in (('w', AD_WEST), ('e', AD_EAST)):
         for k, pic in enumerate(seq):
             if side == 'e' and k == 2:
                 continue                                      # the locked side stair's opening takes this slot of the east row
-            y = E.Y_F0 + 80.0 + 100.0 * k
-            zc = zf(y) + 100.0
+            y = E.Y_F0 + 90.0 + 112.0 * k
+            zc = zf(y) + 70.0 + 32.0
             x0, x1, nx = (E.XW, E.XW + 8.0, 1.0) if side == 'w' else (E.XE - 8.0, E.XE, -1.0)
-            S.add('w/metal_painted_grey_03', P.bevel_box(x0, y - 27.0, zc - 38.0, x1, y + 27.0, zc + 38.0, c=0.6, top=0.6))
+            S.add('w/metal_painted_01_black', P.bevel_box(x0, y - 24.0, zc - 32.0, x1, y + 24.0, zc + 32.0, c=0.5, top=0.5))
             fx = x1 + 0.6 if side == 'w' else x0 - 0.6
-            if pic:
-                B.sign(m, image=os.path.join(ART, pic), at=(fx, y, zc), normal=(nx, 0.0, 0.0), size=(48.0, 72.0), emissive=0.4, layer='esc_dress', id=nid('e_ad'))
-            else:
-                B.sign(m, image='w/glass_clear_generic_01', at=(fx, y, zc), normal=(nx, 0.0, 0.0), size=(48.0, 72.0), layer='esc_dress', id=nid('e_ad_dead'))
+            dead = pic.startswith('D:')
+            name = pic[2:] if dead else pic
+            B.sign(m, image=dead_art(name) if dead else os.path.join(ART, name), at=(fx, y, zc), normal=(nx, 0.0, 0.0), size=(42.0, 58.0), emissive=None if dead else 0.4, layer='esc_dress', id=nid('e_ad_dead' if dead else 'e_ad'))
             if (side, k) in VENT_AT:
                 vx = x1 if side == 'w' else x0
                 za, zb = zf(y) + 10.0, zf(y) + 46.0
@@ -158,9 +170,10 @@ def build(E, m):
     # ---- lights: hung tubes in the soffit, the platform's cold tube at the foot
     m.use('esc_lights')
     zs = E.REPORT['soffit']
-    for xl in (-720.0, -500.0, -280.0):
-        for y, zi in ((2560.0, 1), (2720.0, 3), (2880.0, 5), (3040.0, 7)):
-            B.fixture(m, 'ceiling_tube', (xl, y, zs[zi]), 0.0, layer='esc_lights', id=nid('e_tube'))
+    for xl, rad, inten in ((-690.0, 0.7, 0.8), (-500.0, 0.85, 1.0), (-310.0, 0.7, 0.8)):
+        for k in (1, 3, 5, 7):
+            y = E.Y_F0 + 80.0 * (k - 1) + 40.0
+            B.fixture(m, 'ceiling_tube', (xl, y, zs[k]), 0.0, radius=rad, intensity=inten, layer='esc_lights', id=nid('e_tube'))
     B.fixture(m, 'ceiling_tube', (-500.0, 3140.0, 300.0), 0.0, layer='esc_lights', id=nid('e_tube'))
     B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, layer='esc_lights', id=nid('e_tube_blue'))
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]

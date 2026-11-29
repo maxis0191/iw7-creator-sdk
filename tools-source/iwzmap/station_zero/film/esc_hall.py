@@ -28,7 +28,7 @@ REPORT = {}
 MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_bare_diamondplate_01',
        'stair': 'w/stone_marble_tile_checker_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03'}
 SOUP = None
-ALC_Y0, ALC_Y1, ALC_Z0, ALC_Z1 = 2740.0, 2820.0, -190.0, -70.0      # the opening of the locked side stair in the east wall
+ALC_Y0, ALC_Y1, ALC_Z0, ALC_Z1 = 2754.0, 2834.0, -170.0, -50.0      # the opening of the locked side stair in the east wall
 
 
 def zf(y):
@@ -109,7 +109,7 @@ def cameras(m):
     m.use('esc_cams')
     cams = [('esc_top', (-500.0, 3158.0, 62.0), 270.0, 12.0), ('esc_top_west', (-600.0, 3158.0, 62.0), 248.0, 10.0), ('esc_top_east', (-400.0, 3158.0, 62.0), 292.0, 10.0),
             ('esc_mid_west', (-720.0, 2900.0, zf(2900.0) + 62.0), 270.0, 8.0), ('esc_mid_stair', (-500.0, 2900.0, zf(2900.0) + 62.0), 270.0, 14.0),
-            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-290.0, 2780.0, zf(2780.0) + 62.0), 0.0, 0.0),
+            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-290.0, 2794.0, zf(2794.0) + 62.0), 0.0, 0.0),
             ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-380.0, 2446.0, -258.0), 354.0, 3.0), ('esc_platform', (-500.0, 2440.0, -258.0), 270.0, 0.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
