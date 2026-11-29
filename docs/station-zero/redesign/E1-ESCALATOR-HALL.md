@@ -33,3 +33,12 @@ Data `C:\studio-data\sz\film\station\fare` (env.sh points at `sdk-esc`). **[m]**
 
 ## 4. Gates
 `studio check` ok, no `ZOMBIE_STOPS`, no new `WALKABLE_OFF_NAV`, reach not below 69; clearance of all 10 cameras; a Forge plan `e1_stairs` (zombie from each of the 8 spawns reaches a player at the top landing and at the foot); the acceptance batch of 10 stays 10/10.
+
+## 5. As built (E1 final run, 30 Nov 2026) [m] = measured
+
+- Flight: rise 8, run 16, 40 steps from y 2480 (not 2464: at 2464 `studio check` kept one STAIR_NAV_OFF_SURFACE sample, at 2480 it is clean); three lanes (escalator 128 / stair 312 / escalator 128), steps contiguous, balustrades standing on the treads. Run 12 (the stock escalator slope 2:3) was built first: navgen made no cells on the flight, so the stock `p7_escalator_01_*` pieces (other-zone kit, 2:3) were NOT used; escalator parts are authored (stainless panels, black belts, skirts, newels, comb plates, diamond-plate treads).
+- Derived base `esc_base.py`: stair_a's baked lights dropped (the hint glow kept, relabelled `ticket_hall`: the audio layout refused a stair_a loop at y 3262), the base's stair record rewritten (span, c, ramp_from) because `studio check` measures the flight against it. Platform A's wall: arch widened to x -784..-216 (`B.doorway`).
+- Soffit: stepped, drawn render-only; one collision ceiling at z 330 (the stair check reads upward faces under top tread + 80 as floors).
+- [m] `studio check` ok, no errors, reach 74 / 0, no ZOMBIE_STOPS, only the old WALKABLE_OFF_NAV; clearance 10 of 10; acceptance batch 10 of 10 plus `e1_stairs_a` (5/5: 2 zombies from each of 2 foot grates and 3 vents climb to a player on the top landing) and `e1_stairs_b` (4/4: from the 2 base top spawners and 2 vents down to a player at the foot): 12 of 12, compressed time, on the final bake's usermap.
+- Found: a vent spawner at y 2960 on the west lane stops 30 of 30 walks at the D3 threshold (`fare_floor`, (-672, 3185)); vents were placed at y 2682 / 2906 instead; the cause (route corner at the door) is not fixed.
+- Not done: the booth glimpse is dark (grille, steps and door build, the red desk lamp is faint: chair and cardigan do not read in `esc_booth`); the LMG wall buy is in the base rows but not visible in `esc_foot_lmg`; the soffit tubes still paint soft arcs on the upper tile; the "Announcer" sign is a stock exit sign (no stairs pictogram found); perk-candy boxes not made (dead boxes carry darkened existing art).
