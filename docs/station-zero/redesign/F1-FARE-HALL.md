@@ -203,3 +203,21 @@ Frames median of 12 under the `fare` vision, final bake carried (`on_fare`, `she
 | floor_ps | 9.0 | 5.6 | **5.8 (F6 9.0 / target 20+: not met)** |
 
 Looked at the sheet: the banner reads in `fare_long_west` and `fare_banquet` (large, red on cream, bunting to the columns); not in `fare_announcer` (it hangs behind the camera's view). Floor has a light scatter with drifts again; the anchors show in `fare_board` (mop, sign), `fare_entrance` (news stand, trolley, stanchions). floor_lum 0.083 is above the 0.075 ceiling of the band. **floor_ps did NOT come back with the pools** (5.8 against F6's 9.0): the pools are in the frames (spotlight models visible on the coffers) but the metric, the 90th / 10th percentile of the blurred floor band, stays flat; F6's 9.0 had a darker ceiling bounce and a heavier litter. Cause not isolated; the pool-to-shade ratio on the floor (fewer wider-spaced pools, less fill from tubes and wall washes) is the next lever, not done.
+
+## 12. Round F9 (29 Nov): F6's light layout back, bodies for every light, the banner inside the frames
+
+**Blind review 14 (same panel; lead's reading):** stock 7.92, F6 6.52, F8 6.14, F7 5.87. F8 recovered part of F7's loss, F6 still wins and lighting is the gap (F6 6.0, F8 5.44): "dim, flat, muddy", "blobby harsh shadows", "floor yellow and washed" under the banquet pendants, "ceiling lights float with no fixtures". **Lesson:** the `ceil_over_floor` target (0.75, from the stock ratio 0.55) did not predict the reviewers. F7 and F8 met or approached it by darkening the ceiling tile, cutting the lit panels (7 -> 3) and the lit cove strip with its spots, and the hall read murkier; F6's brighter ceiling scored better. A single frame ratio measured against stock is not a design target; the blind score of the frames is the judge, and a metric target is kept only after a review confirms it moves the score.
+
+Built (F9): F6's layout exactly again: the original ceiling tile (`ceiling_material` no longer called), seven lit ceiling panels, the lit cove strip and its eight cove spots, tubes at 0.36. Kept from F7 / F8: the 14 floor pools under visible stock spotlight models, the stage lights and footlights, the board wash, the booth spill, the booth pictures, queue funnel, anchors, banquet skew, litter 0.85 of F6, bunting. New: a stock spotlight body for each of the 8 wall washes and the 2 board wall washes (the spots that floated), the banquet pendants halved (0.7 -> 0.35) with a wider cone (20 / 40 -> 30 / 60) against the washed yellow floor. The banner is 240 x 36 at z 100 on the banquet axis (was 320 x 48 at z 135), wires and bunting to the middle column as before.
+
+Measured: `studio check` ok, no errors, no `ZOMBIE_STOPS`, reach 69 / 0, WALKABLE_OFF_NAV only the two old ones; clearance 12 of 12; 1,145 props (3.79 per 10k); acceptance batch **10 of 10 PASS** on this build (`plans/batch1.out`). Frames median of 12, `fare` vision, final bake (`on_fare`, `sheet_fare_vision.png`; F8 kept as `on_fare_f8`, `m_fare_vision_f8.json`):
+
+| | F6 | F8 | F9 |
+|---|---|---|---|
+| lum | 0.068 | 0.070 | 0.066 |
+| floor_lum | 0.061 | 0.083 | 0.063 |
+| ceil_over_floor | 1.14 | 0.70 | 0.90 |
+| all_ps | 34.8 | 39.9 | 38.1 |
+| floor_ps | 9.0 | 5.8 | 5.0 |
+
+Looked at the sheet: the banner is fully inside `fare_long_west` and `fare_banquet` (red lettering on cream, bunting beneath), a strip of it at the top of `fare_announcer`'s neighbour `fare_arcade_door` frame edge; the pendants' floor under the banquet is still warm but less blown; the ceiling reads as F6's again with the lit panels and cove. floor_ps stays at 5.0 (F6 9.0) although the pools are in; whether the pools or the litter drive F6's 9.0 is not isolated. No new blind review of F9.
