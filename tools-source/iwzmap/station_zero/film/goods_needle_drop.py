@@ -32,7 +32,7 @@ def add(m, anchors):
 
 
 def sleeve(s, k, centre, facing, cls='S'):
-    return s.flat(cls, 'lp', 'nd_sleeve_%d.png' % (k % 8 + 1), 'sleeve', centre, facing, thick=0.3, mat='card')
+    return s.flat(cls, 'lp', 'nd_sleeve_%d.png' % (k % 8 + 1), 'sleeve', centre, facing, thick=0.3, mat='black')     # R5 lead: a sleeve's back in the pale card read as a white cube from behind (arc_needle_drop_inside); dark, as a shrink-wrapped LP's back reads
 
 
 def ledge(s, name, b, lip_axis, lip_side, mat='black', lip='orange'):

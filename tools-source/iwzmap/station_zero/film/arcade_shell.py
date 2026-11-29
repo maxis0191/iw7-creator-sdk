@@ -781,8 +781,10 @@ def cameras(m):
         if nm != 'heel_key':
             if nm == 'hole_nine':                                       # A3b request 1: 17 behind the glass rack before
                 cams.append(('arc_hole_nine_inside', (-1730.0, 4440.0, 66.0), 200.0, 0.0))
+            elif nm == 'needle_drop':                                   # R5 lead: at (cx - 60, 4440) the eye stood 4 units from the solid browser bin (y 4404..4436), where no player can stand:
+                cams.append(('arc_needle_drop_inside', (cx - 80.0, 4466.0, 60.0), 275.0, 0.0))     # the bin's black metal filled the lens as "speckled stone" (reviews 3 and 4). Now 20 west and 30 north of the bin
             else:
-                cams.append(('arc_%s_inside' % nm, (cx + {'copy_stop': 40.0, 'needle_drop': -60.0}.get(nm, 0.0), 4440.0, 60.0), 270.0, 0.0))
+                cams.append(('arc_%s_inside' % nm, (cx + {'copy_stop': 40.0}.get(nm, 0.0), 4440.0, 60.0), 270.0, 0.0))
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]

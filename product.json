@@ -686,6 +686,7 @@
     "tools-source/iwzmap/station_zero/film/light_rules.py",
     "tools-source/iwzmap/station_zero/film/light_variants.py",
     "tools-source/iwzmap/station_zero/film/parts_final.json",
+    "tools-source/iwzmap/station_zero/film/pixel_owner.py",
     "tools-source/iwzmap/station_zero/film/plans/batch_t1.json",
     "tools-source/iwzmap/station_zero/film/plans/batch_t1_only.json",
     "tools-source/iwzmap/station_zero/film/plans/i1_arcade.json",
