@@ -49,6 +49,39 @@ def main(argv=None):
     kept = [ln for ln in lines if needle not in ln]
     with open(gp, 'w', encoding='utf-8', newline='') as f:
         f.write(chr(10).join(kept))
+    # F2: D3's roll shutter as the door's own moving part: script models (the stock corrugated panels and the roll-up door's bottom bar) with targetname
+    # iwz_doorshutter_<blockers>, shut in the doorway; the door-dressing watcher (iwz_door_dressing_watch) raises them with moveto when the purchase hook has flagged the door
+    ep = os.path.join(a.out, 'ents.txt')
+    etxt = open(ep, encoding='utf-8', newline='').read()
+    nl = chr(13) + chr(10) if chr(13) in etxt else chr(10)
+    shutter = []
+    for xc in (-648.0, -552.0):
+        for zc in (48.0, 144.0, 240.0):
+            shutter.append(('me_corrugated_metal8x8_holes', (xc, 3192.0, zc), (0, 0, 0)))
+    shutter.append(('arch_rollup_door_bottom_dmg', (-600.0, 3190.5, 1.5), (0, 90, 0)))
+    blocks = ''
+    for mdl, o, ang in shutter:
+        blocks += nl.join(['{', '157 "script_model"', '822 "iwz_doorshutter_pf7_auto209"', '497 "%s"' % mdl, '543 "%g %g %g"' % o, '65 "%g %g %g"' % ang, '}']) + nl
+    if not etxt.endswith(nl):
+        etxt += nl
+    with open(ep, 'w', encoding='utf-8', newline='') as f:
+        f.write(etxt + blocks)
+    gtxt = open(gp, encoding='utf-8', newline='').read()
+    anchor = '    print( "[IWZ level] DOOR_DRESSING_REMOVED " + blockers + " models=" + n );'
+    add = nl.join(['    // F2: the door shutter (script models iwz_doorshutter_<blockers>) rises into the wall when the door is bought',
+                   '    r = 0;',
+                   '    foreach ( sh in getentarray( "iwz_doorshutter_" + blockers, "targetname" ) )',
+                   '    {',
+                   '        sh moveto( sh.origin + ( 0, 0, 240 ), 2.5, 0.4, 0.4 );',
+                   '        r++;',
+                   '    }',
+                   '    if ( r > 0 )',
+                   '        print( "[IWZ level] DOOR_SHUTTER_RAISED " + blockers + " models=" + r );']) + nl
+    assert anchor in gtxt
+    gtxt = gtxt.replace(anchor + nl, anchor + nl + add, 1)
+    with open(gp, 'w', encoding='utf-8', newline='') as f:
+        f.write(gtxt)
+    print(json.dumps({'shutter_models': len(shutter), 'gsc': 'iwz_door_dressing_watch raises iwz_doorshutter_*'}))
     print(json.dumps({'out': a.out, 'lights_before': len(old), 'lights_after': len(keep), 'light_groups': g,
                       'fx_removed': [x['fx'].split('/')[-1] + ' ' + str(x['origin']) for x in fx_drop], 'fx_placed_removed': [x['name'] for x in placed_drop],
                       'gsc_lines_removed': len(lines) - len(kept)}))

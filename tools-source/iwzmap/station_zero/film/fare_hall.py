@@ -363,14 +363,7 @@ def gates(m):
         solid(m, [x - 6.0, gy - 8.0, 0.0, x + 6.0, gy + 8.0, 92.0], MAT['alu'], clip_h=92.0, id='fare_post_%d' % k)
     # D3's roll shutter, rolled up in its housing over the doorway (the door itself is the base's debris)
     place(m, 'roll_up_door_top_02', -600.0, YS + 20.0, yaw=90.0, z=224.0, scale=0.67, id='fare_shutter_housing', layer='fare_joinery')
-    # the roll shutter down over D3 (the doorway shows nothing unbuilt): slats, side guides, the bottom bar; render only, the door's own blockers are the base's (its opening is a script job)
-    z = 2.0
-    while z < 222.0:
-        rbox([D3[0] + 4.0, YS + 0.8, z, D3[1] - 4.0, YS + 2.6, z + 2.1], MAT['shutter'])
-        z += 2.6
-    rbox([D3[0] + 2.0, YS + 0.6, 0.0, D3[1] - 2.0, YS + 4.0, 6.0], MAT['steel2'], c=0.8)
-    for gx in (D3[0] + 1.0, D3[1] - 4.0):
-        rbox([gx, YS + 0.5, 0.0, gx + 3.0, YS + 4.5, 224.0], MAT['steel2'], c=0.6)
+    # D3's roll shutter is NOT drawn here: it is the door's own moving part (script models iwz_doorshutter_pf7_auto209 of the base, fare_base.py; raised when the door is bought)
     # the ribbon across the wide gate: sagging red band, a bow, one cut end hanging
     rib = []
     n = 14
@@ -532,6 +525,8 @@ def door_d5(m):
     # D1: boards across the plug, the canopy sign over it
     for k, (z, tilt) in enumerate(((52.0, 4.0), (118.0, -3.0), (178.0, 5.0))):
         rbox([D1[0] - 10.0, YN - 3.0 - k * 0.3, z, D1[1] + 10.0, YN - 1.0 - k * 0.3, z + 14.0], MAT['wood2'])
+    place(m, 'me_corrugated_metal8x8_holes', -200.0, YN - 3.0, yaw=0.0, z=48.0, scale=1.0, id='fare_d1_sheet_a', layer='fare_joinery')     # the plug's corrugated cover (these two models are also D3's shutter: the kit carries them)
+    place(m, 'arch_rollup_door_bottom_dmg', -96.0, YN - 8.0, yaw=90.0, z=0.0, scale=1.0, id='fare_d1_bar', layer='fare_joinery')
     B.sign(m, text='STATION 0', at=((D1[0] + D1[1]) / 2.0, YN - 0.6, 262.0), normal=(0.0, -1.0, 0.0), size=(300.0, 40.0), font='bahnschrift', color=[1.0, 0.82, 0.4], background=[0.07, 0.05, 0.03],
            emissive=0.6, layer='fare_joinery', id='fare_d1_sign')
     for k, dx in enumerate((-140.0, 0.0, 140.0)):
