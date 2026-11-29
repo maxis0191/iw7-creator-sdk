@@ -29,6 +29,7 @@ import l2_lights  # noqa: E402
 import light_rules  # noqa: E402
 import terminus  # noqa: E402
 import fare_hall  # noqa: E402
+import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
 BASE = os.path.join(DATA, 'base')
@@ -64,10 +65,11 @@ def build(base=BASE, name=NAME):
         raise SystemExit('station_doc: goods modules missing: %s' % ', '.join(missing))
     layers = terminus.build(m)                                      # its layers and its vision variant
     l2 = l2_lights.apply(m, arcade_doc.SHELL)                           # L2: the Arcade's light design, a post-pass over light records only
+    zv = zone_visions.apply(m)                                      # F5: the section visions (one table), switched per player by modules/visions.gsc
     fare = fare_hall.build(m, arcade_doc.SHELL)                      # F1: the Fare Hall (after l2_lights: its lights are its own)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'zone_visions': zv}
 
 
 def main(argv=None):

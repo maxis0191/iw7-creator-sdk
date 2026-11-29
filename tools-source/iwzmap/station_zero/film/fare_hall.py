@@ -341,15 +341,15 @@ def ceiling(m):
     cx0, cy0, cx1, cy1 = bx0 + ins, by0 + ins, bx1 - ins, by1 - ins
     for ax, plane, a0, a1, facing in (('x', cy0, cx0, cx1, +1), ('x', cy1, cx0, cx1, -1), ('y', cx0, cy0, cy1, +1), ('y', cx1, cy0, cy1, -1)):
         faces += P.wall_face(ax, plane, a0, a1, LED, RZ, facing)
-    soup.add(MAT['white'], faces)
+    soup.add(MAT['slab'], faces)
     ledge = (P.quad((bx0, by0, LED), (cx0, cy0, LED), (cx0, cy1, LED), (bx0, by1, LED)) + P.quad((bx1, by1, LED), (cx1, cy1, LED), (cx1, cy0, LED), (bx1, by0, LED))
              + P.quad((bx1, by0, LED), (cx1, cy0, LED), (cx0, cy0, LED), (bx0, by0, LED)) + P.quad((bx0, by1, LED), (cx0, cy1, LED), (cx1, cy1, LED), (bx1, by1, LED)))
-    soup.add(MAT['white'], ledge)
+    soup.add(MAT['slab'], ledge)
     for a_, b_ in (((cx0, cy0), (cx1, cy0)), ((cx1, cy1), (cx0, cy1)), ((cx0, cy1), (cx0, cy0)), ((cx1, cy0), (cx1, cy1))):      # the lip on the ledge's inner edge
-        soup.add(MAT['white'], P.strip(a_, b_, [(0.0, LED), (3.0, LED), (3.0, LED + 12.0), (0.0, LED + 12.0)]))
+        soup.add(MAT['slab'], P.strip(a_, b_, [(0.0, LED), (3.0, LED), (3.0, LED + 12.0), (0.0, LED + 12.0)]))
     for a_, b_ in (((bx0 + 10.0, by0 + 10.0), (bx1 - 10.0, by0 + 10.0)), ((bx1 - 10.0, by1 - 10.0), (bx0 + 10.0, by1 - 10.0)), ((bx0 + 10.0, by1 - 10.0), (bx0 + 10.0, by0 + 10.0)),
                    ((bx1 - 10.0, by0 + 10.0), (bx1 - 10.0, by1 - 10.0))):     # the lit strip on the ledge (emissive, faces up)
-        soup.add(MAT['panel_on'], P.strip(a_, b_, [(-2.0, LED + 0.4), (2.0, LED + 0.4), (2.0, LED + 1.4), (-2.0, LED + 1.4)]))
+        soup.add(MAT['panel_on'], P.strip(a_, b_, [(-0.8, LED + 0.4), (0.8, LED + 0.4), (0.8, LED + 0.9), (-0.8, LED + 0.9)]))
     W_, D_ = cx1 - cx0, cy1 - cy0
     nx, ny = int(round(W_ / 88.0)), int(round(D_ / 88.0))
     mx, my = W_ / nx, D_ / ny
@@ -358,9 +358,9 @@ def ceiling(m):
             x0, y0 = cx0 + i * mx, cy0 + j * my
             _panel(soup, MAT['ceil_stain'] if (i * 7 + j * 3) % 11 == 0 else MAT['ceil'], x0, y0, x0 + mx, y0 + my, RZ, 7.0)
     for i in range(1, nx):
-        soup.add(MAT['white'], P.strip((cx0 + i * mx, cy0), (cx0 + i * mx, cy1), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
+        soup.add(MAT['slab'], P.strip((cx0 + i * mx, cy0), (cx0 + i * mx, cy1), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
     for j in range(1, ny):
-        soup.add(MAT['white'], P.strip((cx0, cy0 + j * my), (cx1, cy0 + j * my), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
+        soup.add(MAT['slab'], P.strip((cx0, cy0 + j * my), (cx1, cy0 + j * my), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
     REPORT['ceiling_meshes'] = HB.put_soup(m, soup, 'fare_ceil', layer='fare_shell')
     REPORT['ceiling_tris'] = soup.count()
 
@@ -369,14 +369,14 @@ def art_marble():
     """our own floor material in the stock marble's manner: 16 unit tiles of cream and charcoal marble (8 x 8 tiles to the 128 unit picture), veined, each tile its own tone, a dark grout line, a lower contrast than black and white"""
     import numpy as np
     from PIL import Image, ImageFilter
-    path = os.path.join(ART, 'marble_c.png')
+    path = os.path.join(ART, 'marble2_c.png')
     if os.path.isfile(path):
         return path
     os.makedirs(ART, exist_ok=True)
     rng = np.random.RandomState(14)
     S = 512
     T = S // 8
-    cream, char = np.array([212.0, 204.0, 188.0]), np.array([76.0, 74.0, 76.0])
+    cream, char = np.array([232.0, 224.0, 206.0]), np.array([104.0, 102.0, 104.0])
     img = np.zeros((S, S, 3))
     yy, xx = np.mgrid[0:S, 0:S]
     n1 = np.array(Image.fromarray((rng.rand(S // 16, S // 16) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255.0
@@ -586,6 +586,7 @@ def kiosk(m, tag, k):
     B.floor(m, [x0 + 12.0, yf + 12.0, x1 - 12.0, YN], 0.3, 'w/concrete_tiles_01', mode='render', id='fare_kiosk_%s_floor' % tag)
     for pxx in (x0 + 12.0, x0 + 12.0 + 76.0 * 3):
         pass
+    kiosk_trim(m, tag, k)
     # frame, brass sill, the curved glass bulging south of each window
     for i, (a, b) in enumerate(wins):
         rbox([a - 3.0, yf - 2.0, 40.0, b + 3.0, yf + 3.0, 44.0], MAT['brass'])
@@ -616,6 +617,39 @@ def kiosk(m, tag, k):
     place(m, 'com_filecabinetblackclosed', (x0 + 30.0) if tag == 'w' else (x1 - 30.0), 4552.0, yaw=0.0, clip=50.0, id='fare_kiosk_%s_files' % tag, layer='fare_joinery')
     # spawner inside (walk-in), facing the door
     B.spawner(m, k['spawn'][:2] + (0.0,), k['spawn'][2], layer='fare_gameplay', id='fare_spawn_booth_%s' % tag)
+
+
+def kiosk_trim(m, tag, k):
+    """the booth body as a 1978 kiosk: a plinth round the foot, pilasters with a base and a capital between the windows and at the ends, raised panel fields over each window,
+    a stepped cornice under the fascia, raised panels on the side faces (door on the outer one)"""
+    x0, x1, yf = k['x0'], k['x1'], 4384.0
+    cut = [(x0 + 28.0 + 76.0 * i, x0 + 88.0 + 76.0 * i) for i in range(3)]
+    gaps = [(x0, cut[0][0]), (cut[0][1], cut[1][0]), (cut[1][1], cut[2][0]), (cut[2][1], x1)]
+    yp = yf - 3.0                                                       # the pilasters stand 3 proud of the front face (the counter is below z 40)
+    for a, b in gaps:
+        rbox([a + 1.0, yp, 44.0, b - 1.0, yf, 170.0], MAT['cream'], c=0.8)               # the shaft
+        rbox([a - 1.0, yp - 1.5, 40.0, b + 1.0, yf, 48.0], MAT['cream'], c=1.0)          # the base
+        rbox([a - 1.5, yp - 2.0, 166.0, b + 1.5, yf, 174.0], MAT['cream'], c=1.2)        # the capital
+        rbox([a + 4.0, yp - 0.4, 58.0, b - 4.0, yp, 156.0], MAT['steel'], c=0.3)         # a recessed field in the shaft
+    for i, (a, b) in enumerate(cut):                                    # the fields over each window
+        rbox([a + 1.0, yf - 1.4, 128.0, b - 1.0, yf, 166.0], MAT['cream'], c=0.6)
+        rbox([a + 5.0, yf - 2.0, 132.0, b - 5.0, yf - 1.4, 162.0], MAT['steel'], c=0.4)
+    rbox([x0 - 3.0, yf - 6.0, 174.0, x1 + 3.0, yf + 1.0, 177.0], MAT['cream'], c=0.8)       # the cornice, two steps under the fascia
+    rbox([x0 - 5.0, yf - 9.0, 176.5, x1 + 5.0, yf + 1.0, 179.5], MAT['cream'], c=0.8)
+    # plinth: a charcoal skirt round the foot of the body on the sides and the front's ends
+    for a, b in ((x0 - 1.5, x0 + 28.0), (x1 - 28.0, x1 + 1.5)):
+        rbox([a, yf - 4.5, 0.0, b, yf + 12.0, 14.0], MAT['dark'], c=1.2)
+    for xs in (x0, x1):
+        sg = -1.0 if xs == x0 else 1.0
+        xa, xb = (xs - 1.4, xs) if sg < 0 else (xs, xs + 1.4)
+        rbox([xa - (1.0 if sg < 0 else 0), yf + 12.0, 0.0, xb + (1.0 if sg > 0 else 0), YN, 14.0], MAT['dark'], c=0.8)
+        yy = yf + 18.0
+        while yy + 40.0 < YN - 6.0:                                       # raised panel fields on the side faces, the door's opening (y 4440..4536) on the outer face left clear
+            outer = (xs == x0) == (k['door_x'] == x0)
+            if not (outer and yy + 40.0 > 4434.0 and yy < 4542.0):
+                rbox([xa, yy, 24.0, xb, yy + 40.0, 150.0], MAT['cream'], c=0.5)
+                rbox([xa - (0.6 if sg < 0 else 0), yy + 5.0, 32.0, xb + (0.6 if sg > 0 else 0), yy + 35.0, 142.0], MAT['steel'], c=0.3)
+            yy += 48.0
 
 
 def zero_token(m):

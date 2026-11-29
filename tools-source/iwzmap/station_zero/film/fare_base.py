@@ -8,6 +8,7 @@ make: the `lights` records of zone ticket_hall leave layout.json and `light_grou
 """
 import argparse
 import json
+import sys
 import os
 import shutil
 
@@ -81,6 +82,27 @@ def main(argv=None):
     gtxt = gtxt.replace(anchor + nl, anchor + nl + add, 1)
     with open(gp, 'w', encoding='utf-8', newline='') as f:
         f.write(gtxt)
+    # F5: the zone-vision module (modules/visions.gsc of the SDK): written into the base's modules, listed in the layout, started by the level script after the Terminus
+    sdk = os.environ.get('IWZ_SDK', '')
+    sys.path.insert(0, os.path.join(sdk, 'tools-source', 'iwzmap') if sdk and os.path.isdir(os.path.join(sdk, 'tools-source')) else sdk)
+    import sz_modules
+    lay = json.loads(open(os.path.join(a.out, 'layout.json'), encoding='utf-8', newline='').read())
+    if 'visions' not in (lay.get('modules') or []):
+        lay['modules'] = list(lay.get('modules') or []) + ['visions']
+        pretty2 = True
+        with open(os.path.join(a.out, 'layout.json'), 'w', encoding='utf-8', newline='') as f:
+            json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
+    sz_modules.emit(os.path.join(a.out, 'modules'), lay.get('markers') or [], lay.get('volumes') or [], lay.get('map', 'cp_iwz'), only=['visions'])
+    gtxt = open(gp, encoding='utf-8', newline='').read()
+    callv = '    level thread scripts' + chr(92) + 'cp' + chr(92) + 'maps' + chr(92) + 'cp_iwz' + chr(92) + 'cp_iwz_visions::init();'
+    anchor_t = 'cp_iwz_terminus::init();'
+    if callv.strip() not in gtxt:
+        i = gtxt.index(anchor_t)
+        j = gtxt.index(chr(10), i)
+        gtxt = gtxt[:j + 1] + callv + chr(10) + gtxt[j + 1:]
+        with open(gp, 'w', encoding='utf-8', newline='') as f:
+            f.write(gtxt)
+    print(json.dumps({'visions_module': 'modules/cp_iwz_visions.gsc', 'layout_modules': lay['modules']}))
     print(json.dumps({'shutter_models': len(shutter), 'gsc': 'iwz_door_dressing_watch raises iwz_doorshutter_*'}))
     print(json.dumps({'out': a.out, 'lights_before': len(old), 'lights_after': len(keep), 'light_groups': g,
                       'fx_removed': [x['fx'].split('/')[-1] + ' ' + str(x['origin']) for x in fx_drop], 'fx_placed_removed': [x['name'] for x in placed_drop],

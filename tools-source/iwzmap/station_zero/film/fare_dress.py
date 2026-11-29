@@ -63,10 +63,15 @@ def lights(F, m):
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         hung = inbay(x, y)
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+    # floor pools: narrow shadowed spots (20 / 40) from the coffers, a grid between the columns (F5 point 2: the floor must come up, the ceiling not)
+    for k, (x, y) in enumerate(((-330.0, 3480.0), (-110.0, 3480.0), (340.0, 3480.0), (-330.0, 3700.0), (-110.0, 3700.0), (340.0, 3700.0), (-330.0, 4060.0), (-110.0, 4060.0), (340.0, 4060.0),
+                                (-330.0, 4300.0), (-110.0, 4300.0), (340.0, 4300.0), (30.0, 3720.0), (30.0, 4040.0))):
+        spot(m, 'fare_pool_%d' % k, (x, y, F.RZ - 8.0), (x, y, 0.0), (1.0, 0.92, 0.78), 0.34, radius=520.0, inner=20.0, outer=40.0)
+        n += 1
     # the cove light: warm spots on the ledge of the raised bay, aimed up at the coffers (weak: the ceiling stays darker than the floor), the lit strip does the rest
     bx0, by0, bx1, by1 = F.BAY
     for k, (x, y) in enumerate(((bx0 + 40, 3700.0), (bx0 + 40, 4150.0), (bx1 - 40, 3700.0), (bx1 - 40, 4150.0), (-300.0, by0 + 40), (100.0, by0 + 40), (-300.0, by1 - 40), (100.0, by1 - 40))):
-        spot(m, 'fare_cove_%d' % k, (x, y, 360.0), (x * 0.8, 3910.0 + (y - 3910.0) * 0.5, F.RZ), (1.0, 0.84, 0.6), 0.08, radius=260.0, inner=30.0, outer=65.0, shadows=False)
+        spot(m, 'fare_cove_%d' % k, (x, y, 360.0), (x * 0.8, 3910.0 + (y - 3910.0) * 0.5, F.RZ), (1.0, 0.84, 0.6), 0.03, radius=260.0, inner=30.0, outer=65.0, shadows=False)
         n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
