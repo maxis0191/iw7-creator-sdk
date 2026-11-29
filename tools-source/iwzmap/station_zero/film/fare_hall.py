@@ -850,14 +850,17 @@ def banquet(m):
     place(m, 'cp_disco_trophy', -218.0, 3350.0, z=49.0, id='fare_podium_cup', layer='fare_dress')
     # F8 (review 13: the gala must be legible): the Arcade's banner over the banquet and the stage, two sided, on wires to the ceiling, bunting strips from its ends to the first two columns
     art = r'C:/studio-data/sz/film/art/arcade'
-    bx_, byc, bz = 560.0, 3720.0, 235.0
+    bx_, byc, bz = 700.0, 3880.0, 135.0              # on the table line's axis, low enough to be in the frame of the banquet, announcer and long west cameras (the first F8 try at x 560, z 235 was out of every frame)
     for sg, tag in ((1.0, 'a'), (-1.0, 'b')):
         B.sign(m, image=art + '/banner_new_year.png', at=(bx_ - sg * 3.3, byc, bz), normal=(sg, 0.0, 0.0), size=(320.0, 48.0), layer='fare_dress', id='fare_banner_ny_%s' % tag)
     for k, yy in enumerate((byc - 160.0, byc + 160.0)):
         rbox([bx_ - 0.2, yy - 0.2, bz + 24.0, bx_ + 0.2, yy + 0.2, CEIL_Z], MAT['tbar'])
+        ex, ey, cx2, cy2 = bx_, yy, 216.0, 3880.0                   # a strip from the banner's end to the face of the middle column
+        dx, dy = cx2 - ex, cy2 - ey
+        ln = math.hypot(dx, dy)
+        nx, ny = -dy / ln, dx / ln
         for sg, tag in ((1.0, 'a'), (-1.0, 'b')):
-            B.sign(m, image=art + '/bunting_strip.png', at=(388.0, yy - sg * 0.3, bz + 1.0), normal=(0.0, -sg, 0.0), size=(344.0, 32.0), layer='fare_dress', id='fare_bunt_ny_%d%s' % (k, tag))
-        rbox([bx_ - 0.2, yy - 0.2, bz + 14.0, bx_ + 0.2, yy + 0.2, bz + 24.0], MAT['tbar'])
+            B.sign(m, image=art + '/bunting_strip.png', at=((ex + cx2) / 2.0 - sg * nx * 0.3, (ey + cy2) / 2.0 - sg * ny * 0.3, bz + 1.0), normal=(sg * nx, sg * ny, 0.0), size=(ln, ln / 10.67), layer='fare_dress', id='fare_bunt_ny_%d%s' % (k, tag))
     for k, (ax, ay, bx2, by2, z_) in enumerate(((216.0, 3598.0, 216.0, 3842.0, 258.0), (216.0, 3918.0, 216.0, 4162.0, 258.0))):
         ln = math.hypot(bx2 - ax, by2 - ay)
         B.prop(m, 'decor_ph_street_banner_flags_01_plain', (ax, ay, z_), yaw=math.degrees(math.atan2(by2 - ay, bx2 - ax)), scale=round(ln / 268.9, 3), layer='fare_dress', id='fare_banner_%d' % (k + 1))
