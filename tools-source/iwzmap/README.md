@@ -509,6 +509,21 @@ Layout facts (read from the dumps of cp_rave, cp_town and cp_final):
   (authored for the donor's UV layout; the report flags it `uvRisk`) unless the spec says `"normal": "source"`,
   `"emissive": "colour"`, `"s": "$white"` or an image name. Images are header copies only (the pixels stream from the
   base game's imagefile*.pak); a `.dds` that would embed pixels is refused.
+- A slot value may be a list tried in order, `"s": ["source", "$white"]`: the first candidate that resolves wins (the
+  report's `origin` says which). A bare `"source"` with no source image of that typeHash falls back to the DONOR's image,
+  which was authored for another UV layout (it cut the horns off Mephistopheles' head via the ghost body's `s` image);
+  the list form avoids that.
+- Recolour slots: a slot value `{"recolour": "source"|"colour", "ramp": [[t,[r,g,b]],...], "contrast": 1.6, "edge": 0.8,
+  "size": 512}` builds a SMALL embedded image from the source's own image instead of the GBs of full-size textures: the
+  top mip is read (from the dump, or streamed from the paks), luminance `0.2126R+0.7152G+0.0722B` (values as stored) goes
+  through contrast about 0.5, an optional edge boost (`+ edge * |L - blur(L, 2 px)| * 4`, so carved lines brighten) and the
+  colour ramp; the source alpha is kept (it is data in the packed images, not opacity); the longer side is cut to `size`
+  (power of two, never above the source), then BC7 through texconv, one mip (no mip chain yet), written as an embedded
+  `images/<prefix><source image>_<slot>.iw7Image` (the source's header, format 98 or 99 with the source's sRGB-ness,
+  pixel pointer set, streamed flag and stream sizes cleared, flag 0x2000 cleared). The report lists `recolouredImages` with
+  their bytes and `embeddedBytes`; the run is refused above the spec field `embedBudget` (default 8 MB); `--dry-run` reads
+  no pixel (sizes come from the headers); `--preview-dir <folder>` saves a PNG (RGB) of each image. Unproven in game: that
+  ZoneTool accepts these headers (embedded BC7 on a streamed-image header template) and how the emissive slot samples.
 - The donor's techset is embedded from the techsets dump unless a shared zone defines it (a reference row). A donor
   whose techset only a map zone defines (the DJ's watch glass `mopw_l_sm_rim_ndw_blendadd...`, cp_zmb and cp_disco) is
   embedded too, never referenced: the mod zone outlives the map.

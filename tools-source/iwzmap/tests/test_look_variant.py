@@ -19,6 +19,14 @@ warnings.simplefilter('ignore', ResourceWarning)     # the tests read files inli
 COLOUR, NORMAL, EMISSIVE = 2695565377, 1507003663, 878789447
 
 
+def bc(w, h):
+    return look_variant.bc7_bytes(w, h)
+
+
+def iw7image_read(path):
+    return look_variant.iw7image.read_iw7image(path)
+
+
 def asset(name):
     return b'\x07\x01' + name.encode() + b'\x00'
 
@@ -194,6 +202,100 @@ class LookVariantTest(unittest.TestCase):
         code, out = self.run_lv()
         self.assertEqual(code, 1)
         self.assertIn('mopw/hero_body', out)
+
+    # ---- recolour slots
+    RECOLOUR = {'recolour': 'source', 'ramp': [[0.0, [0.0, 0.0, 0.2]], [1.0, [1.0, 1.0, 0.2]]], 'contrast': 1.0, 'size': 256}
+
+    def patch_pixels(self, rendered):
+        """the synthetic images hold no pixels: sizes come from a stub, the render from `rendered`"""
+        old = (look_variant.source_dims, look_variant.render_recolour, look_variant.encode_bc7, look_variant.source_header)
+        look_variant.source_header = lambda path: bytes(0x70)
+        look_variant.source_dims = lambda path: (1024, 512, 98)
+        look_variant.render_recolour = lambda index, src, params, game=None: rendered(src, params)
+        look_variant.encode_bc7 = lambda rgba: bytes(rgba.shape[0] * rgba.shape[1])      # 16 bytes per 4x4 block
+        self.addCleanup(lambda: [setattr(look_variant, k, v) for k, v in zip(('source_dims', 'render_recolour', 'encode_bc7', 'source_header'), old)])
+
+    def test_recolour_math(self):
+        import numpy as np
+        rgba = np.zeros((8, 8, 4), np.uint8)
+        rgba[..., 3] = 200
+        rgba[:, :4, :3] = 64                       # dark half, lum 0.251
+        rgba[:, 4:, :3] = 192                      # bright half, lum 0.753
+        ramp = [[0.0, [0.0, 0.0, 0.0]], [1.0, [1.0, 0.5, 0.0]]]
+        out = look_variant.recolour_array(rgba, ramp, 1.0, 0.0)
+        self.assertEqual(out[0, 0].tolist(), [64, 32, 0, 200])             # the ramp is linear, alpha kept
+        self.assertEqual(out[0, 7].tolist(), [192, 96, 0, 200])
+        hi = look_variant.recolour_array(rgba, ramp, 2.0, 0.0)             # contrast 2 about 0.5: 0.251 -> 0.002, 0.753 -> 1.006 clamped to 1
+        self.assertLess(hi[0, 0, 0], 3)
+        self.assertEqual(hi[0, 7, 0], 255)
+        e = look_variant.recolour_array(rgba, ramp, 1.0, 1.0)              # edge boost: the step brightens, the flat does not
+        self.assertGreater(int(e[3, 3, 0]), int(out[3, 3, 0]))
+        self.assertEqual(e[3, 0].tolist(), out[3, 0].tolist())
+        self.assertEqual(look_variant.out_dims(2048, 1024, 512), (512, 256))
+        self.assertEqual(look_variant.out_dims(256, 256, 512), (256, 256))
+        self.assertEqual(look_variant.out_dims(1024, 4096, 1000), (128, 512))
+
+    def test_recolour_writes_a_small_embedded_image(self):
+        import numpy as np
+        self.set_spec(slots={'colour': self.RECOLOUR, 'emissive': dict(self.RECOLOUR, recolour='colour')})
+        rp = os.path.join(self.tmp.name, 'r.json')
+        self.patch_pixels(lambda src, p: np.zeros((128, 256, 4), np.uint8))
+        code, out = self.run_lv('--report', rp)
+        self.assertEqual(code, 0, out)
+        rep = json.load(open(rp))
+        self.assertEqual(rep['embeddedBytes'], 4 * bc(256, 128))
+        self.assertEqual(len(rep['recolouredImages']), 4)
+        names = [i['image'] for i in rep['recolouredImages']]
+        self.assertIn('paris_spirit_hero_head_c_colour', names)
+        self.assertIn('paris_spirit_hero_head_c_emissive', names)
+        self.assertEqual(rep['recolouredImages'][0]['size'], [256, 128])
+        im = iw7image_read(os.path.join(self.tree(), 'images', 'paris_spirit_hero_head_c_colour.iw7Image'))
+        self.assertEqual((im['width'], im['height'], im['format'], len(im['data'])), (256, 128, 98, 256 * 128))
+        md = json.load(open(os.path.join(self.tree(), 'materials', 'mopw', 'paris_spirit_hero_head.json')))
+        by = {x['typeHash']: x['image'] for x in md['textureTable']}
+        self.assertEqual(by[COLOUR], 'paris_spirit_hero_head_c_colour')
+
+    def test_recolour_budget_is_refused_before_any_pixel(self):
+        self.set_spec(slots={'colour': self.RECOLOUR})
+        with open(self.spec) as f:
+            sp = json.load(f)
+        sp['embedBudget'] = 1000
+        with open(self.spec, 'w') as f:
+            json.dump(sp, f)
+        self.patch_pixels(lambda src, p: self.fail('no pixel may be read'))
+        code, out = self.run_lv()
+        self.assertEqual(code, 1)
+        self.assertIn('embedBudget', out)
+        self.assertFalse(os.path.exists(os.path.join(self.out, 'zonetool')))
+
+    def test_recolour_dry_run_reads_no_pixels(self):
+        self.set_spec(slots={'colour': self.RECOLOUR})
+        self.patch_pixels(lambda src, p: self.fail('no pixel may be read'))
+        old = look_variant._assets
+        look_variant._assets = lambda: self.fail('image_png / DumpIndex must not be touched')
+        look_variant.source_dims = lambda path: (1024, 512, 98)
+        self.addCleanup(lambda: setattr(look_variant, '_assets', old))
+        rp = os.path.join(self.tmp.name, 'r.json')
+        code, out = self.run_lv('--dry-run', '--report', rp)
+        self.assertEqual(code, 0, out)
+        rep = json.load(open(rp))
+        self.assertEqual(rep['embeddedBytes'], 2 * bc(256, 128))
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_slot_list_falls_back_to_the_next_candidate(self):
+        # the source has no image of the `s` typeHash: ["source", "$white"] must pick $white, not the donor's image
+        S = 2771134132
+        self.donor_md['textureTable'].append(tex('ghost_s', 16, S))
+        self.write(self.don, 'materials/mopw/ghost.json', json.dumps(self.donor_md))
+        self.write(self.don, 'images/ghost_s.iw7Image', b'G' * 8)
+        self.set_spec(slots={'s': ['source', '$white']})
+        rp = os.path.join(self.tmp.name, 'r.json')
+        code, out = self.run_lv('--report', rp)
+        self.assertEqual(code, 0, out)
+        md = json.load(open(os.path.join(self.tree(), 'materials', 'mopw', 'paris_spirit_hero_head.json')))
+        self.assertEqual({x['typeHash']: x['image'] for x in md['textureTable']}[S], '$white')
+        sl = [x for x in json.load(open(rp))['variants'][0]['materials'][0]['slots'] if x['typeHash'] == S][0]
+        self.assertIn('candidate 2 of 2', sl['origin'])
 
     def test_pixels_are_never_embedded(self):
         os.remove(os.path.join(self.src, 'images', 'hero_head_c.iw7Image'))

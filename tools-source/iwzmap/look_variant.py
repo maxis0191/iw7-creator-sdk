@@ -27,6 +27,14 @@ authored for the donor's UV layout: the report lists each such slot as `donor` a
 slot: `"normal": "source"` (the source's image of the same typeHash), `"emissive": "colour"` (the source's colour image),
 `"s": "$white"` or any image name (a header the dumps have, or an engine `$` image), `"x": "donor"`.
 
+A slot value may also be a list tried in order (`"s": ["source", "$white"]`: the first that resolves wins; a bare "source" with
+no source image of that typeHash falls back to the donor's image, authored for another UV layout), or a recolour object
+`{"recolour": "source"|"colour", "ramp": [[t, [r, g, b]], ...], "contrast": 1.6, "edge": 0.8, "size": 512}`: a SMALL image made
+from the source's own image (top mip: luminance -> contrast about 0.5 -> edge boost (high pass) -> colour ramp, alpha kept,
+longer side <= size), block-compressed (BC7, one mip, the sRGB-ness of the source format) and written as an embedded
+`images/<prefix><source image>_<slot>.iw7Image`. The report lists `recolouredImages` and `embeddedBytes`; the spec field
+`embedBudget` (default 8 MB) refuses a bigger total; --dry-run reads no pixel; --preview-dir saves a PNG of each.
+
 Spec (JSON): {"variants": [{"name": "paris_meph_spirit", "zone": "cp_final", "model": "zmb_mephistopheles",
   "donor": {"zone": "cp_final", "material": "mopw/zmb_zombie_ghost_body"}, "prefix": "paris_spirit_",
   "tint": [0.35, 0.75, 1.6, 0.55], "tintConstant": "colorTint", "constants": {"emissivePara": [0.4, 0, 0, 0]},
@@ -39,14 +47,17 @@ usage: look_variant.py <out pack dir> --spec looks_paris.json --dump <zone>=<dum
        [--zone mod] [--into] [--runtime-dir <stock dumps with techsets_*/<zone>.csv>] [--report f.json] [--dry-run]
        --into: <out> is an existing pack (zone_source/<zone>.csv): rows and files are added, an earlier run of the same
        variant is replaced. --dry-run: nothing is written but the report.
-Exit 1 when a token, material, state file or image is missing or an image would embed pixels (report: `missing`).
+Exit 1 when a token, material, state file or image is missing or an image would embed pixels (a .dds; recoloured images are the exception) (report: `missing`).
 """
 import argparse, copy, io, json, os, re, shutil, struct, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import numpy as np  # noqa: E402
 import kit_import  # noqa: E402
 import char_pack  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, 'bake'))
+import iw7image  # noqa: E402
 
 COLOUR = 2695565377
 SLOT_NAMES = {'colour': COLOUR, 'color': COLOUR, 'normal': 1507003663, 'emissive': 878789447, 's': 2771134132,
@@ -145,7 +156,137 @@ def lit32(lit):
         return None
 
 
-def clone_material(donor_md, src_md, slots, constants, fields, report):
+ROLE_OF = {2695565377: 'colour', 1507003663: 'normal', 878789447: 'emissive', 2771134132: 's', 3948059469: 'detail'}
+DEFAULT_RAMP = [[0.0, [0.0, 0.0, 0.0]], [1.0, [1.0, 1.0, 1.0]]]
+EMBED_BUDGET = 8 * 1024 * 1024
+
+
+def recolour_name(prefix, src_image, role):
+    """the image name of a recoloured slot: <prefix><source image name>_<role>, letters/digits/underscore only"""
+    return re.sub(r'[^a-z0-9_]', '_', (prefix + src_image).lower()) + '_' + role
+
+
+def resolve_slot(want, h, src_by_hash):
+    """(image or None = keep the donor's, origin, recolour params or None) of one slot candidate; None when the candidate
+    does not resolve (the source has no image of that typeHash)"""
+    if isinstance(want, dict):
+        mode = want.get('recolour')
+        if mode not in ('source', 'colour'):
+            raise Refused('recolour: "source" or "colour" expected, got %r' % (mode,))
+        s = src_by_hash.get(COLOUR if mode == 'colour' else h)
+        if not s:
+            return None
+        params = {k: want[k] for k in ('ramp', 'contrast', 'edge', 'size') if k in want}
+        return s['image'], 'recolour of the source' + (' colour' if mode == 'colour' else '') + ' image', dict(
+            params, sourceImage=s['image'])
+    if want == 'donor':
+        return None, 'donor', None
+    if want in ('source', 'colour'):
+        s = src_by_hash.get(COLOUR if want == 'colour' else h)
+        if not s:
+            return None
+        return s['image'], 'source colour' if want == 'colour' else 'source', None
+    return want, 'named', None
+
+
+# ------------------------------------------------------------------ recoloured images (small, embedded)
+def ramp_apply(lum, ramp):
+    """lum float [0,1] array -> float HxWx3 through the piecewise linear ramp [[t, [r, g, b]], ...]"""
+    stops = sorted(ramp or DEFAULT_RAMP, key=lambda x: x[0])
+    ts = [float(x[0]) for x in stops]
+    return np.stack([np.interp(lum, ts, [float(x[1][c]) for x in stops]) for c in range(3)], axis=-1)
+
+
+def blur2(a):
+    """separable [1 4 6 4 1]/16 blur (about 2 px) with edge replication, float HxW"""
+    k = np.array([1, 4, 6, 4, 1], np.float32) / 16.0
+    p = np.pad(a, 2, mode='edge')
+    h = sum(k[i] * p[:, i:i + a.shape[1]] for i in range(5))
+    return sum(k[i] * h[i:i + a.shape[0], :] for i in range(5))
+
+
+def recolour_array(rgba, ramp=None, contrast=1.0, edge=0.0):
+    """uint8 HxWx4 (RGBA as stored) -> uint8 HxWx4: luminance, contrast about 0.5, edge boost (high pass), colour ramp;
+    the alpha is the source's"""
+    f = rgba.astype(np.float32) / 255.0
+    lum = 0.2126 * f[..., 0] + 0.7152 * f[..., 1] + 0.0722 * f[..., 2]
+    lum = np.clip((lum - 0.5) * float(contrast) + 0.5, 0.0, 1.0)
+    if edge:
+        lum = np.clip(lum + float(edge) * np.abs(lum - blur2(lum)) * 4.0, 0.0, 1.0)
+    out = np.empty(rgba.shape, np.uint8)
+    out[..., :3] = np.clip(np.round(ramp_apply(lum, ramp) * 255.0), 0, 255).astype(np.uint8)
+    out[..., 3] = rgba[..., 3]
+    return out
+
+
+def pow2_floor(n):
+    return 1 << (max(int(n), 1).bit_length() - 1)
+
+
+def out_dims(w, h, size):
+    """(w, h) of the recoloured image: the longer side a power of two <= min(size, source), aspect kept, >= 4"""
+    longer = max(4, pow2_floor(min(int(size), max(w, h))))
+    shorter = max(4, pow2_floor(max(1, longer * min(w, h) // max(w, h))))
+    return (longer, shorter) if w >= h else (shorter, longer)
+
+
+def bc7_bytes(w, h):
+    return ((w + 3) // 4) * ((h + 3) // 4) * 16
+
+
+def _assets():
+    sys.path.insert(0, os.path.join(HERE, 'preview'))
+    import iwz_assets
+    return iwz_assets
+
+
+def source_dims(path):
+    """(w, h, format) of the top mip of a dump's iw7Image: from the header and the streamed-mip table only (no pixels)"""
+    im = _assets().read_image_full(path)
+    if im.get('embedded'):
+        return im['width'], im['height'], im['format']
+    if not im['streams']:
+        raise Refused('image %s has no pixel data' % path)
+    s = max(im['streams'], key=lambda x: x[3] * x[4])
+    return s[3], s[4], im['format']
+
+
+def source_header(path):
+    """the 0x70-byte GfxImage header of a dump's iw7Image (the template of the recoloured image)"""
+    return open(path, 'rb').read()[6:6 + 0x70]
+
+
+def render_recolour(index, src_image, params, game=None):
+    """-> RGBA uint8 array at the output size. Reads the source's top mip (image_png: embedded or streamed from the paks)"""
+    from PIL import Image
+    png, why = _assets().image_png(index, src_image, game)
+    if not png:
+        raise Refused('source image %s: %s' % (src_image, why))
+    im = Image.open(png).convert('RGBA')
+    w, h = out_dims(im.width, im.height, params.get('size', 512))
+    if (w, h) != im.size:
+        im = im.resize((w, h), Image.LANCZOS)
+    return recolour_array(np.asarray(im), params.get('ramp'), params.get('contrast', 1.0), params.get('edge', 0.0))
+
+
+def encode_bc7(rgba):
+    """uint8 HxWx4 -> BC7 payload (one mip) through texconv; values are kept as stored (no colour space conversion)"""
+    from PIL import Image
+    h, w = rgba.shape[:2]
+    tmp = tempfile.mkdtemp(prefix='lookvariant-bc7-')
+    try:
+        src = os.path.join(tmp, 'r.png')
+        Image.fromarray(rgba, 'RGBA').save(src)
+        dds = iw7image.texconv(src, 'BC7_UNORM', os.path.join(tmp, 'o'))
+        f, ow, oh, data = iw7image.read_dds(dds)
+        if (f, ow, oh) != (98, w, h):
+            raise RuntimeError('texconv wrote format %d %dx%d' % (f, ow, oh))
+        return data
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def clone_material(donor_md, src_md, slots, constants, fields, report, prefix=''):
     """the donor material json with the texture slots and constants of the spec; `report` gets the slot origins"""
     md = copy.deepcopy(donor_md)
     src_by_hash = {}
@@ -169,22 +310,33 @@ def clone_material(donor_md, src_md, slots, constants, fields, report):
         if want is None:
             want = 'source' if h == COLOUR else 'donor'
         old = t['image']
-        if want == 'donor':
-            origin = 'donor'
-        elif want in ('source', 'colour'):
-            s = src_by_hash.get(COLOUR if want == 'colour' else h)
-            if not s:
-                if h == COLOUR or want == 'colour':
-                    raise Refused('the source material has no colour image (typeHash %d)' % COLOUR)
-                origin = 'donor (the source has no image of this typeHash)'
-            else:
-                t['image'] = s['image']
-                origin = 'source colour' if want == 'colour' else 'source'
+        origin, recol = 'donor', None
+        cands = want if isinstance(want, list) else [want]
+        picked = None
+        for i, c in enumerate(cands):
+            r = resolve_slot(c, h, src_by_hash)
+            if r is not None:
+                picked = (i, r)
+                break
+        if picked is None:
+            c = cands[0]
+            wants = c.get('recolour') if isinstance(c, dict) else c
+            if h == COLOUR or wants == 'colour':
+                raise Refused('the source material has no colour image (typeHash %d)' % COLOUR)
+            origin = 'donor (the source has no image of this typeHash)'
         else:
-            t['image'] = want
-            origin = 'named'
+            i, (img, origin, recol) = picked
+            if img is not None:
+                t['image'] = img
+            if len(cands) > 1:
+                origin += ' (candidate %d of %d: %s)' % (
+                    i + 1, len(cands), json.dumps(cands[i]) if isinstance(cands[i], dict) else cands[i])
+        if recol is not None:
+            role = ROLE_OF.get(h, str(h))
+            recol = dict(recol, role=role, outImage=recolour_name(prefix, t['image'], role))
+            t['image'] = recol['outImage']
         report['slots'].append({'semantic': t['semantic'], 'typeHash': h, 'donorImage': old, 'image': t['image'],
-                                'origin': origin,
+                                'origin': origin, 'recolour': recol,
                                 'uvRisk': origin.startswith('donor') and not t['image'].startswith('$')})
     table = {c['name']: c for c in md.get('constantTable') or []}
     for name, lit in constants.items():
@@ -248,14 +400,14 @@ def run(a):
     work = tempfile.mkdtemp(prefix='lookvariant-work-', dir=parent) if a.dry_run else out
     staging = tempfile.mkdtemp(prefix='lookvariant-stg-', dir=parent)      # beside the pack: same volume, so files link
     try:
-        return _run(a, dumps, variants, out, work, staging, csvp)
+        return _run(a, dumps, variants, out, work, staging, csvp, int(spec.get('embedBudget', EMBED_BUDGET)))
     finally:
         shutil.rmtree(staging, ignore_errors=True)
         if a.dry_run:
             shutil.rmtree(work, ignore_errors=True)
 
 
-def _run(a, dumps, variants, out, work, staging, csvp):
+def _run(a, dumps, variants, out, work, staging, csvp, spec_budget=EMBED_BUDGET):
     def roots_of(zone):
         if not dumps.get(zone):
             raise Refused('no --dump for zone %s' % zone)
@@ -279,6 +431,7 @@ def _run(a, dumps, variants, out, work, staging, csvp):
         raise Refused('no shared zone csv under ' + a.runtime_dir)
 
     rep = {'variants': [], 'missing': [], 'unproven': [], 'dryRun': bool(a.dry_run)}
+    recolours = {}                      # out image name -> its params (+ the source image), over every material
     all_roots, gen_dest, gen_rows = [], [], []
 
     def add_roots(rs):
@@ -344,7 +497,7 @@ def _run(a, dumps, variants, out, work, staging, csvp):
                 consts.setdefault(tint_name, v['tint'])
             mrep = {'from': m, 'to': matmap[m], 'donor': '%s:%s' % (dn['zone'], dmat), 'donorTechset': dmd.get('techniqueSet->name'),
                     'slots': [], 'constantsAvailable': [c['name'] for c in dmd.get('constantTable') or []]}
-            md = clone_material(dmd, smd, v.get('slots') or {}, consts, v.get('fields') or {}, mrep)
+            md = clone_material(dmd, smd, v.get('slots') or {}, consts, v.get('fields') or {}, mrep, prefix)
             used = {t['typeHash'] for t in md['textureTable']}
             mrep['sourceImagesUnused'] = [t['image'] for t in smd.get('textureTable') or []
                                           if t['image'] not in {x['image'] for x in md['textureTable']}]
@@ -386,8 +539,17 @@ def _run(a, dumps, variants, out, work, staging, csvp):
                         with open(dp, 'wb') as f:
                             f.write(blob)
                         gen_dest.append('techsets/%s/%s/%s%s' % (sub, tech, fname, ext))
+            for sl in mrep['slots']:
+                rc = sl.get('recolour')
+                if rc:
+                    key = {k: rc[k] for k in rc if k != 'outImage'}
+                    if recolours.setdefault(rc['outImage'], key) != key:
+                        raise Refused('two different recolours of %s write the same image %s' % (rc['sourceImage'], rc['outImage']))
             vrep['materials'].append(mrep)
         rep['variants'].append(vrep)
+
+    if recolours:
+        build_recolours(a, spec_budget, rep, recolours, staging, all_roots)
 
     # kit_import: surfaces, physics, image headers, techsets, rows
     for r in rep['variants']:
@@ -484,6 +646,55 @@ def _run(a, dumps, variants, out, work, staging, csvp):
     return finish(a, rep, out, work, rc)
 
 
+def build_recolours(a, budget, rep, recolours, staging, roots):
+    """plan (always) and write (not on a dry run) the recoloured images as embedded iw7Images under <staging>/images; the
+    plan is sized from the source headers only. A dry run writes a zero payload of the right size (the staging folder is
+    removed afterwards): no pixel is read."""
+    def find(rel):
+        for r in roots:
+            pth = os.path.join(r, rel)
+            if os.path.isfile(pth):
+                return pth
+    plan, total = [], 0
+    for name, prm in recolours.items():
+        src = prm['sourceImage']
+        sp = find('images/%s.iw7Image' % src)
+        if not sp:
+            rep['missing'].append('recolour source image %s: no iw7Image header in the dumps' % src)
+            continue
+        w, h, fmt = source_dims(sp)
+        ow, oh = out_dims(w, h, prm.get('size', 512))
+        n = bc7_bytes(ow, oh)
+        total += n
+        plan.append({'image': name, 'source': src, 'sourceFormat': fmt, 'sourceSize': [w, h], 'size': [ow, oh],
+                     'format': 99 if fmt in (72, 75, 78, 81, 84, 99) else 98, 'role': prm['role'], 'bytes': n, 'sp': sp})
+    rep['recolouredImages'] = [{k: v for k, v in p.items() if k != 'sp'} for p in plan]
+    rep['embeddedBytes'] = total
+    rep['embedBudget'] = budget
+    if total > budget:
+        rep['missing'].append('recoloured images embed %d bytes, over the embedBudget of %d: refused' % (total, budget))
+    if rep['missing'] or total > budget:
+        return
+    index = None
+    for p in plan:
+        pth = os.path.join(staging, 'images', p['image'] + '.iw7Image')
+        head = bytearray(source_header(p['sp']))
+        if a.dry_run:
+            data = bytes(p['bytes'])
+        else:
+            if index is None:
+                index = _assets().DumpIndex(roots)
+            rgba = render_recolour(index, p['source'], recolours[p['image']])
+            if list(rgba.shape[1::-1]) != p['size']:
+                raise Refused('%s: rendered %s, planned %s' % (p['image'], rgba.shape[1::-1], p['size']))
+            data = encode_bc7(rgba)
+            if getattr(a, 'preview_dir', ''):
+                from PIL import Image
+                os.makedirs(a.preview_dir, exist_ok=True)
+                Image.fromarray(rgba[..., :3], 'RGB').save(os.path.join(a.preview_dir, p['image'] + '.png'))   # RGB: the alpha is data, not opacity
+        iw7image.write_iw7image(pth, head, p['image'], p['format'], p['size'][0], p['size'][1], data, embedded=True)
+
+
 def finish(a, rep, out, work, rc):
     path = a.report or (os.path.join(out, 'lookvariants-report.json') if not a.dry_run else '')
     if path:
@@ -513,6 +724,7 @@ def main(argv=None):
         os.environ.get('IWZ_RUNTIME') or os.path.join(os.path.expanduser('~'), 'Documents', 'IW7-Runtime'), 'iwz-map-ref-a', 'dump'))
     ap.add_argument('--report', default='')
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--preview-dir', default='', help='a PNG of every recoloured image is saved here')
     a = ap.parse_args(argv)
     try:
         return run(a)
