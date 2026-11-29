@@ -312,6 +312,19 @@ def furniture(F, m):
     P(m, 'queue_pole_iw6', -20.0, 3592.0, yaw=0.0, z=7.0, angles=[0.0, 20.0, 80.0], id='fd_pole_down', layer='fare_dress')
     for i, x in enumerate((-850.0, -790.0, -730.0, -470.0, -410.0, -350.0)):
         P(m, 'door_mat_coir_01', x, 3318.0, yaw=90.0, scale=1.6, id='fd_mat_%d' % i, layer='fare_dress')
+    # F7c: middle-ground anchors, one per long view, off the walk lines and the starts (stock models, no text of ours): the cleaner's cart and its wet-floor sign (fare_board), a luggage trolley
+    # left mid-floor (fare_long_east), a loaded industrial cart (fare_long_west), a pair of toppled stanchions with their rope and a news stand (fare_entrance)
+    P(m, 'com_janitor_bucket_mop_iw6', -20.0, 3690.0, yaw=200.0, clip=True, id='fd_anchor_mop', layer='fare_dress')
+    P(m, 'sign_wet_floor', 16.0, 3668.0, yaw=150.0, clip=True, id='fd_anchor_wet', layer='fare_dress')
+    P(m, 'com_wheelbarrow', -430.0, 3990.0, yaw=35.0, clip=True, id='fd_anchor_trolley', layer='fare_joinery')
+    P(m, 'misc_duffelbag_01', -430.0, 3990.0, yaw=65.0, z=26.0, id='fd_anchor_trolley_bag', layer='fare_dress')
+    P(m, 'misc_duffelbag_01', -470.0, 3970.0, yaw=10.0, id='fd_anchor_trolley_bag2', layer='fare_dress')
+    P(m, 'crr_industrial_cart_sm', 270.0, 4050.0, yaw=75.0, clip=True, id='fd_anchor_cart', layer='fare_joinery')
+    P(m, 'p7_box_cardboard_b_closed', 270.0, 4050.0, yaw=75.0, z=31.0, id='fd_anchor_cart_box', layer='fare_dress')
+    P(m, 'queue_pole_iw6', -60.0, 4180.0, yaw=0.0, z=7.0, angles=[0.0, 30.0, 82.0], id='fd_anchor_pole_a', layer='fare_dress')
+    P(m, 'queue_pole_iw6', -10.0, 4200.0, yaw=0.0, z=7.0, angles=[0.0, 200.0, 84.0], id='fd_anchor_pole_b', layer='fare_dress')
+    B.prop(m, 'queue_pole_rope_b_iw6', (-50.0, 4192.0, 2.2), yaw=0.0, angles=[0.0, 12.0, 90.0], layer='fare_dress', id='fd_anchor_rope')
+    P(m, 'cp_disco_street_news_vending_01', -170.0, 4010.0, yaw=60.0, clip=True, id='fd_anchor_news', layer='fare_joinery')
     # two potted palms at the entrance and the gala's welcome table (a small round table, a sign)
     for i, (x, y) in enumerate(((-420.0, 4500.0), (220.0, 4500.0))):
         P(m, 'plant_potted_palm_01_s0p8', x, y, clip=40.0, id='fd_palm_%d' % i, layer='fare_dress')
