@@ -66,6 +66,13 @@ def lights(F, m):
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
     # F7 (review 12: flat, even light, no focal point): the fixtureless coffer pools and the cove spots of F5 are gone (every light has a visible source now); the light is in the places the story is:
     # the board over the gates, the booths' windows, the pendants over the banquet, the stage's footlights and lamps, between them real shade.
+    # F8 (review 13: F7 lost the floor pools, floor_ps 9 -> 5.5): the 14 narrow shadowed floor pools of F5 / F6 (20 / 40 cones, 0.34) are back, each now under a visible source: a stock ceiling spotlight
+    # model hung from the coffer at the pool's origin (the spot starts 18 below it)
+    for k, (x, y) in enumerate(((-330.0, 3480.0), (-110.0, 3480.0), (340.0, 3480.0), (-330.0, 3700.0), (-110.0, 3700.0), (340.0, 3700.0), (-330.0, 4060.0), (-110.0, 4060.0), (340.0, 4060.0),
+                                (-330.0, 4300.0), (-110.0, 4300.0), (340.0, 4300.0), (30.0, 3720.0), (30.0, 4040.0))):
+        B.prop(m, 'light_interior_ceiling_spotlight_01_on', (x, y, F.RZ), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_pool_lamp_%d' % k)
+        spot(m, 'fare_pool_%d' % k, (x, y, F.RZ - 18.0), (x, y, 0.0), (1.0, 0.92, 0.78), 0.34, radius=520.0, inner=20.0, outer=40.0)
+        n += 1
     for k, (px_, y) in enumerate(((700.0, 3520.0), (712.0, 3690.0), (750.0, 3830.0), (718.0, 4030.0))):                               # pendants over the banquet table: a lamp model on its cord and the spot under it (20 / 40, shadowed)
         B.prop(m, 'light_interior_hanging_ceiling_lamp_01_on', (px_, y, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_pendant_banq_%d' % k)
         spot(m, 'fare_pendant_banq_light_%d' % k, (px_, y, 266.0), (px_, y, 40.0), (1.0, 0.82, 0.55), 0.7, radius=420.0, inner=20.0, outer=40.0)
@@ -370,13 +377,15 @@ def litter(F, m):
                 trail.append([ax + (bx - ax) * t - w_, ay + (by - ay) * t - w_, ax + (bx - ax) * t + w_, ay + (by - ay) * t + w_])
     benches = [(-200.0, 3420.0, 40.0), (120.0, 3420.0, 40.0), (-1000.0, 4060.0, 40.0), (-420.0, 3700.0, 40.0), (200.0, 4340.0, 40.0), (880.0, 3640.0, 40.0)]
     stage_feet = [(x, 3225.0 + 0.0, 40.0) for x in (660.0, 780.0, 900.0)] + [(x, 3450.0, 30.0) for x in (640.0, 740.0, 840.0, 940.0)] + [(700.0 + dx, 3470.0 + 71.0 * k, 36.0) for k in (1, 3, 5, 7) for dx in (-45.0, 45.0)]
+    anchors = [(-20.0, 3690.0, 50.0), (-430.0, 3990.0, 50.0), (270.0, 4050.0, 50.0), (-40.0, 4190.0, 45.0), (-170.0, 4010.0, 45.0), (700.0, 3330.0, 60.0)]
     corners = [(F.XW + 30.0, F.YS + 30.0, 55.0), (F.XE - 30.0, F.YS + 30.0, 55.0), (F.XW + 30.0, F.YN - 30.0, 55.0), (F.XE - 30.0, F.YN - 30.0, 55.0)]
 
     def clus(models, n, seed, nm, **kw):
-        n = int(n * 0.6)
-        sp.put(models, wall_strips, max(1, int(n * 0.55)), seed, nm + 'w', clusters=wallcl + corners, **kw)
-        sp.put(models, trail, max(1, int(n * 0.15)), seed + 1, nm + 't', **kw)
-        sp.put(models, [full], max(1, n - int(n * 0.55) - int(n * 0.15)), seed + 2, nm + 'f', clusters=feet + queue + benches + stage_feet, **kw)
+        n = int(n * 2.0)                                        # F8: 0.85 of F6's count (F6 had 2.4), F6's clusters plus F7's trail and the anchors, a light scatter on the open floor
+        sp.put(models, wall_strips, max(1, int(n * 0.45)), seed, nm + 'w', clusters=wallcl + corners, **kw)
+        sp.put(models, trail, max(1, int(n * 0.12)), seed + 1, nm + 't', **kw)
+        sp.put(models, [full], max(1, int(n * 0.28)), seed + 2, nm + 'f', clusters=feet + queue + benches + stage_feet + anchors, **kw)
+        sp.put(models, [full], max(1, n - int(n * 0.45) - int(n * 0.12) - int(n * 0.28)), seed + 3, nm + 'r', **kw)
     clus(['newspaper_single_fn_01'], 70, 71, 'fl_news', min_dist=24.0, pad=4.0)
     clus(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], 40, 72, 'fl_paper', min_dist=36.0, pad=4.0, scale=(0.8, 1.0))
     clus(['office_paper_piece01_iw6'], 100, 73, 'fl_loose', min_dist=16.0, pad=3.0)

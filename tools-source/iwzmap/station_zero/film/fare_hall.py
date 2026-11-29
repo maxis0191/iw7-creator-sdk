@@ -848,12 +848,19 @@ def banquet(m):
     place(m, 'cp_disco_microphone', -230.0, 3350.0, z=49.0, id='fare_podium_mic', layer='fare_dress')
     place(m, 'cp_disco_mic_stand_tall', -190.0, 3358.0, yaw=200.0, clip=True, id='fare_podium_stand', layer='fare_dress')
     place(m, 'cp_disco_trophy', -218.0, 3350.0, z=49.0, id='fare_podium_cup', layer='fare_dress')
-    # banners tied from the stage's corner to the first column and between the three columns (flags hang from the origin: z is the top)
-    for k, (ax, ay, bx_, by_, z_) in enumerate(((650.0, 3436.0, 216.0, 3562.0, 262.0), (216.0, 3598.0, 216.0, 3842.0, 258.0), (216.0, 3918.0, 216.0, 4162.0, 258.0))):
-        ln = math.hypot(bx_ - ax, by_ - ay)
-        if k == 0:
-            ln0 = ln
-        B.prop(m, 'decor_ph_street_banner_flags_01_plain', (ax, ay, z_), yaw=math.degrees(math.atan2(by_ - ay, bx_ - ax)), scale=round(ln / 268.9, 3), layer='fare_dress', id='fare_banner_%d' % k)
+    # F8 (review 13: the gala must be legible): the Arcade's banner over the banquet and the stage, two sided, on wires to the ceiling, bunting strips from its ends to the first two columns
+    art = r'C:/studio-data/sz/film/art/arcade'
+    bx_, byc, bz = 560.0, 3720.0, 235.0
+    for sg, tag in ((1.0, 'a'), (-1.0, 'b')):
+        B.sign(m, image=art + '/banner_new_year.png', at=(bx_ - sg * 3.3, byc, bz), normal=(sg, 0.0, 0.0), size=(320.0, 48.0), layer='fare_dress', id='fare_banner_ny_%s' % tag)
+    for k, yy in enumerate((byc - 160.0, byc + 160.0)):
+        rbox([bx_ - 0.2, yy - 0.2, bz + 24.0, bx_ + 0.2, yy + 0.2, CEIL_Z], MAT['tbar'])
+        for sg, tag in ((1.0, 'a'), (-1.0, 'b')):
+            B.sign(m, image=art + '/bunting_strip.png', at=(388.0, yy - sg * 0.3, bz + 1.0), normal=(0.0, -sg, 0.0), size=(344.0, 32.0), layer='fare_dress', id='fare_bunt_ny_%d%s' % (k, tag))
+        rbox([bx_ - 0.2, yy - 0.2, bz + 14.0, bx_ + 0.2, yy + 0.2, bz + 24.0], MAT['tbar'])
+    for k, (ax, ay, bx2, by2, z_) in enumerate(((216.0, 3598.0, 216.0, 3842.0, 258.0), (216.0, 3918.0, 216.0, 4162.0, 258.0))):
+        ln = math.hypot(bx2 - ax, by2 - ay)
+        B.prop(m, 'decor_ph_street_banner_flags_01_plain', (ax, ay, z_), yaw=math.degrees(math.atan2(by2 - ay, bx2 - ax)), scale=round(ln / 268.9, 3), layer='fare_dress', id='fare_banner_%d' % (k + 1))
 
 
 def stand(m, x, y, yaw, tag, fallen=False):
