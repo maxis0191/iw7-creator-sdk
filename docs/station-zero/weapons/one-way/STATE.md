@@ -265,6 +265,43 @@ bone (the bone's scale, or the size graph's time on an infinite-life particle) a
 (3) bodies at the doors and the taken zombies' points (`nocorpse` skips the stock rewards); (4) the third-person shot
 heard by a second player; (5) world model, sprint, inspect, the impact row; (6) the mechanic at 24 and about 55 alive.
 
+### 29 Nov day: doors, tickets, the hands (owner: "both hands look absolutely heinous")
+
+**Effects, measured (Forge, joined client, cp_zmb, z20-z24):**
+- An effect whose name has capitals (`ow_probe_dA`) loads on the server (`defined=1`) and draws nothing on the client
+  (look-2); every lowercase effect draws. `make_fx.py` refuses capitals.
+- Effects cloned from the continuous kickup dust kept spawning one particle a second for ever (the floor pool stayed lit
+  after every door, look-3; the taken cards piled up). `one_shot` sets the emitter's burst flag 0x2 (look-4: the floor is
+  back to its base level after each door).
+- Ticket on a zombie: the card was centred about 4 units out of `j_spine4`, inside the torso (depth-tested: a speck).
+  At 10 units out along the bone's -y it reads as a whole printed card on the chest (look-2, fx-16, look-6).
+  `setorigin` on a zombie flings its bone-following cards away (relative velocity), so probes no longer re-place zombies.
+- Doors: v4 (bright rim, dim body) read as "two thin glowing wireframe rectangles" (fifth review, 3-5/10). v5 fills the
+  leaf (body 0.55-0.72, rim and pane 1.0) and reads as doors of light (look-5). Six additive doors at a bell washed into
+  one overexposed wall (fx-16): the leaves are now alpha-blended (`eq/iwz_ow_doorb`, alpha 0.65), with an additive halo,
+  a floor pool (a flat oriented sprite) and a 3.5 light. Not judged by an independent reviewer since v5.
+- The taken zombies' points: `nocorpse` does not skip them. The cp_zmb zombies die through `onzombiekilled`
+  (gametype_zombie.gsc), which has no such return; the money after a bell is 860 with and without `nocorpse` (fx-5, fx-15).
+
+**The hands (the owner's verdict, rightly; I had looked at those frames for effects and let them pass):**
+- The old check (`vm_compose build --contacts`) only measured finger segments, never the arm and sleeve mesh. The new
+  `vm_compose check` (x64-zt-extensions `claude/vm-compose`) skins the full hands mesh of 7 hands models (base and the
+  six cp_zmb characters) against the weapon mesh, and judges a hold by enclosure: the grip's axis must pass through the
+  closed hand's hull (the stock FTL pistol hold passes 9/9). The old hold: right arm 1.44 inch inside the box, left
+  hand 2.5 inches off the machine.
+- The model changed (x64-zt-extensions `claude/sz-oneway-model`, r16/r17, PROOF_OK): a 1.25-inch neck under the grip
+  (the box overhung the hand: 3.8 inches of grip for a 3.4-inch hand), and a brass side handle on the left face for the
+  left hand (192 support placements under the box all hit the bell, the striker or the hinges).
+- hold3 places our grip on the stock pistol's grip frame with the stock right hand. Both hands enclose their grips
+  (9/9), right depth 0.18 (base hands) to 0.55 (character hands). In game (z25, hands-1 PASS 3/3, hands-2 PASS 9/9).
+  **Independent review: 3/10.** The right hand is cut off at the bottom of the screen, the left hand hides behind the
+  box at idle, the machine is seen flat from behind (too big, too central: "a lunchbox held out"), the strap stands out
+  like a blade, a detached object in melee, a smear in reload. No visual claim stands.
+- Next: hold4 (strap clear of the hand, fit on the worst of the 7 hands models, left hand out of the bar), then a
+  framing step: rigid placements of the hand-and-machine assembly compared by measures (both hands on screen, the left
+  face toward the camera, lower right, angled, screen share) and by eye on one sheet, then in game and an independent
+  review of the hands.
+
 **Older list:** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
 a walking zombie's chest (the axis probe `ow_probe_axes` on `j_spine4` showed red/green/magenta cards beside the body:
 read which axis faces out from a closer frame, then offset the card along it); (2) level `ow_door_engine` and `ow_taken`
