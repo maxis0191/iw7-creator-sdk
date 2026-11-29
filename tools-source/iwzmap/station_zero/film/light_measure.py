@@ -1,7 +1,8 @@
 r"""light_measure: the lighting numbers of LIGHTING-GAP section 0 for game frames, ours beside stock (worker L1, 28 Nov 2026).
 
     python light_measure.py measure <out.json> <png or folder> [...]       numbers per frame (and medians per argument)
-    python light_measure.py shoot <pass folder> <doc> [--cams a,b] [--states on] [--variant <doc> ...] [--no-start]
+    python light_measure.py shoot <pass folder> <doc> [--cams a,b] [--states on] [--variant <doc> ...] [--no-start] [--allow-blocked]
+    python light_measure.py clearance <doc> [--cams a,b] [--radius 16]     cameras where no player can stand (clearance.py); `shoot` refuses them
                                                                            one session: start, power, shots, stop
 
 Numbers (display-encoded luminance 0..1 of the PNG, Rec.709 weights, unless named linear):
@@ -21,6 +22,11 @@ import time
 
 import numpy as np
 from PIL import Image
+
+try:
+    import clearance
+except ImportError:
+    from . import clearance
 
 FIVE = ('arc_east_long', 'arc_hole_nine_front', 'arc_copy_stop_front', 'arc_needle_drop_front', 'arc_west_long')
 STOCK = r'C:\studio-data\sz\film\stockref\cp_disco'
@@ -174,7 +180,7 @@ def main(argv):
     elif argv[0] == 'shoot':
         a = argv[1:]
         opt = {'--cams': ','.join(FIVE), '--states': 'on'}
-        variants, start = [], True
+        variants, start, allow_blocked = [], True, False
         pos = []
         i = 0
         while i < len(a):
@@ -187,6 +193,9 @@ def main(argv):
             elif a[i] == '--no-start':
                 start = False
                 i += 1
+            elif a[i] == '--allow-blocked':
+                allow_blocked = True
+                i += 1
             else:
                 pos.append(a[i])
                 i += 1
@@ -195,7 +204,28 @@ def main(argv):
             sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
             from studio import Map
             cams = [o['name'] for o in Map.load(pos[1]).objects() if o['kind'] == 'camera']
+        bad = clearance.report(clearance.camera_clearance(pos[1], cams=set(cams)))
+        if bad:
+            print(chr(10).join(bad))
+            if not allow_blocked:
+                sys.exit('a review camera must stand where a player can stand: move it, or pass --allow-blocked')
         shoot(pos[0], pos[1], cams, opt['--states'].split(','), variants, start)
+    elif argv[0] == 'clearance':
+        a, cams, radius, pos, i = argv[1:], None, 16.0, [], 0
+        while i < len(a):
+            if a[i] == '--cams':
+                cams = set(a[i + 1].split(','))
+                i += 2
+            elif a[i] == '--radius':
+                radius = float(a[i + 1])
+                i += 2
+            else:
+                pos.append(a[i])
+                i += 1
+        res = clearance.camera_clearance(pos[0], radius=radius, cams=cams)
+        for n, offs in res.items():
+            print('%-28s %s' % (n, 'PASS' if not offs else 'FAIL ' + '; '.join('%s [%s] %.1f' % (o['id'], o['layer'], o['dist']) for o in offs[:4])))
+        sys.exit(1 if any(res.values()) else 0)
 
 
 if __name__ == '__main__':
