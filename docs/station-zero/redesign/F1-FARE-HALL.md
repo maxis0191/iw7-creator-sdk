@@ -153,3 +153,22 @@ lum 0.068, floor_lum 0.061, wall_lum 0.074, ceil_lum 0.069, ceil_over_floor 1.14
 **Open: the bodies and the orange glow near the entrance.** Zombie bodies on dark patches and a fire-like glow appear in `fare_entrance` (and, fainter, `fare_booth_e` and the banquet frame) in every frame since F2 (11:31). Checked and excluded: base `ents.txt`, scriptables, the compiled entity list, the usermap script, our props, script models of the whole hall (the `f6_world` probe),
 corpse and AI counts in the headless plan (0 and 0), the old ambient fx rows (removed). `pixel_owner` has no geometry at the pixels. The lead's hypothesis, which I could not confirm because the live cell's console log of the shoot was gone (cells are recycled): `gamelab_rt.gsc` `gl_cond_watch` kills stray stock zombies every 0.25 s under conditions quiet, and a zombie
 rising at the ground spawner (-96, 4416) leaves a ragdoll and blood in the live client. The headless cells' `GL COND` lines show `zombies=off ... stop=1 ... paused=1` at start and end. Platform lane.
+
+**Closed by the lead (29 Nov, evening): the bodies were the test tool's.** Under conditions quiet, `gl_cond_watch` killed every stock zombie the round loop still spawned (38 in 94 s on this usermap after power on), so the one rising at the entrance spawner died there and stayed in the live client. Fixed in iw7-paris-server main a156401f (zombies off now holds the stock spawning shut at its gate every frame: 0 killed); the re-shoot of the same build shows no body, blood or glow in any frame.
+
+## 9. Blind review 12 (29 Nov, evening), F6 frames after the fix
+
+Set built with `film/blind_review.py` (new: `build` shuffles sets and copies anchors byte-identical from an earlier review's frames, `score` scores by origin; it reproduces review 11's 5.71 / 7.44). 30 frames, 3 Sonnet reviewers, three reading orders; key in `control\r2\review12_key`.
+
+| origin | frames | mean of 5 axes | shipped | review 11 |
+|---|---|---|---|---|
+| stock | 10 | 7.75 | 90 % | 7.44 |
+| Arcade (r9, anchor) | 4 | 7.41 | 75 % | 7.07 |
+| Fare Hall F6 | 12 | 6.41 | 17 % | 5.71 (F5) |
+| Fare Hall F2 (anchor) | 4 | 5.37 | 0 % | 5.00 |
+
+The gap to stock fell from 1.73 to 1.34 (anchors moved +0.3 to +0.37 with this panel, so the real gain is about +0.4). Axes for F6: readability 7.19, sense of place 6.67, materials 6.22, density 6.06, lighting 5.92. What the three reviewers name, by weight:
+1. Lighting flat and even, "muddy brown", no focal point; the ceiling is brighter than the floor (ceil_over_floor 1.13 against stock 0.55).
+2. The large octagon floor is empty and repeats; litter, red bags and paper look sprinkled evenly, the wheelbarrow with a duffel reads placed for the camera (twice).
+3. The banquet reads as a set in an empty hall: a straight row of table and chairs with no context; the band stage is a plain black block.
+4. Booth faces: flat grey panels above the windows; the lost-property kiosk's blue light shaft is hard.
