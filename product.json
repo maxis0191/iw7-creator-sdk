@@ -649,6 +649,7 @@
     "tools-source/iwzmap/station_zero/film/art/tools/dotmatrix.py",
     "tools-source/iwzmap/station_zero/film/art/tools/gen.py",
     "tools-source/iwzmap/station_zero/film/art/tools/inspect_art.py",
+    "tools-source/iwzmap/station_zero/film/art/tools/make_price_card.py",
     "tools-source/iwzmap/station_zero/film/art/tools/manifest.py",
     "tools-source/iwzmap/station_zero/film/art/tools/terminus_paper.py",
     "tools-source/iwzmap/station_zero/film/art/tools/write_prompts.py",

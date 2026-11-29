@@ -61,7 +61,7 @@ def rack_back(s, z0):
     x0, x1 = -2806.0, -2690.0
     yb, yf = 4340.0, 4341.4                       # the plywood: its face to the hall at 4340, the frame stands on its shop side
     ztop = 106.0
-    s.box(iid, 'back_panel', [x0, yb, z0 + 30.0, x1, yf, ztop], 'ply')
+    s.box(iid, 'back_panel', [x0, yb, z0 + 30.0, x1, yf, ztop], 'ndwood')      # draft 1: the plywood glowed yellow under the shop's warm light
     for k, x in enumerate((x0, (x0 + x1) / 2.0 - 2.0, x1 - 4.0)):     # stiles 4 wide, 3 deep
         s.box(iid, 'stile%d' % k, [x, yf, z0, x + 4.0, yf + 3.0, ztop], 'ndwood')
     for k, (za, zb) in enumerate(((z0 + 30.0, z0 + 36.0), (z0 + 54.0, z0 + 58.0), (ztop - 6.0, ztop))):      # base, middle, top rails

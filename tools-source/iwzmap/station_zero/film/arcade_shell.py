@@ -300,10 +300,10 @@ def glazing(m, tag, x0, x1, y, z0, z1, frame, mull=()):
 def door_leaf(m, tag, hinge, length, y0, frame, swing='y', card=None, card_face=None):
     """an open glazed door leaf standing perpendicular to the front, hinged at (x, y0), swung into the shop along +y"""
     x = hinge
-    rbox(m, '%s_stile_a' % tag, [x - 1.5, y0, 2.0, x + 1.5, y0 + 3.0, 138.0], frame)
-    rbox(m, '%s_stile_b' % tag, [x - 1.5, y0 + length - 3.0, 2.0, x + 1.5, y0 + length, 138.0], frame)
-    rbox(m, '%s_rail_t' % tag, [x - 1.5, y0, 132.0, x + 1.5, y0 + length, 138.0], frame)
-    rbox(m, '%s_rail_b' % tag, [x - 1.5, y0, 2.0, x + 1.5, y0 + length, 14.0], frame)
+    rbox(m, '%s_stile_a' % tag, [x - 1.0, y0, 2.0, x + 1.0, y0 + 2.4, 138.0], frame)
+    rbox(m, '%s_stile_b' % tag, [x - 1.0, y0 + length - 2.4, 2.0, x + 1.0, y0 + length, 138.0], frame)
+    rbox(m, '%s_rail_t' % tag, [x - 1.0, y0, 132.0, x + 1.0, y0 + length, 138.0], frame)
+    rbox(m, '%s_rail_b' % tag, [x - 1.0, y0, 2.0, x + 1.0, y0 + length, 14.0], frame)
     rbox(m, '%s_glass' % tag, [x - 0.3, y0 + 3.0, 14.0, x + 0.3, y0 + length - 3.0, 132.0], MAT['glass'])
     import shop_fronts                                                # AC2: the pull is the stock door handle (K1 4.2), one on each face
     shop_fronts.pull(m, tag, x, y0 + length - 16.0)
@@ -502,7 +502,7 @@ def copy_stop(m):
         anchor('copy_stop.copier_%d_top' % (k + 1), [ccx - 18.0, cy - 12.0, 50.2, ccx + 18.0, cy + 13.0, 70.0], 's', 'an original left on the glass, paper on the tray')
     REPORT['fallbacks'].append('cs_copier_*: authored static copier bodies; the green-white bar is a fixed emissive strip and a baked light (no moving scan)')
     # the service counter and the pigeonholes of uncollected jobs on the back wall
-    service_counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], 'w/zmb_brushed_metal_01_blue', 'w/plastic_wall_frp_01_beige', MAT['chrome'], MAT['dark'])
+    service_counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], 'w/zmb_brushed_metal_01_blue', 'w/plastic_wall_plain_blue_01', MAT['chrome'], MAT['dark'])      # draft 1: the beige laminate still read as a flat pale slab; the shop's blue
     anchor('copy_stop.counter_top', [cx + 40.0, Y1 + 76.0, 40.0, cx + 220.0, Y1 + 102.0, 64.0], 's', 'the tray of uncollected jobs, the forty-copy job (Strand memo), programmes of the gala')
     pg = [x1 - 38.0, Y1 + 100.0, 0.0, x1 - 16.0, PART_Y - 8.0, 96.0]          # on the east wall north of the booth (round 3: on the partition it left a 56 corridor with no nav)
     zs = shelving(m, 'cs_pigeonholes', pg, 3, MAT['alu_white'], 'w')

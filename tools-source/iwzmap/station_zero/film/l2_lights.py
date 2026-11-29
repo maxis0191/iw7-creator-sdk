@@ -171,7 +171,7 @@ def washes(m, A):
     REPORT['washes'] = n
 
 
-END_WALL_K = _f('R8_END_WALL_K', 0.4)      # R8: Needle Drop's west bulb strip stands 109 from the hall's west wall (it lit that wall at 0.16 of its 0.31, in 2000 K orange: "blown-out yellow", reviews 7)
+END_WALL_K = _f('R8_END_WALL_K', 0.15)      # R8: Needle Drop's west bulb strip stands 109 from the hall's west wall (it lit that wall at 0.16 of its 0.31, in 2000 K orange: "blown-out yellow", reviews 7)
 END_WALL_REACH = 140.0
 
 
