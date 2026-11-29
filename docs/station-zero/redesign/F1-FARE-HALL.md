@@ -87,3 +87,34 @@ Per point of the F3 brief, on the final frames (I looked at the sheet):
 3. Light: ceil_over_floor met, floor_lum and wall_lum still under stock, all_ps far under stock (flat tonal range). More and narrower pools did not lift the contrast; the next lever is the vision and the floor albedo, not more lights.
 4. Floor: larger checker (repeat 128) with a stain mask; it still reads as one uniform black and white field; litter is clustered at walls, columns and queue lines but now sparse in the long views.
 5. Floating props: a scan of every prop of the hall (model bounds against z) found only intentional elevations (wall fixtures, ceiling tubes, table goods, riser chairs); no prop was found hovering over the floor, so none was moved.
+
+## 6. Round F4 (29 Nov): architecture, floor, cloth, vision A/B
+
+Built (`fare_hall.py`, `fare_dress.py`): the 14-column grid and every girder are gone; the bible's three columns stand in one line (x 180, y 3560 / 3880 / 4200), 72 square, charcoal foot, brass ring, orange band, tile shaft, a capital under the ceiling,
+with panels, plates and a clock on their faces. The ceiling over the middle of the nave (x -440..400, y 3380..4440) is raised from 316 to 404: two plaster steps, a cove ledge with a lip and a lit strip, a coffered plaster ceiling (88 unit coffers, 7 deep bevels) and eight weak warm cove spots;
+the ring keeps the 316 suspended panel ceiling. Nothing in the base forbids it: the base ceiling of this room was replaced (`fare_slab` with a hole, `fare_slab_bay` at 404); the zone volume tops out at 334, which only matters for spawn volumes, not for the room. The board (236 x 72) hangs at x -96 on the entrance's axis in front of a charcoal and brass wall panel
+360 wide, so it is the end of the long view from D1 and from the long cameras (frames `fare_entrance`, `fare_board`, `fare_long_*` show it readable). The floor is our own material `w/sz_fare_marble`: 16 unit tiles, cream 212/204/188 and charcoal 76/74/76 (the contrast is about 2.8 : 1, not black and white), veined, grout lines, repeat 128;
+wear is 65 decals (soft scuff bands along the paths entrance to the gates, to D4, to the booths and to the banquet, stains, a stain at each column foot). The banquet cloth is straight panels with a bevelled hem band and shallow straight ribs, in our linen. Litter is clustered at wall feet, column feet, queue lines and the gate pocket (density now 3.47 props per 10k: 1050 props; floor 2.5, wall 0.55, ceiling 0.20 per 10k).
+
+Checks: `studio check` ok, no `ZOMBIE_STOPS`, reach 69 / 0; clearance 12 of 12; acceptance batch 9 of 9 on the final bake (the first run of `i1_fare_a` fails on a used server and passes on a fresh one, as before). Frame metrics (12 frames, median): lum 0.048, floor_lum 0.040, wall_lum 0.048,
+ceil_over_floor 1.18, all_ps 12.5. **The floor is dimmer (the new marble is darker than the old linoleum) and the raised ceiling's lit strip and coffers read bright: ceil_over_floor went from 0.89 to 1.18. Not met.**
+
+Vision A/B (point 4), one live session of this document on its final bake, variant documents with other `--lit` keys synced in (R7 method), power on, 5 Fare Hall cameras (`fare_board`, `fare_entrance`, `fare_long_east`, `fare_gates`, `fare_banquet`) and 5 Arcade cameras
+(`arc_east_long`, `arc_west_long`, `arc_hole_nine_front`, `arc_copy_stop_front`, `arc_directory`), medians; stock is lum 0.057, floor_lum 0.070, all_ps 37 to 41:
+
+| variant (fog opacity / density / start / colour intensity / exposure adj) | Fare lum | Fare floor_lum | Fare all_ps | Arcade lum | Arcade floor_lum | Arcade all_ps |
+|---|---|---|---|---|---|---|
+| current (0.65 / 30 / 0 / 0.27 / -1.5) | 0.044 | 0.040 | 10.7 | 0.068 | 0.062 | 41.7 |
+| i4 (0.6 / 100 / 20 / 0.25 / -1.4) | 0.057 | 0.044 | 18.7 | 0.080 | 0.077 | 63.6 |
+| i1 (0.55 / 300 / 40 / 0.23 / -1.5) | 0.056 | 0.049 | 26.9 | 0.076 | 0.076 | 66.9 |
+| i2 (0.5 / 1000 / 60 / 0.2 / -1.5) | 0.064 | 0.046 | 47.3 | 0.082 | 0.084 | 101 |
+| i3 (i2 with exposure -1.35) | 0.073 | 0.053 | 46.3 | 0.092 | 0.095 | 99.8 |
+| midA (0.45 / 3000 / 100 / 0.18 / -1.5) | 0.068 | 0.053 | 54.0 | 0.087 | 0.087 | 128 |
+| midB (0.35 / 6000 / 180 / 0.14 / -1.5) | 0.069 | 0.058 | 59.9 | 0.088 | 0.088 | 135 |
+| midB_e (midB with exposure -1.25) | 0.086 | 0.069 | 56.3 | 0.105 | 0.107 | 132 |
+| stock (0.25 / 12000 / 250 / 0.1 / -1.5) | 0.069 | 0.053 | 60.4 | 0.088 | 0.088 | 137 |
+| stock_e (stock with exposure -1.75) | 0.055 | 0.041 | 58.7 | 0.074 | 0.072 | 136 |
+
+**No single map-wide vision keeps both zones in stock's range.** The two zones' `all_ps` move together but 2 to 3 times apart: the Arcade is in range (30 to 45) only at the current vision, where the Fare Hall is flat (10.7); the Fare Hall reaches 30 to 45 only at about i2 / i3, where the Arcade is at 100
+(its dark pixels lose the veil). Fog that builds with distance is the cause: the hall is 3.3 times the stock box, the Arcade's hall is 480 deep. Per-zone vision is needed (a script job: the vision keys of a zone set when the player enters it); for the Fare Hall alone the best row is i3 (all_ps 46, floor_lum 0.053, lum 0.073)
+or midB_e for floor_lum 0.069. I left `light_rules.LIT_VISION` unchanged (the Arcade stays in range); the lead decides.
