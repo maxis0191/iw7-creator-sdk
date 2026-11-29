@@ -130,7 +130,7 @@ def build(A, m):
     put_on(m, 'ship_hallway_fuse_box', '+x', -1199.0, 3770.0, 'r9_fuse_th0', zc=140.0)
     put_on(m, 'emergency_shutoff_sm_panel_01', '+x', -1199.0, 3735.0, 'r9_panel_th0', zc=120.0)
     # ---- the shops' partition (the plane y 4480 facing -y): what the unit's own goods leave free (the drawings, the price board, the menu and today boards, the clocks, the speakers)
-    for nm, x, mdl, zc in (('cs0', -2070.0, 'ship_hallway_fuse_box', 150.0), ('cs1', -2300.0, 'cnd_electric_panels_vent_01_fac', 205.0), ('cs2', -2250.0, 'emergency_shutoff_sm_panel_01', 122.0),
+    for nm, x, mdl, zc in (('cs0', -2070.0, 'ship_hallway_fuse_box', 150.0), ('cs1', -2300.0, 'cnd_electric_panels_vent_01_fac', 205.0), ('cs2', -2215.0, 'emergency_shutoff_sm_panel_01', 122.0),
                            ('h90', -1845.0, 'ship_hallway_fuse_box', 150.0), ('h91', -1735.0, 'cnd_electric_panels_vent_01_fac', 212.0), ('h92', -1800.0, 'ow_sign03', 150.0),
                            ('hk0', -1580.0, 'ship_hallway_fuse_box', 140.0), ('hk1', -1500.0, 'emergency_shutoff_sm_panel_01', 125.0), ('hk2', -1440.0, 'cnd_electric_panels_vent_01_fac', 205.0),
                            ('hk3', -1545.0, 'ow_sign03', 140.0)):
@@ -138,12 +138,13 @@ def build(A, m):
     rep['wall_added'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - w0
     # ---- the floor: litter with a cause (the gala's last night)
     avoid = [[x - 20.0, CY - 20.0, 0.0, x + 20.0, CY + 20.0, 20.0] for x in COLS]
+    avoid += [[-1290.0, 3804.0, 0.0, -1110.0, 3996.0, 60.0], [XW - 90.0, 3852.0, 0.0, XW + 90.0, 3948.0, 60.0]]      # the door mouths (studio check DOOR_MOUTH_BLOCKED: plane +-90 deep, the opening's width)
     sp = HD.Spots(A, m, avoid)
     corners = [(XW + 26.0, YS + 26.0, 22.0), (XE - 26.0, YS + 26.0, 22.0), (XW + 26.0, 4214.0, 22.0), (XE - 26.0, 4214.0, 22.0)]
     feet = [(cx, CY - 30.0, 14.0) for cx in COLS] + [(cx, CY + 30.0, 14.0) for cx in COLS]
     kerb = [(x, 4214.0, 24.0) for x in range(-2900, -1250, 150)]
     wallfoot = [(x, YS + 24.0, 20.0) for x in range(-2900, -1250, 190)]
-    doors = [(XE - 40.0, 3900.0, 34.0), (XW + 40.0, 3900.0, 34.0), (XE - 70.0, 4060.0, 30.0)]
+    doors = [(XE - 60.0, 4035.0, 26.0), (XW + 60.0, 3800.0, 26.0), (XE - 70.0, 4075.0, 26.0)]      # beside the doors, never in their mouths
     full = [XW + 10.0, YS + 6.0, XE - 10.0, 4226.0]
     south = [XW + 10.0, YS + 4.0, XE - 10.0, YS + 40.0]
     kerbr = [XW + 10.0, 4204.0, XE - 10.0, 4228.0]

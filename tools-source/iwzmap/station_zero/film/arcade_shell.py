@@ -313,11 +313,11 @@ def door_leaf(m, tag, hinge, length, y0, frame, swing='y', card=None, card_face=
         picture(m, '%s_card' % tag, card, (x + s * 0.4, y0 + length * 0.5, 96.0), (s, 0.0, 0.0), (10.0, 7.0))
 
 
-def partition(m, name, x0, x1, door_x, y=PART_Y, mat=None, door=True):
-    ops = [(door_x, door_x + 64.0, 0.0, 96.0)] if door else []
+def partition(m, name, x0, x1, door_x, y=PART_Y, mat=None, door=True, door_w=64.0):
+    ops = [(door_x, door_x + door_w, 0.0, 96.0)] if door else []
     B.wall(m, [x0 + 16.0, y, 0.0, x1 - 16.0, y + 12.0, UNIT_H], mat or SHOP_MAT[name]['wall'], axis='x', openings=ops, id='partition_%s' % name)
     if door:
-        rbox(m, 'partition_%s_frame' % name, [door_x - 3.0, y - 1.0, 96.0, door_x + 67.0, y + 13.0, 102.0], SHOP_MAT[name]['join'])
+        rbox(m, 'partition_%s_frame' % name, [door_x - 3.0, y - 1.0, 96.0, door_x + door_w + 3.0, y + 13.0, 102.0], SHOP_MAT[name]['join'])
     # the back room behind it: its own floor and wall skins
     rbox(m, 'backroom_%s_floor' % name, [x0 + 16.0, y + 12.0, 0.0, x1 - 16.0, YB - 16.0, 0.3], MAT['back_floor'])
 
@@ -511,7 +511,7 @@ def copy_stop(m):
         anchor('copy_stop.pigeonholes_%d' % (k + 1), [pg[0], pg[1] + 2.0, z, pg[3] - 2.0, pg[4] - 2.0, z + 20.0], 'w', 'job envelopes, one per hole')
     # the photo booth in the east corner (authored 1970s booth: blue body, chrome trim, a curtain opening on its west side, a strip slot)
     photo_booth(m, a1 - 2.0, gy + 22.0)
-    partition(m, nm, x0, x1, cx - 32.0)
+    partition(m, nm, x0, x1, cx - 32.0, door_w=96.0)      # R9: 64 -> 96 to the east (-2337..-2241): in every r9 and r8 run one of the two back-room zombies stuck at (-2272, 4507.13), the jamb corner, speed 0
     back_spawners(m, nm, x0, x1, 3)
     # light: cold blue-white tubes, the copier bars (above); one tube dead
     fix(m, 'ceiling_tube_blue', (cx - 110.0, Y1 + 120.0, UNIT_H), 0.0, role=nm, intensity=1.0, radius=0.8)
