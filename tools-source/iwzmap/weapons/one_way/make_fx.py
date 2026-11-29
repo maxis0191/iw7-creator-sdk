@@ -31,6 +31,7 @@ SRC = {
     "atom_w": "vfx/iw7/core/muzflash/atomizer/vfx_muz_atom_w_a",
     "kickup": "vfx/iw7/_requests/coop/vfx_trp_escvel_dust_kickup",
     "spark": "vfx/core/expl/spark_death",
+    "eye": "vfx/iw7/core/zombie/vfx_zombie_yellow_eye",     # its INIT_RELATIVE_VELOCITY ties a particle to the bone it is played on
 }
 DUST_UNLIT = "eq/vfx_vol_smk_wispy_swirl_lg_unlit"      # unlit: lit particles read black in a dark map
 PAPER = "eq/vfx_debris_paper_torn_a_atl"
@@ -271,6 +272,26 @@ def fix_state_flags(e):
     st["flags"] = flags
 
 
+def follow_bone(e, S):
+    """Tie the particle to the bone the effect is played on (playfxontag): the stock zombie eye glow's module
+    INIT_RELATIVE_VELOCITY, velocity type 3 with bolt info. Without it a card stayed in the world where the zombie was
+    hit (third independent review and ticket-10 tk_zombie_b, 29 Nov 2026)."""
+    src = None
+    for _, m in modules(S["eye"]["system"]["emitterDefs"][0]):
+        if m["moduleType"] == "PARTICLE_MODULE_INIT_RELATIVE_VELOCITY":
+            src = m
+    drop(e, "INIT_RELATIVE_VELOCITY")
+    for g in e["stateDefs"][0]["moduleGroupDefs"]:
+        mods = g.get("moduleDefs") or []
+        if any(m["moduleType"] == "PARTICLE_MODULE_INIT_MATERIAL" for m in mods):
+            i = [m["moduleType"] for m in mods].index("PARTICLE_MODULE_INIT_MATERIAL")
+            mods.insert(i + 1, copy.deepcopy(src))
+            g["moduleDefs"] = mods
+            g["numModules"] = len(mods)
+            return
+    raise SystemExit("no init group to hold INIT_RELATIVE_VELOCITY")
+
+
 def system(name, template, emitters):
     for e in emitters:
         fix_state_flags(e)
@@ -348,6 +369,7 @@ def ticket(S, name, rgb, band=None):
     # held until the bell kills it, and following the bone: a finite-life card stayed in the world where the zombie was
     # hit and outlived killfxontag (z14-z16); the stock eye glow, which follows its bone, is burst + infinite life
     c["flags"] = int(c.get("flags", 0)) | 0x2 | 0x8
+    follow_bone(c, S)
     graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
     # 3 units out of the chest, in the bone's frame (playfxontag): j_spine4's x and right axes both face along the
     # zombie's facing (dot 0.70 and 0.70, measured 29 Nov 2026, ticket-5 owt_axes), right = -y, so out = (x - y) / sqrt 2
@@ -475,9 +497,9 @@ def main():
     systems = [
         issue(S, 1.0, world=False),
         issue(S, 1.0, world=True),
-        ticket(S, "ow_ticket_2", CARD),
-        ticket(S, "ow_ticket_1", (1.0, 0.62, 0.55)),      # first class: a rose card (a band drawn over the printed card hid it)
-        ticket(S, "ow_ticket_r", CARD_GREEN),
+        ticket(S, "ow_ticket_2", (0.80, 0.72, 0.56)),     # dimmer buff: the unlit card read stark white at night (third review)
+        ticket(S, "ow_ticket_1", (0.86, 0.50, 0.44)),     # first class: a rose card (a band drawn over the printed card hid it)
+        ticket(S, "ow_ticket_r", (0.55, 0.78, 0.58)),
         door(S, "ow_door", WARM, 1.0),
         door(S, "ow_door_full", WHITE, 1.6),
         taken(S),

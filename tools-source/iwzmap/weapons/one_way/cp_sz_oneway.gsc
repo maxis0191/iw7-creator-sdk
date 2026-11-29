@@ -177,7 +177,23 @@ ow_door( origin, full )
     name = "ow_door";
     if ( full )
         name = "ow_door_full";
-    ow_play( name, origin );
+    // never in a player's face: a door opening beside the player filled the view with its additive light (z17, z19);
+    // it opens at least 96 units from the nearest player, on the line from him through the zombie
+    at = origin;
+    foreach ( p in level.players )
+    {
+        if ( !isdefined( p ) )
+            continue;
+        d = distance2d( p.origin, at );
+        if ( d < 96 )
+        {
+            dir = ( at[0] - p.origin[0], at[1] - p.origin[1], 0 );
+            if ( d < 1 )
+                dir = anglestoforward( ( 0, p.angles[1], 0 ) );
+            at = ( p.origin[0], p.origin[1], at[2] ) + vectornormalize( dir ) * 96;
+        }
+    }
+    ow_play( name, at );
     playsoundatpos( origin, "ow_door_engine" );
     return 1;
 }

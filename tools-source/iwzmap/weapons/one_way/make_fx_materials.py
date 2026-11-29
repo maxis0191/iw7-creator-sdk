@@ -113,11 +113,11 @@ def draw_door():
     dx = hw - np.abs(xx - cx)                                         # distance inside, from the sides
     sides = smoothstep(0.0, 34.0, dx)
     vert = smoothstep(top, top + 0.10 * 2 * hh, yy) * (1.0 - smoothstep(bot - 0.10 * 2 * hh, bot, yy))
-    glow = 0.62 + 0.12 * np.exp(-(((xx - cx) / 80.0) ** 2))      # the leaf must read as a door, not only its window (z16, z17)
+    glow = 0.80 + 0.10 * np.exp(-(((xx - cx) / 80.0) ** 2))      # bright over its full height: at night only the bright part shows, and a dimmer body made the leaves read square (third review, z18)
     rim = 0.30 * np.exp(-((dx - 14.0) / 5.0) ** 2)                    # the lit edge of the stiles
     wy0, wy1 = top + 0.16 * 2 * hh, top + 0.42 * 2 * hh               # the window pane
     pane = smoothstep(0.0, 14.0, (hw - 30.0) - np.abs(xx - cx)) * smoothstep(wy0, wy0 + 14.0, yy) * (1.0 - smoothstep(wy1 - 14.0, wy1, yy))
-    inten = np.clip(sides * vert * (glow + 0.6 * rim + 0.22 * pane), 0.0, 1.0)
+    inten = np.clip(sides * vert * (glow + 0.6 * rim + 0.12 * pane), 0.0, 1.0)
     v = np.clip(inten * 255.0 + 0.5, 0, 255).astype(np.uint8)
     px = np.stack([v, v, v, v], axis=-1)
     return Image.fromarray(px, "RGBA")
