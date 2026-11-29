@@ -1,7 +1,7 @@
 """Blind frame review: build a shuffled review set, then score the reviewers' answers by origin.
 
 build: python blind_review.py build <review_dir> <key_dir> --brief <BRIEF.md> --seed N  ORIGIN=SRC [ORIGIN=SRC ...]
-  SRC is a folder of PNG frames (every *.png), a single PNG, or prev:<key.json>:<origin> (the frames of that origin in an
+  ORIGIN=SRC#N takes N frames of the set (picked with the seed). SRC is a folder of PNG frames (every *.png), a single PNG, or prev:<key.json>:<origin> (the frames of that origin in an
   earlier review, taken from that review's own frames folder, so anchors stay byte-identical across rounds).
   Writes <review_dir>/frames/frame_NN.png and <review_dir>/BRIEF.md (with the frame count), and the key to <key_dir>/key.json,
   outside the reviewers' folder.
@@ -39,7 +39,12 @@ def sources(spec):
 def build(a):
     items = []
     for spec in a.sets:
+        take = None
+        if re.search(r'#\d+$', spec):                  # ORIGIN=SRC#N: N frames of that set, picked with the seed
+            spec, take = spec.rsplit('#', 1)
         origin, lst = sources(spec)
+        if take:
+            lst = sorted(random.Random(a.seed).sample(lst, min(int(take), len(lst))))
         if not lst:
             raise SystemExit('no frames for %s' % spec)
         items += [(origin, p, s) for p, s in lst]
