@@ -83,6 +83,8 @@ def build(E, m):
     vents = []
     for side, seq in (('w', AD_WEST), ('e', AD_EAST)):
         for k, pic in enumerate(seq):
+            if side == 'e' and k == 2:
+                continue                                      # the locked side stair's opening takes this slot of the east row
             y = E.Y_F0 + 80.0 + 100.0 * k
             zc = zf(y) + 100.0
             x0, x1, nx = (E.XW, E.XW + 8.0, 1.0) if side == 'w' else (E.XE - 8.0, E.XE, -1.0)
