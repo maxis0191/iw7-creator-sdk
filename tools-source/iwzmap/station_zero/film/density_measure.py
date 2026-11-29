@@ -81,6 +81,9 @@ def doc_places(folder):
     hall_box = (hx0, hy0, hx1, hy1)
     places = {'hall': (hall_box, [(o['model'], o['origin'][0], o['origin'][1], o['origin'][2]) for o in props if hx0 <= o['origin'][0] <= hx1 and hy0 <= o['origin'][1] <= hy1],
                        [d for d in decals if hx0 <= d['at'][0] <= hx1 and hy0 <= d['at'][1] <= hy1])}
+    fb = (-1200.0, 3200.0, 984.0, 4584.0)                                     # F1: the Fare Hall's floor between its walls
+    places['fare_hall'] = (fb, [(o['model'], o['origin'][0], o['origin'][1], o['origin'][2]) for o in props if fb[0] <= o['origin'][0] <= fb[2] and fb[1] <= o['origin'][1] <= fb[3]],
+                           [d for d in decals if fb[0] <= d['at'][0] <= fb[2] and fb[1] <= d['at'][1] <= fb[3]])
     for name, (x0, x1) in {'needle_drop': (-2960.0, -2640.0), 'copy_stop': (-2630.0, -1980.0), 'hole_nine': (-1970.0, -1650.0), 'heel_key': (-1640.0, -1320.0)}.items():
         b = (x0, 4232.0, x1, 4600.0)
         places[name] = (b, [(o['model'], o['origin'][0], o['origin'][1], o['origin'][2]) for o in props if b[0] <= o['origin'][0] <= b[2] and b[1] <= o['origin'][1] <= b[3]],
@@ -118,7 +121,7 @@ def main():
     for name, (b, r, dec) in doc_places(folder).items():
         ar = (b[2] - b[0]) * (b[3] - b[1])
         pe = 2 * ((b[2] - b[0]) + (b[3] - b[1]))
-        res.append(row('Arcade ' + name, r, ar, pe, dec))
+        res.append(row(('Fare Hall' if name.startswith('fare') else 'Arcade ' + name), r, ar, pe, dec))
     cols = ['place', 'floor_units2', 'wall_m', 'props', 'distinct', 'floor', 'wall', 'ceiling', 'other', 'props_per_10k', 'floor_per_10k', 'wall_per_m', 'ceiling_per_10k', 'decals']
     lines = ['| ' + ' | '.join(cols) + ' |', '|' + '---|' * len(cols)] + ['| ' + ' | '.join(str(r[c]) for c in cols) + ' |' for r in res]
     print('\n'.join(lines))

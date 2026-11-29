@@ -1,0 +1,204 @@
+r"""fare_dress: the Fare Hall's dressing and light (worker F1, 29 Nov 2026). Called by fare_hall.build; F is the fare_hall module.
+
+Light (docs L2-LIGHTING section 1: stock lights a place with few narrow, shadow casting engine spots over a dark ceiling; pools with dark between):
+  14 hung tubes over the nave and the annex, narrow cones straight down (20 / 44), engine lights with their bounce baked, a third failing, 7 dead tubes between
+  the board's three amber washes, each token booth's lamp and its spill out of the glass, the cold light from the boarded entrance, the red ON AIR lamp, three red
+  emergency lamps, three exit signs, two stage spots over the band, candle glow on the banquet, sconces on the west wall.
+Dressing: wall furniture (fuse boxes, panels, vents, speakers, clocks, poster cases), the commuters' furniture (benches, phone booths, news boxes, bins, lockers),
+the gala's litter, cables through the ceiling, all from the donor kits' stock models.
+"""
+import math
+import random
+import types
+
+from studio import build as B
+
+import hall_dress as HD
+import hall_dress_r9 as R9
+
+AA = types.SimpleNamespace(YS=3200.0, XW=-1200.0, XE=984.0)
+REPORT = {}
+
+
+def key(m, ids, intensity, radius=380.0, inner=20.0, outer=44.0, d=(0.0, 0.0, -1.0), shadows=True, color=None):
+    """turn the lights of a fixture into a narrow engine spot with its bounce baked (the L2 design)"""
+    for lid in ids[1:]:
+        kw = dict(type='spot', dir=list(d), inner=inner, outer=outer, radius=radius, intensity=round(intensity, 3), runtime=True, bake='bounce')
+        if shadows:
+            kw['shadows'] = True
+        if color:
+            kw['color'] = list(color)
+        m.update(lid, **kw)
+
+
+def spot(m, id, at, target, color, intensity, radius=380.0, inner=20.0, outer=44.0, shadows=True):
+    d = [target[i] - at[i] for i in range(3)]
+    ln = math.sqrt(sum(c * c for c in d))
+    B.light(m, at, color=color, radius=radius, intensity=intensity, group='emergency', type='spot', dir=[round(c / ln, 4) for c in d], inner=inner, outer=outer, runtime=True,
+            bake='bounce', shadows=True if shadows else None, layer='fare_lights', id=id)
+
+
+def lights(F, m):
+    m.use('fare_lights')
+    g = dict(group='emergency', layer='fare_lights')
+    n = 0
+    live = [(-1008, 3860, 1.0), (-720, 3860, 0.35), (-432, 3860, 1.0), (-144, 3860, 0.85), (144, 3860, 1.0), (432, 3860, 0.35), (720, 3860, 0.9),
+            (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0)]
+    for k, (x, y, f) in enumerate(live):
+        ids = B.fixture(m, 'ceiling_tube', (x, y, F.BEAM[0]), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
+        key(m, ids, 0.2 * f)
+        n += 1
+    for k, (x, y) in enumerate(((-864, 3700), (-288, 3700), (288, 4020), (576, 4020), (-864, 4020), (0, 4380), (864, 3700))):        # the dead tubes
+        B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+    # the board's amber wash on the gates and the floor before it
+    cx, fy, z0, z1 = F.BOARD
+    for k, dx in enumerate((-80.0, 0.0, 80.0)):
+        spot(m, 'fare_board_wash_%d' % k, (cx + dx, fy - 6.0, z0 - 12.0), (cx + dx, fy + 120.0, 0.0), (1.0, 0.64, 0.22), 0.22, radius=360.0, inner=24.0, outer=52.0)
+        n += 1
+    # token booths: the desk lamp inside, the spill out through the glass, a wash on the sign
+    for tag, k in F.KIOSKS.items():
+        ix = (k['x0'] + k['x1']) / 2.0
+        B.fixture(m, 'desk_lamp', (ix + 40.0, 4446.0, 36.0), 0.0, bake='baked', intensity=0.7, radius=0.8, id='fare_lamp_booth_%s' % tag, **g)
+        spot(m, 'fare_booth_spill_%s' % tag, (ix, 4420.0, 100.0), (ix, 4150.0, 20.0), (1.0, 0.78, 0.45), 0.55, radius=420.0, inner=26.0, outer=56.0, shadows=False)
+        spot(m, 'fare_booth_sign_%s' % tag, (ix, 4330.0, 262.0), (ix, 4380.0, 192.0), (1.0, 0.8, 0.5), 0.2, radius=160.0, inner=22.0, outer=48.0, shadows=False)
+        n += 3
+    # the boarded entrance: cold light from the stair beyond, thrown down the hall
+    spot(m, 'fare_d1_cold', (-96.0, F.YN - 12.0, 230.0), (-96.0, 4150.0, 0.0), (0.72, 0.86, 1.0), 0.32, radius=620.0, inner=24.0, outer=54.0)
+    B.fixture(m, 'wall_lantern', (-330.0, F.YN - 0.5, 200.0), 270.0, bake='baked', intensity=0.5, radius=0.8, id='fare_d1_lantern_w', **g)
+    B.fixture(m, 'wall_lantern', (138.0, F.YN - 0.5, 200.0), 270.0, bake='baked', intensity=0.5, radius=0.8, id='fare_d1_lantern_e', **g)
+    n += 3
+    # ON AIR, Lost Property, the police door
+    spot(m, 'fare_onair_red', (F.XE - 10.0, 4000.0, 268.0), (F.XE - 200.0, 4000.0, 190.0), (1.0, 0.1, 0.05), 0.6, radius=300.0, inner=26.0, outer=58.0, shadows=False)
+    spot(m, 'fare_lp_wash', (-900.0, 4470.0, 262.0), (-900.0, 4560.0, 150.0), (0.9, 0.95, 1.0), 0.25, radius=200.0, inner=24.0, outer=50.0, shadows=False)
+    spot(m, 'fare_d5_wash', (F.XE - 40.0, 3796.0, 262.0), (F.XE - 4.0, 3796.0, 150.0), (0.85, 0.9, 1.0), 0.25, radius=220.0, inner=24.0, outer=50.0, shadows=False)
+    n += 3
+    # emergency lamps (red) and exit signs
+    for k, (x, y, f) in enumerate(((-600.0, F.YS + 0.5, 0.0), (F.XW + 1.0, 3304.0, 270.0), (F.XE - 0.5, 3600.0, 90.0))):
+        B.fixture(m, 'emergency_wall', (x, y, 190.0), {0: 90.0, 270: 0.0, 90: 180.0}[int(f)] if False else (90.0 if k == 0 else 0.0 if k == 1 else 180.0), bake='baked', intensity=0.8, radius=1.0, id='fare_emerg_%d' % k, **g)
+        n += 1
+    for k, (x, y, yaw) in enumerate(((F.XW + 0.5, 3900.0, 0.0), (F.XW + 0.5, 3304.0, 0.0), (-400.0, F.YS + 0.5, 90.0))):
+        B.fixture(m, 'exit_sign', (x, y, 238.0), yaw, bake='baked', intensity=0.8, radius=1.0, id='fare_exit_%d' % k, **g)
+        n += 1
+    # the band's two spots, the banquet's candle glow, the west wall's sconces
+    for k, x in enumerate((700.0, 860.0)):
+        ids = B.fixture(m, 'track_spot', (x, 3470.0, F.BEAM[0]), 0.0, bake='baked', id='fare_stage_spot_%d' % k, **g)
+        key(m, ids, 0.35, radius=320.0, inner=14.0, outer=34.0, d=(0.0, -0.45, -0.9))
+        n += 1
+    for k, y in enumerate((3640.0, 3980.0)):
+        B.light(m, (700.0, y, 52.0), color=(1.0, 0.7, 0.35), radius=150.0, intensity=0.15, group='emergency', layer='fare_lights', id='fare_candle_glow_%d' % k)
+        n += 1
+    for k, y in enumerate((3450.0, 3700.0, 4150.0, 4400.0)):
+        B.fixture(m, 'wall_sconce', (F.XW + 1.0, y, 150.0), 0.0, bake='baked', intensity=0.5, radius=0.9, id='fare_sconce_%d' % k, **g)
+        n += 1
+    REPORT['lights'] = n
+
+
+def wall_dressing(F, m):
+    n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
+    HD.PARTS.update({k: v for k, v in F.PARTS.items() if k not in HD.PARTS})
+    models = ['ship_hallway_fuse_box', 'emergency_shutoff_sm_panel_01', 'cnd_electric_panels_vent_01_fac', 'ow_sign03', 'ship_hallway_fuse_box', 'mp_prison_firehose_01',
+              'emergency_shutoff_sm_panel_01', 'cnd_electric_panels_vent_01_fac']
+    zc = {'ship_hallway_fuse_box': 135.0, 'emergency_shutoff_sm_panel_01': 120.0, 'cnd_electric_panels_vent_01_fac': 214.0, 'ow_sign03': 135.0}
+    k = 0
+
+    def run(normal, plane_xy, along, avoid, prefix):
+        nonlocal k
+        for a in along:
+            if any(lo <= a <= hi for lo, hi in avoid):
+                continue
+            mdl = models[k % len(models)]
+            k += 1
+            px, py = (a, plane_xy) if normal in ('+y', '-y') else (plane_xy, a)
+            if mdl == 'mp_prison_firehose_01':
+                R9.put_on(m, mdl, normal, px, py, '%s_%d' % (prefix, k), zb=44.0)
+            else:
+                R9.put_on(m, mdl, normal, px, py, '%s_%d' % (prefix, k), zc=zc[mdl])
+    run('+y', F.YS, [x for x in range(-1170, 980, 83)], [(-740, -460), (-900, -300)], 'fd_s')
+    run('-y', F.YN, [x for x in range(-1170, 980, 97)], [(-340, 150), (-1010, -790), (-670, -360), (180, 480)], 'fd_n')
+    run('-x', F.XE, [y for y in range(3230, 4570, 89)], [(3690, 3900), (3880, 4110)], 'fd_e')
+    run('+x', F.XW + 1.6, [y for y in range(3230, 4570, 107)], [(3200, 3410), (3790, 4010), (3560, 3640), (3440, 3520)], 'fd_w')
+    # fixtures of the walls: loudspeakers, stopped clocks, poster cases lit, exit lamps' housings
+    for i, x in enumerate((-1000.0, -300.0, 150.0, 800.0)):
+        HD.on_wall(AA, m, 'misc_wall_mounted_loudspeaker_01', 's', x, 196.0, 'fd_spk_s%d' % i)
+    for i, x in enumerate((-800.0, 40.0, 700.0)):
+        HD.on_wall(AA, m, 'sign_clock_04', 's', x + 7.0, 214.0, 'fd_clock_s%d' % i, scale=2.2) if x > -700 else None
+    HD.on_wall(AA, m, 'sign_clock_04', 'e', 4300.0, 206.0, 'fd_clock_e', scale=2.2)
+    for i, y in enumerate((3300.0, 3500.0, 4300.0, 4480.0)):
+        HD.on_wall(AA, m, 'misc_wall_mounted_loudspeaker_01', 'e', y, 196.0, 'fd_spk_e%d' % i)
+    for i, (w, a) in enumerate((('w', 4180.0), ('w', 4420.0), ('e', 3450.0), ('e', 4520.0), ('s', 560.0), ('s', 900.0), ('s', -1090.0))):
+        HD.on_wall(AA, m, 'zmb_poster_now_playing_07', w, a, 62.0, 'fd_case_%d' % i)
+    for i, (w, a) in enumerate((('s', -420.0), ('s', 330.0), ('e', 3560.0), ('w', 4300.0))):
+        HD.on_wall(AA, m, 'clk_emergency_light', w, a, 176.0, 'fd_emerg_prop_%d' % i)
+    # the column faces: panels and plates on the white shaft between the brass ring (101) and the capital (282), every other column
+    for ci, cy in enumerate(F.COL_Y):
+        for i, cx in enumerate(F.COL_X):
+            if (i + ci) % 2:
+                continue
+            mdl = ('ship_hallway_fuse_box', 'emergency_shutoff_sm_panel_01', 'ow_sign03')[(i + ci) % 3]
+            R9.put_on(m, mdl, '-y' if ci == 0 else '+y', cx, cy - 20.0 if ci == 0 else cy + 20.0, 'fd_col_%d_%d' % (ci, i), zc=150.0, gap=0.6)
+    REPORT['wall_props'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
+
+
+def furniture(F, m):
+    n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
+    P = F.place
+    for i, x in enumerate((-1150.0, -1118.0, -1086.0, -1054.0)):                              # the pay phones, south-west corner
+        P(m, 'street_telephone_booth_old_iw6', x, F.YS + 15.0, yaw=0.0, clip=True, id='fd_phone_%d' % i, layer='fare_joinery')
+    for i, x in enumerate((-250.0, -200.0, -150.0, -100.0)):
+        P(m, 'cp_disco_subway_lockers_02', x, F.YS + 15.0, yaw=90.0, clip=True, id='fd_locker_%d' % i, layer='fare_joinery')
+    for i, (x, y, yaw) in enumerate(((-200.0, 3420.0, 90.0), (120.0, 3420.0, 90.0), (-1000.0, 4060.0, 0.0), (-420.0, 3700.0, 0.0), (200.0, 4340.0, 90.0), (880.0, 3640.0, 0.0))):
+        P(m, 'cp_disco_worn_subway_bench', x, y, yaw=yaw, clip=True, id='fd_bench_%d' % i, layer='fare_joinery')
+    for i, (x, y) in enumerate(((-1170.0, 3750.0), (-480.0, 3250.0), (30.0, 4560.0), (960.0, 3260.0), (-1000.0, 4560.0))):
+        P(m, 'street_trashcan_metal_old_iw6_havok', x, y, clip=True, id='fd_bin_%d' % i, layer='fare_joinery')
+    for i, (x, y, yaw) in enumerate(((-1170.0, 4160.0, 0.0), (972.0, 4160.0, 180.0))):
+        P(m, 'cp_disco_street_news_vending_01', x, y, yaw=yaw, clip=True, id='fd_news_%d' % i, layer='fare_joinery')
+    # the queue for the gates: poles and ropes across the lane in front of the line
+    for i, x in enumerate((-880.0, -820.0, -760.0, -440.0, -380.0, -320.0)):
+        P(m, 'queue_pole_iw6', x, 3380.0, id='fd_qp_%d' % i, clip=34.0, layer='fare_joinery')
+    for i, (a, b) in enumerate(((-880.0, -820.0), (-820.0, -760.0), (-440.0, -380.0), (-380.0, -320.0))):
+        B.prop(m, 'queue_pole_rope_b_iw6', (a + 3.0, 3380.0, 31.0), yaw=0.0, scale=round((b - a - 6.0) / 44.0, 3), layer='fare_dress', id='fd_rope_%d' % i)
+    # two potted palms at the entrance and the gala's welcome table (a small round table, a sign)
+    for i, (x, y) in enumerate(((-420.0, 4500.0), (220.0, 4500.0))):
+        P(m, 'plant_potted_palm_01_s0p8', x, y, clip=40.0, id='fd_palm_%d' % i, layer='fare_dress')
+    # the ceiling: cables through the damp, hanging wires
+    for i, (x, y) in enumerate(((-1000.0, 3400.0), (-200.0, 4100.0), (300.0, 3650.0), (900.0, 4200.0))):
+        B.prop(m, 'ceiling_mob_wire_bundle_01', (x, y, F.BEAM[0] - 60.0), yaw=37.0 * i, scale=0.9, layer='fare_dress', id='fd_bundle_%d' % i)
+        B.prop(m, 'hanging_wires_01_multicolored', (x + 10.0, y - 6.0, F.BEAM[0] + 0.5), yaw=20.0 + 90.0 * i, layer='fare_dress', id='fd_wires_%d' % i)
+    REPORT['furniture'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
+
+
+def litter(F, m):
+    n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
+    avoid = [[x - 28.0, y - 28.0, 0.0, x + 28.0, y + 28.0, 20.0] for y in F.COL_Y for x in F.COL_X]
+    avoid += [[F.PIER_X0 - 90.0, cy - 80.0, 0.0, F.PIER_X1, cy + 80.0, 40.0] for cy, _ in F.PIERS]                       # the machines' fronts
+    avoid += [[-1290.0, 3804.0, 0.0, -1110.0, 3996.0, 60.0], [-1290.0, 3216.0, 0.0, -1110.0, 3392.0, 60.0], [-696.0, 3200.0, 0.0, -504.0, 3290.0, 60.0],
+              [F.XE - 90.0, 3700.0, 0.0, F.XE, 3892.0, 60.0], [-760.0, 3260.0, 0.0, -380.0, 3330.0, 60.0], [-1176.0, 3440.0, 0.0, -1100.0, 3520.0, 60.0]]
+    avoid += [[k['x0'] - 90.0, 4440.0, 0.0, k['x1'] + 90.0, 4540.0, 60.0] for k in F.KIOSKS.values()]
+    avoid += [[640.0, 3240.0, 0.0, 940.0, 3430.0, 40.0], [650.0, 3470.0, 0.0, 750.0, 4050.0, 60.0]]
+    sp = HD.Spots(None, m, avoid)
+    full = [F.XW + 12.0, F.YS + 8.0, F.XE - 12.0, F.YN - 8.0]
+    lane = [F.XW + 12.0, 3700.0, F.XE - 12.0, 4100.0]
+    cl = [(-1150.0, 3230.0, 40.0), (960.0, 3230.0, 40.0), (-1170.0, 4560.0, 40.0), (960.0, 4560.0, 40.0), (-96.0, 4500.0, 70.0), (-1130.0, 3900.0, 50.0), (-300.0, 3300.0, 50.0), (600.0, 3300.0, 50.0)]
+    cl += [(x, y, 26.0) for y in F.COL_Y for x in F.COL_X]
+    sp.put(['newspaper_single_fn_01'], [lane, full], 62, 71, 'fl_news', min_dist=30.0, pad=4.0, clusters=cl)
+    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], [lane, full], 40, 72, 'fl_paper', min_dist=40.0, pad=4.0, scale=(0.8, 1.0), clusters=cl)
+    sp.put(['office_paper_piece01_iw6'], [lane, full], 92, 73, 'fl_loose', min_dist=18.0, pad=3.0, clusters=cl)
+    sp.put(['food_trash_cigarettes'], [full], 38, 74, 'fl_butts', min_dist=16.0, pad=3.0, clusters=cl)
+    sp.put(['com_magazine_english_single_01_dyn'], [full], 20, 75, 'fl_mag', min_dist=30.0, pad=4.0)
+    sp.put(['newspaper_stack_fn_01'], [full], 12, 76, 'fl_stack', min_dist=44.0, pad=6.0, clusters=cl)
+    sp.put(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], [full], 20, 77, 'fl_bag', min_dist=44.0, pad=6.0, clusters=cl)
+    sp.put(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'] if 'cp_disco_trash_pile_01' in F.PARTS else ['trash_can_garbagebin_trashbundle_static_no_logo'], [full], 8, 78, 'fl_heap', min_dist=60.0, pad=6.0, clusters=cl,
+           scale=(0.4, 0.6))
+    sp.put(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], [full], 16, 79, 'fl_clothes', min_dist=50.0, pad=4.0, scale=(0.95, 1.1), clusters=cl)
+    sp.put(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], [full], 20, 80, 'fl_glass', min_dist=30.0, pad=3.0, clusters=cl)
+    sp.put(['cp_disco_birthday_flyer'], [lane, full], 8, 81, 'fl_flyer', min_dist=40.0, pad=3.0, z=0.3, scale=(0.5, 0.65), clusters=cl) if False else None
+    sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 14, 82, 'fl_box', min_dist=40.0, pad=4.0)
+    REPORT['litter'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
+
+
+def build(F, m):
+    lights(F, m)
+    wall_dressing(F, m)
+    furniture(F, m)
+    litter(F, m)
+    F.REPORT['dress'] = REPORT
