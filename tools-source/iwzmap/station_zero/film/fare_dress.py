@@ -43,9 +43,9 @@ def lights(F, m):
     m.use('fare_lights')
     g = dict(group='emergency', layer='fare_lights')
     n = 0
-    live = [(-1008, 3860, 1.0), (-720, 3860, 0.35), (-432, 3860, 1.0), (-144, 3860, 0.85), (144, 3860, 1.0), (432, 3860, 0.35), (720, 3860, 0.9),
+    live = [(-1008, 3860, 1.0), (-720, 3860, 0.35), (-432, 3860, 1.0), (-144, 3860, 0.85), (144, 3860, 1.0), (432, 3860, 0.35), 
             (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0),
-            (-1000, 3560, 0.9), (-720, 4010, 1.0), (-432, 4010, 0.8), (-144, 4010, 1.0), (144, 4010, 0.9), (432, 4140, 0.6), (-1008, 4180, 1.0), (720, 4140, 1.0), (-432, 3700, 1.0), (144, 3700, 0.8)]
+            (-1000, 3560, 0.9), (-720, 4010, 1.0), (-432, 4010, 0.8), (-144, 4010, 1.0), (144, 4010, 0.9), (432, 4140, 0.6), (-1008, 4180, 1.0), (-432, 3700, 1.0), (144, 3700, 0.8)]
     def inbay(x, y):
         return F.BAY[0] < x < F.BAY[2] and F.BAY[1] < y < F.BAY[3]
     live = [(x, y, f) for (x, y, f) in live if not (inbay(x, y) and False)]
@@ -56,7 +56,7 @@ def lights(F, m):
         hung = inbay(x, y)
         z = 330.0 if hung else F.BEAM[0]
         ids = B.fixture(m, 'ceiling_tube', (x, y, z), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
-        key(m, ids, 0.36 * f)
+        key(m, ids, 0.30 * f)
         if hung:                                    # two rods from the tube up to the coffered ceiling
             for dx in (-40.0, 40.0):
                 F.rbox([x + dx - 0.5 if k % 2 == 0 else x - 0.5, y - 0.5 if k % 2 == 0 else y + dx - 0.5, z, x + dx + 0.5 if k % 2 == 0 else x + 0.5, y + 0.5 if k % 2 == 0 else y + dx + 0.5, F.RZ], F.MAT['trim'])
@@ -64,27 +64,20 @@ def lights(F, m):
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         hung = inbay(x, y)
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
-    # floor pools: narrow shadowed spots (20 / 40) from the coffers, a grid between the columns (F5 point 2: the floor must come up, the ceiling not)
-    for k, (x, y) in enumerate(((-330.0, 3480.0), (-110.0, 3480.0), (340.0, 3480.0), (-330.0, 3700.0), (-110.0, 3700.0), (340.0, 3700.0), (-330.0, 4060.0), (-110.0, 4060.0), (340.0, 4060.0),
-                                (-330.0, 4300.0), (-110.0, 4300.0), (340.0, 4300.0), (30.0, 3720.0), (30.0, 4040.0))):
-        spot(m, 'fare_pool_%d' % k, (x, y, F.RZ - 8.0), (x, y, 0.0), (1.0, 0.92, 0.78), 0.34, radius=520.0, inner=20.0, outer=40.0)
-        n += 1
-    # the cove light: warm spots on the ledge of the raised bay, aimed up at the coffers (weak: the ceiling stays darker than the floor), the lit strip does the rest
-    bx0, by0, bx1, by1 = F.BAY
-    for k, (x, y) in enumerate(((bx0 + 40, 3700.0), (bx0 + 40, 4150.0), (bx1 - 40, 3700.0), (bx1 - 40, 4150.0), (-300.0, by0 + 40), (100.0, by0 + 40), (-300.0, by1 - 40), (100.0, by1 - 40))):
-        spot(m, 'fare_cove_%d' % k, (x, y, 360.0), (x * 0.8, 3910.0 + (y - 3910.0) * 0.5, F.RZ), (1.0, 0.84, 0.6), 0.03, radius=260.0, inner=30.0, outer=65.0, shadows=False)
+    # F7 (review 12: flat, even light, no focal point): the fixtureless coffer pools and the cove spots of F5 are gone (every light has a visible source now); the light is in the places the story is:
+    # the board over the gates, the booths' windows, the pendants over the banquet, the stage's footlights and lamps, between them real shade.
+    for k, y in enumerate((3520.0, 3690.0, 3860.0, 4030.0)):                               # pendants over the banquet table: a lamp model on its cord and the spot under it (20 / 40, shadowed)
+        B.prop(m, 'light_interior_hanging_ceiling_lamp_01_on', (700.0, y, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_pendant_banq_%d' % k)
+        spot(m, 'fare_pendant_banq_light_%d' % k, (700.0, y, 266.0), (700.0, y, 40.0), (1.0, 0.82, 0.55), 0.7, radius=420.0, inner=20.0, outer=40.0)
         n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
     # F6: the amber floor wash of the board drew an orange cone in the volumetric fog seen from the entrance (the "fire" of reviews 10 and 11, found by the vision A/B frames): one weak wash, aimed down at the floor in front of the board, no cone toward the camera
-    spot(m, 'fare_board_wash_0', (cx, fy - 6.0, z0 - 12.0), (cx, fy + 40.0, 0.0), (1.0, 0.7, 0.3), 0.07, radius=200.0, inner=18.0, outer=40.0, shadows=False)
+    spot(m, 'fare_board_wash_0', (cx, fy - 6.0, z0 - 12.0), (cx, fy + 40.0, 0.0), (1.0, 0.7, 0.3), 0.16, radius=240.0, inner=16.0, outer=34.0, shadows=False)
     n += 1
     # the wall around the board: a warm amber wash on the tile behind it (two spots from over the board, aimed at the wall), and a wash on the gates' header
     for k, dx in enumerate((-90.0, 90.0)):
         spot(m, 'fare_board_wall_%d' % k, (cx + dx, fy - 30.0, z1 + 14.0), (cx + dx, F.YS + 1.0, 190.0), (1.0, 0.7, 0.32), 0.3, radius=240.0, inner=30.0, outer=62.0, shadows=False)
-        n += 1
-    for k, y in enumerate((3600.0, 3950.0)):                                          # the banquet table under the white cloth
-        spot(m, 'fare_table_wash_%d' % k, (700.0, y, F.BEAM[0]), (700.0, y, 42.0), (1.0, 0.86, 0.62), 0.22, radius=260.0, inner=18.0, outer=44.0)
         n += 1
     # wall washes (F2 point 6: floor_map measured wall / floor 0.29): narrow warm spots from the beams grazing the tile, so the walls carry light and the ceiling stays dark
     for k, (x, y, tx, ty) in enumerate(((-1000.0, 3330.0, -1000.0, F.YS), (150.0, 3330.0, 150.0, F.YS), (800.0, 3330.0, 800.0, F.YS), (-820.0, 4500.0, -820.0, F.YN), (600.0, 4500.0, 600.0, F.YN),
@@ -95,7 +88,7 @@ def lights(F, m):
     for tag, k in F.KIOSKS.items():
         ix = (k['x0'] + k['x1']) / 2.0
         B.fixture(m, 'desk_lamp', (((k['x1'] - 32.0) if tag == 'w' else (k['x0'] + 32.0)), 4496.0, 35.0), 0.0, bake='baked', intensity=0.7, radius=0.8, id='fare_lamp_booth_%s' % tag, **g)
-        spot(m, 'fare_booth_spill_%s' % tag, (ix, 4420.0, 100.0), (ix, 4150.0, 20.0), (1.0, 0.78, 0.45), 0.55, radius=420.0, inner=26.0, outer=56.0, shadows=False)
+        spot(m, 'fare_booth_spill_%s' % tag, (ix, 4420.0, 100.0), (ix, 4150.0, 20.0), (1.0, 0.78, 0.45), 0.9, radius=480.0, inner=24.0, outer=52.0, shadows=False)
         spot(m, 'fare_booth_sign_%s' % tag, (ix, 4330.0, 262.0), (ix, 4380.0, 192.0), (1.0, 0.8, 0.5), 0.2, radius=160.0, inner=22.0, outer=48.0, shadows=False)
         ids = B.fixture(m, 'pendant_warm', (ix, 4490.0, 176.0), 0.0, bake='baked', id='fare_pendant_booth_%s' % tag, **g)
         key(m, ids, 0.5, radius=240.0, inner=30.0, outer=70.0, shadows=False)
@@ -109,8 +102,8 @@ def lights(F, m):
     spot(m, 'fare_ann_inside', (F.XE + 70.0, 4000.0, 252.0), (F.XE + 40.0, 4000.0, 150.0), (1.0, 0.82, 0.62), 0.9, radius=180.0, inner=34.0, outer=70.0, shadows=False)
     n += 1
     spot(m, 'fare_onair_red', (F.XE - 10.0, 4000.0, 268.0), (F.XE - 200.0, 4000.0, 190.0), (1.0, 0.1, 0.05), 0.6, radius=300.0, inner=26.0, outer=58.0, shadows=False)
-    spot(m, 'fare_lp_wash', (-900.0, 4470.0, 262.0), (-900.0, 4560.0, 150.0), (0.9, 0.95, 1.0), 0.25, radius=200.0, inner=24.0, outer=50.0, shadows=False)
-    spot(m, 'fare_d5_wash', (F.XE - 40.0, 3796.0, 262.0), (F.XE - 4.0, 3796.0, 150.0), (0.85, 0.9, 1.0), 0.25, radius=220.0, inner=24.0, outer=50.0, shadows=False)
+    spot(m, 'fare_lp_wash', (-900.0, 4470.0, 262.0), (-900.0, 4540.0, 120.0), (1.0, 0.88, 0.7), 0.1, radius=200.0, inner=34.0, outer=75.0, shadows=False)
+    spot(m, 'fare_d5_wash', (F.XE - 40.0, 3796.0, 262.0), (F.XE - 4.0, 3796.0, 150.0), (1.0, 0.9, 0.75), 0.14, radius=220.0, inner=30.0, outer=66.0, shadows=False)
     n += 3
     # emergency lamps (red) and exit signs
     for k, (x, y, f) in enumerate(((-600.0, F.YS + 0.5, 0.0), (F.XW + 1.0, 3304.0, 270.0), (F.XE - 0.5, 3600.0, 90.0))):
@@ -122,7 +115,14 @@ def lights(F, m):
     # the band's two spots, the banquet's candle glow, the west wall's sconces
     for k, x in enumerate((700.0, 860.0)):
         ids = B.fixture(m, 'track_spot', (x, 3470.0, F.BEAM[0]), 0.0, bake='baked', id='fare_stage_spot_%d' % k, **g)
-        key(m, ids, 0.35, radius=320.0, inner=14.0, outer=34.0, d=(0.0, -0.45, -0.9))
+        key(m, ids, 0.7, radius=360.0, inner=14.0, outer=34.0, d=(0.0, -0.45, -0.9))
+        n += 1
+    for k, x in enumerate((760.0, 900.0)):                                              # the stage lamps over the front edge (their models are in fare_hall.band): warm light down on the stage
+        spot(m, 'fare_stage_lamp_%d' % k, (x, 3446.0, 300.0), (x, 3350.0, 14.0), (1.0, 0.78, 0.5), 0.6, radius=380.0, inner=18.0, outer=38.0)
+        n += 1
+    for k, x in enumerate((700.0, 790.0, 880.0)):                                       # footlights on the riser's edge: a lamp model and a low warm spot up and back over the stage
+        B.prop(m, 'light_interior_ceiling_spotlight_01_on', (x, 3426.0, 18.5), yaw=90.0, layer='fare_lights', id='fare_footlamp_%d' % k)
+        spot(m, 'fare_footlight_%d' % k, (x, 3424.0, 17.0), (x, 3330.0, 70.0), (1.0, 0.72, 0.4), 0.3, radius=200.0, inner=22.0, outer=46.0, shadows=False)
         n += 1
     for k, y in enumerate((3640.0, 3980.0)):
         B.light(m, (700.0, y, 52.0), color=(1.0, 0.7, 0.35), radius=150.0, intensity=0.15, group='emergency', layer='fare_lights', id='fare_candle_glow_%d' % k)
@@ -262,10 +262,10 @@ def midsize(F, m):
         P(m, 'street_bench_long_iw6', x, y, yaw=yaw, clip=True, id='fm_bench_%d' % i, layer='fare_joinery')
     for i, (x, y) in enumerate(((-1100.0, 3680.0), (-1100.0, 3740.0), (-1040.0, 3710.0), (-980.0, 3690.0), (-1100.0, 3620.0))):                 # the waiting corner by the west wall
         P(m, 'couch_modern_ottoman', x, y, yaw=17.0 * i, clip=True, id='fm_ottoman_%d' % i, layer='fare_dress')
-    for i, (x, y, yaw) in enumerate(((-520.0, 3430.0, 20.0), (240.0, 3420.0, 80.0), (30.0, 4440.0, 200.0))):                                     # luggage carts and their load
+    for i, (x, y, yaw) in enumerate(((-1160.0, 4440.0, 90.0), (330.0, 3236.0, 0.0), (790.0, 4558.0, 0.0))):      # F7: luggage carts stand at the walls, not in the open floor                                     # luggage carts and their load
         P(m, 'com_wheelbarrow', x, y, yaw=yaw, clip=True, id='fm_cart_%d' % i, layer='fare_joinery')
         P(m, 'misc_luxury_bag_01' if i % 2 else 'misc_duffelbag_01', x, y, yaw=yaw + 30.0, z=26.0, id='fm_cartbag_%d' % i, layer='fare_dress')
-    for i, (x, y, yaw) in enumerate(((-900.0, 3480.0, 40.0), (-60.0, 3620.0, 120.0))):
+    for i, (x, y, yaw) in enumerate(((-1170.0, 4060.0, 90.0), (936.0, 4240.0, 180.0))):
         P(m, 'equipment_moving_dolly_01', x, y, yaw=yaw, clip=True, id='fm_dolly_%d' % i, layer='fare_dress')
         P(m, 'misc_duffelbag_01', x, y, yaw=yaw, z=8.0, id='fm_dollybag_%d' % i, layer='fare_dress')
     for i, (x, y, yaw) in enumerate(((-200.0, 4440.0, 30.0), (860.0, 4480.0, 100.0))):
@@ -296,6 +296,22 @@ def furniture(F, m):
         P(m, 'queue_pole_iw6', x, 3380.0, id='fd_qp_%d' % i, clip=34.0, layer='fare_joinery')
     for i, (a, b) in enumerate(((-880.0, -820.0), (-820.0, -760.0), (-440.0, -380.0), (-380.0, -320.0))):
         B.prop(m, 'queue_pole_rope_b_iw6', (a + 3.0, 3380.0, 31.0), yaw=0.0, scale=round((b - a - 6.0) / 44.0, 3), layer='fare_dress', id='fd_rope_%d' % i)
+    # F7 (review 12: the big octagon floor is empty): a roped queue funnel leading to the wide gate, a dropped banner and a toppled stanchion in the middle, door mats at the gates
+    def rope(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        d = math.hypot(dx, dy)
+        ux, uy = dx / d, dy / d
+        B.prop(m, 'queue_pole_rope_b_iw6', (a[0] + 3.0 * ux, a[1] + 3.0 * uy, 31.0), yaw=math.degrees(math.atan2(dy, dx)), scale=round((d - 6.0) / 44.0, 3), layer='fare_dress', id='fd_frope_%d_%d' % (a[0], a[1]))
+    funnel = [[(-716.0, 3410.0), (-716.0, 3470.0), (-716.0, 3530.0), (-730.0, 3580.0)], [(-484.0, 3410.0), (-484.0, 3470.0), (-484.0, 3530.0), (-470.0, 3570.0)]]
+    for side, pts in enumerate(funnel):
+        for k, (x, y) in enumerate(pts):
+            P(m, 'queue_pole_iw6', x, y, clip=34.0, id='fd_fpole_%d_%d' % (side, k), layer='fare_joinery')
+        for a, b in zip(pts, pts[1:]):
+            rope(a, b)
+    B.prop(m, 'decor_ph_street_banner_flags_01_plain', (-90.0, 3560.0, 2.4), yaw=0.0, angles=[0.0, 20.0, 90.0], scale=0.9, layer='fare_dress', id='fd_banner_dropped')
+    P(m, 'queue_pole_iw6', -20.0, 3592.0, yaw=0.0, z=7.0, angles=[0.0, 20.0, 80.0], id='fd_pole_down', layer='fare_dress')
+    for i, x in enumerate((-850.0, -790.0, -730.0, -470.0, -410.0, -350.0)):
+        P(m, 'door_mat_coir_01', x, 3318.0, yaw=90.0, scale=1.6, id='fd_mat_%d' % i, layer='fare_dress')
     # two potted palms at the entrance and the gala's welcome table (a small round table, a sign)
     for i, (x, y) in enumerate(((-420.0, 4500.0), (220.0, 4500.0))):
         P(m, 'plant_potted_palm_01_s0p8', x, y, clip=40.0, id='fd_palm_%d' % i, layer='fare_dress')
@@ -327,18 +343,35 @@ def litter(F, m):
     queue = [(-760.0, 3560.0, 40.0), (-760.0, 4160.0, 40.0), (-400.0, 3490.0, 40.0), (330.0, 3490.0, 40.0), (-300.0, 3610.0, 40.0), (-200.0, 4070.0, 40.0), (480.0, 3850.0, 40.0), (-1060.0, 3700.0, 50.0)] + [(x, 3380.0, 30.0) for x in (-910.0, -850.0, -790.0, -470.0, -410.0, -350.0)] + [(-100.0, 4500.0, 60.0), (-600.0, 3345.0, 50.0), (-1130.0, 3900.0, 50.0), (-1100.0, 4060.0, 40.0)]
     wallcl += cl[:0]
 
+    # F7 (review 12: 'sprinkled evenly'): litter now follows the walk lines of the crowd that fled (entrance -> gates, entrance -> the Arcade's door, entrance -> the booths and the banquet),
+    # thick near the entrance and thinning along the way, drifts at the wall feet and in the corners, piles at the benches, columns and queue lines; no free scatter on the open floor
+    walk = [[(-96, 4540), (-120, 4300), (-300, 3900), (-560, 3560), (-600, 3340)], [(-96, 4400), (-600, 4060), (-1100, 3930), (-1190, 3900)], [(-96, 4400), (300, 4180), (560, 3900), (600, 3700)],
+            [(-96, 4300), (-96, 3500)]]
+    trail = []
+    for pts in walk:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            L_ = math.hypot(bx - ax, by - ay)
+            k_ = max(1, int(L_ / 60.0))
+            for i in range(k_):
+                t = (i + 0.5) / k_
+                w_ = 38.0 + 22.0 * (1.0 - t)
+                trail.append([ax + (bx - ax) * t - w_, ay + (by - ay) * t - w_, ax + (bx - ax) * t + w_, ay + (by - ay) * t + w_])
+    benches = [(-200.0, 3420.0, 40.0), (120.0, 3420.0, 40.0), (-1000.0, 4060.0, 40.0), (-420.0, 3700.0, 40.0), (200.0, 4340.0, 40.0), (880.0, 3640.0, 40.0)]
+    corners = [(F.XW + 30.0, F.YS + 30.0, 55.0), (F.XE - 30.0, F.YS + 30.0, 55.0), (F.XW + 30.0, F.YN - 30.0, 55.0), (F.XE - 30.0, F.YN - 30.0, 55.0)]
+
     def clus(models, n, seed, nm, **kw):
-        n = int(n * 2.4)
-        sp.put(models, wall_strips, max(1, int(n * 0.55)), seed, nm + 'w', clusters=wallcl, **kw)
-        sp.put(models, [full], max(1, int(n * 0.30)), seed + 1, nm + 'f', clusters=feet + queue, **kw)
-        sp.put(models, [full], max(1, n - int(n * 0.55) - int(n * 0.30)), seed + 2, nm + 'r', **kw)
+        n = int(n * 1.8)
+        sp.put(models, wall_strips, max(1, int(n * 0.40)), seed, nm + 'w', clusters=wallcl + corners, **kw)
+        sp.put(models, trail, max(1, int(n * 0.35)), seed + 1, nm + 't', **kw)
+        sp.put(models, [full], max(1, n - int(n * 0.40) - int(n * 0.35)), seed + 2, nm + 'f', clusters=feet + queue + benches, **kw)
     clus(['newspaper_single_fn_01'], 70, 71, 'fl_news', min_dist=24.0, pad=4.0)
     clus(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], 40, 72, 'fl_paper', min_dist=36.0, pad=4.0, scale=(0.8, 1.0))
     clus(['office_paper_piece01_iw6'], 100, 73, 'fl_loose', min_dist=16.0, pad=3.0)
     clus(['food_trash_cigarettes'], 44, 74, 'fl_butts', min_dist=14.0, pad=3.0)
     clus(['com_magazine_english_single_01_dyn'], 22, 75, 'fl_mag', min_dist=28.0, pad=4.0)
     clus(['newspaper_stack_fn_01'], 14, 76, 'fl_stack', min_dist=40.0, pad=6.0)
-    clus(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], 22, 77, 'fl_bag', min_dist=40.0, pad=6.0)
+    clus(['misc_duffelbag_01', 'cp_disco_equipment_duffle_bag_01'], 10, 77, 'fl_bag', min_dist=40.0, pad=6.0)
+    sp.put(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03'], wall_strips, 4, 83, 'fl_redbag', min_dist=120.0, pad=6.0, clusters=benches)      # F7: at most a few bright items in a view
     clus(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'], 10, 78, 'fl_heap', min_dist=56.0, pad=6.0, scale=(0.4, 0.6))
     clus(['p7_debris_clothing_tshirts_02'], 6, 79, 'fl_clothes', min_dist=80.0, pad=4.0, scale=(0.9, 1.0))
     clus(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], 22, 80, 'fl_glass', min_dist=28.0, pad=3.0)

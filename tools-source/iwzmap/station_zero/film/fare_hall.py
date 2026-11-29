@@ -306,10 +306,11 @@ def ceiling(m):
     bx0, by0, bx1, by1 = BAY
     ni, nj = int(math.ceil((XE - XW) / MOD)), int(math.ceil((YN - YS) / MOD))
     inbay = lambda x0, y0, x1, y1: bx0 - 1.0 <= (x0 + x1) / 2.0 <= bx1 + 1.0 and by0 - 1.0 <= (y0 + y1) / 2.0 <= by1 + 1.0     # noqa: E731
-    live = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(7)}
-    dead = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(40)} - live
-    holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(10)} - live - dead
-    stains = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(60)} - live - dead - holes
+    live7 = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(7)}
+    live = set(sorted(live7)[:3])                      # F7: three lit panels (a darker ceiling), the rng sequence and the dead / hole / stain sets are as before
+    dead = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(40)} - live7
+    holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(10)} - live7 - dead
+    stains = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(60)} - live7 - dead - holes
     G_ = CEIL_Z
     for j in range(nj):
         for i in range(ni):
@@ -353,7 +354,7 @@ def ceiling(m):
         soup.add(MAT['slab'], P.strip(a_, b_, [(0.0, LED), (3.0, LED), (3.0, LED + 12.0), (0.0, LED + 12.0)]))
     for a_, b_ in (((bx0 + 10.0, by0 + 10.0), (bx1 - 10.0, by0 + 10.0)), ((bx1 - 10.0, by1 - 10.0), (bx0 + 10.0, by1 - 10.0)), ((bx0 + 10.0, by1 - 10.0), (bx0 + 10.0, by0 + 10.0)),
                    ((bx1 - 10.0, by0 + 10.0), (bx1 - 10.0, by1 - 10.0))):     # the lit strip on the ledge (emissive, faces up)
-        soup.add(MAT['panel_on'], P.strip(a_, b_, [(-0.8, LED + 0.4), (0.8, LED + 0.4), (0.8, LED + 0.9), (-0.8, LED + 0.9)]))
+        soup.add(MAT['slab'], P.strip(a_, b_, [(-0.8, LED + 0.4), (0.8, LED + 0.4), (0.8, LED + 0.9), (-0.8, LED + 0.9)]))      # F7: the cove strip is unlit (the ceiling must read darker than the floor)
     W_, D_ = cx1 - cx0, cy1 - cy0
     nx, ny = int(round(W_ / 88.0)), int(round(D_ / 88.0))
     mx, my = W_ / nx, D_ / ny
@@ -444,6 +445,22 @@ def linen_material(m):
             d.ellipse([x - 7, y - 5, x + 7, y + 5], fill=(214, 196, 176))
         im.filter(ImageFilter.GaussianBlur(0.6)).save(path)
     B.material(m, 'sz_fare_linen', color=path, gloss=0.08, tile=48.0, layer='fare_shell')
+
+
+def ceiling_material(m):
+    """F7: our dirty ceiling tile at 55 % (the Arcade's ceiling_c.png and its stain, darkened): review 12 and ceil_over_floor 1.13 (stock 0.55)"""
+    from PIL import Image
+    import numpy as np
+    src = 'C:/studio-data/sz/film/art/arcade/tiles'
+    os.makedirs(ART, exist_ok=True)
+    for nm in ('ceiling_c', 'ceiling_stain_c'):
+        path = os.path.join(ART, nm.replace('_c', '') + '_dark_c.png')
+        if not os.path.isfile(path):
+            a = np.asarray(Image.open(os.path.join(src, nm + '.png')).convert('RGB'), dtype=np.float64) * 0.55
+            Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(path)
+    B.material(m, 'sz_fare_ceiling', color=os.path.join(ART, 'ceiling_dark_c.png'), gloss=0.12, tile=96.0, layer='fare_shell')
+    B.material(m, 'sz_fare_ceiling_stain', color=os.path.join(ART, 'ceiling_stain_dark_c.png'), gloss=0.12, tile=96.0, layer='fare_shell')
+    MAT['ceil'], MAT['ceil_stain'] = 'w/sz_fare_ceiling', 'w/sz_fare_ceiling_stain'
 
 
 def soup_run(m, a, b, SK, DADO, BRASS, COR, BAND, BAND2):
@@ -644,6 +661,18 @@ def kiosk_trim(m, tag, k):
     for i, (a, b) in enumerate(cut):                                    # the fields over each window
         rbox([a + 1.0, yf - 1.4, 128.0, b - 1.0, yf, 166.0], MAT['cream'], c=0.6)
         rbox([a + 5.0, yf - 2.0, 132.0, b - 5.0, yf - 1.4, 162.0], MAT['steel'], c=0.4)
+    # F7 (review 12: 'flat grey panels above the windows'): each field carries a brass framed picture, the fare table / zone map and two timetable notices
+    art = r'C:/studio-data/sz/film/art/arcade'
+    mp = os.path.join(ART, 'map_zero.png')
+    for i, (a_, b_) in enumerate(cut):
+        cxm = (a_ + b_) / 2.0
+        if i == 1:
+            for j, dx in enumerate((-12.5, 12.5)):
+                B.sign(m, image=os.path.join(art, 'notice_%d.png' % (1 + (i + j + (tag == 'e')) % 4)), at=(cxm + dx, yf - 2.4, 147.0), normal=(0.0, -1.0, 0.0), size=(21.0, 28.0), layer='fare_joinery', id='fare_kiosk_%s_note_%d' % (tag, j))
+        else:
+            B.sign(m, image=mp, at=(cxm, yf - 2.4, 147.0), normal=(0.0, -1.0, 0.0), size=(44.0, 25.7), layer='fare_joinery', id='fare_kiosk_%s_map_%d' % (tag, i))
+        for bx in ([cxm - 25.0, yf - 3.0, 132.0, cxm + 25.0, yf - 2.2, 133.4], [cxm - 25.0, yf - 3.0, 160.6, cxm + 25.0, yf - 2.2, 162.0], [cxm - 25.0, yf - 3.0, 132.0, cxm - 23.6, yf - 2.2, 162.0], [cxm + 23.6, yf - 3.0, 132.0, cxm + 25.0, yf - 2.2, 162.0]):
+            rbox(bx, MAT['brass'], c=0.2)
     rbox([x0 - 3.0, yf - 6.0, 174.0, x1 + 3.0, yf + 1.0, 177.0], MAT['cream'], c=0.8)       # the cornice, two steps under the fascia
     rbox([x0 - 5.0, yf - 9.0, 176.5, x1 + 5.0, yf + 1.0, 179.5], MAT['cream'], c=0.8)
     # plinth: a charcoal skirt round the foot of the body on the sides and the front's ends
@@ -755,45 +784,75 @@ def door_d5(m):
 
 # ================================================================================================ the annex: banquet, band, wall buys
 def banquet(m):
+    """F7 (review 12: 'a straight row of table and chairs with no context'): the gala left in a hurry. The tables are the stock tables but not a ruled line: two are turned and pushed aside, the cloths follow,
+    chairs are thrown back at angles, five are over, platters, a punch bowl, a trophy, programmes, a podium with a microphone near the gates, banners tied from the stage to the columns."""
     m.use('fare_dress')
     tx, ty0 = 700.0, 3480.0
-    for i in range(8):
-        place(m, 'p7_table_oriental_wood_01', tx, ty0 + 71.0 * i + 35.0, yaw=0.0, clip=40.0, id='fare_table_%d' % i, layer='fare_joinery')
+    TB = [(0.0, 0.0, 0.0), (2.0, 0.0, 2.0), (-3.0, 0.0, -3.0), (10.0, 2.0, 6.0), (24.0, 8.0, 13.0), (6.0, 0.0, 3.0), (-8.0, -2.0, -6.0), (-16.0, -4.0, -11.0)]
+    cen = []
+    for i, (dx, dy, yw) in enumerate(TB):
+        cx_, cy_ = tx + dx, ty0 + 71.0 * i + 35.0 + dy
+        cen.append((cx_, cy_, yw))
+        place(m, 'p7_table_oriental_wood_01', cx_, cy_, yaw=yw, clip=40.0, id='fare_table_%d' % i, layer='fare_joinery')
+        place(m, 'ch_russian_table_cloth3', cx_, cy_ + 0.5, yaw=90.0 + yw, z=3.5, scale=0.93, id='fare_cloth_%d' % i, layer='fare_dress')
     L = 71.0 * 8
-    for i in range(8):                                       # the stock table cloth (ch_russian_table_cloth3, 77 x 42, hem at z 19) on each stock table (top at 39.7)
-        place(m, 'ch_russian_table_cloth3', tx, ty0 + 71.0 * i + 35.5, yaw=90.0, z=3.5, scale=0.93, id='fare_cloth_%d' % i, layer='fare_dress')
-    # chairs: most pushed in, five thrown back, three fallen
     import random
-    rr = random.Random(47)
+    rr = random.Random(53)
     n = 0
+    fallen_set = {(2, -1), (5, 1), (6, -1), (3, 1), (7, 1)}
     for i in range(8):
-        for side, sx, yaw0 in ((-1, tx - 40.0, 0.0), (1, tx + 40.0, 180.0)):
-            y = ty0 + 71.0 * i + 35.0 + rr.uniform(-6, 6)
+        cx_, cy_, yw = cen[i]
+        for side, sx, yaw0 in ((-1, -40.0, 0.0), (1, 40.0, 180.0)):
+            y = cy_ + rr.uniform(-10, 10)
+            x = cx_ + sx
             r = rr.random()
-            if (i, side) in ((2, -1), (5, 1), (6, -1)):
-                place(m, 'chair_folding_iw6', sx + side * 16.0, y, yaw=yaw0 + rr.uniform(-20, 20), z=12.0, angles=[90.0 * (1 if side > 0 else -1), yaw0 + 10.0, 0.0], id='fare_chair_fallen_%d' % n, layer='fare_dress')
-            elif r < 0.35:
-                place(m, 'chair_folding_iw6', sx + side * 22.0, y + rr.uniform(-8, 8), yaw=yaw0 + 90.0 * side * 0 + rr.uniform(-40, 40), clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
+            if (i, side) in fallen_set:
+                place(m, 'chair_folding_iw6', x + side * rr.uniform(14.0, 30.0), y, yaw=yaw0 + rr.uniform(-30, 30), z=12.0, angles=[90.0 * (1 if side > 0 else -1), yaw0 + 10.0, 0.0], id='fare_chair_fallen_%d' % n, layer='fare_dress')
+            elif r < 0.55:                          # pushed back, turned
+                place(m, 'chair_folding_iw6', x + side * rr.uniform(12.0, 34.0), y + rr.uniform(-14, 14), yaw=yaw0 + rr.uniform(-55, 55), clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
+            elif r < 0.7:                           # left square to the table, one missing from its place
+                continue
             else:
-                place(m, 'chair_folding_iw6', sx + side * 4.0, y, yaw=yaw0, clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
+                place(m, 'chair_folding_iw6', x + side * 4.0, y, yaw=yaw0 + rr.uniform(-8, 8), clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
             n += 1
-    for i in range(8):                                             # the table's goods: glasses, plates, bottles, candles, flowers
-        y = ty0 + 71.0 * i + 35.0
-        place(m, 'p7_glassware_wine_01', tx - 12.0, y - 10.0, z=40.4, id='fare_glass_a%d' % i, layer='fare_dress')
-        place(m, 'p7_glassware_wine_01', tx + 12.0, y + 12.0, yaw=60.0, z=40.4, id='fare_glass_b%d' % i, layer='fare_dress')
-        place(m, 'rp_trash_plate_03', tx - 10.0, y + 8.0, z=40.4, scale=1.4, id='fare_plate_a%d' % i, layer='fare_dress')
-        place(m, 'rp_trash_plate_03', tx + 10.0, y - 6.0, z=40.4, scale=1.4, id='fare_plate_b%d' % i, layer='fare_dress')
-    for i, y in enumerate((ty0 + 100.0, ty0 + 280.0, ty0 + 450.0)):
-        place(m, 'p7_candle_tall', tx, y, z=40.4, id='fare_candle_%d' % i, layer='fare_dress')
-    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 200.0, z=40.4, id='fare_bouquet_a', layer='fare_dress')
-    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 370.0, z=40.4, id='fare_bouquet_b', layer='fare_dress')
-    place(m, 'misc_bottle_wine_01', tx + 4.0, ty0 + 150.0, z=40.4, id='fare_bottle_a', layer='fare_dress')
-    place(m, 'misc_bottle_wine_01', tx - 6.0, ty0 + 420.0, z=40.4, angles=[0.0, 20.0, 88.0], id='fare_bottle_b', layer='fare_dress')
-    for i, (x, y, mdl) in enumerate(((660.0, ty0 - 30.0, 'balloon_on_string_1_red'), (740.0, ty0 - 24.0, 'balloon_on_string_2_yellow'), (700.0, ty0 + L + 30.0, 'balloon_on_string_3_blue'),
-                                      (770.0, ty0 + L + 20.0, 'balloon_on_string_4_orange'))):
+    for i in range(8):                                             # place settings: glasses, plates, a few bottles
+        cx_, cy_, yw = cen[i]
+        for j, (ox, oy, mdl, sc) in enumerate(((-12.0, -10.0, 'p7_glassware_wine_01', 1.0), (12.0, 12.0, 'p7_glassware_wine_01', 1.0), (-10.0, 8.0, 'rp_trash_plate_03', 1.4), (10.0, -6.0, 'rp_trash_plate_03', 1.4))):
+            if rr.random() < 0.18:
+                continue
+            ca, sa = math.cos(math.radians(yw)), math.sin(math.radians(yw))
+            place(m, mdl, cx_ + ox * ca - oy * sa, cy_ + ox * sa + oy * ca, yaw=rr.uniform(0, 360), z=40.4, scale=sc, id='fare_set_%d_%d' % (i, j), layer='fare_dress')
+    for i, k in enumerate((1, 4, 6)):                              # platters of what was left, a punch bowl, a trophy for the gala's winner
+        cx_, cy_, yw = cen[k]
+        place(m, 'metal_serving_tray_01', cx_, cy_ - 8.0, yaw=yw + 90.0, z=40.4, scale=1.5, id='fare_platter_%d' % i, layer='fare_dress')
+        place(m, 'decor_prop_empty_bowl', cx_ + 4.0, cy_ + 16.0, z=40.4, scale=1.0 + 0.5 * (i == 1), id='fare_bowl_%d' % i, layer='fare_dress')
+    place(m, 'cp_disco_trophy', cen[3][0], cen[3][1], z=40.4, scale=1.6, id='fare_trophy', layer='fare_dress')
+    for i, k in enumerate((0, 2, 5, 7)):
+        cx_, cy_, yw = cen[k]
+        place(m, 'hjk_clipboard_wpaper', cx_ + 6.0, cy_ + 20.0, yaw=rr.uniform(0, 360), z=40.4, scale=1.3, id='fare_programme_%d' % i, layer='fare_dress')
+    for i, k in enumerate((1, 3, 6)):
+        cx_, cy_, yw = cen[k]
+        place(m, 'p7_candle_tall', cx_, cy_ - 22.0, z=40.4, id='fare_candle_%d' % i, layer='fare_dress')
+    place(m, 'iw7_foliage_flower_bouquet_jar_01', cen[2][0], cen[2][1] + 4.0, z=40.4, id='fare_bouquet_a', layer='fare_dress')
+    place(m, 'iw7_foliage_flower_bouquet_jar_01', cen[5][0], cen[5][1] - 6.0, z=40.4, id='fare_bouquet_b', layer='fare_dress')
+    place(m, 'misc_bottle_wine_01', cen[1][0] + 4.0, cen[1][1] + 10.0, z=40.4, id='fare_bottle_a', layer='fare_dress')
+    place(m, 'misc_bottle_wine_01', cen[6][0] - 6.0, cen[6][1] + 10.0, z=40.4, angles=[0.0, 20.0, 88.0], id='fare_bottle_b', layer='fare_dress')
+    for i, (x, y, mdl) in enumerate(((660.0, ty0 - 30.0, 'balloon_on_string_1_red'), (770.0, ty0 - 24.0, 'balloon_on_string_2_yellow'), (700.0, ty0 + L + 30.0, 'balloon_on_string_3_blue'),
+                                      (790.0, ty0 + L + 20.0, 'balloon_on_string_4_orange'))):
         place(m, mdl, x, y, id='fare_balloon_%d' % i, layer='fare_dress')
     place(m, 'foliage_dub_potted_palm_01', 930.0, 4540.0, clip=40.0, id='fare_palm_a', layer='fare_dress')
     place(m, 'foliage_dub_potted_palm_01', 520.0, 4540.0, clip=40.0, id='fare_palm_b', layer='fare_dress')
+    # the podium and its microphone near the gates (the opening speech before the ribbon was cut)
+    place(m, 'ctl_furniture_side_table_fancy', -230.0, 3350.0, yaw=0.0, clip=True, id='fare_podium', layer='fare_joinery')
+    place(m, 'cp_disco_microphone', -230.0, 3350.0, z=49.0, id='fare_podium_mic', layer='fare_dress')
+    place(m, 'cp_disco_mic_stand_tall', -190.0, 3358.0, yaw=200.0, clip=True, id='fare_podium_stand', layer='fare_dress')
+    place(m, 'cp_disco_trophy', -218.0, 3350.0, z=49.0, id='fare_podium_cup', layer='fare_dress')
+    # banners tied from the stage's corner to the first column and between the three columns (flags hang from the origin: z is the top)
+    for k, (ax, ay, bx_, by_, z_) in enumerate(((650.0, 3436.0, 216.0, 3562.0, 262.0), (216.0, 3598.0, 216.0, 3842.0, 258.0), (216.0, 3918.0, 216.0, 4162.0, 258.0))):
+        ln = math.hypot(bx_ - ax, by_ - ay)
+        if k == 0:
+            ln0 = ln
+        B.prop(m, 'decor_ph_street_banner_flags_01_plain', (ax, ay, z_), yaw=math.degrees(math.atan2(by_ - ay, bx_ - ax)), scale=round(ln / 268.9, 3), layer='fare_dress', id='fare_banner_%d' % k)
 
 
 def stand(m, x, y, yaw, tag, fallen=False):
@@ -841,6 +900,23 @@ def band(m):
     place(m, 'cp_disco_punk_drum_stool_01', 868.0, 3280.0, yaw=0.0, z=12.0, id='fare_drumstool', layer='fare_dress')
     place(m, 'cp_disco_punk_drum_cymbol_01', 912.0, 3330.0, yaw=0.0, z=12.0, id='fare_cymbal', layer='fare_dress')
     place(m, 'zmb_rave_boom_speaker_01', 930.0, 3390.0, yaw=250.0, z=12.0, clip=40.0, id='fare_pa_speaker', layer='fare_dress')
+    # F7 (review 12: 'a plain black block'): the riser becomes a stage. A red skirt with pleats under the brass edge, two steps, mic stands (one knocked over), a second drum, a second speaker
+    # on the other wing, instrument cases and bags, stage lights hung over the front (their light is in fare_dress)
+    rbox([bx0 - 2.0, by1 - 0.5, 0.0, bx1 + 2.0, by1 + 2.5, 11.0], MAT['red'], c=0.5)
+    for q in range(int((bx1 - bx0) / 18.0) + 1):
+        rbox([bx0 + 18.0 * q - 1.0, by1 + 2.4, 0.5, bx0 + 18.0 * q + 1.0, by1 + 3.3, 10.5], MAT['wood'], c=0.2)
+    for k2, (sx0, sx1) in enumerate(((676.0, 736.0), (836.0, 886.0))):
+        solid(m, [sx0, by1 + 2.5, 0.0, sx1, by1 + 20.0, 6.0], MAT['wood'], clip_h=6.0, id='fare_stage_step_%d' % k2, c=0.8)
+        rbox([sx0, by1 + 2.5, 6.0, sx1, by1 + 8.0, 6.6], MAT['rubber'])
+    place(m, 'cp_disco_mic_stand_boom', 770.0, 3412.0, yaw=70.0, z=12.0, id='fare_mic_boom', layer='fare_dress')
+    place(m, 'cp_disco_mic_stand_tall', 820.0, 3405.0, yaw=0.0, z=12.0, id='fare_mic_tall', layer='fare_dress')
+    place(m, 'cp_disco_mic_stand_short', 722.0, 3402.0, yaw=0.0, z=12.0 + 3.0, angles=[0.0, 40.0, 85.0], id='fare_mic_fallen', layer='fare_dress')
+    place(m, 'cp_disco_punk_drum_02', 880.0, 3312.0, yaw=200.0, z=12.0, clip=34.0, id='fare_drum2', layer='fare_dress')
+    place(m, 'zmb_rave_boom_speaker_01', 655.0, 3392.0, yaw=290.0, z=12.0, clip=40.0, id='fare_pa_speaker_w', layer='fare_dress')
+    for k2, (x, y, yw) in enumerate(((650.0, 3262.0, 15.0), (672.0, 3258.0, 80.0), (932.0, 3330.0, 100.0))):
+        place(m, 'cp_disco_equipment_duffle_bag_01', x, y, yaw=yw, z=12.0 + 5.2, id='fare_instr_bag_%d' % k2, layer='fare_dress')
+    for k2, x in enumerate((760.0, 900.0)):                                   # stage lights on the ceiling over the front edge
+        place(m, 'light_interior_ceiling_spotlight_01_on', x, 3452.0, yaw=90.0, z=BEAM[0], id='fare_stagelamp_%d' % k2, layer='fare_dress')
     # the bunting: three strips across the hall on wires from the beams (the Arcade's strip picture, two sided)
     for k, (xx, yy) in enumerate(((-300.0, 3700.0), (60.0, 4000.0), (480.0, 3600.0))):
         for s, tag in ((1.0, 'a'), (-1.0, 'b')):
@@ -886,6 +962,7 @@ def build(m, A=None):
     for ly in ('fare_shell', 'fare_joinery', 'fare_dress', 'fare_lights', 'fare_gameplay', 'fare_cams'):
         m.add_layer(ly)
     linen_material(m)
+    ceiling_material(m)
     shell(m)
     gates(m)
     for tag, k in KIOSKS.items():
