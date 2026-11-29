@@ -207,7 +207,7 @@ def drawings_wall(K):
 
 def sheaf(K, kind, c, size, n, yaw=0.0, top_mat=None, seed=0, sheet=0.2):
     """R9 (reviews 8: "crude ticket stack"): a stack of n loose printed sheets, each its own thin slab, knocked a little out of square (a third of a unit and two degrees at
-    most), so the edge steps like real paper; the top sheet carries the print, its far corner lifted off the pile. size = (w, d)."""
+    most), so the edge steps like real paper; the top sheet carries the print. size = (w, d)."""
     import random
     rnd = random.Random(seed)
     iid = K.item(kind)
@@ -220,8 +220,6 @@ def sheaf(K, kind, c, size, n, yaw=0.0, top_mat=None, seed=0, sheet=0.2):
         K.mesh(iid, 's%d' % k, edge, obox(cc, (w, d, sheet), yaw + dyaw, faces='nsewt' if not last else 'nsew', fit=False, tile=8.0))
         if last:
             K.mesh(iid, 'top', top_mat or edge, obox(cc, (w, d, sheet + 0.02), yaw + dyaw, faces='t', fit=True))
-    lift = obox((c[0] + 0.1, c[1] + d / 2.0 - 1.2, c[2] + n * sheet), (w * 0.9, 2.2, 0.15), yaw, faces='tnsewb', fit=False, tile=8.0)          # the top sheet's far corner, curled up
-    K.mesh(iid, 'curl', edge, tilt(lift, (c[0], c[1] + d / 2.0 - 2.3, c[2] + n * sheet), 14.0))
     return iid
 
 
