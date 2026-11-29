@@ -34,7 +34,7 @@ def main(argv=None):
     # the base's own record of the flight (span, centre, ramp start, steps) is what `studio check` measures the stair against: it now says what the hall builds
     for st in lay['stairs']:
         if st.get('zone') == 'stair_a':
-            st.update({'span': [2416, 3150], 'c': [-640, -360], 'ramp_from': [2464.0, -320], 'steps': 40})
+            st.update({'span': [2416, 3150], 'c': [-656, -344], 'ramp_from': [float(os.environ.get('E1_F0', '2480')), -320], 'steps': 40})
     pretty = raw.startswith('{' + chr(10) + ' ')
     with open(p, 'w', encoding='utf-8', newline='') as f:
         json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
