@@ -43,7 +43,8 @@ def lights(F, m):
     g = dict(group='emergency', layer='fare_lights')
     n = 0
     live = [(-1008, 3860, 1.0), (-720, 3860, 0.35), (-432, 3860, 1.0), (-144, 3860, 0.85), (144, 3860, 1.0), (432, 3860, 0.35), (720, 3860, 0.9),
-            (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0)]
+            (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0),
+            (-1000, 3560, 0.9), (-720, 4010, 1.0), (-432, 4010, 0.8), (-144, 4010, 1.0), (144, 4010, 0.9), (432, 4140, 0.6), (-1008, 4180, 1.0), (720, 4140, 1.0), (-432, 3700, 1.0), (144, 3700, 0.8)]
     for k, (x, y, f) in enumerate(live):
         ids = B.fixture(m, 'ceiling_tube', (x, y, F.BEAM[0]), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
         key(m, ids, 0.36 * f)
@@ -70,10 +71,12 @@ def lights(F, m):
     # token booths: the desk lamp inside, the spill out through the glass, a wash on the sign
     for tag, k in F.KIOSKS.items():
         ix = (k['x0'] + k['x1']) / 2.0
-        B.fixture(m, 'desk_lamp', (ix + 40.0, 4446.0, 36.0), 0.0, bake='baked', intensity=0.7, radius=0.8, id='fare_lamp_booth_%s' % tag, **g)
+        B.fixture(m, 'desk_lamp', (((k['x1'] - 32.0) if tag == 'w' else (k['x0'] + 32.0)), 4496.0, 35.0), 0.0, bake='baked', intensity=0.7, radius=0.8, id='fare_lamp_booth_%s' % tag, **g)
         spot(m, 'fare_booth_spill_%s' % tag, (ix, 4420.0, 100.0), (ix, 4150.0, 20.0), (1.0, 0.78, 0.45), 0.55, radius=420.0, inner=26.0, outer=56.0, shadows=False)
         spot(m, 'fare_booth_sign_%s' % tag, (ix, 4330.0, 262.0), (ix, 4380.0, 192.0), (1.0, 0.8, 0.5), 0.2, radius=160.0, inner=22.0, outer=48.0, shadows=False)
-        n += 3
+        ids = B.fixture(m, 'pendant_warm', (ix, 4490.0, 176.0), 0.0, bake='baked', id='fare_pendant_booth_%s' % tag, **g)
+        key(m, ids, 0.5, radius=240.0, inner=30.0, outer=70.0, shadows=False)
+        n += 4
     # the boarded entrance: cold light from the stair beyond, thrown down the hall
     spot(m, 'fare_d1_cold', (-96.0, F.YN - 12.0, 230.0), (-96.0, 4150.0, 0.0), (0.72, 0.86, 1.0), 0.32, radius=620.0, inner=24.0, outer=54.0)
     B.fixture(m, 'wall_lantern', (-330.0, F.YN - 0.5, 200.0), 270.0, bake='baked', intensity=0.5, radius=0.8, id='fare_d1_lantern_w', **g)
@@ -265,31 +268,30 @@ def litter(F, m):
     lane = [F.XW + 12.0, 3700.0, F.XE - 12.0, 4100.0]
     cl = [(-1150.0, 3230.0, 40.0), (960.0, 3230.0, 40.0), (-1170.0, 4560.0, 40.0), (960.0, 4560.0, 40.0), (-96.0, 4500.0, 70.0), (-1130.0, 3900.0, 50.0), (-300.0, 3300.0, 50.0), (600.0, 3300.0, 50.0)]
     cl += [(x, y, 26.0) for y in F.COL_Y for x in F.COL_X]
-    sp.put(['newspaper_single_fn_01'], [lane, full], 62, 71, 'fl_news', min_dist=30.0, pad=4.0, clusters=cl)
-    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], [lane, full], 40, 72, 'fl_paper', min_dist=40.0, pad=4.0, scale=(0.8, 1.0), clusters=cl)
-    sp.put(['office_paper_piece01_iw6'], [lane, full], 92, 73, 'fl_loose', min_dist=18.0, pad=3.0, clusters=cl)
-    sp.put(['food_trash_cigarettes'], [full], 38, 74, 'fl_butts', min_dist=16.0, pad=3.0, clusters=cl)
-    sp.put(['com_magazine_english_single_01_dyn'], [full], 20, 75, 'fl_mag', min_dist=30.0, pad=4.0)
-    sp.put(['newspaper_stack_fn_01'], [full], 12, 76, 'fl_stack', min_dist=44.0, pad=6.0, clusters=cl)
-    sp.put(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], [full], 20, 77, 'fl_bag', min_dist=44.0, pad=6.0, clusters=cl)
-    sp.put(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'] if 'cp_disco_trash_pile_01' in F.PARTS else ['trash_can_garbagebin_trashbundle_static_no_logo'], [full], 8, 78, 'fl_heap', min_dist=60.0, pad=6.0, clusters=cl,
-           scale=(0.4, 0.6))
-    sp.put(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], [full], 16, 79, 'fl_clothes', min_dist=50.0, pad=4.0, scale=(0.95, 1.1), clusters=cl)
-    sp.put(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], [full], 20, 80, 'fl_glass', min_dist=30.0, pad=3.0, clusters=cl)
-    sp.put(['cp_disco_birthday_flyer'], [lane, full], 8, 81, 'fl_flyer', min_dist=40.0, pad=3.0, z=0.3, scale=(0.5, 0.65), clusters=cl) if False else None
+    # R9's method: litter gathers where it would (the foot of the walls, the columns, the queue lines, the gate pocket, the benches' ends), a little is free on the floor
+    wall_strips = [[F.XW + 8.0, F.YS + 6.0, F.XE - 8.0, F.YS + 70.0], [F.XW + 8.0, F.YN - 70.0, F.XE - 8.0, F.YN - 6.0], [F.XW + 8.0, F.YS + 6.0, F.XW + 70.0, F.YN - 6.0],
+                   [F.XE - 70.0, F.YS + 6.0, F.XE - 8.0, F.YN - 6.0]]
+    wallcl = [(x, F.YS + 30.0, 36.0) for x in range(-1100, 960, 130)] + [(x, F.YN - 30.0, 36.0) for x in range(-1100, 960, 150)] + [(F.XW + 30.0, y, 36.0) for y in range(3260, 4560, 130)]         + [(F.XE - 30.0, y, 36.0) for y in range(3260, 4560, 130)]
+    feet = [(x, y + dy, 26.0) for y in F.COL_Y for x in F.COL_X for dy in (-34.0, 34.0)]
+    queue = [(x, 3380.0, 30.0) for x in (-910.0, -850.0, -790.0, -470.0, -410.0, -350.0)] + [(-100.0, 4500.0, 60.0), (-600.0, 3345.0, 50.0), (-1130.0, 3900.0, 50.0), (-1100.0, 4060.0, 40.0)]
+    wallcl += cl[:0]
+
+    def clus(models, n, seed, nm, **kw):
+        n = int(n * 1.6)
+        sp.put(models, wall_strips, max(1, int(n * 0.55)), seed, nm + 'w', clusters=wallcl, **kw)
+        sp.put(models, [full], max(1, int(n * 0.30)), seed + 1, nm + 'f', clusters=feet + queue, **kw)
+        sp.put(models, [full], max(1, n - int(n * 0.55) - int(n * 0.30)), seed + 2, nm + 'r', **kw)
+    clus(['newspaper_single_fn_01'], 70, 71, 'fl_news', min_dist=24.0, pad=4.0)
+    clus(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], 40, 72, 'fl_paper', min_dist=36.0, pad=4.0, scale=(0.8, 1.0))
+    clus(['office_paper_piece01_iw6'], 100, 73, 'fl_loose', min_dist=16.0, pad=3.0)
+    clus(['food_trash_cigarettes'], 44, 74, 'fl_butts', min_dist=14.0, pad=3.0)
+    clus(['com_magazine_english_single_01_dyn'], 22, 75, 'fl_mag', min_dist=28.0, pad=4.0)
+    clus(['newspaper_stack_fn_01'], 14, 76, 'fl_stack', min_dist=40.0, pad=6.0)
+    clus(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], 22, 77, 'fl_bag', min_dist=40.0, pad=6.0)
+    clus(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'], 10, 78, 'fl_heap', min_dist=56.0, pad=6.0, scale=(0.4, 0.6))
+    clus(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], 18, 79, 'fl_clothes', min_dist=46.0, pad=4.0, scale=(0.95, 1.1))
+    clus(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], 22, 80, 'fl_glass', min_dist=28.0, pad=3.0)
     sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 14, 82, 'fl_box', min_dist=40.0, pad=4.0)
-    sp.put(['newspaper_single_fn_01'], [lane, full], 43, 171, 'fl_news2', min_dist=30.0, pad=4.0, clusters=cl)
-    sp.put(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], [lane, full], 28, 172, 'fl_paper2', min_dist=40.0, pad=4.0, scale=(0.8, 1.0), clusters=cl)
-    sp.put(['office_paper_piece01_iw6'], [lane, full], 64, 173, 'fl_loose2', min_dist=18.0, pad=3.0, clusters=cl)
-    sp.put(['food_trash_cigarettes'], [full], 26, 174, 'fl_butts2', min_dist=16.0, pad=3.0, clusters=cl)
-    sp.put(['com_magazine_english_single_01_dyn'], [full], 14, 175, 'fl_mag2', min_dist=30.0, pad=4.0)
-    sp.put(['newspaper_stack_fn_01'], [full], 8, 176, 'fl_stack2', min_dist=44.0, pad=6.0, clusters=cl)
-    sp.put(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], [full], 14, 177, 'fl_bag2', min_dist=44.0, pad=6.0, clusters=cl)
-    sp.put(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'] if 'cp_disco_trash_pile_01' in F.PARTS else ['trash_can_garbagebin_trashbundle_static_no_logo'], [full], 5, 178, 'fl_heap2', min_dist=60.0, pad=6.0, clusters=cl,
-           scale=(0.4, 0.6))
-    sp.put(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], [full], 11, 179, 'fl_clothes2', min_dist=50.0, pad=4.0, scale=(0.95, 1.1), clusters=cl)
-    sp.put(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], [full], 14, 180, 'fl_glass2', min_dist=30.0, pad=3.0, clusters=cl)
-    sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 9, 182, 'fl_box2', min_dist=40.0, pad=4.0)
     REPORT['litter'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
 
 

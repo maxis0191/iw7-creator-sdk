@@ -34,7 +34,8 @@ D3 = (-696.0, -504.0, 0.0, 224.0)          # south wall, the base's door (y 3200
 D6 = (3216.0, 3392.0, 0.0, 224.0)          # west wall, the base's door to the Breach
 D4 = (3804.0, 3996.0, 0.0, 224.0)          # west wall, the Arcade's door
 D1 = (-304.0, 112.0, 0.0, 232.0)           # north wall: the entrance to the Cordon (closed here)
-D5 = (3700.0, 3892.0, 0.0, 224.0)          # east wall: the Transit Police Post's counter door (closed here)
+D5 = (3700.0, 3892.0, 0.0, 224.0)
+AWIN = (3900.0, 4100.0, 150.0, 262.0)      # the Announcer's window through the east wall          # east wall: the Transit Police Post's counter door (closed here)
 COL_X = [-912.0 + 288.0 * k for k in range(7)]
 COL_Y = (3540.0, 4180.0)
 BEAM = (262.0, 312.0)
@@ -87,6 +88,57 @@ def place(m, model, cx, cy, yaw=0.0, z=0.0, scale=1.0, clip=None, id=None, layer
                   clip=c, angles=angles)
 
 
+def counter(m, id, x0, x1, y0, y1, h=40.0, body='wood2', top='w/sz_arcade_counter_top'):
+    """a service counter with real joinery (the Arcade's service_counter way): a recessed kick, a carcass, raised panels with a field inside each, an overhanging bevelled top
+    with a brass edge, a brass foot rail on brackets; the front faces -y; collision is one clip box"""
+    rbox([x0 + 1.0, y0 + 2.0, 0.0, x1 - 1.0, y1 - 1.0, 6.0], MAT['dark'])
+    rbox([x0, y0, 6.0, x1, y1, h - 3.0], MAT[body])
+    n = max(1, int((x1 - x0) / 44.0))
+    pw = (x1 - x0) / n
+    for i in range(n):
+        xa, xb = x0 + i * pw + 4.0, x0 + (i + 1) * pw - 4.0
+        rbox([xa, y0 - 1.0, 10.0, xb, y0 + 0.2, h - 7.0], MAT[body], c=0.6)
+        rbox([xa + 5.0, y0 - 1.7, 14.0, xb - 5.0, y0 - 0.9, h - 11.0], MAT['wood'], c=0.5)
+    rbox([x0 - 2.0, y0 - 3.0, h - 3.0, x1 + 2.0, y1 + 1.0, h], top, c=0.8)
+    rbox([x0 - 2.3, y0 - 3.4, h - 3.4, x1 + 2.3, y0 - 2.8, h - 0.2], MAT['brass'], c=0.2)
+    SOUP.add(MAT['brass'], G.cylinder((x0 + 4.0, y0 - 6.0, 9.0), (x1 - 4.0, y0 - 6.0, 9.0), 1.1, 8)[0])
+    for bx in (x0 + 6.0, (x0 + x1) / 2.0, x1 - 6.0):
+        rbox([bx - 0.6, y0 - 6.0, 6.0, bx + 0.6, y0 - 0.2, 9.5], MAT['brass'], c=0.2)
+    B.clip(m, [x0 - 2.0, y0 - 3.0, 0.0, x1 + 2.0, y1, h + 4.0], layer='fare_joinery', id=id)
+
+
+def cloth(tx, ty0, L, hw=25.0):
+    """the banquet's cloth: a top slab and, on each long side, one continuous drape whose hem waves (sections of a smooth sine, a bulge below the top) and goes to 14 above the
+    floor; the head and the foot drop straight. Our own linen material"""
+    W_ = 'w/sz_fare_linen'
+    SOUP.add(W_, P.bevel_box(tx - hw, ty0 - 1.0, 40.0, tx + hw, ty0 + L + 1.0, 41.8, c=0.8, top=0.8))
+    nseg = 56
+    for side in (-1, 1):
+        for i in range(nseg):
+            ya, yb = ty0 + L * i / nseg, ty0 + L * (i + 1) / nseg
+            def prof(y):
+                t = (y - ty0) / L
+                hem = 15.0 + 5.5 * math.sin(t * 2 * math.pi * 6.0) + 2.0 * math.sin(t * 2 * math.pi * 17.0)
+                bulge = 1.0 + 1.6 * math.sin(t * 2 * math.pi * 6.0 + 1.0) ** 2
+                return hem, bulge
+            ha, ba = prof(ya)
+            hb, bb = prof(yb)
+            xt = tx + side * hw
+            pa = (xt + side * ba, ya, ha)
+            pb = (xt + side * bb, yb, hb)
+            ta = (xt, ya, 40.6)
+            tb = (xt, yb, 40.6)
+            mid_a = (xt + side * (ba + 0.5), ya, (ha + 40.6) / 2.0)
+            mid_b = (xt + side * (bb + 0.5), yb, (hb + 40.6) / 2.0)
+            quads = ((ta, tb, mid_b, mid_a), (mid_a, mid_b, pb, pa))
+            for q in quads:
+                tri = P.quad(*q) if side > 0 else P.quad(q[1], q[0], q[3], q[2])
+                SOUP.add(W_, tri + [[t[0], t[2], t[1]] for t in tri])
+    for yy, sg in ((ty0 - 1.0, -1), (ty0 + L + 1.0, 1)):
+        SOUP.add(W_, P.bevel_box(tx - hw, yy + (0 if sg > 0 else -1.8), 18.0, tx + hw, yy + (1.8 if sg > 0 else 0), 41.0, c=0.35, top=0.0))
+    SOUP.add(MAT['runner'], P.bevel_box(tx - 7.0, ty0 + 6.0, 41.8, tx + 7.0, ty0 + L - 6.0, 42.4, c=0.2, top=0.2))
+
+
 def mesh(m, id, mat, parts, layer='fare_joinery', mode='render'):
     tris = parts[0] if isinstance(parts, tuple) else parts
     B.mesh(m, mat, tris=tris, mode=mode, layer=layer, id=id)
@@ -116,13 +168,13 @@ def shell(m):
     B.floor(m, [X0, Y0, X1, Y1], 0.0, MAT['floor'], mode='collision', id='fare_floor')
     fl = P.quad((XW, YS, 0.0), (XE, YS, 0.0), (XE, YN, 0.0), (XW, YN, 0.0)) + P.quad((XE, YS, 0.0), (X1, YS, 0.0), (X1, YN, 0.0), (XE, YN, 0.0))
     if FLOOR_BLEND:
-        HB.put(m, FLOOR_BLEND, fl, 'fare_floor_render', layer='fare_shell', size=64.0, blend={'paint': [{'type': 'mask', 'image': fare_mask(os.path.join(ART, 'floor_wear.png')), 'rect': [XW, YS, XE, YN],
+        HB.put(m, FLOOR_BLEND, fl, 'fare_floor_render', layer='fare_shell', size=float(os.environ.get('F3_FLOOR_SIZE', '128')), blend={'paint': [{'type': 'mask', 'image': fare_mask(os.path.join(ART, 'floor_wear.png')), 'rect': [XW, YS, XE, YN],
                                                                                             'axis': 'z', 'grid': 24.0, 'layer': 1}], 'z0': 0.0})
     else:
         B.floor(m, [X0, Y0, X1, Y1], 0.0, MAT['floor'], mode='render', id='fare_floor_render')
     B.ceiling(m, [X0, Y0, X1, Y1], H, MAT['slab'], id='fare_slab')
     B.wall(m, [400.0, Y0 - WT, 0.0, X1, Y0, H], MAT['tile'], axis='x', id='fare_wall_south_annex')
-    B.wall(m, [XE, YS, 0.0, X1, Y1, H], MAT['tile'], axis='y', id='fare_wall_east')
+    B.wall(m, [XE, YS, 0.0, X1, Y1, H], MAT['tile'], axis='y', openings=[AWIN], id='fare_wall_east')
     B.wall(m, [X0, YN, 0.0, X1, Y1, H], MAT['tile'], axis='x', openings=[(D1[0], D1[1], D1[2], D1[3])], id='fare_wall_north')
     # D1 closed: a rubble plug in the doorway (the Cordon's stair is that section's job), boards across it
     solid(m, [D1[0], YN, 0.0, D1[1], Y1, D1[3]], MAT['slab'], id='fare_d1_plug')
@@ -130,7 +182,7 @@ def shell(m):
     foot = {'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0}
     south = P.wall_face('x', YS + 0.5, XW, XE, 0.0, H, +1, openings=[D3])
     west = P.wall_face('y', XW + 1.6, YS, YN, 0.0, H, +1, openings=[(D6[0], D6[1], D6[2], D6[3]), (D4[0], D4[1], D4[2], D4[3])])
-    east = P.wall_face('y', XE - 0.5, YS, YN, 0.0, H, -1, openings=[(D5[0], D5[1], D5[2], D5[3])])
+    east = P.wall_face('y', XE - 0.5, YS, YN, 0.0, H, -1, openings=[(D5[0], D5[1], D5[2], D5[3]), AWIN])
     north = P.wall_face('x', YN - 0.5, XW, XE, 0.0, H, -1, openings=[(D1[0], D1[1], D1[2], D1[3])])
     HB.put(m, HB.WALL_FIELD, south + west + east + north, 'fare_walls_render', layer='fare_shell', blend=foot)
     # ---- courses: skirting, charcoal dado with a brass cap, cornice (stock plain tile, bevelled)
@@ -297,6 +349,29 @@ def ceiling(m):
     REPORT['ceiling_tris'] = soup.count()
 
 
+def linen_material(m):
+    """our own white table linen (a picture: weave, soft folds and a few stains): the stock plain whites read grey under the hall's light"""
+    import random
+    from PIL import Image, ImageDraw, ImageFilter
+    path = os.path.join(ART, 'linen_c.png')
+    if not os.path.isfile(path):
+        os.makedirs(ART, exist_ok=True)
+        rng = random.Random(5)
+        im = Image.new('RGB', (256, 256), (246, 243, 236))
+        d = ImageDraw.Draw(im)
+        for i in range(0, 256, 4):
+            d.line([i, 0, i, 255], fill=(240, 237, 229), width=1)
+            d.line([0, i, 255, i], fill=(241, 238, 231), width=1)
+        for _ in range(5):
+            x = rng.randrange(256)
+            d.line([x, 0, x + rng.randrange(-20, 20), 255], fill=(228, 224, 216), width=3)
+        for _ in range(3):
+            x, y = rng.randrange(40, 216), rng.randrange(40, 216)
+            d.ellipse([x - 7, y - 5, x + 7, y + 5], fill=(214, 196, 176))
+        im.filter(ImageFilter.GaussianBlur(0.6)).save(path)
+    B.material(m, 'sz_fare_linen', color=path, gloss=0.08, tile=48.0, layer='fare_shell')
+
+
 def soup_run(m, a, b, SK, DADO, BRASS, COR, BAND, BAND2):
     SOUP.add(MAT['orange'], P.strip(a, b, BAND))
     SOUP.add(MAT['orange'], P.strip(a, b, BAND2))
@@ -407,16 +482,18 @@ def kiosk(m, tag, k):
         a = x0 + 28.0 + i * 76.0
         wins.append((a, a + 60.0))
         ops.append((a, a + 60.0, 44.0, 122.0))
-    B.wall(m, [x0, yf, 0.0, x1, yf + 12.0, 176.0], MAT['wood'], axis='x', openings=ops, id='fare_kiosk_%s_front' % tag)
+    B.wall(m, [x0, yf, 0.0, x1, yf + 12.0, 176.0], MAT['cream'], axis='x', openings=ops, id='fare_kiosk_%s_front' % tag)
     B.clip(m, [x0, yf, 0.0, x1, yf + 12.0, 140.0], layer='fare_joinery', id='fare_kiosk_%s_front_clip' % tag)
     dw = (4440.0, 4536.0)
     left, right = (x0, x0 + 12.0), (x1 - 12.0, x1)
     outer = left if k['door_x'] == x0 else right
     inner = right if outer is left else left
-    B.wall(m, [inner[0], yf + 12.0, 0.0, inner[1], YN, 176.0], MAT['wood'], axis='y', id='fare_kiosk_%s_inner' % tag)
-    B.wall(m, [outer[0], yf + 12.0, 0.0, outer[1], YN, 176.0], MAT['wood'], axis='y', openings=[(dw[0], dw[1], 0.0, 100.0)], id='fare_kiosk_%s_outer' % tag)
+    B.wall(m, [inner[0], yf + 12.0, 0.0, inner[1], YN, 176.0], MAT['cream'], axis='y', id='fare_kiosk_%s_inner' % tag)
+    B.wall(m, [outer[0], yf + 12.0, 0.0, outer[1], YN, 176.0], MAT['cream'], axis='y', openings=[(dw[0], dw[1], 0.0, 100.0)], id='fare_kiosk_%s_outer' % tag)
     B.ceiling(m, [x0, yf, x1, YN], 176.0, MAT['plaster'], id='fare_kiosk_%s_roof' % tag)
     B.floor(m, [x0 + 12.0, yf + 12.0, x1 - 12.0, YN], 0.3, 'w/concrete_tiles_01', mode='render', id='fare_kiosk_%s_floor' % tag)
+    for pxx in (x0 + 12.0, x0 + 12.0 + 76.0 * 3):
+        pass
     # frame, brass sill, the curved glass bulging south of each window
     for i, (a, b) in enumerate(wins):
         rbox([a - 3.0, yf - 2.0, 40.0, b + 3.0, yf + 3.0, 44.0], MAT['brass'])
@@ -429,19 +506,22 @@ def kiosk(m, tag, k):
             rbox([cxm + r * math.cos(ar) - 1.2, yf + 2.0 + r * math.sin(ar) - 1.2, 44.0, cxm + r * math.cos(ar) + 1.2, yf + 2.0 + r * math.sin(ar) + 1.2, 122.0], MAT['alu'])
         rbox([cxm - 16.0, yf - 8.0, 42.0, cxm + 16.0, yf - 4.0, 44.0], MAT['brass'])          # the token tray
     # counter shelf on the public side, fascia with the lit sign
-    solid(m, [x0, yf - 14.0, 0.0, x1, yf, 40.0], MAT['wood'], clip_h=44.0, id='fare_kiosk_%s_counter' % tag)
-    rbox([x0 - 2.0, yf - 16.0, 38.0, x1 + 2.0, yf + 1.0, 42.0], MAT['wood2'])
+    counter(m, 'fare_kiosk_%s_counter' % tag, x0, x1, yf - 14.0, yf)
     rbox([x0 - 3.0, yf - 4.0, 176.0, x1 + 3.0, yf + 6.0, 206.0], MAT['black'], c=2.0)
     B.sign(m, text='TOKENS', at=((x0 + x1) / 2.0, yf - 4.2, 191.0), normal=(0.0, -1.0, 0.0), size=(150.0, 22.0), font='bahnschrift', color=[1.0, 0.78, 0.35], emissive=0.5,
            layer='fare_joinery', id='fare_kiosk_%s_sign' % tag)
     # inside: a desk, a stool, the till, a lamp, shelves with ledgers
     ix = (x0 + x1) / 2.0
-    solid(m, [ix - 60.0, 4430.0, 0.0, ix + 60.0, 4462.0, 36.0], MAT['wood'], id='fare_kiosk_%s_desk' % tag)
-    place(m, 'park_cash_register', ix, 4446.0, yaw=180.0, z=36.0, id='fare_kiosk_%s_till' % tag, layer='fare_joinery')
-    place(m, 'cp_disco_restaurant_chair_lod0', ix + 10.0, 4478.0, yaw=200.0 if tag == 'w' else 150.0, id='fare_kiosk_%s_chair' % tag, layer='fare_joinery')
-    for s in range(3):
-        rbox([x0 + 14.0 + 80.0 * s, YN - 22.0, 40.0 + 36.0 * s, x0 + 90.0 + 80.0 * s, YN - 2.0, 44.0 + 36.0 * s], MAT['wood'])
-    place(m, 'zombies_clipboard_wpaper', ix - 30.0, 4446.0, yaw=20.0, z=36.0, id='fare_kiosk_%s_clip' % tag, layer='fare_joinery')
+    dxp = (x1 - 12.0 - 20.0) if tag == 'w' else (x0 + 12.0 + 20.0)            # the desk stands against the inner side wall, the spawner's way to the door stays clear
+    side = -1.0 if tag == 'w' else 1.0
+    place(m, 'lab_desk_02', dxp, 4470.0, yaw=0.0, clip=35.0, id='fare_kiosk_%s_desk' % tag, layer='fare_joinery')
+    place(m, 'park_cash_register', dxp, 4452.0, yaw=0.0 if tag == 'e' else 180.0, z=35.0, id='fare_kiosk_%s_till' % tag, layer='fare_joinery')
+    place(m, 'cp_disco_restaurant_chair_lod0', dxp + side * 34.0, 4470.0, yaw=180.0 if tag == 'e' else 0.0, id='fare_kiosk_%s_chair' % tag, layer='fare_joinery')
+    place(m, 'zombies_clipboard_wpaper', dxp, 4492.0, yaw=20.0, z=35.0, id='fare_kiosk_%s_clip' % tag, layer='fare_joinery')
+    for s_ in range(3):
+        for z_ in (70.0, 106.0):
+            place(m, 'fixture_greece_wood_shelf_01', x0 + 40.0 + 80.0 * s_, YN - 9.0, yaw=0.0, z=z_, id=nid('fare_kshelf'), layer='fare_joinery')
+    place(m, 'com_filecabinetblackclosed', (x0 + 30.0) if tag == 'w' else (x1 - 30.0), 4552.0, yaw=0.0, clip=50.0, id='fare_kiosk_%s_files' % tag, layer='fare_joinery')
     # spawner inside (walk-in), facing the door
     B.spawner(m, k['spawn'][:2] + (0.0,), k['spawn'][2], layer='fare_gameplay', id='fare_spawn_booth_%s' % tag)
 
@@ -461,14 +541,14 @@ def lost_property(m):
     """the Lost Property window in the north wall, west of the west booth: a counter window into a lit recess with shelves of luggage"""
     m.use('fare_joinery')
     x0, x1 = -1000.0, -800.0
-    solid(m, [x0, 4506.0, 0.0, x1, YN, 40.0], MAT['wood'], clip_h=44.0, id='fare_lp_counter')
-    rbox([x0 - 2.0, 4500.0, 38.0, x1 + 2.0, 4507.0, 42.0], MAT['wood2'])
+    counter(m, 'fare_lp_counter', x0, x1, 4506.0, YN)
     # the frame, the half-lowered grille, the recess shelves behind
     for nm, bx in (('l', [x0, 4506.0, 40.0, x0 + 8.0, YN, 150.0]), ('r', [x1 - 8.0, 4506.0, 40.0, x1, YN, 150.0]), ('t', [x0, 4506.0, 128.0, x1, YN, 150.0])):
         rbox(bx, MAT['cream'])
     B.clip(m, [x0, 4506.0, 40.0, x1, YN, 150.0], layer='fare_joinery', id='fare_lp_clip')
-    for s, z in enumerate((44.0, 78.0)):
-        rbox([x0 + 8.0, YN - 26.0, z, x1 - 8.0, YN - 2.0, z + 3.0], MAT['wood'])
+    for s_, z in enumerate((44.0, 78.0)):
+        for xx in (x0 + 36.0, x0 + 90.0, x0 + 144.0):
+            place(m, 'fixture_greece_wood_shelf_01', xx, YN - 9.0, yaw=0.0, z=z, id=nid('fare_lpshelf'), layer='fare_joinery')
     B.sign(m, text='LOST PROPERTY', at=((x0 + x1) / 2.0, 4503.0, 168.0), normal=(0.0, -1.0, 0.0), size=(150.0, 20.0), font='bahnschrift', color=[0.95, 0.9, 0.8], background=[0.1, 0.12, 0.1],
            emissive=0.35, layer='fare_joinery', id='fare_lp_sign')
     for i, (mdl, xx, zz) in enumerate((('misc_luxury_bag_01', -960.0, 47.0), ('misc_luxury_bag_02', -930.0, 47.0), ('misc_duffelbag_01', -880.0, 47.0), ('misc_luxury_bag_03', -840.0, 47.0),
@@ -480,31 +560,35 @@ def lost_property(m):
 def announcer(m):
     """the Announcer's Booth window high in the east wall (hook H4): wired glass over a hollow cell with its floor at z 142: a desk, a chair with a cardigan on it, a microphone and a red lamp"""
     m.use('fare_joinery')
-    y0, y1, z0, z1 = 3900.0, 4100.0, 150.0, 262.0
-    rbox([XE - 3.0, y0 - 8.0, z0 - 8.0, XE + 0.0, y1 + 8.0, z1 + 8.0], MAT['black'])
-    B.clip(m, [XE - 3.0, y0, z0, XE, y1, z1], layer='fare_joinery', id='fare_ann_clip')
-    rbox([XE - 2.4, y0, z0, XE - 0.6, y1, z1], MAT['glass'])
+    y0, y1, z0, z1 = AWIN
+    rbox([XE - 3.0, y0 - 8.0, z0 - 8.0, XE + 0.0, y0, z1 + 8.0], MAT['black'])         # the frame round the opening, on the hall's face
+    rbox([XE - 3.0, y1, z0 - 8.0, XE + 0.0, y1 + 8.0, z1 + 8.0], MAT['black'])
+    rbox([XE - 3.0, y0 - 8.0, z0 - 8.0, XE + 0.0, y1 + 8.0, z0], MAT['black'])
+    rbox([XE - 3.0, y0 - 8.0, z1, XE + 0.0, y1 + 8.0, z1 + 8.0], MAT['black'])
+    B.clip(m, [XE + 5.0, y0, z0, XE + 7.0, y1, z1], layer='fare_joinery', id='fare_ann_clip')
+    rbox([XE + 5.4, y0, z0, XE + 6.6, y1, z1], MAT['glass'])
     for k in range(1, 6):
-        rbox([XE - 2.6, y0 + 33.0 * k - 0.5, z0, XE - 2.2, y0 + 33.0 * k + 0.5, z1], MAT['alu'])
+        rbox([XE + 4.8, y0 + 33.0 * k - 0.5, z0, XE + 5.3, y0 + 33.0 * k + 0.5, z1], MAT['alu'])
     for k in range(1, 4):
-        rbox([XE - 2.6, y0, z0 + 28.0 * k - 0.5, XE - 2.2, y1, z0 + 28.0 * k + 0.5], MAT['alu'])
+        rbox([XE + 4.8, y0, z0 + 28.0 * k - 0.5, XE + 5.3, y1, z0 + 28.0 * k + 0.5], MAT['alu'])
     # the cell: floor, ceiling, back and side walls in cream painted plaster, a wall of acoustic tile behind the desk
     fz = z0 - 8.0
     rbox([XE, y0 - 6.0, fz - 6.0, XE + 100.0, y1 + 6.0, fz], MAT['wood2'])
+    rbox([XE, y0, z0 - 8.0, XE + 16.0, y1, z0], MAT['cream'])           # the sill and the reveals through the wall's thickness
+    rbox([XE, y0, z1, XE + 16.0, y1, z1 + 0.5], MAT['cream'])
     rbox([XE, y0 - 6.0, z1, XE + 100.0, y1 + 6.0, z1 + 6.0], MAT['plaster'])
     rbox([XE + 98.0, y0 - 6.0, fz, XE + 104.0, y1 + 6.0, z1 + 6.0], MAT['cream'])
     rbox([XE, y0 - 6.0, fz, XE + 100.0, y0, z1 + 6.0], MAT['cream'])
     rbox([XE, y1, fz, XE + 100.0, y1 + 6.0, z1 + 6.0], MAT['cream'])
-    rbox([XE + 94.0, y0 + 6.0, fz + 30.0, XE + 98.0, y1 - 6.0, z1 - 10.0], MAT['dark'])
+    rbox([XE + 94.0, y0 + 6.0, fz + 30.0, XE + 98.0, y1 - 6.0, z1 - 10.0], MAT['cream'])
     B.sign(m, text='ON AIR', at=(XE - 0.5, (y0 + y1) / 2.0, z1 + 18.0), normal=(-1.0, 0.0, 0.0), size=(80.0, 20.0), font='bahnschrift', color=[1.0, 0.18, 0.12], background=[0.16, 0.02, 0.02],
            emissive=1.4, layer='fare_joinery', id='fare_ann_onair')
-    rbox([XE + 10.0, y0 + 40.0, fz, XE + 56.0, y1 - 40.0, fz + 26.0], MAT['wood'])            # the desk
-    rbox([XE + 8.0, y0 + 36.0, fz + 26.0, XE + 58.0, y1 - 36.0, fz + 28.0], MAT['wood2'])
+    place(m, 'lab_desk_02', XE + 34.0, (y0 + y1) / 2.0, yaw=0.0, z=fz, id='fare_ann_desk', layer='fare_joinery')            # the desk
     place(m, 'cp_disco_restaurant_chair_lod0', XE + 76.0, (y0 + y1) / 2.0, yaw=180.0, z=fz, id='fare_ann_chair', layer='fare_dress')
     place(m, 'p7_clothes_womens_crumpled_01_blouse', XE + 80.0, (y0 + y1) / 2.0, yaw=90.0, z=fz + 18.0, id='fare_ann_cardigan', layer='fare_dress')
-    place(m, 'cp_disco_microphone', XE + 26.0, (y0 + y1) / 2.0, yaw=0.0, z=fz + 28.0 + 5.2, id='fare_ann_mic', layer='fare_dress')
-    place(m, 'lag_portable_radio', XE + 30.0, y0 + 56.0, yaw=60.0, z=fz + 28.0, id='fare_ann_radio', layer='fare_dress')
-    place(m, 'hjk_clipboard_wpaper', XE + 36.0, y1 - 60.0, yaw=20.0, z=fz + 28.0, id='fare_ann_papers', layer='fare_dress')
+    place(m, 'cp_disco_microphone', XE + 26.0, (y0 + y1) / 2.0, yaw=0.0, z=fz + 35.0 + 5.2, id='fare_ann_mic', layer='fare_dress')
+    place(m, 'lag_portable_radio', XE + 30.0, y0 + 56.0, yaw=60.0, z=fz + 35.0, id='fare_ann_radio', layer='fare_dress')
+    place(m, 'hjk_clipboard_wpaper', XE + 36.0, y1 - 60.0, yaw=20.0, z=fz + 35.0, id='fare_ann_papers', layer='fare_dress')
     B.fixture(m, 'desk_lamp', (XE + 24.0, y1 - 48.0, fz + 28.0), 180.0, color=(1.0, 0.12, 0.05), bake='baked', intensity=1.2, radius=0.8, group='emergency', layer='fare_lights', id='fare_ann_redlamp')
 
 
@@ -539,18 +623,8 @@ def banquet(m):
     tx, ty0 = 700.0, 3480.0
     for i in range(8):
         place(m, 'p7_table_oriental_wood_01', tx, ty0 + 71.0 * i + 35.0, yaw=0.0, clip=40.0, id='fare_table_%d' % i, layer='fare_joinery')
-    # the white cloth: a top slab, a drop on each side in four pleated sections that stop 14 above the floor, the head and foot drops, and a red runner down the middle
     L = 71.0 * 8
-    W_ = MAT['cream']
-    SOUP.add(W_, P.bevel_box(tx - 25.0, ty0 - 1.0, 40.0, tx + 25.0, ty0 + L + 1.0, 41.8, c=0.8, top=0.8))
-    for side in (-1, 1):
-        for q in range(4):
-            ya, yb = ty0 + q * L / 4.0, ty0 + (q + 1) * L / 4.0
-            off = 25.0 * side + side * (1.8 if q % 2 else 0.6)
-            SOUP.add(W_, P.bevel_box(min(tx + off, tx + off + side * 1.4) - (0 if side > 0 else 0.0), ya + 1.0, 14.0, max(tx + off, tx + off + side * 1.4), yb - 1.0, 41.0, c=0.35, top=0.0))
-    for yy, sg in ((ty0 - 1.0, -1), (ty0 + L + 1.0, 1)):
-        SOUP.add(W_, P.bevel_box(tx - 25.0, yy + (0 if sg > 0 else -1.8), 16.0, tx + 25.0, yy + (1.8 if sg > 0 else 0), 41.0, c=0.35, top=0.0))
-    SOUP.add(MAT['runner'], P.bevel_box(tx - 7.0, ty0 + 6.0, 41.8, tx + 7.0, ty0 + L - 6.0, 42.4, c=0.2, top=0.2))
+    cloth(tx, ty0, L)
     # chairs: most pushed in, five thrown back, three fallen
     import random
     rr = random.Random(47)
@@ -674,6 +748,7 @@ def build(m, A=None):
     _N.clear()
     for ly in ('fare_shell', 'fare_joinery', 'fare_dress', 'fare_lights', 'fare_gameplay', 'fare_cams'):
         m.add_layer(ly)
+    linen_material(m)
     shell(m)
     gates(m)
     for tag, k in KIOSKS.items():
