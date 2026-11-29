@@ -246,7 +246,26 @@ recomputes the state flags of modules it drops (the card claimed a rotation init
 taken zombies leave no body (`nocorpse`, the stock disintegrators' way). The doors are still being balanced (a door
 opening beside the player washed the frame at x 0.5, z17).
 
-**Next, in order (older list):** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
+### 29 Nov night: where the look stands (fourth independent review, z19 + door push, fx-15 PASS 10/10)
+
+Fixed and measured since the third review: the tickets follow their bone (the stock eye glow's `INIT_RELATIVE_VELOCITY`,
+velocity type 3 with bolt info) and are killed at the bell (no leftovers); the door leaf draws tall (two leaves 115 x 245
+px with a 45 px gap at 200 units, the intended 1:1.9); a door never opens within 96 units of a player (one beside the
+player flooded the view). Fourth review (Sonnet, fresh context): world ticket card **reads as intended 8/10**, shot
+puff reads 6/10; **door: visible but wrong** (flat ochre leaves, no glow, no light spill, pairs lost when six overlap:
+4/10); **ticket on a zombie: still wrong** (a 25-40 px white speck near hip or collarbone, about 4x smaller than the
+same card in the world: 2/10); bodies or a silhouette still under some doors (taken use `nocorpse`; carried / put-back
+zombies are a different case, and note the stock `nocorpse` return also skips `process_kill_rewards`: the taken
+zombies' points need a check).
+
+**Next, in order:** (1) the door as light: an emissive/HDR level above 1 in the material (a constant of the techset or a
+brighter image with the particle colour over 1), a warm floor pool from the omni light tied to the leaves, a visible
+open/shut (frames inside the 0.25 s and 1.0 s marks); (2) the ticket on a zombie: why the same card is 4x smaller on a
+bone (the bone's scale, or the size graph's time on an infinite-life particle) and the chest axis in a close frame;
+(3) bodies at the doors and the taken zombies' points (`nocorpse` skips the stock rewards); (4) the third-person shot
+heard by a second player; (5) world model, sprint, inspect, the impact row; (6) the mechanic at 24 and about 55 alive.
+
+**Older list:** (1) an independent look at the z10 frames (doors, cards) before calling the look done, and the card on
 a walking zombie's chest (the axis probe `ow_probe_axes` on `j_spine4` showed red/green/magenta cards beside the body:
 read which axis faces out from a closer frame, then offset the card along it); (2) level `ow_door_engine` and `ow_taken`
 up against the bell and re-hear; (3) the melee: find the rule that swaps any zombies gun to the character's knife
