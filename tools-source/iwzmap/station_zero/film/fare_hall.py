@@ -256,7 +256,7 @@ def ceiling(m):
     ni, nj = int(math.ceil((XE - XW) / MOD)), int(math.ceil((YN - YS) / MOD))
     soup = P.Soup()
     G_ = CEIL_Z
-    live = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(26)}
+    live = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(7)}
     dead = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(40)} - live
     holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(12)} - live - dead
     stains = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(60)} - live - dead - holes

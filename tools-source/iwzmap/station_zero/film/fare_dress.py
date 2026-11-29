@@ -46,7 +46,7 @@ def lights(F, m):
             (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0)]
     for k, (x, y, f) in enumerate(live):
         ids = B.fixture(m, 'ceiling_tube', (x, y, F.BEAM[0]), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
-        key(m, ids, 0.2 * f)
+        key(m, ids, 0.36 * f)
         n += 1
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
@@ -80,6 +80,8 @@ def lights(F, m):
     B.fixture(m, 'wall_lantern', (138.0, F.YN - 0.5, 200.0), 270.0, bake='baked', intensity=0.5, radius=0.8, id='fare_d1_lantern_e', **g)
     n += 3
     # ON AIR, Lost Property, the police door
+    spot(m, 'fare_ann_inside', (F.XE + 70.0, 4000.0, 252.0), (F.XE + 40.0, 4000.0, 150.0), (1.0, 0.82, 0.62), 0.9, radius=180.0, inner=34.0, outer=70.0, shadows=False)
+    n += 1
     spot(m, 'fare_onair_red', (F.XE - 10.0, 4000.0, 268.0), (F.XE - 200.0, 4000.0, 190.0), (1.0, 0.1, 0.05), 0.6, radius=300.0, inner=26.0, outer=58.0, shadows=False)
     spot(m, 'fare_lp_wash', (-900.0, 4470.0, 262.0), (-900.0, 4560.0, 150.0), (0.9, 0.95, 1.0), 0.25, radius=200.0, inner=24.0, outer=50.0, shadows=False)
     spot(m, 'fare_d5_wash', (F.XE - 40.0, 3796.0, 262.0), (F.XE - 4.0, 3796.0, 150.0), (0.85, 0.9, 1.0), 0.25, radius=220.0, inner=24.0, outer=50.0, shadows=False)
