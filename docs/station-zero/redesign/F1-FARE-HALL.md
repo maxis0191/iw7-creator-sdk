@@ -43,3 +43,15 @@ Inner faces: west x -1200 (the Arcade's wall, shared), south y 3200 (the base's 
 | band: a riser x 640..940, y 3240..3430, nine music stands (authored: tripod, pole, tilted desk, sheet; two fallen), chairs, snare, stool, cymbal, PA speaker, two stage spots | south-east |
 | wall buys: shotgun 750 (west wall y 3600), SMG 1250 (south wall x 100); the wheel stays where the base has it (380, 3300) | |
 | pay phones x4 (south-west), lockers x4, benches x6, bins, news boxes, the gala's litter | |
+
+## 3. Numbers [m] (offline, no bake; `studio check` of the document on `fare\base`)
+
+- `studio check`: ok true, no errors, no `ZOMBIE_STOPS`, no `SPAWN_CARRY_BLOCKED`; reach 69 sources, 0 failures; every spawner's game route clear (the first run found the annex
+  floor spawner on the banquet table, `ZOMBIE_STOPS` against `fare_table_2.clip`; moved to (590, 3700)). Emit gates: 0 errors; the base's `WALKABLE_OFF_NAV` warnings of `ticket_hall` remain.
+- Camera clearance (`light_measure.py clearance`, no `--allow-blocked`): 12 of 12 PASS (three cameras were moved off a column, a pier and the banquet table).
+- Density (`density_measure.py`, box x -1200..984, y 3200..4584 = 3.02 M square units, 3.3 times the stock platform box): 597 props, 72 distinct models, 1.98 per 10k floor units
+  against stock 3.06; floor clutter 1.22 per 10k (stock 1.89); wall dressing 0.48 per metre (stock 0.41); ceiling 0.10 per 10k (stock 0.15). The bible's budget is 640 props, which is
+  2.1 per 10k: the budget itself sits under stock density because the hall is large; the prop count follows the budget, the per-10k gap to stock is reported, not hidden.
+- Lights: 44 light records of the Fare Hall (budget 46), 27 of them engine lights with their bounce baked, narrow cones (tubes 20 / 44, stage spots 14 / 34, washes 22 to 28 / 48 to 58),
+  14 live hung tubes (a third failing at 0.35) and 7 dead tube models; the base's 21 fills are gone (`fare_base.py`).
+- Spawners: 8 new (both booth offices, the annex floor, two east wall vents, one ceiling hatch, two floor places) + the base's 7 `ticket_hall` rows = 15 against the bible's 14.
