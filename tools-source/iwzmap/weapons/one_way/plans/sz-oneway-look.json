@@ -7,7 +7,7 @@
   "cp_sz_oneway",
   "szoneway_driver"
  ],
- "about": "v4 look probes (joined client; forge run --joined ... --file boot/szoneway_fxboot.gsc=...; zone z20): the base frame, then five door variants 160 units ahead (dA default v4, dB brighter, dC colour above 1, dD leaves only, dE pool and light only) with frames open, hold and shut; then three zombies in a row 110 units ahead, 60 apart, each with the ticket placed 5 (old), 10 and 14 units out of j_spine4 (29 Nov 2026).",
+ "about": "v4 look probes (joined client; forge run --joined ... --file boot/szoneway_fxboot.gsc=...; zone z20): the base frame, then five door variants 160 units ahead (dA default v4, dB brighter, dC colour above 1, dD leaves only, dE pool and light only) with frames open, hold and shut; then three zombies in a row 110 units ahead, 60 apart, each with the ticket placed 5 (old), 10 and 14 units out of j_spine4 (29 Nov 2026). 29 Nov (look-5): the zombies walked up to the player between frames (fifth review: ticket frames not judgeable); put back by setorigin, the bone-following cards vanished (look-5: the relative-velocity card takes the teleport as motion); so placed once 140 units ahead, frames 0.3 s and 0.9 s after the cards.",
  "steps": [
   {
    "do": "waves",
@@ -283,8 +283,8 @@
    "args": [
     "t_row",
     "t",
-    110,
-    60
+    140,
+    70
    ],
    "s": 1
   },
@@ -335,7 +335,7 @@
   },
   {
    "do": "wait",
-   "s": 0.4
+   "s": 0.3
   },
   {
    "do": "client_frame",
@@ -344,7 +344,7 @@
   },
   {
    "do": "wait",
-   "s": 1.5
+   "s": 0.6
   },
   {
    "do": "client_frame",

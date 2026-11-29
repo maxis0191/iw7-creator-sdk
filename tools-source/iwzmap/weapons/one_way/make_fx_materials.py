@@ -39,7 +39,7 @@ DEFAULT_TEXCONV = os.path.join(os.path.expanduser("~"), "Documents", "IW7-Tools"
 
 CARD_TECH, CARD_DONOR = "eq_effectunlit_blend_lin_ndw_nocast_evc", "vfx_pyro_flash_ark_green_p"
 DOOR_TECH, DOOR_DONOR = "eq_effectunlit_add_lin_ndw_nocast_evc", "vfx_ui_square"
-MATERIALS = (("iwz_ow_card", CARD_TECH, CARD_DONOR), ("iwz_ow_door", DOOR_TECH, DOOR_DONOR),
+MATERIALS = (("iwz_ow_card", CARD_TECH, CARD_DONOR), ("iwz_ow_door", DOOR_TECH, DOOR_DONOR), ("iwz_ow_doorb", CARD_TECH, CARD_DONOR),
              ("iwz_ow_pool", DOOR_TECH, DOOR_DONOR), ("iwz_ow_halo", DOOR_TECH, DOOR_DONOR))
 
 
@@ -103,29 +103,40 @@ def smoothstep(e0, e1, x):
 
 
 def draw_door():
-    """v4 (29 Nov 2026, independent review of the v3 leaf: "flat ochre, no glow, no light spill"): a lit carriage doorway.
-    The leaf (200 x 464 of the 512 canvas) has a dim body (~0.22), a bright soft rim along the two stiles and the top
-    rail (~0.95 peak, ~10 px wide), the window pane (upper third) ~0.6, soft sides, a top that fades over its top 6% and
-    a bottom edge NOT faded (the light meets the floor). Grey scale, RGB = alpha = intensity."""
+    """v5 (29 Nov 2026). v4 (dim body 0.22, bright rim, pane 0.6) read as "two thin glowing wireframe rectangles", hollow,
+    3-5/10 (fifth independent review, look-4); v3 (body 0.8-0.9 at a low tint) read as flat ochre. v5: a FILLED leaf of
+    light, body 0.55 at the top rising to 0.72 at the floor, the rim along the stiles and top rail 1.0, the window pane
+    (upper third) 1.0, soft sides 4 px, the top fading over 6%, the bottom cut where the light meets the floor; the
+    brightness comes from the emitter colour above 1 (make_fx.py leaf_k; colour 2.0 read best in look-4).
+    Grey scale, RGB = alpha = intensity, the leaf 200 x 464 of the 512 canvas."""
     yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
     cx, cy, hw, hh = SIZE / 2.0, SIZE / 2.0, 100.0, 232.0
     top, bot = cy - hh, cy + hh
-    dx = hw - np.abs(xx - cx)                                         # distance inside, from the sides
-    dy = yy - top                                                     # distance below the top edge
+    dx = hw - np.abs(xx - cx)
+    dy = yy - top
     sides = smoothstep(0.0, 4.0, dx)
-    vert = smoothstep(0.0, 0.06 * 2 * hh, dy) * (yy < bot + 0.5)      # top fades over 6%, the bottom is cut, not faded
-    body = 0.22
-    rim_x = np.exp(-((dx - 8.0) / 6.0) ** 2)                          # bright soft band hugging the stiles (centre 8 px in)
-    rim_t = np.exp(-((dy - 22.0) / 6.0) ** 2)                         # and the top rail (inside the top fade)
+    vert = smoothstep(0.0, 0.06 * 2 * hh, dy) * (yy < bot + 0.5)
+    body = 0.55 + 0.17 * np.clip(dy / (2 * hh), 0.0, 1.0)
+    rim_x = np.exp(-((dx - 8.0) / 6.0) ** 2)
+    rim_t = np.exp(-((dy - 22.0) / 6.0) ** 2)
     rim = np.maximum(rim_x, rim_t * smoothstep(0.0, 14.0, dx))
-    wy0, wy1 = top + 0.16 * 2 * hh, top + 0.42 * 2 * hh               # the window pane (geometry kept from v3)
+    wy0, wy1 = top + 0.16 * 2 * hh, top + 0.42 * 2 * hh
     pane = smoothstep(0.0, 14.0, (hw - 30.0) - np.abs(xx - cx)) * smoothstep(wy0, wy0 + 14.0, yy) * (1.0 - smoothstep(wy1 - 14.0, wy1, yy))
-    inten = np.maximum.reduce([np.full_like(xx, body), 0.95 * rim, 0.6 * pane])
+    inten = np.maximum.reduce([body, 1.0 * rim, 1.0 * pane])
     inten = np.clip(inten * sides * vert, 0.0, 1.0)
     inside = ((np.abs(xx - cx) <= hw) & (yy >= top) & (yy <= bot)).astype(np.float32)
     v = np.clip(inten * inside * 255.0 + 0.5, 0, 255).astype(np.uint8)
     px = np.stack([v, v, v, v], axis=-1)
     return Image.fromarray(px, "RGBA")
+
+
+def draw_door_blend():
+    """The v5 leaf for the alpha-blended material eq/iwz_ow_doorb: RGB white, alpha = the v5 intensity. Six additive doors
+    at a bell overlapped into one overexposed wall (fx-16, 29 Nov 2026); blended leaves cover each other instead of adding
+    up, and their brightness is the emitter colour (above 1)."""
+    a = np.asarray(draw_door(), np.uint8)[..., 3]
+    v = np.full_like(a, 255)
+    return Image.fromarray(np.stack([v, v, v, a], axis=-1), "RGBA")
 
 
 def draw_pool():
@@ -256,13 +267,13 @@ def main(argv=None):
     os.makedirs(a.out_images, exist_ok=True)
     os.makedirs(os.path.join(mod, "images"), exist_ok=True)
 
-    images = {"iwz_ow_card": draw_card(), "iwz_ow_door": draw_door(), "iwz_ow_pool": draw_pool(), "iwz_ow_halo": draw_halo()}
+    images = {"iwz_ow_card": draw_card(), "iwz_ow_door": draw_door(), "iwz_ow_doorb": draw_door_blend(), "iwz_ow_pool": draw_pool(), "iwz_ow_halo": draw_halo()}
     report = {}
     for name, tech, donor in MATERIALS:
         image = name + "_c"
         img = images[name]
         img.save(os.path.join(a.out_images, image + ".png"))
-        preview(img, additive=(name != "iwz_ow_card")).save(os.path.join(a.out_images, name + "_preview.png"))
+        preview(img, additive=(name not in ("iwz_ow_card", "iwz_ow_doorb"))).save(os.path.join(a.out_images, name + "_preview.png"))
         with tempfile.TemporaryDirectory() as tmp:
             png = os.path.join(tmp, image + ".png")
             img.save(png)

@@ -45,6 +45,7 @@ SQUARE = "eq/vfx_ui_square"                         # vfx_zmb_pillage_box (a thi
 # square; a carriage-door leaf of light, additive, the leaf 200 x 464 of a 512 square. Neither feathers by depth.
 OW_CARD = "eq/iwz_ow_card"
 OW_DOOR = "eq/iwz_ow_door"
+OW_DOORB = "eq/iwz_ow_doorb"                        # the same leaf, alpha blended: overlapping doors cover each other (fx-16)
 OW_POOL = "eq/iwz_ow_pool"                          # additive soft ellipse of light, lies flat on the floor
 OW_HALO = "eq/iwz_ow_halo"                          # additive soft vertical oval glow
 CARD_Q = 512.0 / 480.0                              # quad half-size per card half-height
@@ -398,7 +399,7 @@ def ticket(S, name, rgb, band=None, out=(1.0, -10.0, 0.5)):
     return system(name, kick, out)
 
 
-def door(S, name, rgb, brightness, material=OW_DOOR, leaf_k=0.55, halo_k=0.25, pool_k=0.5, light_i=2.0, life=1.6, hdr=1.0,
+def door(S, name, rgb, brightness, material=OW_DOORB, leaf_k=1.4, halo_k=0.25, pool_k=0.8, light_i=3.5, life=1.6, hdr=1.0,
          parts=("leaves", "halo", "pool", "light")):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
     """v4 (29 Nov 2026): a lit carriage doorway. Two leaves of light 76 high opening and shutting in `life` seconds, a soft
     halo behind them, a pool of light on the floor and a light on the floor and bodies. `parts` picks what is emitted."""
@@ -424,7 +425,9 @@ def door(S, name, rgb, brightness, material=OW_DOOR, leaf_k=0.55, halo_k=0.25, p
         # carries its own light levels (dim body 0.22, rim 0.95)
         k = min(2.0, leaf_k * brightness)
         tint = tuple(x * k for x in rgb)
-        colour(leaf, tint, tint, alpha=(0.85, 0.85))
+        # blended leaves at 0.85 hid the whole scene behind six doors at a bell (fx-17): 0.65 lets the street show through
+        a_leaf = 0.65 if material == OW_DOORB else 0.85
+        colour(leaf, tint, tint, alpha=(a_leaf, a_leaf))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
         if box is None:
             raise SystemExit("door leaf template has no spawn box")
@@ -510,11 +513,13 @@ def probes(S):
     out.append(ticket(S, "ow_probe_tk5", tk, out=(3.5, -3.5, 0.5)))
     out.append(ticket(S, "ow_probe_tk10", tk, out=(1.0, -10.0, 0.5)))
     out.append(ticket(S, "ow_probe_tk14", tk, out=(1.0, -14.0, 0.5)))
-    out.append(door(S, "ow_probe_da", WARM, 1.0))
-    out.append(door(S, "ow_probe_db", WARM, 1.0, leaf_k=0.9, halo_k=0.4, pool_k=0.8, light_i=3.5))
-    out.append(door(S, "ow_probe_dc", WARM, 1.0, leaf_k=2.0))
-    out.append(door(S, "ow_probe_dd", WARM, 1.0, parts=("leaves",)))
-    out.append(door(S, "ow_probe_de", WARM, 1.0, parts=("pool", "light")))
+    # v5 leaves (filled), floor of dB (look-4, fifth review); six additive doors at a bell washed into one wall (fx-16):
+    # blended leaves (OW_DOORB) against the additive control
+    out.append(door(S, "ow_probe_da", WARM, 1.0))                                     # default: blended, leaf_k 1.4
+    out.append(door(S, "ow_probe_db", WARM, 1.0, leaf_k=1.9))
+    out.append(door(S, "ow_probe_dc", WARM, 1.0, material=OW_DOOR, leaf_k=1.0))      # additive control
+    out.append(door(S, "ow_probe_dd", WHITE, 1.6))                                    # as ow_door_full
+    out.append(door(S, "ow_probe_de", WARM, 1.0, parts=("leaves", "halo")))     # without floor pool and light
     return out
 
 
