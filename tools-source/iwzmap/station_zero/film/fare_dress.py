@@ -8,6 +8,7 @@ Dressing: wall furniture (fuse boxes, panels, vents, speakers, clocks, poster ca
 the gala's litter, cables through the ceiling, all from the donor kits' stock models.
 """
 import math
+import os
 import random
 import types
 
@@ -249,6 +250,34 @@ def pictures(F, m):
     REPORT['pictures'] = sum(1 for o in m.objects() if o['kind'] in ('sign', 'prop')) - n0
 
 
+def midsize(F, m):
+    """mid-size stock pieces that break the long views: planters in lanes, long benches, a luggage dolly and wheelbarrow carts with the bags, a janitor's bucket and mop, ottomans for a waiting corner, the band's crates"""
+    P = F.place
+    n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
+    for i, (x, y, yaw) in enumerate(((-760.0, 3590.0, 0.0), (-760.0, 4190.0, 0.0), (-400.0, 3520.0, 0.0), (330.0, 3520.0, 0.0), (560.0, 4150.0, 90.0), (880.0, 3650.0, 90.0),
+                                     (-250.0, 3355.0, 90.0), (60.0, 3355.0, 90.0), (-1000.0, 4300.0, 90.0), (700.0, 4420.0, 0.0))):
+        P(m, 'p7_planter_concrete_box_128x32', x, y, yaw=yaw, clip=True, id='fm_planter_%d' % i, layer='fare_joinery')
+        P(m, 'foliage_dub_potted_palm_01', x, y, yaw=yaw, z=57.0, id='fm_plant_%d' % i, layer='fare_dress') if i % 2 == 0 and 'foliage_dub_potted_palm_01' in F.PARTS else None
+    for i, (x, y, yaw) in enumerate(((-300.0, 3640.0, 90.0), (-200.0, 4100.0, 90.0), (540.0, 3560.0, 90.0), (-900.0, 3820.0, 0.0), (120.0, 4250.0, 0.0))):
+        P(m, 'street_bench_long_iw6', x, y, yaw=yaw, clip=True, id='fm_bench_%d' % i, layer='fare_joinery')
+    for i, (x, y) in enumerate(((-1100.0, 3680.0), (-1100.0, 3740.0), (-1040.0, 3710.0), (-980.0, 3690.0), (-1100.0, 3620.0))):                 # the waiting corner by the west wall
+        P(m, 'couch_modern_ottoman', x, y, yaw=17.0 * i, clip=True, id='fm_ottoman_%d' % i, layer='fare_dress')
+    for i, (x, y, yaw) in enumerate(((-520.0, 3430.0, 20.0), (240.0, 3420.0, 80.0), (30.0, 4440.0, 200.0))):                                     # luggage carts and their load
+        P(m, 'com_wheelbarrow', x, y, yaw=yaw, clip=True, id='fm_cart_%d' % i, layer='fare_joinery')
+        P(m, 'misc_luxury_bag_01' if i % 2 else 'misc_duffelbag_01', x, y, yaw=yaw + 30.0, z=26.0, id='fm_cartbag_%d' % i, layer='fare_dress')
+    for i, (x, y, yaw) in enumerate(((-900.0, 3480.0, 40.0), (-60.0, 3620.0, 120.0))):
+        P(m, 'equipment_moving_dolly_01', x, y, yaw=yaw, clip=True, id='fm_dolly_%d' % i, layer='fare_dress')
+        P(m, 'misc_duffelbag_01', x, y, yaw=yaw, z=8.0, id='fm_dollybag_%d' % i, layer='fare_dress')
+    for i, (x, y, yaw) in enumerate(((-200.0, 4440.0, 30.0), (860.0, 4480.0, 100.0))):
+        P(m, 'com_janitor_bucket_mop_iw6', x, y, yaw=yaw, clip=True, id='fm_mop_%d' % i, layer='fare_dress')
+        P(m, 'sign_wet_floor', x + 30.0, y - 20.0, yaw=yaw, clip=True, id='fm_wet_%d' % i, layer='fare_dress')
+    for i, (x, y, yaw) in enumerate(((650.0, 3450.0, 10.0), (700.0, 3445.0, 80.0), (760.0, 3452.0, 150.0), (820.0, 3446.0, 40.0), (880.0, 3452.0, 100.0), (930.0, 3448.0, 0.0))):       # the band's crates on the riser
+        P(m, 'crate_wood_closed_iw6', x, y - 14.0, yaw=yaw, z=12.0, id='fm_case_%d' % i, layer='fare_dress')
+    for i, (x, y) in enumerate(((-300.0, 4040.0), (100.0, 3620.0), (-500.0, 4260.0), (400.0, 4000.0))):
+        P(m, 'com_barrel_tan_rust', x, y, clip=True, id='fm_barrel_%d' % i, layer='fare_dress')
+    F.REPORT['midsize'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
+
+
 def furniture(F, m):
     n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
     P = F.place
@@ -295,7 +324,7 @@ def litter(F, m):
                    [F.XE - 70.0, F.YS + 6.0, F.XE - 8.0, F.YN - 6.0]]
     wallcl = [(x, F.YS + 30.0, 36.0) for x in range(-1100, 960, 130)] + [(x, F.YN - 30.0, 36.0) for x in range(-1100, 960, 150)] + [(F.XW + 30.0, y, 36.0) for y in range(3260, 4560, 130)]         + [(F.XE - 30.0, y, 36.0) for y in range(3260, 4560, 130)]
     feet = [(x + dx, y + dy, 30.0) for y in F.COL_Y for x in F.COL_X for dy in (-52.0, 52.0) for dx in (-30.0, 30.0)]
-    queue = [(x, 3380.0, 30.0) for x in (-910.0, -850.0, -790.0, -470.0, -410.0, -350.0)] + [(-100.0, 4500.0, 60.0), (-600.0, 3345.0, 50.0), (-1130.0, 3900.0, 50.0), (-1100.0, 4060.0, 40.0)]
+    queue = [(-760.0, 3560.0, 40.0), (-760.0, 4160.0, 40.0), (-400.0, 3490.0, 40.0), (330.0, 3490.0, 40.0), (-300.0, 3610.0, 40.0), (-200.0, 4070.0, 40.0), (480.0, 3850.0, 40.0), (-1060.0, 3700.0, 50.0)] + [(x, 3380.0, 30.0) for x in (-910.0, -850.0, -790.0, -470.0, -410.0, -350.0)] + [(-100.0, 4500.0, 60.0), (-600.0, 3345.0, 50.0), (-1130.0, 3900.0, 50.0), (-1100.0, 4060.0, 40.0)]
     wallcl += cl[:0]
 
     def clus(models, n, seed, nm, **kw):
@@ -322,5 +351,7 @@ def build(F, m):
     wall_dressing(F, m)
     pictures(F, m)
     furniture(F, m)
+    if os.environ.get('F6_MID', '1') == '1':
+        midsize(F, m)
     litter(F, m)
     F.REPORT['dress'] = REPORT

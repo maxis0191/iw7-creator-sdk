@@ -164,9 +164,13 @@ def shell(m):
         HB.put(m, FLOOR_BLEND, fl, 'fare_floor_render', layer='fare_shell', size=float(os.environ.get('F3_FLOOR_SIZE', '128')), blend={'paint': [{'type': 'mask', 'image': fare_mask(os.path.join(ART, 'floor_wear.png')), 'rect': [XW, YS, XE, YN],
                                                                                             'axis': 'z', 'grid': 24.0, 'layer': 1}], 'z0': 0.0})
     else:
-        B.material(m, 'sz_fare_marble', color=art_marble(), gloss=0.5, tile=128.0, layer='fare_shell')
-        B.floor(m, [X0, Y0, X1, Y1], 0.0, 'w/sz_fare_marble', mode='render', id='fare_floor_render')
-        floor_wear(m)
+        if os.environ.get('F6_OWNFLOOR') == '1':
+            B.material(m, 'sz_fare_marble', color=art_marble(), gloss=0.5, tile=128.0, layer='fare_shell')
+            B.floor(m, [X0, Y0, X1, Y1], 0.0, 'w/sz_fare_marble', mode='render', id='fare_floor_render')
+        else:
+            B.floor(m, [X0, Y0, X1, Y1], 0.0, MAT['floor'], mode='render', id='fare_floor_render')       # the stock checker, native scale
+        if os.environ.get('F6_WEAR', '0') == '1':
+            floor_wear(m)                                         # off: stock material decals are world geometry in this emit (emitcheck OPEN_EDGE_TO_VOID), picture decals glow orange (sign material)
     B.ceiling(m, [X0, Y0, X1, Y1], H, MAT['slab'], holes=[list(BAY)], id='fare_slab')
     B.ceiling(m, list(BAY), RZ, MAT['slab'], id='fare_slab_bay')
     B.wall(m, [400.0, Y0 - WT, 0.0, X1, Y0, H], MAT['tile'], axis='x', id='fare_wall_south_annex')
@@ -396,43 +400,27 @@ def art_marble():
 
 
 def floor_wear(m):
-    """traffic and stains on the marble by decals: soft dark scuff bands along the walking paths (entrance to the gates, the Arcade door, the booths, the banquet), a few stains"""
+    """traffic and stains on the stock floor by STOCK decal materials (sov_scuff_marks_01, asphalt_flooring_stain_01, dirt_water_stain_01): scuff bands along the walking paths, stains at the column feet and by the doors"""
     import random
-    import numpy as np
-    from PIL import Image
     rng = random.Random(33)
-    pics = {}
-    for nm, (w, h, a) in {'scuff': (256, 128, 90), 'stain': (192, 192, 120)}.items():
-        path = os.path.join(ART, 'wear_%s.png' % nm)
-        if not os.path.isfile(path):
-            yy, xx = np.mgrid[0:h, 0:w]
-            fall = np.clip(1.0 - (((xx - w / 2.0) / (w / 2.0)) ** 2 + ((yy - h / 2.0) / (h / 2.0)) ** 2), 0, 1) ** 1.2
-            nz = np.random.RandomState(3 if nm == 'scuff' else 8).rand(h // 8, w // 8)
-            nz = np.array(Image.fromarray((nz * 255).astype('uint8')).resize((w, h), Image.BICUBIC)).astype(float) / 255.0
-            im = np.zeros((h, w, 4), 'uint8')
-            im[..., 0], im[..., 1], im[..., 2] = 28, 24, 20
-            im[..., 3] = (fall * (0.45 + 0.9 * nz) * a).clip(0, 255).astype('uint8')
-            Image.fromarray(im, 'RGBA').save(path)
-        pics[nm] = path
     paths = [[(-96, 4540), (-120, 4300), (-300, 3900), (-560, 3560), (-600, 3340)], [(-96, 4400), (-600, 4060), (-1100, 3930), (-1190, 3900)], [(-96, 4400), (300, 4180), (560, 3900), (600, 3700)],
              [(-560, 4380), (-420, 4250), (-300, 4200)], [(380, 4380), (250, 4250), (200, 4200)], [(-96, 4300), (-96, 3400)]]
     k = 0
     for pts in paths:
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             L = math.hypot(bx - ax, by - ay)
-            n = max(1, int(L / 110.0))
+            n = max(1, int(L / 90.0))
             ang = math.degrees(math.atan2(by - ay, bx - ax))
             for i in range(n):
                 t = (i + 0.5) / n
-                B.decal(m, image=pics['scuff'], at=(ax + (bx - ax) * t + rng.uniform(-20, 20), ay + (by - ay) * t + rng.uniform(-20, 20), 0.35), normal=(0, 0, 1), size=(190.0, 100.0),
-                        rot=ang + rng.uniform(-8, 8), layer='fare_shell', id='fare_wear_%d' % k)
+                B.decal(m, material='w/sov_scuff_marks_01', at=(ax + (bx - ax) * t + rng.uniform(-18, 18), ay + (by - ay) * t + rng.uniform(-18, 18), 0.3), normal=(0, 0, 1),
+                        size=(110.0, 70.0), rot=ang + rng.uniform(-10, 10), layer='fare_shell', id='fare_wear_%d' % k)
                 k += 1
-    for _ in range(22):
-        B.decal(m, image=pics['stain'], at=(rng.uniform(XW + 60, XE - 60), rng.uniform(YS + 60, YN - 60), 0.35), normal=(0, 0, 1), size=(rng.uniform(60, 130),) * 2, rot=rng.uniform(0, 360),
-                layer='fare_shell', id='fare_stain_%d' % k)
-        k += 1
     for cy in COL_Y:
-        B.decal(m, image=pics['stain'], at=(180.0, cy, 0.35), normal=(0, 0, 1), size=(150.0, 150.0), rot=rng.uniform(0, 360), layer='fare_shell', id='fare_stain_col_%d' % int(cy))
+        B.decal(m, material='w/asphalt_flooring_stain_01', at=(180.0, cy, 0.3), normal=(0, 0, 1), size=(130.0, 130.0), rot=rng.uniform(0, 360), layer='fare_shell', id='fare_stain_col_%d' % int(cy))
+    for j in range(14):
+        B.decal(m, material=('w/dirt_water_stain_01', 'w/asphalt_flooring_stain_01')[j % 2], at=(rng.uniform(XW + 60, XE - 60), rng.uniform(YS + 60, YN - 60), 0.3), normal=(0, 0, 1),
+                size=(rng.uniform(70, 120),) * 2, rot=rng.uniform(0, 360), layer='fare_shell', id='fare_stain_%d' % j)
 
 
 def linen_material(m):
@@ -614,6 +602,28 @@ def kiosk(m, tag, k):
     for s_ in range(3):
         for z_ in (70.0, 106.0):
             place(m, 'fixture_greece_wood_shelf_01', x0 + 40.0 + 80.0 * s_, YN - 9.0, yaw=0.0, z=z_, id=nid('fare_kshelf'), layer='fare_joinery')
+    for s_ in range(3):                                                  # the shelves are full: ledgers, book groups, a crate
+        for z_ in (70.0, 106.0):
+            xx = x0 + 40.0 + 80.0 * s_
+            for j, mdl in enumerate((('base_book_group_03a', 'base_book_group_03b', 'decor_book_large_02', 'com_office_book_red_flat') if (s_ + int(z_)) % 2 else ('base_book_group_01a', 'base_book_stack_02b', 'com_office_book_red_flat', 'base_book_group_03a'))[:3]):
+                place(m, mdl, xx - 12.0 + 12.0 * j, YN - 9.0, yaw=0.0, z=z_ + 6.1, id=nid('fare_kbook'), layer='fare_dress')
+    place(m, 'crate_wood_closed_iw6', x0 + 40.0, YN - 14.0, yaw=0.0, z=0.0, clip=16.0, id='fare_kiosk_%s_crate' % tag, layer='fare_dress')
+    for i, (a_, b_) in enumerate(wins):                                  # tokens on each brass tray: a stack of three and two flat
+        cxm = (a_ + b_) / 2.0
+        for zc in (44.1, 45.2, 46.3):
+            place(m, 'cp_disco_peep_show_coin', cxm - 8.0, yf - 6.0, yaw=0.0, z=zc, id=nid('fare_coin'), layer='fare_dress')
+        place(m, 'cp_disco_peep_show_coin', cxm + 6.0, yf - 6.0, yaw=0.0, z=44.1, id=nid('fare_coin'), layer='fare_dress')
+        place(m, 'cp_disco_peep_show_coin', cxm + 9.0, yf - 10.0, yaw=0.0, z=44.1, id=nid('fare_coin'), layer='fare_dress')
+    for i, dxr in enumerate((-30.0, 0.0, 30.0)):                         # ticket forms racks and a cash stack on the desk
+        place(m, 'furniture_rack_forms_iw6', dxp + dxr * 0.0, 4440.0 + dxr, yaw=0.0 if tag == 'e' else 180.0, z=35.0, id=nid('fare_rack'), layer='fare_dress')
+    place(m, 'cp_disco_cash_stack', dxp - side * 4.0, 4500.0, yaw=90.0, z=35.0, id=nid('fare_cash'), layer='fare_dress')
+    wallx = (x1 - 12.5) if tag == 'w' else (x0 + 12.5)                    # a cork board on the inner side wall with the notices on it
+    place(m, 'ch_corkboard_metaltrim_4x8', wallx, 4500.0, yaw=(180.0 if tag == 'w' else 0.0), z=96.0, id=nid('fare_cork'), layer='fare_dress')
+    for j in range(3):
+        B.sign(m, image=r'C:/studio-data/sz/film/art/arcade/notice_%d.png' % (1 + (j + (0 if tag == 'w' else 1)) % 4), at=(wallx + (-0.9 if tag == 'w' else 0.9), 4468.0 + 30.0 * j, 120.0 + 8.0 * (j % 2)),
+               normal=(-1.0 if tag == 'w' else 1.0, 0.0, 0.0), size=(14.0, 19.0), layer='fare_dress', id=nid('fare_cnote'))
+    B.sign(m, image=r'C:/studio-data/sz/film/art/arcade/poster_station_zero.png', at=((x0 - 0.9) if tag == 'e' else (x0 - 0.9), 4540.0 if False else 4420.0, 100.0), normal=(-1.0, 0.0, 0.0), size=(40.0, 60.0),
+           layer='fare_dress', id='fare_kposter_%s' % tag) if k['door_x'] != x0 else None
     place(m, 'com_filecabinetblackclosed', (x0 + 30.0) if tag == 'w' else (x1 - 30.0), 4552.0, yaw=0.0, clip=50.0, id='fare_kiosk_%s_files' % tag, layer='fare_joinery')
     # spawner inside (walk-in), facing the door
     B.spawner(m, k['spawn'][:2] + (0.0,), k['spawn'][2], layer='fare_gameplay', id='fare_spawn_booth_%s' % tag)
@@ -750,7 +760,8 @@ def banquet(m):
     for i in range(8):
         place(m, 'p7_table_oriental_wood_01', tx, ty0 + 71.0 * i + 35.0, yaw=0.0, clip=40.0, id='fare_table_%d' % i, layer='fare_joinery')
     L = 71.0 * 8
-    cloth(tx, ty0, L)
+    for i in range(8):                                       # the stock table cloth (ch_russian_table_cloth3, 77 x 42, hem at z 19) on each stock table (top at 39.7)
+        place(m, 'ch_russian_table_cloth3', tx, ty0 + 71.0 * i + 35.5, yaw=90.0, z=3.5, scale=0.93, id='fare_cloth_%d' % i, layer='fare_dress')
     # chairs: most pushed in, five thrown back, three fallen
     import random
     rr = random.Random(47)
@@ -768,16 +779,16 @@ def banquet(m):
             n += 1
     for i in range(8):                                             # the table's goods: glasses, plates, bottles, candles, flowers
         y = ty0 + 71.0 * i + 35.0
-        place(m, 'p7_glassware_wine_01', tx - 12.0, y - 10.0, z=41.6, id='fare_glass_a%d' % i, layer='fare_dress')
-        place(m, 'p7_glassware_wine_01', tx + 12.0, y + 12.0, yaw=60.0, z=41.6, id='fare_glass_b%d' % i, layer='fare_dress')
-        place(m, 'rp_trash_plate_03', tx - 10.0, y + 8.0, z=41.6, scale=1.4, id='fare_plate_a%d' % i, layer='fare_dress')
-        place(m, 'rp_trash_plate_03', tx + 10.0, y - 6.0, z=41.6, scale=1.4, id='fare_plate_b%d' % i, layer='fare_dress')
+        place(m, 'p7_glassware_wine_01', tx - 12.0, y - 10.0, z=40.4, id='fare_glass_a%d' % i, layer='fare_dress')
+        place(m, 'p7_glassware_wine_01', tx + 12.0, y + 12.0, yaw=60.0, z=40.4, id='fare_glass_b%d' % i, layer='fare_dress')
+        place(m, 'rp_trash_plate_03', tx - 10.0, y + 8.0, z=40.4, scale=1.4, id='fare_plate_a%d' % i, layer='fare_dress')
+        place(m, 'rp_trash_plate_03', tx + 10.0, y - 6.0, z=40.4, scale=1.4, id='fare_plate_b%d' % i, layer='fare_dress')
     for i, y in enumerate((ty0 + 100.0, ty0 + 280.0, ty0 + 450.0)):
-        place(m, 'p7_candle_tall', tx, y, z=41.6, id='fare_candle_%d' % i, layer='fare_dress')
-    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 200.0, z=41.6, id='fare_bouquet_a', layer='fare_dress')
-    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 370.0, z=41.6, id='fare_bouquet_b', layer='fare_dress')
-    place(m, 'misc_bottle_wine_01', tx + 4.0, ty0 + 150.0, z=41.6, id='fare_bottle_a', layer='fare_dress')
-    place(m, 'misc_bottle_wine_01', tx - 6.0, ty0 + 420.0, z=41.6, angles=[0.0, 20.0, 88.0], id='fare_bottle_b', layer='fare_dress')
+        place(m, 'p7_candle_tall', tx, y, z=40.4, id='fare_candle_%d' % i, layer='fare_dress')
+    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 200.0, z=40.4, id='fare_bouquet_a', layer='fare_dress')
+    place(m, 'iw7_foliage_flower_bouquet_jar_01', tx, ty0 + 370.0, z=40.4, id='fare_bouquet_b', layer='fare_dress')
+    place(m, 'misc_bottle_wine_01', tx + 4.0, ty0 + 150.0, z=40.4, id='fare_bottle_a', layer='fare_dress')
+    place(m, 'misc_bottle_wine_01', tx - 6.0, ty0 + 420.0, z=40.4, angles=[0.0, 20.0, 88.0], id='fare_bottle_b', layer='fare_dress')
     for i, (x, y, mdl) in enumerate(((660.0, ty0 - 30.0, 'balloon_on_string_1_red'), (740.0, ty0 - 24.0, 'balloon_on_string_2_yellow'), (700.0, ty0 + L + 30.0, 'balloon_on_string_3_blue'),
                                       (770.0, ty0 + L + 20.0, 'balloon_on_string_4_orange'))):
         place(m, mdl, x, y, id='fare_balloon_%d' % i, layer='fare_dress')
@@ -860,7 +871,7 @@ def gameplay(m):
 def cameras(m):
     m.use('fare_cams')
     cams = [('fare_board', (-96.0, 3900.0, 62.0), 270.0, 14.0), ('fare_entrance', (-96.0, 4560.0, 62.0), 270.0, -4.0), ('fare_gates', (-480.0, 3640.0, 62.0), 258.0, 6.0),
-            ('fare_booth_w', (-400.0, 4180.0, 62.0), 120.0, 0.0), ('fare_booth_e', (-100.0, 4200.0, 62.0), 40.0, 0.0), ('fare_long_east', (-1150.0, 3900.0, 62.0), 0.0, 4.0),
+            ('fare_booth_w', (-400.0, 4180.0, 64.0), 120.0, -6.0), ('fare_booth_e', (-100.0, 4200.0, 62.0), 40.0, 0.0), ('fare_long_east', (-1150.0, 3900.0, 62.0), 0.0, 4.0),
             ('fare_long_west', (900.0, 3880.0, 62.0), 180.0, 4.0), ('fare_banquet', (420.0, 3900.0, 62.0), 5.0, 2.0), ('fare_band', (590.0, 3600.0, 62.0), 307.0, 0.0),
             ('fare_announcer', (590.0, 3790.0, 62.0), 27.0, 16.0), ('fare_arcade_door', (-1130.0, 3900.0, 62.0), 355.0, 0.0), ('fare_lost_property', (-880.0, 4300.0, 62.0), 90.0, 0.0)]
     for nm, eye, yaw, pitch in cams:
