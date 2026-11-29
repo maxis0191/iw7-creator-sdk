@@ -788,7 +788,7 @@ def banquet(m):
     chairs are thrown back at angles, five are over, platters, a punch bowl, a trophy, programmes, a podium with a microphone near the gates, banners tied from the stage to the columns."""
     m.use('fare_dress')
     tx, ty0 = 700.0, 3480.0
-    TB = [(0.0, 0.0, 0.0), (2.0, 0.0, 2.0), (-3.0, 0.0, -3.0), (10.0, 2.0, 6.0), (24.0, 8.0, 13.0), (6.0, 0.0, 3.0), (-8.0, -2.0, -6.0), (-16.0, -4.0, -11.0)]
+    TB = [(0.0, 0.0, 0.0), (4.0, 0.0, 4.0), (-6.0, 0.0, -5.0), (14.0, 2.0, 9.0), (52.0, 14.0, 26.0), (18.0, 0.0, -10.0), (-12.0, -2.0, -14.0), (-28.0, -6.0, -20.0)]       # F7b: table 4 pulled out at 26 degrees
     cen = []
     for i, (dx, dy, yw) in enumerate(TB):
         cx_, cy_ = tx + dx, ty0 + 71.0 * i + 35.0 + dy
@@ -797,19 +797,20 @@ def banquet(m):
         place(m, 'ch_russian_table_cloth3', cx_, cy_ + 0.5, yaw=90.0 + yw, z=3.5, scale=0.93, id='fare_cloth_%d' % i, layer='fare_dress')
     L = 71.0 * 8
     import random
-    rr = random.Random(53)
+    rr = random.Random(61)
     n = 0
     fallen_set = {(2, -1), (5, 1), (6, -1), (3, 1), (7, 1)}
     for i in range(8):
         cx_, cy_, yw = cen[i]
         for side, sx, yaw0 in ((-1, -40.0, 0.0), (1, 40.0, 180.0)):
-            y = cy_ + rr.uniform(-10, 10)
-            x = cx_ + sx
+            ca_, sa_ = math.cos(math.radians(yw)), math.sin(math.radians(yw))
+            y = cy_ + sx * sa_ + rr.uniform(-12, 12)
+            x = cx_ + sx * ca_
             r = rr.random()
             if (i, side) in fallen_set:
-                place(m, 'chair_folding_iw6', x + side * rr.uniform(14.0, 30.0), y, yaw=yaw0 + rr.uniform(-30, 30), z=12.0, angles=[90.0 * (1 if side > 0 else -1), yaw0 + 10.0, 0.0], id='fare_chair_fallen_%d' % n, layer='fare_dress')
+                place(m, 'chair_folding_iw6', x + side * rr.uniform(20.0, 60.0), y + rr.uniform(-25, 25), yaw=yaw0 + rr.uniform(-70, 70), z=12.0, angles=[90.0 * (1 if side > 0 else -1), yaw0 + 10.0, 0.0], id='fare_chair_fallen_%d' % n, layer='fare_dress')
             elif r < 0.55:                          # pushed back, turned
-                place(m, 'chair_folding_iw6', x + side * rr.uniform(12.0, 34.0), y + rr.uniform(-14, 14), yaw=yaw0 + rr.uniform(-55, 55), clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
+                place(m, 'chair_folding_iw6', x + side * rr.uniform(14.0, 50.0), y + rr.uniform(-22, 22), yaw=yaw0 + rr.uniform(-80, 80), clip=34.0, id='fare_chair_%d' % n, layer='fare_dress')
             elif r < 0.7:                           # left square to the table, one missing from its place
                 continue
             else:

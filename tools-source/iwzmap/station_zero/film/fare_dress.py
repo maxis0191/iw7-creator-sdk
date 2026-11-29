@@ -66,9 +66,9 @@ def lights(F, m):
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
     # F7 (review 12: flat, even light, no focal point): the fixtureless coffer pools and the cove spots of F5 are gone (every light has a visible source now); the light is in the places the story is:
     # the board over the gates, the booths' windows, the pendants over the banquet, the stage's footlights and lamps, between them real shade.
-    for k, y in enumerate((3520.0, 3690.0, 3860.0, 4030.0)):                               # pendants over the banquet table: a lamp model on its cord and the spot under it (20 / 40, shadowed)
-        B.prop(m, 'light_interior_hanging_ceiling_lamp_01_on', (700.0, y, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_pendant_banq_%d' % k)
-        spot(m, 'fare_pendant_banq_light_%d' % k, (700.0, y, 266.0), (700.0, y, 40.0), (1.0, 0.82, 0.55), 0.7, radius=420.0, inner=20.0, outer=40.0)
+    for k, (px_, y) in enumerate(((700.0, 3520.0), (712.0, 3690.0), (750.0, 3830.0), (718.0, 4030.0))):                               # pendants over the banquet table: a lamp model on its cord and the spot under it (20 / 40, shadowed)
+        B.prop(m, 'light_interior_hanging_ceiling_lamp_01_on', (px_, y, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_pendant_banq_%d' % k)
+        spot(m, 'fare_pendant_banq_light_%d' % k, (px_, y, 266.0), (px_, y, 40.0), (1.0, 0.82, 0.55), 0.7, radius=420.0, inner=20.0, outer=40.0)
         n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
@@ -345,8 +345,7 @@ def litter(F, m):
 
     # F7 (review 12: 'sprinkled evenly'): litter now follows the walk lines of the crowd that fled (entrance -> gates, entrance -> the Arcade's door, entrance -> the booths and the banquet),
     # thick near the entrance and thinning along the way, drifts at the wall feet and in the corners, piles at the benches, columns and queue lines; no free scatter on the open floor
-    walk = [[(-96, 4540), (-120, 4300), (-300, 3900), (-560, 3560), (-600, 3340)], [(-96, 4400), (-600, 4060), (-1100, 3930), (-1190, 3900)], [(-96, 4400), (300, 4180), (560, 3900), (600, 3700)],
-            [(-96, 4300), (-96, 3500)]]
+    walk = [[(-96, 4540), (-120, 4300), (-300, 3900), (-560, 3560), (-600, 3340)]]        # F7b: one thin trail, entrance to the gates; the open floor stays clean
     trail = []
     for pts in walk:
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
@@ -357,13 +356,14 @@ def litter(F, m):
                 w_ = 38.0 + 22.0 * (1.0 - t)
                 trail.append([ax + (bx - ax) * t - w_, ay + (by - ay) * t - w_, ax + (bx - ax) * t + w_, ay + (by - ay) * t + w_])
     benches = [(-200.0, 3420.0, 40.0), (120.0, 3420.0, 40.0), (-1000.0, 4060.0, 40.0), (-420.0, 3700.0, 40.0), (200.0, 4340.0, 40.0), (880.0, 3640.0, 40.0)]
+    stage_feet = [(x, 3225.0 + 0.0, 40.0) for x in (660.0, 780.0, 900.0)] + [(x, 3450.0, 30.0) for x in (640.0, 740.0, 840.0, 940.0)] + [(700.0 + dx, 3470.0 + 71.0 * k, 36.0) for k in (1, 3, 5, 7) for dx in (-45.0, 45.0)]
     corners = [(F.XW + 30.0, F.YS + 30.0, 55.0), (F.XE - 30.0, F.YS + 30.0, 55.0), (F.XW + 30.0, F.YN - 30.0, 55.0), (F.XE - 30.0, F.YN - 30.0, 55.0)]
 
     def clus(models, n, seed, nm, **kw):
-        n = int(n * 1.8)
-        sp.put(models, wall_strips, max(1, int(n * 0.40)), seed, nm + 'w', clusters=wallcl + corners, **kw)
-        sp.put(models, trail, max(1, int(n * 0.35)), seed + 1, nm + 't', **kw)
-        sp.put(models, [full], max(1, n - int(n * 0.40) - int(n * 0.35)), seed + 2, nm + 'f', clusters=feet + queue + benches, **kw)
+        n = int(n * 0.6)
+        sp.put(models, wall_strips, max(1, int(n * 0.55)), seed, nm + 'w', clusters=wallcl + corners, **kw)
+        sp.put(models, trail, max(1, int(n * 0.15)), seed + 1, nm + 't', **kw)
+        sp.put(models, [full], max(1, n - int(n * 0.55) - int(n * 0.15)), seed + 2, nm + 'f', clusters=feet + queue + benches + stage_feet, **kw)
     clus(['newspaper_single_fn_01'], 70, 71, 'fl_news', min_dist=24.0, pad=4.0)
     clus(['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02'], 40, 72, 'fl_paper', min_dist=36.0, pad=4.0, scale=(0.8, 1.0))
     clus(['office_paper_piece01_iw6'], 100, 73, 'fl_loose', min_dist=16.0, pad=3.0)
