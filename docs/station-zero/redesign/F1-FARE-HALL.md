@@ -55,3 +55,17 @@ Inner faces: west x -1200 (the Arcade's wall, shared), south y 3200 (the base's 
 - Lights: 44 light records of the Fare Hall (budget 46), 27 of them engine lights with their bounce baked, narrow cones (tubes 20 / 44, stage spots 14 / 34, washes 22 to 28 / 48 to 58),
   14 live hung tubes (a third failing at 0.35) and 7 dead tube models; the base's 21 fills are gone (`fare_base.py`).
 - Spawners: 8 new (both booth offices, the annex floor, two east wall vents, one ceiling hatch, two floor places) + the base's 7 `ticket_hall` rows = 15 against the bible's 14.
+
+## 4. Game proof and frames (final run, `fare\final_run.log`, 11 min 35 s: build, check, final bake, 12 shots, usermap, metrics, batch)
+
+- Acceptance batch on the final bake's usermap: **8 of 8 PASS** (`sz8_doors`, `sz8_power_perks`, `sz8_rounds`, `t1_buy`, `t1_trip`, `i1_arcade`, and the Fare Hall's own `i1_fare_a` / `i1_fare_b`;
+  the latter: a player stands on the navigation at the start, in both token booth offices, both banquet lanes, the band riser and the gate pocket, and two zombies from each of eight spawner places
+  (both booths, annex floor, two east wall vents, two floor places, ceiling hatch) reach him, 8 of 8 groups; `i1_fare_a` passed on a fresh server after a used-server failure). Compressed-time headless runs.
+- Frames `fare\on\fare_*.png` (12, all newer than the bake) and `fare\sheet_fare.png`; I looked at the sheet. It renders as a lit hall: dark ceiling, narrow tube pools, columns, the banquet table with
+  cloth and chairs, balloons, the gates with the ribbon and the shutter doorway, token booths with TOKENS fascias, the Lost Property window with luggage, ON AIR and TRANSIT POLICE signs. Not reviewed blind (the lead does).
+- Faults seen, not fixed: (1) the board reads dark and small from the entrance (emissive 0.45 too low; its amber washes do not read from far); (2) the doorway behind the gates is a bright white
+  rectangle (the Escalator Hall side is unlit: that zone is not rebuilt); (3) the base's two fire effects (orange smoke at the banquet and a booth) still burn where the old room had them: `fx` rows
+  of the base cannot be removed by a layer, `fare_base.py` must drop them too; (4) the Announcer's window is a plain dark rectangle (no visible interior); (5) the floor reads as small octagon tile,
+  not a large checkerboard (the stock `stone_marble_tile_checker_01` repeat); (6) density 1.98 per 10k against stock 3.06.
+- Not done: Lost Property buy-back and the pay phone have no gameplay (static); D1 and D5 are closed dressed doorways (their zones do not exist); the Zero token is a static prop (hook H10 unused);
+  no brass instruments (only music stands, chairs, snare and a speaker); the generator regeneration (blocked, see 1b).
