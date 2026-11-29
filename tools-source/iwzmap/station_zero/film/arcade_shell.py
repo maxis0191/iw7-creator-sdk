@@ -89,7 +89,7 @@ X0, X1, Y0, Y1, YB, H = -3000.0, -1200.0, 3736.0, 4300.0, 4600.0, 256.0     # AC
 WT = 16.0
 XW, XE, YS = X0 + WT, X1 - WT, Y0 + WT          # inner faces: west, east, south
 DOOR_Y0, DOOR_Y1, DOOR_Z = 3804.0, 3996.0, 224.0
-FASCIA_GLOW, LIGHTBOX_GLOW = 0.6, 0.8        # R4: 1.4 / 1.6 before; the signs owned 37 % of the top band's luminance (top_band.py), stock's lit sign panel is 0.8
+FASCIA_GLOW, LIGHTBOX_GLOW = 0.35, 0.5        # R4: 1.4 / 1.6 before; the signs owned 37 % of the top band's luminance (top_band.py), stock's lit sign panel is 0.8
 GRID_Z = 244.0                                   # the suspended ceiling (hall clear height)
 BULK_Y, BULK_Z = 4232.0, 240.0                   # the bulkhead over the shop line: face y, underside z
 FASCIA = (172.0, 240.0, 4268.0)                  # z0, z1, face y of the fascia boxes
@@ -653,7 +653,7 @@ def south_wall(m):
     rbox(m, 'directory_frame', [dx - 66.0, y, 68.0, dx + 66.0, y + 6.0, 236.0], 'w/wood_antique_panel_trim_01')
     rbox(m, 'directory_cap', [dx - 70.0, y, 236.0, dx + 70.0, y + 10.0, 240.0], MAT['alu'])
     picture(m, 'directory_face', 'directory_board.png', (dx, y + 6.0, 152.0), (0.0, 1.0, 0.0), (120.0, 160.0))
-    ids = fix(m, 'wall_led', (dx, y + 0.5, 239.0), 90.0, role='hall', kelvin=4800, intensity=1.3, radius=0.7)
+    ids = fix(m, 'wall_led', (dx, y + 0.5, 239.0), 90.0, role='hall', kelvin=4800, intensity=0.9, radius=0.7)
     for lid in ids[1:]:
         o = m.get(lid)
         org = [dx, y + 26.0, 236.0]

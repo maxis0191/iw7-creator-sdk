@@ -22,10 +22,10 @@ def _f(name, default):
     return float(os.environ.get(name, default))
 
 
-TROF_ROW = _f('L2_TROF', 2.0)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
+TROF_ROW = _f('L2_TROF', 2.7)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
 TROF_RADIUS = _f('L2_TROF_R', 280.0)
 TROF_CONE = (_f('L2_TROF_IN', 3.0), _f('L2_TROF_OUT', 16.0))
-POOL_K = _f('L2_POOL_K', 0.45)           # the four pools' strength against what they were
+POOL_K = _f('L2_POOL_K', 0.6)           # the four pools' strength against what they were
 POOL_CONE = (_f('L2_POOL_IN', 6.0), _f('L2_POOL_OUT', 24.0))
 SPILL_I = _f('L2_SPILL', 1.2)
 SPILL_RADIUS = _f('L2_SPILL_R', 520.0)
@@ -33,6 +33,9 @@ SPILL_DEPTH = _f('L2_SPILL_DEPTH', 170.0)     # R5: 70 put the light 33 from the
 TUBE_K = _f('L2_TUBE_K', 0.1)
 INT_K = _f('L2_INT_K', 0.75)
 INT_CONE = (28.0, 62.0)
+WASH_I = _f('R6_WASH', 0.9)                # R6: the south wall's poster washes (runtime, shadowed)
+WASH_RADIUS = _f('R6_WASH_R', 260.0)
+WASH_CONE = (_f('R6_WASH_IN', 22.0), _f('R6_WASH_OUT', 46.0))
 FRONT_K = _f('L2_FRONT_K', 0.3)      # the wide spots under the bulkhead that throw each shop's front fixtures onto the hall floor evenly
 FRONT_CONE = (22.0, 52.0)
 
@@ -150,6 +153,24 @@ def spills(m, A):
     REPORT['spills'] = len(A.UNITS)
 
 
+def washes(m, A):
+    """R6: stock lights its posters (a narrow shadowed spot on the wall picture): one wash per poster group of the south wall (the light boxes in pairs, the film poster,
+    the notice frame), 70 off the wall at 214 high aimed at the picture's middle; engine lights with their bounce baked, shadow casting (the benches and the phones shade them)"""
+    import sys
+    sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
+    from studio import build as B
+    m.use('lights')
+    y = A.YS
+    n = 0
+    for k, (x, z) in enumerate(((-2880.0, 100.0), (-2315.0, 112.0), (-2140.0, 112.0), (-1975.0, 112.0))):
+        d = (0.0, -70.0, z - 214.0)
+        ln = math.sqrt(sum(c * c for c in d))
+        B.light(m, (x, y + 70.0, 214.0), id='r6_wash_%d' % k, color=(1.0, 0.88, 0.7), radius=WASH_RADIUS, intensity=WASH_I, type='spot', dir=[round(c / ln, 4) for c in d],
+                inner=WASH_CONE[0], outer=WASH_CONE[1], group='emergency', bake='bounce', runtime=True, shadows=True, layer='lights')
+        n += 1
+    REPORT['washes'] = n
+
+
 def apply(m, A):
     troffers(m)
     pools(m)
@@ -157,4 +178,5 @@ def apply(m, A):
     interiors(m, A)
     tame(m, A)
     spills(m, A)
+    washes(m, A)
     return dict(REPORT)

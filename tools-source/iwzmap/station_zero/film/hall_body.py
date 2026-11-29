@@ -131,6 +131,10 @@ def build(A, m):
     B.doorway(m, [A.X1 - 4.0, A.DOOR_Y0, 0.0, A.X1 + 4.0, A.DOOR_Y1, A.DOOR_Z], A.MAT['tile'], id='arcade_doorway')
     B.replace(m, box=[-1170, 3900, -1, -1106, 4100, 100], what=['props'], id='clear_bench_props')           # FE24: the base bench in D4
     B.replace(m, box=[-1170, 3900, 2, -1106, 4100, 100], what=['collision'], clip=True, id='clear_bench_clip')
+    # R6: the stock map's door stub (charcoal tile, black rubber foot and black floor tile, seen from the ticket hall: reviews 3 to 5 "black slab", "a hole at the bottom of arc_directory") clad in the hall's own tile
+    A.bx(m, 'r6_door_stub_clad', [-1192.0, 3785.0, 10.6, -1190.6, 3910.0, 224.0], A.MAT['tile'], mode='render')
+    A.bx(m, 'r6_door_plinth', [-1200.5, 3759.0, 0.0, -1189.4, 3868.0, 10.6], A.MAT['tile'], mode='render')
+    B.floor(m, [-1189.4, 3759.0, -1176.0, 3830.0], 0.8, A.MAT['floor'], mode='render', id='r6_door_floor')
     m.use('shell')
     X0, X1, Y0, Y1, YS, XW, XE, H, G = A.X0, A.X1, A.Y0, A.Y1, A.YS, A.XW, A.XE, A.H, A.GRID_Z
     # the solid bodies: collision only for the floor, the walls keep their own faces (their openings and reveals), the overlays below are 0.5 proud
@@ -188,6 +192,7 @@ def build(A, m):
     runs = [('s', [((XW, YS), (XE, YS))]),
             ('w', [((XW, b), (XW, a)) for a, b in spans(YS, A.BULK_Y, west_skip)]),
             ('e', [((XE, a), (XE, b)) for a, b in spans(YS, A.BULK_Y, east_skip)])]
+    CRSE = A.MAT['slab']                         # R6: the skirting and the kerb were the black tile: reviewers read the kerb as a black ledge, a hole at the foot of the wall
     SKIRT = [(0.2, 0.0), (1.5, 0.0), (1.5, 8.5), (0.7, 10.0), (0.2, 10.0)]
     BAND = [(0.2, 58.0), (0.6, 58.0), (1.1, 58.5), (1.1, 73.5), (0.6, 74.0), (0.2, 74.0)]
     CAP = [(0.2, 220.0), (0.7, 220.0), (1.2, 220.5), (1.2, 227.5), (0.7, 228.0), (0.2, 228.0)]
@@ -196,10 +201,10 @@ def build(A, m):
         sh = -0.5 if wall == 'e' else 0.0
         for a, b in segs:
             # the profile's d is measured from the wall plane; the face overlays sit 0.5 in front of it, so the courses start at 0.2 and stand 1.1 at most
-            soup.add(A.MAT['dark'], P.strip(a, b, SKIRT))
+            soup.add(CRSE, P.strip(a, b, SKIRT))
             soup.add(A.MAT['band'], P.strip(a, b, BAND))
             soup.add(A.MAT['band'], P.strip(a, b, CAP))
-            soup.add(A.MAT['dark'], P.strip(a, b, KERB))
+            soup.add(CRSE, P.strip(a, b, KERB))
     # the shop line: the dark band under the bulkhead and a brass strip
     soup.add(A.MAT['dark'], P.strip((XW + 18.0, Y1 - 24.0), (XE - 18.0, Y1 - 24.0), [(0.0, 0.0), (24.0, 0.0), (24.0, 0.8), (22.8, 1.2), (0.0, 1.2)]))
     soup.add(A.MAT['chrome'], P.strip((XW + 18.0, Y1 - 31.0), (XE - 18.0, Y1 - 31.0), [(0.0, 0.0), (5.0, 0.0), (5.0, 0.7), (4.4, 0.95), (0.6, 0.95), (0.0, 0.7)]))
