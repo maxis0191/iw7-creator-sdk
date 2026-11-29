@@ -45,12 +45,29 @@ def lights(F, m):
     live = [(-1008, 3860, 1.0), (-720, 3860, 0.35), (-432, 3860, 1.0), (-144, 3860, 0.85), (144, 3860, 1.0), (432, 3860, 0.35), (720, 3860, 0.9),
             (-560, 3380, 1.0), (-100, 3380, 0.8), (350, 3380, 1.0), (800, 3380, 0.35), (-240, 4380, 1.0), (640, 4380, 0.8), (880, 4380, 1.0),
             (-1000, 3560, 0.9), (-720, 4010, 1.0), (-432, 4010, 0.8), (-144, 4010, 1.0), (144, 4010, 0.9), (432, 4140, 0.6), (-1008, 4180, 1.0), (720, 4140, 1.0), (-432, 3700, 1.0), (144, 3700, 0.8)]
-    for k, (x, y, f) in enumerate(live):
-        ids = B.fixture(m, 'ceiling_tube', (x, y, F.BEAM[0]), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
+    def inbay(x, y):
+        return F.BAY[0] < x < F.BAY[2] and F.BAY[1] < y < F.BAY[3]
+    live = [(x, y, f) for (x, y, f) in live if not (inbay(x, y) and False)]
+    bay_tubes = [(-360, 3480, 1.0), (-100, 3480, 0.8), (150, 3480, 1.0), (-360, 3700, 0.9), (-100, 3700, 1.0), (330, 3700, 0.7), (-360, 4020, 1.0), (330, 4020, 0.9), (-100, 4020, 0.8),
+                 (-360, 4340, 0.9), (-100, 4340, 1.0), (150, 4340, 0.6)]
+    allt = [t for t in live if not inbay(t[0], t[1])] + bay_tubes
+    for k, (x, y, f) in enumerate(allt):
+        hung = inbay(x, y)
+        z = 330.0 if hung else F.BEAM[0]
+        ids = B.fixture(m, 'ceiling_tube', (x, y, z), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
         key(m, ids, 0.36 * f)
+        if hung:                                    # two rods from the tube up to the coffered ceiling
+            for dx in (-40.0, 40.0):
+                F.rbox([x + dx - 0.5 if k % 2 == 0 else x - 0.5, y - 0.5 if k % 2 == 0 else y + dx - 0.5, z, x + dx + 0.5 if k % 2 == 0 else x + 0.5, y + 0.5 if k % 2 == 0 else y + dx + 0.5, F.RZ], F.MAT['trim'])
         n += 1
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
-        B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+        hung = inbay(x, y)
+        B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+    # the cove light: warm spots on the ledge of the raised bay, aimed up at the coffers (weak: the ceiling stays darker than the floor), the lit strip does the rest
+    bx0, by0, bx1, by1 = F.BAY
+    for k, (x, y) in enumerate(((bx0 + 40, 3700.0), (bx0 + 40, 4150.0), (bx1 - 40, 3700.0), (bx1 - 40, 4150.0), (-300.0, by0 + 40), (100.0, by0 + 40), (-300.0, by1 - 40), (100.0, by1 - 40))):
+        spot(m, 'fare_cove_%d' % k, (x, y, 360.0), (x * 0.8, 3910.0 + (y - 3910.0) * 0.5, F.RZ), (1.0, 0.84, 0.6), 0.08, radius=260.0, inner=30.0, outer=65.0, shadows=False)
+        n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
     for k, dx in enumerate((-80.0, 0.0, 80.0)):
@@ -130,7 +147,7 @@ def wall_dressing(F, m):
                 R9.put_on(m, mdl, normal, px, py, '%s_%d' % (prefix, k), zb=44.0)
             else:
                 R9.put_on(m, mdl, normal, px, py, '%s_%d' % (prefix, k), zc=zc[mdl])
-    run('+y', F.YS, [x for x in range(-1170, 980, 83)], [(-740, -460), (-900, -300)], 'fd_s')
+    run('+y', F.YS, [x for x in range(-1170, 980, 83)], [(-740, -460), (-900, -300), (-290, 100)], 'fd_s')
     run('-y', F.YN, [x for x in range(-1170, 980, 97)], [(-340, 150), (-1010, -790), (-670, -360), (180, 480)], 'fd_n')
     run('-x', F.XE, [y for y in range(3230, 4570, 89)], [(3690, 3900), (3880, 4110)], 'fd_e')
     run('+x', F.XW + 1.6, [y for y in range(3230, 4570, 107)], [(3200, 3410), (3790, 4010), (3560, 3640), (3440, 3520)], 'fd_w')
@@ -149,10 +166,10 @@ def wall_dressing(F, m):
     # the column faces: panels and plates on the white shaft between the brass ring (101) and the capital (282), every other column
     for ci, cy in enumerate(F.COL_Y):
         for i, cx in enumerate(F.COL_X):
-            if (i + ci) % 2:
-                continue
             mdl = ('ship_hallway_fuse_box', 'emergency_shutoff_sm_panel_01', 'ow_sign03')[(i + ci) % 3]
-            R9.put_on(m, mdl, '-y' if ci == 0 else '+y', cx, cy - 20.0 if ci == 0 else cy + 20.0, 'fd_col_%d_%d' % (ci, i), zc=150.0, gap=0.6)
+            R9.put_on(m, mdl, '-y', cx, cy - 37.0, 'fd_col_s%d_%d' % (ci, i), zc=150.0, gap=0.6)
+            R9.put_on(m, ('emergency_shutoff_sm_panel_01', 'ship_hallway_fuse_box', 'ow_sign03')[(i + ci + 1) % 3], '+y', cx, cy + 37.0, 'fd_col_n%d_%d' % (ci, i), zc=165.0, gap=0.6)
+            R9.put_on(m, 'sign_clock_04' if ci == 1 else mdl, '+x', cx + 37.0, cy, 'fd_col_e%d_%d' % (ci, i), zc=190.0 if ci == 1 else 150.0, gap=0.6, scale=2.4 if ci == 1 else 1.0)
     REPORT['wall_props'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
 
 
@@ -192,7 +209,7 @@ def pictures(F, m):
         B.sign(m, image=path, at=at, normal=nm, size=size, emissive=emis, layer='fare_joinery', id=id or F.nid('fp'))
     boxes = ['lightbox_zero_line.png', 'lightbox_lodestar.png', 'lightbox_orbit.png', 'lightbox_channel9.png']
     k = 0
-    for x in (-1120.0, -1040.0, -240.0, 20.0, 260.0, 600.0, 880.0):                              # south wall: lit advertising boxes and maps between the phones, lockers, speakers
+    for x in (-1120.0, -1040.0, 260.0, 600.0, 880.0, 940.0, 330.0):                              # south wall: lit advertising boxes and maps between the phones, lockers, speakers
         if k % 3 == 2:
             pic(mp, 's', x, 130.0, (72.0, 42.0), None)
         else:
@@ -220,7 +237,7 @@ def pictures(F, m):
         k += 1
     # conduit runs and their risers (R9's run), under the cornice on the south and north walls
     import hall_dress_r9 as R9_
-    for nm, x0_, x1_, y_ in (('s1', -1190.0, -740.0, F.YS + 3.0), ('s2', -480.0, 975.0, F.YS + 3.0), ('n1', -1190.0, -330.0, F.YN - 3.0), ('n2', 130.0, 975.0, F.YN - 3.0)):
+    for nm, x0_, x1_, y_ in (('s1', -1190.0, -740.0, F.YS + 3.0), ('s2', -480.0, -290.0, F.YS + 3.0), ('s3', 110.0, 975.0, F.YS + 3.0), ('n1', -1190.0, -330.0, F.YN - 3.0), ('n2', 130.0, 975.0, F.YN - 3.0)):
         R9_.conduit(m, x0_, x1_, y_, 290.0, 'fd_conduit_' + nm)
     for i, x in enumerate((-1000.0, -300.0, 200.0, 700.0)):
         B.prop(m, 'industrial_conduit_metal_1_straight_64', (x, F.YS + 3.0, 226.0), scale=1.0, layer='hall_dress', id='fd_riser_%d' % i)
@@ -257,7 +274,7 @@ def furniture(F, m):
 
 def litter(F, m):
     n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
-    avoid = [[x - 28.0, y - 28.0, 0.0, x + 28.0, y + 28.0, 20.0] for y in F.COL_Y for x in F.COL_X]
+    avoid = [[x - 46.0, y - 46.0, 0.0, x + 46.0, y + 46.0, 20.0] for y in F.COL_Y for x in F.COL_X]
     avoid += [[F.PIER_X0 - 90.0, cy - 80.0, 0.0, F.PIER_X1, cy + 80.0, 40.0] for cy, _ in F.PIERS]                       # the machines' fronts
     avoid += [[-1290.0, 3804.0, 0.0, -1110.0, 3996.0, 60.0], [-1290.0, 3216.0, 0.0, -1110.0, 3392.0, 60.0], [-696.0, 3200.0, 0.0, -504.0, 3290.0, 60.0],
               [F.XE - 90.0, 3700.0, 0.0, F.XE, 3892.0, 60.0], [-760.0, 3260.0, 0.0, -380.0, 3330.0, 60.0], [-1176.0, 3440.0, 0.0, -1100.0, 3520.0, 60.0]]
@@ -267,17 +284,17 @@ def litter(F, m):
     full = [F.XW + 12.0, F.YS + 8.0, F.XE - 12.0, F.YN - 8.0]
     lane = [F.XW + 12.0, 3700.0, F.XE - 12.0, 4100.0]
     cl = [(-1150.0, 3230.0, 40.0), (960.0, 3230.0, 40.0), (-1170.0, 4560.0, 40.0), (960.0, 4560.0, 40.0), (-96.0, 4500.0, 70.0), (-1130.0, 3900.0, 50.0), (-300.0, 3300.0, 50.0), (600.0, 3300.0, 50.0)]
-    cl += [(x, y, 26.0) for y in F.COL_Y for x in F.COL_X]
+    cl += [(x, y, 40.0) for y in F.COL_Y for x in F.COL_X]
     # R9's method: litter gathers where it would (the foot of the walls, the columns, the queue lines, the gate pocket, the benches' ends), a little is free on the floor
     wall_strips = [[F.XW + 8.0, F.YS + 6.0, F.XE - 8.0, F.YS + 70.0], [F.XW + 8.0, F.YN - 70.0, F.XE - 8.0, F.YN - 6.0], [F.XW + 8.0, F.YS + 6.0, F.XW + 70.0, F.YN - 6.0],
                    [F.XE - 70.0, F.YS + 6.0, F.XE - 8.0, F.YN - 6.0]]
     wallcl = [(x, F.YS + 30.0, 36.0) for x in range(-1100, 960, 130)] + [(x, F.YN - 30.0, 36.0) for x in range(-1100, 960, 150)] + [(F.XW + 30.0, y, 36.0) for y in range(3260, 4560, 130)]         + [(F.XE - 30.0, y, 36.0) for y in range(3260, 4560, 130)]
-    feet = [(x, y + dy, 26.0) for y in F.COL_Y for x in F.COL_X for dy in (-34.0, 34.0)]
+    feet = [(x + dx, y + dy, 30.0) for y in F.COL_Y for x in F.COL_X for dy in (-52.0, 52.0) for dx in (-30.0, 30.0)]
     queue = [(x, 3380.0, 30.0) for x in (-910.0, -850.0, -790.0, -470.0, -410.0, -350.0)] + [(-100.0, 4500.0, 60.0), (-600.0, 3345.0, 50.0), (-1130.0, 3900.0, 50.0), (-1100.0, 4060.0, 40.0)]
     wallcl += cl[:0]
 
     def clus(models, n, seed, nm, **kw):
-        n = int(n * 1.6)
+        n = int(n * 2.4)
         sp.put(models, wall_strips, max(1, int(n * 0.55)), seed, nm + 'w', clusters=wallcl, **kw)
         sp.put(models, [full], max(1, int(n * 0.30)), seed + 1, nm + 'f', clusters=feet + queue, **kw)
         sp.put(models, [full], max(1, n - int(n * 0.55) - int(n * 0.30)), seed + 2, nm + 'r', **kw)

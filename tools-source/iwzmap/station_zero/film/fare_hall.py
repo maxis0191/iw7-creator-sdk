@@ -36,9 +36,11 @@ D4 = (3804.0, 3996.0, 0.0, 224.0)          # west wall, the Arcade's door
 D1 = (-304.0, 112.0, 0.0, 232.0)           # north wall: the entrance to the Cordon (closed here)
 D5 = (3700.0, 3892.0, 0.0, 224.0)
 AWIN = (3900.0, 4100.0, 150.0, 262.0)      # the Announcer's window through the east wall          # east wall: the Transit Police Post's counter door (closed here)
-COL_X = [-912.0 + 288.0 * k for k in range(7)]
-COL_Y = (3540.0, 4180.0)
-BEAM = (262.0, 312.0)
+COL_X = [180.0]                                   # F4: the bible's three columns, in one line (x 180, y 3560 / 3880 / 4200), 72 square, to the raised middle bay
+COL_Y = (3560.0, 3880.0, 4200.0)
+BEAM = (315.0, 315.0)                              # where the fixtures hang: the underside of the panel ceiling
+BAY = (-440.0, 3380.0, 400.0, 4440.0)               # the raised middle bay: x0, y0, x1, y1
+RZ = 404.0                                         # its ceiling
 PIERS = [(3300.0, 70.0), (3750.0, 62.0), (4200.0, 62.0)]        # y centre, half width: wheel, Baker's Dozens, Double Takes (the base's rows, x 382, front facing west)
 PIER_X0, PIER_X1 = 406.0, 484.0
 REPORT = {}
@@ -55,7 +57,7 @@ MAT = {
 }
 SOUP = None
 _N = {}
-FLOOR_BLEND = os.environ.get('F2_FLOOR', '*712n_86n')         # stock layered floor of cp_disco: a glossy checkered linoleum + wet stain layer (blend_catalog: linoleum_floor_glossy_checkered_black + concrete_stain_01_dec_wet)
+FLOOR_BLEND = os.environ.get('F2_FLOOR', '')         # stock layered floor of cp_disco: a glossy checkered linoleum + wet stain layer (blend_catalog: linoleum_floor_glossy_checkered_black + concrete_stain_01_dec_wet)
 
 
 def nid(p):
@@ -108,34 +110,25 @@ def counter(m, id, x0, x1, y0, y1, h=40.0, body='wood2', top='w/sz_arcade_counte
 
 
 def cloth(tx, ty0, L, hw=25.0):
-    """the banquet's cloth: a top slab and, on each long side, one continuous drape whose hem waves (sections of a smooth sine, a bulge below the top) and goes to 14 above the
-    floor; the head and the foot drop straight. Our own linen material"""
+    """the banquet's cloth: a top slab, straight drops on all four sides to 14 above the floor with a bevelled hem band, four pleats on each long side as shallow straight bevelled ribs,
+    a red runner. Our own white linen material"""
     W_ = 'w/sz_fare_linen'
     SOUP.add(W_, P.bevel_box(tx - hw, ty0 - 1.0, 40.0, tx + hw, ty0 + L + 1.0, 41.8, c=0.8, top=0.8))
-    nseg = 56
     for side in (-1, 1):
-        for i in range(nseg):
-            ya, yb = ty0 + L * i / nseg, ty0 + L * (i + 1) / nseg
-            def prof(y):
-                t = (y - ty0) / L
-                hem = 15.0 + 5.5 * math.sin(t * 2 * math.pi * 6.0) + 2.0 * math.sin(t * 2 * math.pi * 17.0)
-                bulge = 1.0 + 1.6 * math.sin(t * 2 * math.pi * 6.0 + 1.0) ** 2
-                return hem, bulge
-            ha, ba = prof(ya)
-            hb, bb = prof(yb)
-            xt = tx + side * hw
-            pa = (xt + side * ba, ya, ha)
-            pb = (xt + side * bb, yb, hb)
-            ta = (xt, ya, 40.6)
-            tb = (xt, yb, 40.6)
-            mid_a = (xt + side * (ba + 0.5), ya, (ha + 40.6) / 2.0)
-            mid_b = (xt + side * (bb + 0.5), yb, (hb + 40.6) / 2.0)
-            quads = ((ta, tb, mid_b, mid_a), (mid_a, mid_b, pb, pa))
-            for q in quads:
-                tri = P.quad(*q) if side > 0 else P.quad(q[1], q[0], q[3], q[2])
-                SOUP.add(W_, tri + [[t[0], t[2], t[1]] for t in tri])
+        xt = tx + side * hw
+        xa, xb = (xt, xt + side * 1.4) if side > 0 else (xt + side * 1.4, xt)
+        SOUP.add(W_, P.bevel_box(xa, ty0, 17.0, xb, ty0 + L, 40.8, c=0.4, top=0.0))
+        xa, xb = (xt, xt + side * 2.6) if side > 0 else (xt + side * 2.6, xt)
+        SOUP.add(W_, P.bevel_box(xa, ty0, 13.0, xb, ty0 + L, 18.0, c=0.9, top=0.5))
+        for q in range(1, 8):
+            yq = ty0 + q * L / 8.0
+            xa, xb = (xt, xt + side * 2.2) if side > 0 else (xt + side * 2.2, xt)
+            SOUP.add(W_, P.bevel_box(xa, yq - 1.4, 18.0, xb, yq + 1.4, 40.4, c=0.6, top=0.0))
     for yy, sg in ((ty0 - 1.0, -1), (ty0 + L + 1.0, 1)):
-        SOUP.add(W_, P.bevel_box(tx - hw, yy + (0 if sg > 0 else -1.8), 18.0, tx + hw, yy + (1.8 if sg > 0 else 0), 41.0, c=0.35, top=0.0))
+        ya, yb = (yy, yy + 1.6) if sg > 0 else (yy - 1.6, yy)
+        SOUP.add(W_, P.bevel_box(tx - hw, ya, 17.0, tx + hw, yb, 40.8, c=0.4, top=0.0))
+        ya, yb = (yy, yy + 2.8) if sg > 0 else (yy - 2.8, yy)
+        SOUP.add(W_, P.bevel_box(tx - hw, ya, 13.0, tx + hw, yb, 18.0, c=0.9, top=0.5))
     SOUP.add(MAT['runner'], P.bevel_box(tx - 7.0, ty0 + 6.0, 41.8, tx + 7.0, ty0 + L - 6.0, 42.4, c=0.2, top=0.2))
 
 
@@ -171,8 +164,11 @@ def shell(m):
         HB.put(m, FLOOR_BLEND, fl, 'fare_floor_render', layer='fare_shell', size=float(os.environ.get('F3_FLOOR_SIZE', '128')), blend={'paint': [{'type': 'mask', 'image': fare_mask(os.path.join(ART, 'floor_wear.png')), 'rect': [XW, YS, XE, YN],
                                                                                             'axis': 'z', 'grid': 24.0, 'layer': 1}], 'z0': 0.0})
     else:
-        B.floor(m, [X0, Y0, X1, Y1], 0.0, MAT['floor'], mode='render', id='fare_floor_render')
-    B.ceiling(m, [X0, Y0, X1, Y1], H, MAT['slab'], id='fare_slab')
+        B.material(m, 'sz_fare_marble', color=art_marble(), gloss=0.5, tile=128.0, layer='fare_shell')
+        B.floor(m, [X0, Y0, X1, Y1], 0.0, 'w/sz_fare_marble', mode='render', id='fare_floor_render')
+        floor_wear(m)
+    B.ceiling(m, [X0, Y0, X1, Y1], H, MAT['slab'], holes=[list(BAY)], id='fare_slab')
+    B.ceiling(m, list(BAY), RZ, MAT['slab'], id='fare_slab_bay')
     B.wall(m, [400.0, Y0 - WT, 0.0, X1, Y0, H], MAT['tile'], axis='x', id='fare_wall_south_annex')
     B.wall(m, [XE, YS, 0.0, X1, Y1, H], MAT['tile'], axis='y', openings=[AWIN], id='fare_wall_east')
     B.wall(m, [X0, YN, 0.0, X1, Y1, H], MAT['tile'], axis='x', openings=[(D1[0], D1[1], D1[2], D1[3])], id='fare_wall_north')
@@ -202,41 +198,22 @@ def shell(m):
         soup_run(m, (XE, a), (XE, b), SK, DADO, BRASS, COR, BAND, BAND2)
     for a, b in HB.spans(XW, XE, D1s):
         soup_run(m, (b, YN), (a, YN), SK, DADO, BRASS, COR, BAND, BAND2)
-    # ---- the floor: relaid patches of the layered slate (the way the Arcade's floor reads as repaired), leaks and thresholds
-    import random
-    rr = random.Random(29)
-    inlay = []
-    for k, (x, y, w, d) in enumerate(((-780.0, 3330.0, 120.0, 90.0), (-420.0, 3350.0, 90.0, 70.0), (-1000.0, 4000.0, 80.0, 120.0), (-100.0, 4420.0, 180.0, 60.0), (540.0, 3860.0, 70.0, 150.0),
-                                      (260.0, 3620.0, 100.0, 60.0), (-560.0, 4030.0, 130.0, 50.0), (760.0, 4400.0, 120.0, 80.0), (700.0, 3340.0, 90.0, 70.0), (-300.0, 3760.0, 60.0, 90.0))):
-        cw, cd = rr.choice((0.35, 0.5)) * w, rr.choice((0.4, 0.55)) * d
-        inlay += P.quad((x, y, 0.25), (x + w, y, 0.25), (x + w, y + d - cd, 0.25), (x, y + d - cd, 0.25))
-        inlay += P.quad((x + cw, y + d - cd, 0.25), (x + w, y + d - cd, 0.25), (x + w, y + d, 0.25), (x + cw, y + d, 0.25))
-    HB.put(m, '*763n_4', inlay, 'fare_floor_inlay', layer='fare_shell', blend={'paint': [], 'z0': 0.0}, size=64.0)
-    # ---- the columns: two rows of seven, 40 square, charcoal foot, brass ring, white tile shaft, a capital under the beams
-    cols = {k: [] for k in ('foot', 'low', 'ring', 'shaft', 'cap')}
+    # ---- the three landmark columns: 72 square, a charcoal foot, a brass ring and the orange band, white tile above, a capital under the raised ceiling
+    cols = {k: [] for k in ('foot', 'low', 'ring', 'band', 'shaft', 'cap')}
     for cy in COL_Y:
         for cx in COL_X:
-            cols['foot'] += P.bevel_box(cx - 23.0, cy - 23.0, 0.0, cx + 23.0, cy + 23.0, 14.0, c=2.0, top=2.0)
-            cols['low'] += P.bevel_box(cx - 20.0, cy - 20.0, 14.0, cx + 20.0, cy + 20.0, 96.0, c=1.5, top=1.0)
-            cols['ring'] += P.bevel_box(cx - 21.5, cy - 21.5, 96.0, cx + 21.5, cy + 21.5, 101.0, c=1.2, top=1.2)
-            cols['shaft'] += P.bevel_box(cx - 20.0, cy - 20.0, 101.0, cx + 20.0, cy + 20.0, 282.0, c=1.5, top=1.0)
-            cols['cap'] += P.bevel_box(cx - 29.0, cy - 29.0, 282.0, cx + 29.0, cy + 29.0, H, c=2.5, top=0.0)
-            B.clip(m, [cx - 21.0, cy - 21.0, 0.0, cx + 21.0, cy + 21.0, 120.0], layer='fare_shell', id=nid('fare_col_clip'))
+            cols['foot'] += P.bevel_box(cx - 42.0, cy - 42.0, 0.0, cx + 42.0, cy + 42.0, 18.0, c=3.0, top=3.0)
+            cols['low'] += P.bevel_box(cx - 37.0, cy - 37.0, 18.0, cx + 37.0, cy + 37.0, 80.0, c=2.0, top=1.5)
+            cols['ring'] += P.bevel_box(cx - 39.0, cy - 39.0, 80.0, cx + 39.0, cy + 39.0, 85.0, c=1.5, top=1.5)
+            cols['band'] += P.bevel_box(cx - 38.0, cy - 38.0, 85.0, cx + 38.0, cy + 38.0, 101.0, c=1.5, top=1.5)
+            cols['shaft'] += P.bevel_box(cx - 37.0, cy - 37.0, 101.0, cx + 37.0, cy + 37.0, RZ - 40.0, c=2.0, top=1.5)
+            cols['cap'] += P.bevel_box(cx - 50.0, cy - 50.0, RZ - 40.0, cx + 50.0, cy + 50.0, RZ, c=3.0, top=0.0)
+            B.clip(m, [cx - 38.0, cy - 38.0, 0.0, cx + 38.0, cy + 38.0, 140.0], layer='fare_shell', id=nid('fare_col_clip'))
     HB.put(m, MAT['dark'], cols['foot'] + cols['low'], 'fare_col_dark', layer='fare_shell', size=32.0)
     HB.put(m, MAT['brass'], cols['ring'], 'fare_col_ring', layer='fare_shell')
+    HB.put(m, MAT['orange'], cols['band'], 'fare_col_band', layer='fare_shell')
     HB.put(m, HB.WALL_FIELD, cols['shaft'], 'fare_col_shaft', layer='fare_shell', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 44.0, 'layer': 1}], 'z0': 101.0})
     HB.put(m, MAT['dark'], cols['cap'], 'fare_col_cap', layer='fare_shell', size=32.0)
-    # ---- the beams: a girder along each column row and one across at every column, underside 262
-    gs = P.Soup()
-    for cy in COL_Y:
-        p = P.ibeam((XW + 2.0, cy), (XE - 2.0, cy), BEAM[0], BEAM[1])
-        gs.add(MAT['girder'], p['flange'])
-        gs.add(MAT['girder'], p['web'])
-    for cx in COL_X:
-        p = P.ibeam((cx, YS + 2.0), (cx, YN - 2.0), BEAM[0] + 8.0, BEAM[1])
-        gs.add(MAT['girder'], p['flange'])
-        gs.add(MAT['girder'], p['web'])
-    HB.put(m, HB.GIRDER, gs.t.pop(MAT['girder']), 'fare_girders', layer='fare_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': BEAM[0]})
     # ---- the three piers of the spine: the wheel's and the two perk machines' backs (the base's rows stand at x 382, front to the west)
     pt, ptd = [], []
     for k, (cy, hw) in enumerate(PIERS):
@@ -301,52 +278,161 @@ CEIL_Z = 316.0
 MOD = 48.0
 
 
+def _panel(soup, mat, x0, y0, x1, y1, z, bevel):
+    """one recessed ceiling panel seen from below (normals down): a bevel from the grid level up to the flat"""
+    ix0, iy0, ix1, iy1 = x0 + 0.8, y0 + 0.8, x1 - 0.8, y1 - 0.8
+    r = min(bevel, (ix1 - ix0) / 2.0 - 0.1, (iy1 - iy0) / 2.0 - 0.1)
+    zo, zi = z - 0.3, z + (0.6 if bevel < 4.0 else 5.0)
+    outer = [(ix0, iy0, zo), (ix1, iy0, zo), (ix1, iy1, zo), (ix0, iy1, zo)]
+    inner = [(ix0 + r, iy0 + r, zi), (ix1 - r, iy0 + r, zi), (ix1 - r, iy1 - r, zi), (ix0 + r, iy1 - r, zi)]
+    t = []
+    for k in range(4):
+        k2 = (k + 1) % 4
+        t += [[outer[k], outer[k2], inner[k2]], [outer[k], inner[k2], inner[k]]]
+    t += [[inner[0], inner[1], inner[2]], [inner[0], inner[2], inner[3]]]
+    soup.add(mat, P._outward(t, ((ix0 + ix1) / 2.0, (iy0 + iy1) / 2.0, z + 40.0)))
+
+
 def ceiling(m):
-    """a suspended panel ceiling over the beams (z 316): 48 modules, recessed panels with T-bars, dead and stained panels, lit panels, missing panels with the tile hanging"""
+    """the ceilings: a suspended panel ceiling over the ring at 316 (48 modules, recessed panels, T-bars, dead / stained / lit / missing panels), and over the raised middle bay
+    (BAY, RZ 404) a coffered plaster ceiling in 88 unit modules with deep bevels, its walls in two steps with a cove ledge that carries the cove light"""
     import random
     rng = random.Random(1987)
-    ni, nj = int(math.ceil((XE - XW) / MOD)), int(math.ceil((YN - YS) / MOD))
     soup = P.Soup()
-    G_ = CEIL_Z
+    bx0, by0, bx1, by1 = BAY
+    ni, nj = int(math.ceil((XE - XW) / MOD)), int(math.ceil((YN - YS) / MOD))
+    inbay = lambda x0, y0, x1, y1: bx0 - 1.0 <= (x0 + x1) / 2.0 <= bx1 + 1.0 and by0 - 1.0 <= (y0 + y1) / 2.0 <= by1 + 1.0     # noqa: E731
     live = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(7)}
     dead = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(40)} - live
-    holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(12)} - live - dead
+    holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(10)} - live - dead
     stains = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(60)} - live - dead - holes
+    G_ = CEIL_Z
     for j in range(nj):
         for i in range(ni):
             x0, y0 = XW + i * MOD, YS + j * MOD
             x1, y1 = min(x0 + MOD, XE), min(y0 + MOD, YN)
-            if x1 - x0 < 2.0 or y1 - y0 < 2.0:
+            if x1 - x0 < 2.0 or y1 - y0 < 2.0 or inbay(x0, y0, x1, y1):
                 continue
-            ix0, iy0, ix1, iy1 = x0 + 0.8, y0 + 0.8, x1 - 0.8, y1 - 0.8
-            r = min(3.0, (ix1 - ix0) / 2.0 - 0.1, (iy1 - iy0) / 2.0 - 0.1)
-            zo, zi = G_ - 0.3, G_ + 0.6
-            outer = [(ix0, iy0, zo), (ix1, iy0, zo), (ix1, iy1, zo), (ix0, iy1, zo)]
-            inner = [(ix0 + r, iy0 + r, zi), (ix1 - r, iy0 + r, zi), (ix1 - r, iy1 - r, zi), (ix0 + r, iy1 - r, zi)]
-            t = []
-            for k in range(4):
-                k2 = (k + 1) % 4
-                t += [[outer[k], outer[k2], inner[k2]], [outer[k], inner[k2], inner[k]]]
-            t += [[inner[0], inner[1], inner[2]], [inner[0], inner[2], inner[3]]]
-            t = P._outward(t, ((ix0 + ix1) / 2.0, (iy0 + iy1) / 2.0, G_ + 40.0))
             key = (i, j)
             if key in holes:
+                ix0, iy0, ix1, iy1 = x0 + 0.8, y0 + 0.8, x1 - 0.8, y1 - 0.8
                 soup.add(MAT['girder'], HB._cavity(ix0, iy0, ix1, iy1, G_ - 0.3, G_ + 3.0, 'sides'))
                 soup.add(MAT['slab'], HB._cavity(ix0, iy0, ix1, iy1, G_ - 0.3, G_ + 3.0, 'top'))
                 soup.add(MAT['ceil'], HB._hanging_tile(ix0, iy0, ix1, iy1, G_ - 0.3, 38.0 + 9.0 * ((i + j) % 3), (i + 2 * j) % 4))
                 continue
-            soup.add(MAT['panel_on'] if key in live else MAT['panel_off'] if key in dead else MAT['ceil_stain'] if key in stains else MAT['ceil'], t)
+            _panel(soup, MAT['panel_on'] if key in live else MAT['panel_off'] if key in dead else MAT['ceil_stain'] if key in stains else MAT['ceil'], x0, y0, x1, y1, G_, 3.0)
     tb = [(-1.5, G_ - 0.5), (1.5, G_ - 0.5), (1.5, G_), (-1.5, G_)]
     for i in range(1, ni):
         x = XW + i * MOD
         if x < XE - 1:
-            soup.add(MAT['tbar'], P.strip((x, YS), (x, YN), tb))
+            for a_, b_ in HB.spans(YS, YN, [(by0 - 2.0, by1 + 2.0)] if bx0 < x < bx1 else []):
+                soup.add(MAT['tbar'], P.strip((x, a_), (x, b_), tb))
     for j in range(1, nj):
         y = YS + j * MOD
         if y < YN - 1:
-            soup.add(MAT['tbar'], P.strip((XW, y), (XE, y), tb))
+            for a_, b_ in HB.spans(XW, XE, [(bx0 - 2.0, bx1 + 2.0)] if by0 < y < by1 else []):
+                soup.add(MAT['tbar'], P.strip((a_, y), (b_, y), tb))
+    # ---- the raised bay: two steps (the ring at 316 -> a ledge at 352 -> the coffers at 404, inset 36), plaster faces, the cove ledge with its lip and its lit strip
+    LED = 352.0
+    ins = 36.0
+    faces = []
+    for ax, plane, a0, a1, facing in (('x', by0, bx0, bx1, +1), ('x', by1, bx0, bx1, -1), ('y', bx0, by0, by1, +1), ('y', bx1, by0, by1, -1)):
+        faces += P.wall_face(ax, plane, a0, a1, 316.0, LED, facing)
+    cx0, cy0, cx1, cy1 = bx0 + ins, by0 + ins, bx1 - ins, by1 - ins
+    for ax, plane, a0, a1, facing in (('x', cy0, cx0, cx1, +1), ('x', cy1, cx0, cx1, -1), ('y', cx0, cy0, cy1, +1), ('y', cx1, cy0, cy1, -1)):
+        faces += P.wall_face(ax, plane, a0, a1, LED, RZ, facing)
+    soup.add(MAT['white'], faces)
+    ledge = (P.quad((bx0, by0, LED), (cx0, cy0, LED), (cx0, cy1, LED), (bx0, by1, LED)) + P.quad((bx1, by1, LED), (cx1, cy1, LED), (cx1, cy0, LED), (bx1, by0, LED))
+             + P.quad((bx1, by0, LED), (cx1, cy0, LED), (cx0, cy0, LED), (bx0, by0, LED)) + P.quad((bx0, by1, LED), (cx0, cy1, LED), (cx1, cy1, LED), (bx1, by1, LED)))
+    soup.add(MAT['white'], ledge)
+    for a_, b_ in (((cx0, cy0), (cx1, cy0)), ((cx1, cy1), (cx0, cy1)), ((cx0, cy1), (cx0, cy0)), ((cx1, cy0), (cx1, cy1))):      # the lip on the ledge's inner edge
+        soup.add(MAT['white'], P.strip(a_, b_, [(0.0, LED), (3.0, LED), (3.0, LED + 12.0), (0.0, LED + 12.0)]))
+    for a_, b_ in (((bx0 + 10.0, by0 + 10.0), (bx1 - 10.0, by0 + 10.0)), ((bx1 - 10.0, by1 - 10.0), (bx0 + 10.0, by1 - 10.0)), ((bx0 + 10.0, by1 - 10.0), (bx0 + 10.0, by0 + 10.0)),
+                   ((bx1 - 10.0, by0 + 10.0), (bx1 - 10.0, by1 - 10.0))):     # the lit strip on the ledge (emissive, faces up)
+        soup.add(MAT['panel_on'], P.strip(a_, b_, [(-2.0, LED + 0.4), (2.0, LED + 0.4), (2.0, LED + 1.4), (-2.0, LED + 1.4)]))
+    W_, D_ = cx1 - cx0, cy1 - cy0
+    nx, ny = int(round(W_ / 88.0)), int(round(D_ / 88.0))
+    mx, my = W_ / nx, D_ / ny
+    for j in range(ny):
+        for i in range(nx):
+            x0, y0 = cx0 + i * mx, cy0 + j * my
+            _panel(soup, MAT['ceil_stain'] if (i * 7 + j * 3) % 11 == 0 else MAT['ceil'], x0, y0, x0 + mx, y0 + my, RZ, 7.0)
+    for i in range(1, nx):
+        soup.add(MAT['white'], P.strip((cx0 + i * mx, cy0), (cx0 + i * mx, cy1), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
+    for j in range(1, ny):
+        soup.add(MAT['white'], P.strip((cx0, cy0 + j * my), (cx1, cy0 + j * my), [(-2.5, RZ - 0.6), (2.5, RZ - 0.6), (2.5, RZ), (-2.5, RZ)]))
     REPORT['ceiling_meshes'] = HB.put_soup(m, soup, 'fare_ceil', layer='fare_shell')
     REPORT['ceiling_tris'] = soup.count()
+
+
+def art_marble():
+    """our own floor material in the stock marble's manner: 16 unit tiles of cream and charcoal marble (8 x 8 tiles to the 128 unit picture), veined, each tile its own tone, a dark grout line, a lower contrast than black and white"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    path = os.path.join(ART, 'marble_c.png')
+    if os.path.isfile(path):
+        return path
+    os.makedirs(ART, exist_ok=True)
+    rng = np.random.RandomState(14)
+    S = 512
+    T = S // 8
+    cream, char = np.array([212.0, 204.0, 188.0]), np.array([76.0, 74.0, 76.0])
+    img = np.zeros((S, S, 3))
+    yy, xx = np.mgrid[0:S, 0:S]
+    n1 = np.array(Image.fromarray((rng.rand(S // 16, S // 16) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255.0
+    n2 = np.array(Image.fromarray((rng.rand(S // 4, S // 4) * 255).astype('uint8')).resize((S, S), Image.BICUBIC)).astype(float) / 255.0
+    vein = np.abs(np.sin((xx * 0.021 + yy * 0.013) * 6.28 + n1 * 9.0)) ** 14
+    for ty in range(8):
+        for tx in range(8):
+            base = cream if (tx + ty) % 2 == 0 else char
+            tone = 1.0 + rng.uniform(-0.07, 0.07)
+            sl = (slice(ty * T, (ty + 1) * T), slice(tx * T, (tx + 1) * T))
+            img[sl] = base * tone * (0.93 + 0.14 * n2[sl][..., None]) * (1.0 - 0.22 * vein[sl][..., None])
+    for k in range(8):
+        img[k * T:k * T + 2, :, :] *= 0.45
+        img[:, k * T:k * T + 2, :] *= 0.45
+    Image.fromarray(np.clip(img, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.5)).save(path)
+    return path
+
+
+def floor_wear(m):
+    """traffic and stains on the marble by decals: soft dark scuff bands along the walking paths (entrance to the gates, the Arcade door, the booths, the banquet), a few stains"""
+    import random
+    import numpy as np
+    from PIL import Image
+    rng = random.Random(33)
+    pics = {}
+    for nm, (w, h, a) in {'scuff': (256, 128, 90), 'stain': (192, 192, 120)}.items():
+        path = os.path.join(ART, 'wear_%s.png' % nm)
+        if not os.path.isfile(path):
+            yy, xx = np.mgrid[0:h, 0:w]
+            fall = np.clip(1.0 - (((xx - w / 2.0) / (w / 2.0)) ** 2 + ((yy - h / 2.0) / (h / 2.0)) ** 2), 0, 1) ** 1.2
+            nz = np.random.RandomState(3 if nm == 'scuff' else 8).rand(h // 8, w // 8)
+            nz = np.array(Image.fromarray((nz * 255).astype('uint8')).resize((w, h), Image.BICUBIC)).astype(float) / 255.0
+            im = np.zeros((h, w, 4), 'uint8')
+            im[..., 0], im[..., 1], im[..., 2] = 28, 24, 20
+            im[..., 3] = (fall * (0.45 + 0.9 * nz) * a).clip(0, 255).astype('uint8')
+            Image.fromarray(im, 'RGBA').save(path)
+        pics[nm] = path
+    paths = [[(-96, 4540), (-120, 4300), (-300, 3900), (-560, 3560), (-600, 3340)], [(-96, 4400), (-600, 4060), (-1100, 3930), (-1190, 3900)], [(-96, 4400), (300, 4180), (560, 3900), (600, 3700)],
+             [(-560, 4380), (-420, 4250), (-300, 4200)], [(380, 4380), (250, 4250), (200, 4200)], [(-96, 4300), (-96, 3400)]]
+    k = 0
+    for pts in paths:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            L = math.hypot(bx - ax, by - ay)
+            n = max(1, int(L / 110.0))
+            ang = math.degrees(math.atan2(by - ay, bx - ax))
+            for i in range(n):
+                t = (i + 0.5) / n
+                B.decal(m, image=pics['scuff'], at=(ax + (bx - ax) * t + rng.uniform(-20, 20), ay + (by - ay) * t + rng.uniform(-20, 20), 0.35), normal=(0, 0, 1), size=(190.0, 100.0),
+                        rot=ang + rng.uniform(-8, 8), layer='fare_shell', id='fare_wear_%d' % k)
+                k += 1
+    for _ in range(22):
+        B.decal(m, image=pics['stain'], at=(rng.uniform(XW + 60, XE - 60), rng.uniform(YS + 60, YN - 60), 0.35), normal=(0, 0, 1), size=(rng.uniform(60, 130),) * 2, rot=rng.uniform(0, 360),
+                layer='fare_shell', id='fare_stain_%d' % k)
+        k += 1
+    for cy in COL_Y:
+        B.decal(m, image=pics['stain'], at=(180.0, cy, 0.35), normal=(0, 0, 1), size=(150.0, 150.0), rot=rng.uniform(0, 360), layer='fare_shell', id='fare_stain_col_%d' % int(cy))
 
 
 def linen_material(m):
@@ -393,7 +479,7 @@ def vent(m, x, y, axis):
 
 
 # ================================================================================================ the fare gates, the ribbon and the board
-BOARD = (-600.0, 3306.0, 226.0, 298.0)           # centre x, face y, z0, z1: six metres wide (236), hung over the gate line
+BOARD = (-96.0, 3306.0, 226.0, 298.0)           # centre x, face y, z0, z1: six metres wide (236), hung at the end of the entrance's axis
 
 
 def art_board():
@@ -458,7 +544,13 @@ def gates(m):
     rbox([cx - 122.0, fy - 16.0, z1 + 2.0, cx + 122.0, fy + 1.0, z1 + 8.0], MAT['steel'], c=1.5)
     rbox([cx - 122.0, fy - 16.0, z0 - 8.0, cx + 122.0, fy + 1.0, z0 - 2.0], MAT['steel'], c=1.5)
     for x in (cx - 100.0, cx - 34.0, cx + 34.0, cx + 100.0):
-        rbox([x - 0.8, fy - 8.0, z1 + 8.0, x + 0.8, fy - 6.4, H], MAT['trim'])
+        rbox([x - 0.8, fy - 8.0, z1 + 8.0, x + 0.8, fy - 6.4, CEIL_Z], MAT['trim'])
+    # the board's wall: a charcoal panel framed in brass with an orange band, 360 wide, behind the board, the end of the main axis
+    rbox([cx - 180.0, YS + 0.8, 8.0, cx + 180.0, YS + 3.0, 312.0], MAT['dark'], c=1.0)
+    rbox([cx - 184.0, YS + 0.6, 8.0, cx - 180.0, YS + 4.0, 316.0], MAT['brass'], c=0.4)
+    rbox([cx + 180.0, YS + 0.6, 8.0, cx + 184.0, YS + 4.0, 316.0], MAT['brass'], c=0.4)
+    rbox([cx - 184.0, YS + 0.6, 308.0, cx + 184.0, YS + 4.0, 316.0], MAT['brass'], c=0.4)
+    rbox([cx - 180.0, YS + 3.0, 150.0, cx + 180.0, YS + 4.4, 164.0], MAT['orange'], c=0.4)
     B.sign(m, image=art_board(), at=(cx, fy, (z0 + z1) / 2.0), normal=(0.0, 1.0, 0.0), size=(236.0, 72.0), emissive=1.0, layer='fare_joinery', id='fare_board_face')
     B.clip(m, [cx - 119.0, fy - 14.0, z0 - 4.0, cx + 119.0, fy, z1 + 4.0], layer='fare_joinery', id='fare_board_clip')
     # queue poles with a rope across the lane to the gates, two clocks stopped at 23:47
@@ -710,7 +802,7 @@ def band(m):
             B.sign(m, image=os.path.join(r'C:\studio-data\sz\film\art\arcade', 'bunting_strip.png'), at=(xx, yy - s * 0.3, 270.0), normal=(0.0, -s, 0.0), size=(256.0, 24.0), layer='fare_dress',
                    id='fare_bunting_%d%s' % (k, tag))
         for j, dx in enumerate((-128.0, 128.0)):
-            rbox([xx + dx - 0.2, yy - 0.2, 282.0, xx + dx + 0.2, yy + 0.2, BEAM[0]], MAT['trim'])
+            rbox([xx + dx - 0.2, yy - 0.2, 290.0, xx + dx + 0.2, yy + 0.2, RZ if (BAY[0] < xx < BAY[2] and BAY[1] < yy < BAY[3]) else BEAM[0]], MAT['trim'])
 
 
 def gameplay(m):
@@ -733,7 +825,7 @@ def gameplay(m):
 
 def cameras(m):
     m.use('fare_cams')
-    cams = [('fare_board', (-600.0, 3900.0, 62.0), 262.0, 14.0), ('fare_entrance', (-96.0, 4560.0, 62.0), 262.0, -4.0), ('fare_gates', (-480.0, 3640.0, 62.0), 258.0, 6.0),
+    cams = [('fare_board', (-96.0, 3900.0, 62.0), 270.0, 14.0), ('fare_entrance', (-96.0, 4560.0, 62.0), 270.0, -4.0), ('fare_gates', (-480.0, 3640.0, 62.0), 258.0, 6.0),
             ('fare_booth_w', (-400.0, 4180.0, 62.0), 120.0, 0.0), ('fare_booth_e', (-100.0, 4200.0, 62.0), 40.0, 0.0), ('fare_long_east', (-1150.0, 3900.0, 62.0), 0.0, 4.0),
             ('fare_long_west', (900.0, 3880.0, 62.0), 180.0, 4.0), ('fare_banquet', (420.0, 3900.0, 62.0), 5.0, 2.0), ('fare_band', (590.0, 3600.0, 62.0), 307.0, 0.0),
             ('fare_announcer', (590.0, 3790.0, 62.0), 27.0, 16.0), ('fare_arcade_door', (-1130.0, 3900.0, 62.0), 355.0, 0.0), ('fare_lost_property', (-880.0, 4300.0, 62.0), 90.0, 0.0)]
