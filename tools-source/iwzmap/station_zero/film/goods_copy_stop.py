@@ -123,7 +123,7 @@ def window_east(K):
         K.mesh(it, 'spine', M['black'], prism((x, 4312.0, 0.0), 0.5, 11.0, 6))
     # a board of samples hung on chains from the transom (laminated cards, a programme, copies): no floor footprint
     it = K.item('sample_board')
-    bx, by = -2196.0, 4314.0
+    bx, by = -2086.0, 4314.0      # R5: out of arc_copy_stop_inside's near field (it was a brown box over the lens at -2196)
     K.box(it, 'board', [bx - 22.0, by - 0.5, 96.0, bx + 22.0, by + 0.5, 126.0], 'w/wood_antique_panel_trim_01')      # AC2: a pinboard of wood (its back, seen from inside, was the blue metal in shadow: a black cutout)
     for k, dx in enumerate((-18.0, 18.0)):             # R5: the board read as a wood slab floating in the air from inside (the chains were 0.4 thick and above the frame): two chrome posts from the sill carry it
         K.box(it, 'chain%d' % k, [bx + dx - 0.8, by + 0.5, 40.0, bx + dx + 0.8, by + 2.1, 126.0], M['chrome'])

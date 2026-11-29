@@ -12,7 +12,7 @@ from studio import build as B
 
 HOUSING = 'roll_up_door_top_02'
 PULL = 'cnd_handle_door_u'
-PULL_SCALE = 0.5          # R5: the model is 15.7 deep and 17 tall (a push bar of a double door); a 12 inch pull on a 138 high leaf is half of that
+PULL_SCALE = 0.35          # R5: the model is 15.7 deep and 17 tall (a push bar of a double door); a 12 inch pull on a 138 high leaf is half of that
 
 
 def housing(A, m):
