@@ -69,3 +69,21 @@ Inner faces: west x -1200 (the Arcade's wall, shared), south y 3200 (the base's 
   not a large checkerboard (the stock `stone_marble_tile_checker_01` repeat); (6) density 1.98 per 10k against stock 3.06.
 - Not done: Lost Property buy-back and the pay phone have no gameplay (static); D1 and D5 are closed dressed doorways (their zones do not exist); the Zero token is a static prop (hook H10 unused);
   no brass instruments (only music stands, chairs, snare and a speaker); the generator regeneration (blocked, see 1b).
+
+## 5. Rounds F2 and F3 (29 Nov), final frames `fare\on` and `fare\sheet_fare.png` (earlier sets kept as `on_f2a`, `on_f2b`)
+
+Offline: `studio check` ok, no `ZOMBIE_STOPS`, reach 69 / 0 failures; clearance 12 of 12; density 838 props, 2.77 per 10k (wall 0.57 per metre, floor 1.80, ceiling 0.19). Acceptance batch on the final bake's usermap:
+9 of 9 PASS (the six standard plans, `i1_fare_a`, `i1_fare_b`, `f2_d3_shutter`). Frames metrics (`light_design.py frames`, median of 12; stock_sub in brackets): lum 0.052 (0.057), floor_lum 0.053 (0.070),
+wall_lum 0.049 (0.066), ceil_over_floor 0.89 (0.55; was 1.01), all_ps 15.1 (37), clip 0.0002. `floor_map` (floor pinned at z 0): floor pool share 0.25, dark share 0.35, ceiling / floor 0.13, wall / floor 0.29 before the wall washes.
+
+D3: the roll shutter is the door's own moving part (7 script models `iwz_doorshutter_pf7_auto209` in `fare\base`, raised by `iwz_door_dressing_watch`); `f2_d3_shutter` proves it: closed, lowest origin z at the floor and the hull stopped;
+bought, lowest origin z >= 200 and the hull walks through. Studio's base emitter writes static props only, so a layer cannot attach a moving model to a door; it is done in the derived base (`fare_base.py`).
+
+Per point of the F3 brief, on the final frames (I looked at the sheet):
+1. Black masses: the Announcer's window was a wall face with no opening (pixel_owner: `fare_wall_east` 46 %); now cut through the wall and the face, the cell behind it is lit and readable. The booth bodies were dark brown wood
+   (21 % + 20 %) with dark glass (23 %) and no interior light; now cream and steel with a pendant and a lamp inside, lit through the glass. Booth interiors are still dim.
+2. Counters: joinery counters (recessed kick, raised panels, brass rail, laminate top) at the booths and Lost Property; stock `lab_desk_02`, `fixture_greece_wood_shelf_01`, `com_filecabinetblackclosed`. The banquet cloth is one drape mesh in our own linen:
+   **it reads faceted, with triangular teeth along the hem and grey in shade: not good, to redo (smooth the hem, add vertex normals or a bevelled hem strip)**. The booth bodies themselves are still flat panelled walls.
+3. Light: ceil_over_floor met, floor_lum and wall_lum still under stock, all_ps far under stock (flat tonal range). More and narrower pools did not lift the contrast; the next lever is the vision and the floor albedo, not more lights.
+4. Floor: larger checker (repeat 128) with a stain mask; it still reads as one uniform black and white field; litter is clustered at walls, columns and queue lines but now sparse in the long views.
+5. Floating props: a scan of every prop of the hall (model bounds against z) found only intentional elevations (wall fixtures, ceiling tubes, table goods, riser chairs); no prop was found hovering over the floor, so none was moved.
