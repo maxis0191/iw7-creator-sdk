@@ -26,7 +26,7 @@ LANES = {'esc_w': (-784.0, -656.0), 'stair': (-656.0, -344.0), 'esc_e': (-344.0,
 DIVS = {'div_w': (-662.0, -650.0), 'div_e': (-350.0, -338.0)}      # balustrades standing ON the treads between the lanes (the steps are contiguous)
 REPORT = {}
 MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_bare_diamondplate_01',
-       'stair': 'w/rubber_non_skid_stair_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03'}
+       'stair': 'w/stone_marble_tile_checker_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03'}
 SOUP = None
 ALC_Y0, ALC_Y1, ALC_Z0, ALC_Z1 = 2740.0, 2820.0, -190.0, -70.0      # the opening of the locked side stair in the east wall
 
@@ -109,8 +109,8 @@ def cameras(m):
     m.use('esc_cams')
     cams = [('esc_top', (-500.0, 3158.0, 62.0), 270.0, 12.0), ('esc_top_west', (-600.0, 3158.0, 62.0), 248.0, 10.0), ('esc_top_east', (-400.0, 3158.0, 62.0), 292.0, 10.0),
             ('esc_mid_west', (-720.0, 2900.0, zf(2900.0) + 62.0), 270.0, 8.0), ('esc_mid_stair', (-500.0, 2900.0, zf(2900.0) + 62.0), 270.0, 6.0),
-            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-300.0, 2700.0, zf(2700.0) + 62.0), 55.0, 2.0),
-            ('esc_foot_up', (-500.0, 2430.0, -258.0), 90.0, 6.0), ('esc_foot_lmg', (-330.0, 2520.0, zf(2520.0) + 62.0), 180.0, 4.0), ('esc_platform', (-500.0, 2440.0, -258.0), 270.0, 0.0)]
+            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-290.0, 2780.0, zf(2780.0) + 62.0), 0.0, 0.0),
+            ('esc_foot_up', (-290.0, 2436.0, -262.0), 112.0, 14.0), ('esc_foot_lmg', (-330.0, 2520.0, zf(2520.0) + 62.0), 180.0, 4.0), ('esc_platform', (-500.0, 2440.0, -258.0), 270.0, 0.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]

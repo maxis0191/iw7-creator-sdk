@@ -62,7 +62,7 @@ def build(E, m):
             S.add('w/metal_aluminum_brushed_clearcoat', P.bevel_box(x0, y - 27.0, zc - 38.0, x1, y + 27.0, zc + 38.0, c=0.6, top=0.6))
             fx = x1 + 0.6 if side == 'w' else x0 - 0.6
             if pic:
-                B.sign(m, image=os.path.join(ART, pic), at=(fx, y, zc), normal=(nx, 0.0, 0.0), size=(48.0, 72.0), lamp=0.5, layer='esc_dress', id=nid('e_ad'))
+                B.sign(m, image=os.path.join(ART, pic), at=(fx, y, zc), normal=(nx, 0.0, 0.0), size=(48.0, 72.0), lamp=0.3, layer='esc_dress', id=nid('e_ad'))
             else:
                 q = [(fx, y - 24.0, zc - 36.0), (fx, y + 24.0, zc - 36.0), (fx, y + 24.0, zc + 36.0), (fx, y - 24.0, zc + 36.0)]
                 S.add(E.MAT['dark'], P.quad(*q) if nx > 0 else P.quad(*q[::-1]))
@@ -105,7 +105,7 @@ def build(E, m):
     place('me_hanging_clothes_sweater_brown', bx + 6.0, yc, yaw=180.0, z=zt + 18.0, id=nid('e_booth_cardigan'))
     place('lab_desk_02', bx + 40.0, yc, yaw=90.0, z=zt, id=nid('e_booth_desk'))
     m.use('esc_lights')
-    B.fixture(m, 'emergency_wall', (xd + 88.0, yc, zt + 62.0), facing=180.0, layer='esc_lights', id=nid('e_booth_red'))
+    B.fixture(m, 'desk_lamp', (bx + 40.0, yc + 14.0, zt + 33.0), 0.0, color=(1.0, 0.14, 0.08), layer='esc_lights', id=nid('e_booth_red'))      # the red lamp on the desk
     B.fixture(m, 'exit_sign', (E.XE, yc, z1 + 14.0), facing=180.0, layer='esc_lights', id=nid('e_exit'))
     m.use('esc_dress')
     # ---- floor props, litter, the two floor grates at the foot

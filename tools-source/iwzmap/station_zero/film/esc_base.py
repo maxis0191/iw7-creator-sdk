@@ -26,6 +26,9 @@ def main(argv=None):
     lay = json.loads(raw)
     old = lay['lights']
     keep = [x for x in old if x.get('zone') != 'stair_a' or x.get('cue')]
+    for x in keep:
+        if x.get('zone') == 'stair_a':                      # the hint glow stands on the Fare Hall side (y 3262): its zone label must be the room it is in (the audio layout places a loop per zone's lights)
+            x['zone'] = 'ticket_hall'
     lay['lights'] = keep
     g = {'emergency': 0, 'power': 0, 'flicker': 0}
     for x in keep:
