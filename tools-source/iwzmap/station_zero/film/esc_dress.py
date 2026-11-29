@@ -15,6 +15,9 @@ import shellgeo as G  # noqa: E402
 import fare_hall as F  # noqa: E402
 
 F.PARTS.update(json.load(open(os.path.join(HERE, 'parts_esc.json'), encoding='utf-8')))
+F.PARTS.update(json.load(open(os.path.join(HERE, 'parts_e3.json'), encoding='utf-8')))
+import fare_dress as FD  # noqa: E402
+import random  # noqa: E402
 ART = r'C:\studio-data\sz\film\art\arcade'
 IDN = {}
 AD_WEST = ['lightbox_orbit.png', 'D:lightbox_lodestar.png', 'lightbox_channel9.png', 'lightbox_zero_line.png', 'D:lightbox_channel9.png']
@@ -54,6 +57,7 @@ def build(E, m):
     m.use('esc_dress')
     L = E.LANES
     ALU, BELT = 'w/metal_aluminum_brushed_clearcoat', 'w/rubber_trim_black'
+    PANEL, GLOW = 'w/metal_painted_grey_03', 'w/emissive_light_panel_white'     # E3: the clearcoat steel read as a black void in the dark: a satin grey panel, the brushed steel only as a thin cap
 
     def sloped(x0, x1, ya, yb, z_lo, z_hi, mat):
         """a solid band between z_lo and z_hi above the tread line (offsets), from ya to yb, x0..x1: a render prism following the slope"""
@@ -73,15 +77,18 @@ def build(E, m):
             inner = (k == 1) == (tag == 'esc_w') or (k == 0 and tag == 'esc_e')
             sgn = 1.0 if (xe == edges[0]) else -1.0
             xs0, xs1 = (xe, xe + 8.0) if sgn > 0 else (xe - 8.0, xe)
-            sloped(xs0, xs1, E.Y_F0, E.Y_F1, 6.0, 38.0, ALU)          # the glass-and-steel panel, drawn as brushed steel
+            sloped(xs0, xs1, E.Y_F0, E.Y_F1, 6.0, 36.0, PANEL)        # the balustrade panel: satin grey steel
             sloped(xs0, xs1, E.Y_F0, E.Y_F1, 0.0, 6.0, ALU)           # skirt
+            sloped(xs0 - 0.3, xs1 + 0.3, E.Y_F0, E.Y_F1, 36.0, 38.4, ALU)   # the brushed steel cap (the inner deck of the rail) under the black belt
+            lx = (xs1, xs1 + 0.5) if sgn > 0 else (xs0 - 0.5, xs0)    # the lit skirt strip on the lane-facing face of the panel
+            sloped(lx[0], lx[1], E.Y_F0 + 4.0, E.Y_F1 - 4.0, 1.4, 3.6, GLOW)
             belt((xs0 + xs1) / 2.0, E.Y_F0, E.Y_F1, 42.0)
             pts = [(E.Y_F0, zf(E.Y_F0)), (E.Y_F1, zf(E.Y_F1)), (E.Y_F1, zf(E.Y_F1) + 44.0), (E.Y_F0, zf(E.Y_F0) + 44.0)]
             B.mesh(m, ALU, tris=E._prism(xs0, xs1, pts), mode='collision', layer='esc_dress', id=nid('e_bal_clip'))      # player and zombie clip along the whole balustrade
             for yy, d in ((E.Y_F0, -1.0), (E.Y_F1, 1.0)):
                 B.clip(m, [xs0 - 1.0, yy + (-14.0 if d < 0 else 0.0), zf(yy) - 4.0, xs1 + 1.0, yy + (0.0 if d < 0 else 14.0), zf(yy) + 52.0], layer='esc_dress', id=nid('e_newel_clip'))
             for yy, d in ((E.Y_F0, -1.0), (E.Y_F1, 1.0)):            # newel: a stainless post with a black cap, flush at the comb plate
-                S.add(ALU, P.bevel_box(xs0 - 1.0, yy + (-14.0 if d < 0 else 0.0), zf(yy) - 2.0, xs1 + 1.0, yy + (0.0 if d < 0 else 14.0), zf(yy) + 48.0, c=2.0, top=2.0))
+                S.add(PANEL, P.bevel_box(xs0 - 1.0, yy + (-14.0 if d < 0 else 0.0), zf(yy) - 2.0, xs1 + 1.0, yy + (0.0 if d < 0 else 14.0), zf(yy) + 48.0, c=2.0, top=2.0))
                 S.add(BELT, P.bevel_box(xs0 - 1.2, yy + (-14.0 if d < 0 else 0.0), zf(yy) + 46.0, xs1 + 1.2, yy + (0.0 if d < 0 else 14.0), zf(yy) + 50.0, c=1.5, top=1.0))
     # the stair lane keeps its own handrails (chrome rods on the two dividers), the dividers' tops are stainless
     for xc in ((E.DIVS['div_w'][0] + E.DIVS['div_w'][1]) / 2.0, (E.DIVS['div_e'][0] + E.DIVS['div_e'][1]) / 2.0):
@@ -158,16 +165,13 @@ def build(E, m):
     m.use('esc_dress')
     # ---- floor props, litter, the two floor grates at the foot
     place('street_trashcan_metal_old_iw6_havok', E.XW + 22.0, 2430.0, z=E.Z_FOOT, clip=True, id=nid('e_bin'))
-    place('street_trashcan_metal_old_iw6_havok', E.XE - 22.0, 2440.0, z=E.Z_FOOT, clip=True, id=nid('e_bin'))
     place('sign_wet_floor', -706.0, 2446.0, yaw=20.0, z=E.Z_FOOT, clip=True, id=nid('e_wet'))
-    for x, y in ((-740.0, 3140.0), (-380.0, 3142.0), (-260.0, 3120.0)):
-        place('cp_disco_trash_pile_02', x, y, yaw=x, id=nid('e_litter'), scale=0.5)
     for x, y in ((-740.0, 2432.0), (-300.0, 2446.0), (-480.0, 2452.0)):
         place('food_trash_cigarettes', x, y, z=E.Z_FOOT, id=nid('e_butts'))
     place('com_janitor_bucket_mop_iw6', -430.0, 3140.0, yaw=200.0, id=nid('e_mop'))
     for x in (-600.0, -400.0):
         place('grate_catwalk_metal_02', x, 2432.0, yaw=90.0, z=E.Z_FOOT, id=nid('e_grate'))
-    # ---- gameplay: the LMG at the foot, three wall vents, two floor grates (+ the base's 3 = 8)
+    # ---- gameplay: the LMG at the foot (price: the level script sets the stock cost to the place's price (2000) at every frame, the purchase reads that), three wall vents, two floor grates (+ the base's 3 = 8)
     m.use('esc_gameplay')
     B.wallbuy(m, (E.XE - 6.0, 2432.0, E.Z_FOOT), 'lmg', 2000, 180.0, layer='esc_gameplay', id='esc_buy_lmg')
     for side, y, z in vents:
@@ -175,13 +179,128 @@ def build(E, m):
         B.spawner(m, (x, y, z), 0.0 if side == 'w' else 180.0, kind='wall', layer='esc_gameplay', id=nid('esc_spawn_vent'))
     for x in (-600.0, -400.0):
         B.spawner(m, (x, 2432.0, E.Z_FOOT), 0.0, layer='esc_gameplay', id=nid('esc_spawn_grate'))
-    # ---- lights: hung tubes in the soffit, the platform's cold tube at the foot
+    # ---- lights (E3): the Fare Hall's fluorescent tubes (stock `ceiling_tube`, engine spot straight down with its bounce baked, group emergency), softer and wider,
+    # lower intensity, half of the 24 places dead (the stock damaged tube bodies); no soffit spots
     m.use('esc_lights')
     zs = E.REPORT['soffit']
-    for xl, inten in ((-720.0, 0.6), (-500.0, 0.7), (-280.0, 0.6)):      # straight down on the lane centres; the fixture's own spot (35 / 80), runtime only: no baked wall light
-        for k in (1, 3, 5, 7):
+    live = {('s', 1), ('s', 3), ('s', 4), ('s', 6), ('s', 8), ('w', 2), ('w', 5), ('w', 7), ('e', 1), ('e', 4), ('e', 6), ('e', 8)}
+    inten = {('s', 1): 1.0, ('s', 3): 0.8, ('s', 4): 1.0, ('s', 6): 0.7, ('s', 8): 0.9, ('w', 2): 0.9, ('w', 5): 0.6, ('w', 7): 1.0, ('e', 1): 0.8, ('e', 4): 0.9, ('e', 6): 1.0, ('e', 8): 0.7}
+    nd = 0
+    for lane, xl in (('w', -720.0), ('s', -500.0), ('e', -280.0)):
+        for k in range(1, 9):
             y = E.Y_F0 + 80.0 * (k - 1) + 40.0
-            B.fixture(m, 'ceiling_tube', (xl, y, zs[k]), 0.0, intensity=inten, bake='runtime', layer='esc_lights', id=nid('e_tube'))
-    B.fixture(m, 'ceiling_tube', (-500.0, 3150.0, 300.0), 0.0, intensity=0.7, bake='runtime', layer='esc_lights', id=nid('e_tube'))
-    B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, layer='esc_lights', id=nid('e_tube_blue'))
+            if (lane, k) in live:
+                ids = B.fixture(m, 'ceiling_tube', (xl, y, zs[k]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
+                FD.key(m, ids, 0.30 * inten[(lane, k)], radius=340.0, inner=22.0, outer=52.0)
+            else:
+                B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[nd % 3], (xl, y, zs[k] + 0.5), yaw=0.0 if nd % 2 else 90.0, layer='esc_lights', id=nid('e_deadtube'))
+                nd += 1
+    ids = B.fixture(m, 'ceiling_tube', (-500.0, 3152.0, 300.0), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
+    FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
+    ids = B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube_blue'))
+    FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
+    B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 112.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
+    dressing(E, m, place)
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]
+
+
+def dressing(E, m, place):
+    """E3: the gala crowd went down here at 23:30. Stock models only, render only (no collision: the proven routes stay as they are). Not evenly sprinkled: drifts at the stair's
+    foot and the wall feet, a trampled trail of programmes and paper down the stair, balloons and streamers under the soffit, and a few things that tell it (a dropped bouquet,
+    gift wrap, a knocked bin, the cleaner's bucket, cones, an out-of-service barrier at the head of one escalator)"""
+    m.use('esc_dress')
+    rng = random.Random(1984)
+    n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
+
+    def tread(y):
+        """the top of the step under y on the flight, else the landing's floor"""
+        if y < E.Y_F0:
+            return E.Z_FOOT
+        if y >= E.Y_F1:
+            return 0.0
+        return E.Z_FOOT + E.RISE * (int((y - E.Y_F0) // E.RUN) + 1)
+
+    def put(model, x, y, yaw=None, z=None, scale=1.0, tag='e3'):
+        place(model, x, y, yaw=rng.uniform(0.0, 360.0) if yaw is None else yaw, z=tread(y) if z is None else z, scale=scale, id=nid('e3_' + tag))
+
+    def step_y(k, f=0.5):
+        return E.Y_F0 + E.RUN * (k + f)
+
+    PAPER = ['newspaper_single_fn_01', 'office_paper_piece01_iw6', 'afr_paper_memo_static', 'com_debris_paper_single_brn_iw6_03', 'zombies_clipboard_wpaper', 'newspaper_single_fn_01']
+    LANE_S = (-642.0, -358.0)
+    LANE_W = (-772.0, -672.0)
+    LANE_E = (-330.0, -228.0)
+    # 1. the programmes and paper trampled down the stair: denser toward the foot, bunched along the step corners
+    for k in range(E.STEPS):
+        w = (E.STEPS - k) / float(E.STEPS)
+        n = 1 if rng.random() < 0.30 + 0.5 * w else 0
+        n += 1 if rng.random() < 0.55 * w else 0
+        for _ in range(n):
+            xb = rng.choice((LANE_S[0] + rng.uniform(0.0, 40.0), LANE_S[1] - rng.uniform(0.0, 40.0), rng.uniform(*LANE_S)))
+            put(rng.choice(PAPER), xb, step_y(k, rng.uniform(0.25, 0.75)), tag='trail')
+    # 2. the escalators: a few sheets, cups and a bottle that rode up and down
+    for lane, cnt in ((LANE_W, 7), (LANE_E, 9)):
+        for _ in range(cnt):
+            k = rng.randrange(0, E.STEPS)
+            put(rng.choice(PAPER + ['cup_paper_open_iw6', 'ma_cup_stack', 'p7_bottle_glass_wine_broken_01', 'food_trash_can_soda_01']), rng.uniform(*lane), step_y(k), tag='esc')
+    # 3. the foot of the stair: the crowd piled up
+    for x, y in ((-560.0, 2452.0), (-500.0, 2444.0), (-440.0, 2456.0), (-520.0, 2470.0), (-470.0, 2432.0), (-600.0, 2464.0), (-400.0, 2468.0), (-380.0, 2440.0)):
+        put(rng.choice(PAPER + ['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02']), x + rng.uniform(-14, 14), y + rng.uniform(-8, 8), tag='foot')
+    for x, y, mdl in ((-460.0, 2448.0, 'p7_debris_clothing_pants_02'), (-590.0, 2440.0, 'p7_debris_clothing_tshirts_01_dirty'), (-420.0, 2470.0, 'clothing_jumpsuit_ground_tangled_dirty'),
+                      (-720.0, 2450.0, 'p7_debris_clothing_tshirts_02'), (-300.0, 2462.0, 'misc_luxury_bag_01'), (-640.0, 2462.0, 'misc_duffelbag_01'), (-530.0, 2454.0, 'misc_luxury_bag_03')):
+        put(mdl, x, y, tag='drop')
+    for x, y in ((-650.0, 2444.0), (-540.0, 2438.0), (-350.0, 2452.0), (-330.0, 2436.0), (-700.0, 2470.0), (-560.0, 2475.0)):
+        put(rng.choice(['cup_paper_open_iw6', 'ma_cup_stack', 'food_trash_can_soda_01', 'p7_glassware_wine_01', 'p7_bottle_glass_wine_open_01', 'food_trash_burger_box_01_open']), x, y, tag='foot')
+    # a bin knocked over by the crowd, its rubbish out of it
+    B.prop(m, 'street_trashcan_metal_old_iw6_havok', (-728.0, 2452.0, E.Z_FOOT + 12.5), angles=[0.0, 70.0, 90.0], layer='esc_dress', id=nid('e3_bin_over'))
+    for x, y, mdl in ((-704.0, 2476.0, 'com_trashbag2_black'), (-690.0, 2462.0, 'food_trash_bag_chips_01'), (-712.0, 2488.0, 'food_trash_container_02_open'), (-684.0, 2480.0, 'food_trash_burger_box_01_open')):
+        put(mdl, x, y, tag='spill')
+    # the cleaner's bucket and two cones at the foot; the cleaning boxes against the east wall
+    put('com_janitor_bucket_mop_iw6', -352.0, 2428.0, yaw=215.0, tag='bucket')
+    put('traffic_cone_sml_01', -330.0, 2452.0, yaw=0.0, tag='cone')
+    put('traffic_cone_sml_01', -376.0, 2476.0, yaw=40.0, tag='cone')
+    for x, y, mdl in ((-246.0, 2490.0, 'p7_box_cardboard_c_closed'), (-248.0, 2468.0, 'com_copypaper_box'), (-244.0, 2506.0, 'p7_box_cardboard_d_open01')):
+        put(mdl, x, y, yaw=90.0 + rng.uniform(-12, 12), tag='box')
+    # 4. the head of the stair: the out-of-service barrier across the west escalator, cones, the dropped bouquet and gift wrap, a lost hard hat, litter at the wall feet
+    place('barrier_airport_security_gate_01', -720.0, E.Y_F1 + 22.0, yaw=90.0, z=0.0, id=nid('e3_barrier'))
+    for x, y in ((-770.0, E.Y_F1 + 34.0), (-672.0, E.Y_F1 + 34.0), (-720.0, E.Y_F1 + 58.0)):
+        put('traffic_cone_sml_01', x, y, yaw=rng.uniform(0, 90), tag='cone')
+    put('iw7_foliage_flower_bouquet_jar_01', -588.0, step_y(34), yaw=20.0, tag='bouquet')
+    put('iw7_foliage_flower_bouquet_jar_01', -604.0, 3098.0, yaw=200.0, tag='bouquet')
+    for x, y in ((-510.0, step_y(30)), (-420.0, step_y(37)), (-470.0, 3140.0)):
+        put(rng.choice(['toy_gift_wrap_02', 'toy_gift_wrap_01']), x, y, tag='gift')
+    put('construction_hardhat', -380.0, 3150.0, tag='hat')
+    for x, y, mdl in ((-440.0, 3136.0, 'com_janitor_bucket_mop_iw6'), (-340.0, 3158.0, 'misc_duffelbag_01'), (-560.0, 3162.0, 'misc_luxury_bag_02'), (-300.0, 3140.0, 'p7_debris_clothing_pants_02')):
+        put(mdl, x, y, tag='top')
+    for _ in range(12):
+        put(rng.choice(PAPER + ['cup_paper_open_iw6', 'food_trash_cigarettes']), rng.uniform(-770.0, -230.0), rng.uniform(E.Y_F1 + 6.0, 3176.0), tag='toplit')
+    # 5. dirt heaps at the wall feet (landings, corners): the stock dirt pile and rubble, small
+    for x, y in ((-770.0, 2424.0), (-230.0, 2420.0), (-776.0, 2470.0), (-224.0, 2472.0), (-772.0, 3134.0), (-228.0, 3140.0), (-776.0, 3176.0), (-224.0, 3178.0), (-420.0, 3182.0), (-600.0, 3182.0)):
+        put('p7_debris_asphalt_and_dirt_pile', x, y, scale=rng.uniform(0.32, 0.5), tag='dirt')
+    for x, y in ((-740.0, 3126.0), (-262.0, 3128.0), (-696.0, 2426.0)):
+        put('debris_concrete_rubble_sm_11', x, y, scale=0.8, tag='rubble')
+    # 6. the locked side stair: litter on its steps
+    for k in range(5):
+        if rng.random() < 0.7:
+            xx = E.XE + 16.0 + 12.0 * k + 6.0
+            place(rng.choice(PAPER[:4] + ['cup_paper_open_iw6']), xx, 2794.0 + rng.uniform(-30.0, 30.0), yaw=rng.uniform(0, 360), z=E.ALC_Z0 - 24.0 + 10.0 * (k + 1), id=nid('e3_alc'))
+    # 7. the party: balloons stuck under the soffit, streamers hanging from it, the banner across the top landing
+    zs = E.REPORT['soffit']
+    for k, (xb, mdl) in enumerate(((-770.0, 'balloon_on_string_1_red'), (-300.0, 'balloon_on_string_2_yellow'), (-690.0, 'balloon_on_string_3_blue'), (-230.0, 'balloon_on_string_4_orange'),
+                                   (-520.0, 'balloon_on_string_1_red'), (-420.0, 'balloon_on_string_3_blue'))):
+        seg = [2, 3, 5, 6, 7, 8][k]
+        yb = E.Y_F0 + 80.0 * (seg - 1) + 30.0 + rng.uniform(0.0, 20.0)
+        place(mdl, xb, yb, yaw=rng.uniform(0, 360), z=zs[seg] - 53.0, id=nid('e3_balloon'))
+    for k, (xb, mdl) in enumerate(((-760.0, 'decor_balloon_single_red'), (-240.0, 'decor_balloon_single_blue'), (-650.0, 'decor_balloon_single_blue'), (-350.0, 'decor_balloon_single_red'),
+                                   (-700.0, 'decor_balloon_single_red'), (-270.0, 'decor_balloon_single_red'), (-560.0, 'decor_balloon_single_blue'))):
+        seg = [1, 2, 4, 5, 6, 7, 8][k]
+        yb = E.Y_F0 + 80.0 * (seg - 1) + 66.0 + rng.uniform(0.0, 8.0)         # tucked against the riser of the next step
+        place(mdl, xb, yb, yaw=0.0, z=zs[seg] - 11.0, id=nid('e3_balloon'))
+    for k in range(14):
+        seg = rng.randrange(1, 9)
+        xx = rng.choice((rng.uniform(-770, -670), rng.uniform(-640, -360), rng.uniform(-330, -228)))
+        yy = E.Y_F0 + 80.0 * (seg - 1) + rng.uniform(8.0, 70.0)
+        B.prop(m, 'hanging_wires_01_multicolored', (round(xx, 1), round(yy, 1), zs[seg] + 0.5), yaw=rng.uniform(0, 360), layer='esc_dress', id=nid('e3_streamer'))
+    for xb in (-784.0, -516.0):
+        B.prop(m, 'decor_ph_street_banner_flags_01_plain', (xb, 3128.0, 244.0), yaw=0.0, layer='esc_dress', id=nid('e3_banner'))
+    E.REPORT['e3_props'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0

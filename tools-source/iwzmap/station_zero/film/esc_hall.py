@@ -25,8 +25,10 @@ Y_F1 = Y_F0 + RUN * STEPS        # 3040: the top tread, the top landing starts
 LANES = {'esc_w': (-784.0, -656.0), 'stair': (-656.0, -344.0), 'esc_e': (-344.0, -216.0)}
 DIVS = {'div_w': (-662.0, -650.0), 'div_e': (-350.0, -338.0)}      # balustrades standing ON the treads between the lanes (the steps are contiguous)
 REPORT = {}
-MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_bare_diamondplate_01',
-       'stair': 'w/stone_marble_tile_checker_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03'}
+MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_trim_ribbed_01_dark',
+       'stair': 'w/rubber_non_skid_stair_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03',
+       'orange': 'w/ceramic_tile_01_orange', 'brass': 'w/metal_chrome_trim_03', 'hazard': 'w/metal_painted_scratched_yellow', 'ceil': 'w/sz_arcade_ceiling',
+       'black': 'w/metal_painted_01_black'}
 SOUP = None
 ALC_Y0, ALC_Y1, ALC_Z0, ALC_Z1 = 2754.0, 2834.0, -170.0, -50.0      # the opening of the locked side stair in the east wall
 
@@ -51,11 +53,66 @@ def shell(m):
     B.doorway(m, [XW, 2400.0, Z_FOOT, XE, 2416.0, -64.0], MAT['tile'], id='esc_foot_doorway')
 
 
+def zc(y):
+    """the floor under y: -320 on the foot landing, the tread line on the flight, 0 on the top landing"""
+    return max(Z_FOOT, min(0.0, zf(y)))
+
+
+def course(x_wall, sgn, off0, off1, mat, depth=1.8, ya=None, yb=None):
+    """a wall course (render only) between two heights above the floor, following the slope: x_wall is the wall's inner face, sgn +1 (west wall) or -1 (east wall)"""
+    ya = Y_FOOT + 16.0 if ya is None else ya
+    yb = 3184.0 if yb is None else yb
+    xa, xb = (x_wall, x_wall + depth) if sgn > 0 else (x_wall - depth, x_wall)
+    cuts = [ya] + [c for c in (Y_F0, Y_F1) if ya < c < yb] + [yb]
+    for a, b in zip(cuts, cuts[1:]):
+        za, zb = zc(a), zc(b)
+        pts = [(a, za + off0), (b, zb + off0), (b, zb + off1), (a, za + off1)]
+        SOUP.add(mat, _prism(xa, xb, pts))
+
+
+def wall_dress(m):
+    """the Fare Hall's wall treatment: stock layered tile face with its grime, a skirting, a charcoal dado with a brass cap, the orange band at shoulder height, white tile above"""
+    m.use('esc_shell')
+    foot = {'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0}
+    nseg = int(round((Y_F1 - Y_F0) / 80.0))
+    segs = [(Y_FOOT + 16.0, Y_F0)] + [(Y_F0 + (Y_F1 - Y_F0) / nseg * j, Y_F0 + (Y_F1 - Y_F0) / nseg * (j + 1)) for j in range(nseg)] + [(Y_F1, 3184.0)]
+    k = 0
+    for ya, yb in segs:
+        z0 = zc(ya) - 8.0
+        zp = zc(yb) + 70.0 if ya >= Y_F0 and yb <= Y_F1 else zc(ya)
+        west = P.wall_face('y', XW + 0.6, ya, yb, z0, 330.0, +1)
+        east = P.wall_face('y', XE - 0.6, ya, yb, z0, 330.0, -1, openings=[(max(ALC_Y0, ya), min(ALC_Y1, yb), ALC_Z0, ALC_Z1)] if (ya < ALC_Y1 and yb > ALC_Y0) else ())
+        HB.put(m, HB.WALL_FIELD, west + east, 'esc_walls_render_%d' % k, layer='esc_shell', blend=dict(foot, z0=zp))
+        k += 1
+    north_w = P.wall_face('x', 3183.4, XW, -416.0, 0.0, 330.0, -1, openings=[(-696.0, -504.0, 0.0, 224.0)])
+    north_e = P.wall_face('x', 3191.4, -416.0, XE, 0.0, 330.0, -1)
+    HB.put(m, HB.WALL_FIELD, north_w + north_e, 'esc_walls_render_n', layer='esc_shell', blend=dict(foot, z0=0.0))
+    for xw, sg in ((XW, 1.0), (XE, -1.0)):
+        course(xw, sg, 0.0, 10.0, MAT['dark'], depth=2.0)                  # skirting
+        course(xw, sg, 10.0, 78.0, MAT['dark'], depth=1.8)                 # charcoal dado
+        course(xw, sg, 78.0, 82.0, MAT['brass'], depth=2.4)                # brass cap
+        course(xw, sg, 84.0, 100.0, MAT['orange'], depth=1.4)              # the orange band
+    for pl, a0, a1, sg in ((3183.4, XW, -416.0, 1), (3191.4, -416.0, XE, 1)):          # the top wall (D3 stays open, 12 each side)
+        for lo, hi, mat, d in ((0.0, 10.0, MAT['dark'], 2.0), (10.0, 78.0, MAT['dark'], 1.8), (78.0, 82.0, MAT['brass'], 2.4), (84.0, 100.0, MAT['orange'], 1.4)):
+            for ra, rb in HB.spans(a0, a1, [(-708.0, -492.0)] if a0 < -500 < a1 else []):
+                SOUP.add(mat, P.bevel_box(ra, pl - d, lo, rb, pl, hi, c=0.2, top=0.2))
+
+
 def flight(m):
     m.use('esc_flight')
     for tag, (x0, x1) in LANES.items():
         xc, w = (x0 + x1) / 2.0, x1 - x0
         B.stair(m, (xc, Y_F0, Z_FOOT), 90.0, STEPS, RISE, RUN, MAT['stair'] if tag == 'stair' else MAT['esc'], width=w, name='esc_' + tag, id='esc_flight_' + tag)
+    # nosings: a yellow safety edge on every tread of the stair, the yellow demarcation along both sides of each escalator step (render only)
+    for kk in range(STEPS):
+        ys = Y_F0 + RUN * kk
+        zt = Z_FOOT + RISE * (kk + 1)
+        SOUP.add(MAT['hazard'], P.bevel_box(LANES['stair'][0] + 8.0, ys, zt - 0.2, LANES['stair'][1] - 8.0, ys + 2.4, zt + 0.5, c=0.2, top=0.2))
+        SOUP.add(MAT['dark'], P.bevel_box(LANES['stair'][0] + 8.0, ys + 2.4, zt - 0.2, LANES['stair'][1] - 8.0, ys + 3.4, zt + 0.3, c=0.1, top=0.1))
+        for tag in ('esc_w', 'esc_e'):
+            x0, x1 = LANES[tag]
+            for xa, xb in ((x0 + 10.0, x0 + 13.0), (x1 - 13.0, x1 - 10.0)):
+                SOUP.add(MAT['hazard'], P.bevel_box(xa, ys + 0.5, zt - 0.2, xb, ys + RUN - 0.5, zt + 0.35, c=0.1, top=0.1))
     # dividers: sloped solid walls between the lanes, 40 above the tread line
     for tag in ('div_w', 'div_e'):
         x0, x1 = DIVS[tag]
@@ -90,11 +147,11 @@ def soffit(m):
         levels.append((ya, yb, zf(yb) + 232.0))
     levels.append((Y_F1, Y_TOP, 300.0))
     for k, (ya, yb, z) in enumerate(levels):
-        B.ceiling(m, [XW, ya, XE, yb], z, MAT['tile'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
+        B.ceiling(m, [XW, ya, XE, yb], z, MAT['ceil'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
         if k:                                                    # the riser between two levels: a face wall hanging from the higher slab to the lower
             zl = levels[k - 1][2]
             if z > zl:
-                B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['tile'], mode='render', id='esc_soffit_riser_%d' % k)
+                B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['slab'], mode='render', id='esc_soffit_riser_%d' % k)
     B.ceiling(m, [XW, Y_FOOT, XE, Y_TOP], 330.0, MAT['tile'], thick=8.0, mode='collision', id='esc_ceiling_clip')   # the soffit is drawn only: the stair check reads upward faces under 80 above the top tread as floors
     REPORT['soffit'] = [round(l[2], 1) for l in levels]
 
@@ -109,8 +166,8 @@ def cameras(m):
     m.use('esc_cams')
     cams = [('esc_top', (-500.0, 3158.0, 62.0), 270.0, 12.0), ('esc_land_w', (-600.0, 3158.0, 62.0), 248.0, 10.0), ('esc_land_e', (-400.0, 3158.0, 62.0), 292.0, 10.0),
             ('esc_mid_west', (-720.0, 2900.0, zf(2900.0) + 62.0), 270.0, 8.0), ('esc_mid_down', (-500.0, 2900.0, zf(2900.0) + 62.0), 270.0, 14.0),
-            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-290.0, 2794.0, zf(2794.0) + 62.0), 0.0, 0.0),
-            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-380.0, 2446.0, -258.0), 354.0, 3.0), ('esc_platform', (-500.0, 2440.0, -258.0), 270.0, 0.0)]
+            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-520.0, 2740.0, zf(2740.0) + 62.0), 10.0, -9.0),
+            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-340.0, 2452.0, -262.0), 350.8, 0.0), ('esc_stair_up', (-500.0, 2780.0, zf(2780.0) + 62.0), 90.0, -8.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
@@ -124,6 +181,7 @@ def build(m, A=None):
     shell(m)
     flight(m)
     soffit(m)
+    wall_dress(m)
     gameplay(m)
     import esc_dress
     esc_dress.build(sys.modules[__name__], m)
