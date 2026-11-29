@@ -62,6 +62,11 @@ def lights(F, m):
     for k, y in enumerate((3600.0, 3950.0)):                                          # the banquet table under the white cloth
         spot(m, 'fare_table_wash_%d' % k, (700.0, y, F.BEAM[0]), (700.0, y, 42.0), (1.0, 0.86, 0.62), 0.22, radius=260.0, inner=18.0, outer=44.0)
         n += 1
+    # wall washes (F2 point 6: floor_map measured wall / floor 0.29): narrow warm spots from the beams grazing the tile, so the walls carry light and the ceiling stays dark
+    for k, (x, y, tx, ty) in enumerate(((-1000.0, 3330.0, -1000.0, F.YS), (150.0, 3330.0, 150.0, F.YS), (800.0, 3330.0, 800.0, F.YS), (-820.0, 4500.0, -820.0, F.YN), (600.0, 4500.0, 600.0, F.YN),
+                                        (-1120.0, 3600.0, F.XW, 3600.0), (-1120.0, 4300.0, F.XW, 4300.0), (930.0, 3400.0, F.XE, 3400.0))):
+        spot(m, 'fare_wallwash_%d' % k, (x, y, 296.0), (tx, ty, 150.0), (1.0, 0.86, 0.66), 0.16, radius=300.0, inner=26.0, outer=58.0, shadows=False)
+        n += 1
     # token booths: the desk lamp inside, the spill out through the glass, a wash on the sign
     for tag, k in F.KIOSKS.items():
         ix = (k['x0'] + k['x1']) / 2.0
