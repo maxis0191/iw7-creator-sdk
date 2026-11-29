@@ -221,3 +221,7 @@ Measured: `studio check` ok, no errors, no `ZOMBIE_STOPS`, reach 69 / 0, WALKABL
 | floor_ps | 9.0 | 5.8 | 5.0 |
 
 Looked at the sheet: the banner is fully inside `fare_long_west` and `fare_banquet` (red lettering on cream, bunting beneath), a strip of it at the top of `fare_announcer`'s neighbour `fare_arcade_door` frame edge; the pendants' floor under the banquet is still warm but less blown; the ceiling reads as F6's again with the lit panels and cove. floor_ps stays at 5.0 (F6 9.0) although the pools are in; whether the pools or the litter drive F6's 9.0 is not isolated. No new blind review of F9.
+
+## 13. Lead decision (29 Nov, night): the Fare Hall goes back to F6
+
+Blind reviews 13, 14 and 15 each put the F6 frames (4 byte-identical anchors) above the newer round: review 13 F6 6.62 / F7 5.89; review 14 F6 6.52 / F8 6.14; review 15 F6 6.54 / F9 6.14 (stock 7.29 to 7.92 in the same panels). Three rounds of light and dressing changes (focal lights, darker ceiling, litter drifts, gala banner, mid-floor anchors, visible spot bodies) did not beat F6, and no single change was isolated. So `fare_hall.py` and `fare_dress.py` are restored to F6 (commit 4b12302); F7 to F9 stay in the history (sections 10 to 12) as measured dead ends. What the reviewers keep naming in F6 and later rounds is not light or dressing: the large repeating floor tile with no wear (needs real decals, which Studio cannot emit yet: platform task), and the booths' blocky flat panels (geometry). Those are the next levers.
