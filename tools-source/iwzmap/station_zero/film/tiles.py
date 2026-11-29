@@ -88,6 +88,50 @@ def pegboard(px=512, holes=16):
     return col
 
 
+def counter_top(px=512, seed=1984):
+    """R9: the Copy Stop's service counter top, a blue laminate that forty years of forearms have worn (seamless: every mark is drawn at the nine wrapped offsets):
+    a soft mottle, a wiped haze, worn-through pale patches where the laminate lost its gloss, fine hairline scratches (most of them along the counter), coffee rings,
+    two cigarette burns at the edge of a patch, grit. Isotropic by necessity (a tiling material repeats every 192 units)."""
+    import math
+    rnd = random.Random(seed)
+    base = (104, 160, 196)
+    col = Image.new('RGB', (px, px), base)
+    mot = Image.effect_noise((px, px), 22).filter(ImageFilter.GaussianBlur(9.0))
+    col = Image.blend(col, Image.merge('RGB', (mot, mot, mot)), 0.10)
+    ov = Image.new('RGBA', (px, px), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+
+    def wrapped(fn):
+        for ox in (-px, 0, px):
+            for oy in (-px, 0, px):
+                fn(ox, oy)
+    for _ in range(9):                                        # worn-through patches: pale, soft
+        cx, cy, rx, ry = rnd.uniform(0, px), rnd.uniform(0, px), rnd.uniform(26, 70), rnd.uniform(14, 38)
+        wrapped(lambda ox, oy: d.ellipse([cx + ox - rx, cy + oy - ry, cx + ox + rx, cy + oy + ry], fill=(196, 214, 224, rnd.randint(40, 80))))
+    ov = ov.filter(ImageFilter.GaussianBlur(7.0))
+    d = ImageDraw.Draw(ov)
+    for _ in range(420):                                      # hairline scratches, mostly along the counter (the u axis), a few across
+        x, y = rnd.uniform(0, px), rnd.uniform(0, px)
+        a = rnd.gauss(0.0, 0.18) if rnd.random() < 0.8 else rnd.uniform(0, math.pi)
+        ln = rnd.uniform(8, 60)
+        c = rnd.choice(((226, 236, 242, 120), (236, 242, 246, 90), (60, 96, 124, 90)))
+        wrapped(lambda ox, oy: d.line([x + ox, y + oy, x + ox + ln * math.cos(a), y + oy + ln * math.sin(a)], fill=c, width=1))
+    for _ in range(4):                                        # coffee rings: a thin brown ring, a pale centre
+        cx, cy, r = rnd.uniform(0, px), rnd.uniform(0, px), rnd.uniform(11, 15)
+        wrapped(lambda ox, oy: (d.ellipse([cx + ox - r, cy + oy - r, cx + ox + r, cy + oy + r], outline=(66, 70, 62, 130), width=2),
+                                d.ellipse([cx + ox - r + 3, cy + oy - r + 3, cx + ox + r - 3, cy + oy + r - 3], fill=(120, 150, 170, 34))))
+    for _ in range(2):                                        # cigarette burns
+        cx, cy = rnd.uniform(0, px), rnd.uniform(0, px)
+        wrapped(lambda ox, oy: (d.ellipse([cx + ox - 5, cy + oy - 3, cx + ox + 5, cy + oy + 3], fill=(30, 22, 18, 220)),
+                                d.ellipse([cx + ox - 8, cy + oy - 5, cx + ox + 8, cy + oy + 5], outline=(70, 56, 44, 120), width=2)))
+    for _ in range(2600):                                     # grit
+        x, y = rnd.randrange(px), rnd.randrange(px)
+        v = rnd.choice((30, 40, 220, 235))
+        d.point((x, y), fill=(v, v, v, 70))
+    col = Image.alpha_composite(col.convert('RGBA'), ov).convert('RGB')
+    return col
+
+
 def tiletest(im, path):
     w, h = im.size
     s = Image.new(im.mode, (w * 3, h * 3))
@@ -151,4 +195,12 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    if sys.argv[1:] == ['counter']:           # R9: only the counter top (the other tiles' noise is not seeded: main() would redraw them)
+        os.makedirs(OUT, exist_ok=True)
+        ct = counter_top()
+        ct.save(os.path.join(OUT, 'counter_top_c.png'))
+        tiletest(ct, os.path.join(OUT, 'counter_top_tiletest.jpg'))
+        print(OUT)
+    else:
+        main()

@@ -205,6 +205,26 @@ def drawings_wall(K):
     _far_from_wheel(-2474.0, PART_Y)
 
 
+def sheaf(K, kind, c, size, n, yaw=0.0, top_mat=None, seed=0, sheet=0.2):
+    """R9 (reviews 8: "crude ticket stack"): a stack of n loose printed sheets, each its own thin slab, knocked a little out of square (a third of a unit and two degrees at
+    most), so the edge steps like real paper; the top sheet carries the print, its far corner lifted off the pile. size = (w, d)."""
+    import random
+    rnd = random.Random(seed)
+    iid = K.item(kind)
+    w, d = size
+    edge = K.mat('mat_cs_paper_edge.png', tile=8.0)
+    for k in range(n):
+        dx, dy, dyaw = rnd.uniform(-0.35, 0.35), rnd.uniform(-0.35, 0.35), rnd.uniform(-2.0, 2.0)
+        last = k == n - 1
+        cc = (c[0] + dx, c[1] + dy, c[2] + k * sheet)
+        K.mesh(iid, 's%d' % k, edge, obox(cc, (w, d, sheet), yaw + dyaw, faces='nsewt' if not last else 'nsew', fit=False, tile=8.0))
+        if last:
+            K.mesh(iid, 'top', top_mat or edge, obox(cc, (w, d, sheet + 0.02), yaw + dyaw, faces='t', fit=True))
+    lift = obox((c[0] + 0.1, c[1] + d / 2.0 - 1.2, c[2] + n * sheet), (w * 0.9, 2.2, 0.15), yaw, faces='tnsewb', fit=False, tile=8.0)          # the top sheet's far corner, curled up
+    K.mesh(iid, 'curl', edge, tilt(lift, (c[0], c[1] + d / 2.0 - 2.3, c[2] + n * sheet), 14.0))
+    return iid
+
+
 def counter(K):
     """the service counter, west to east: guillotine, binder, the gala programmes, the job tray, the stamp tree, stapler, laminator, till;
     behind it the price board and her two notices"""
@@ -243,7 +263,7 @@ def counter(K):
         K.mesh(it, 'comb%d' % k, 'w/plastic_wall_plain_blue_01', prism((bx - 4.0 + 4 * k, yc + 3.0, z + 5.6), 0.5, 2.0, 6))
     # the gala programmes she printed
     for k, (dx, h, yaw) in enumerate(((-2246.0, 2.4, 3.0), (-2239.0, 1.8, -7.0), (-2232.0, 3.0, 11.0))):
-        paper_stack(K, 'programmes', (dx, yc - 2.0, z), (6.0, 9.0, h), yaw=yaw, top_mat=K.mat('mat_cs_programme.png'))
+        sheaf(K, 'programmes', (dx, yc - 2.0, z), (6.0, 9.0), int(round(h / 0.2)), yaw=yaw, top_mat=K.mat('mat_cs_programme.png'), seed=40 + k)
     paper_stack(K, 'programmes', (-2239.0, yc - 9.0, z + 0.01), (6.0, 9.0, 0.15), yaw=58.0, top_mat=K.mat('mat_cs_programme.png'))
     # near end, low and small: the shop's phone, her order book (stock models of the donor kits)
     K.prop('desk_phone', 'cp_town_desk_phone_01_black', (-2222.0, yc + 7.0, z + 0.02), yaw=270.0)
@@ -271,10 +291,24 @@ def counter(K):
             K.mesh(it, 'arm%d%d' % (tier, k), M['chrome'], G.cylinder((sx, sy, tz), (ex, ey, tz), 0.2, 4, caps=False))
             K.mesh(it, 'handle%d%d' % (tier, k), M['wood'], prism((ex, ey, tz - 2.6), 0.55, 2.4, 8))
             K.mesh(it, 'die%d%d' % (tier, k), M['rubber'], obox((ex, ey, tz - 3.3), (1.6, 1.0, 0.7), yaw=120 * k, fit=False))
-    # stapler
+    # stapler (R9: a real one, not two slabs): a black base plate with a rubber foot and the anvil, the steel arm hinged at the back and lifted a little, its nose and the magazine slot
     it = K.item('stapler')
-    K.mesh(it, 'base', M['black'], obox((-2141.0, yc - 4.0, z), (1.6, 6.5, 0.8), yaw=-12.0, fit=False))
-    K.mesh(it, 'arm', M['chrome'], obox((-2141.0, yc - 4.0, z + 0.8), (1.4, 6.2, 1.1), yaw=-12.0, fit=False))
+    sx, sy = -2141.0, yc - 4.0
+    sm = G.merge(obox((sx, sy, z), (1.7, 6.6, 0.55), yaw=-12.0, fit=False), obox((sx, sy - 0.4, z + 0.55), (1.2, 5.0, 0.25), yaw=-12.0, fit=False))
+    K.mesh(it, 'base', M['black'], sm)
+    K.mesh(it, 'foot', M['rubber'], obox((sx, sy, z - 0.0), (1.9, 6.8, 0.12), yaw=-12.0, fit=False))
+    K.mesh(it, 'anvil', M['chrome'], obox((sx - 0.1, sy - 2.2, z + 0.8), (0.9, 1.6, 0.12), yaw=-12.0, fit=False))
+    K.mesh(it, 'hinge', M['chrome'], G.cylinder((sx - 0.8, sy + 3.1, z + 1.0), (sx + 0.8, sy + 3.1, z + 1.0), 0.35, 8))
+    arm = G.merge(obox((sx, sy, z + 0.8), (1.5, 6.3, 0.55), yaw=-12.0, fit=False), obox((sx, sy - 0.2, z + 1.35), (1.3, 5.6, 0.35), yaw=-12.0, fit=False))
+    K.mesh(it, 'arm', M['chrome'], tilt(arm, (0, sy + 3.1, z + 1.0), -7.0))
+    K.mesh(it, 'slot', M['black'], tilt(obox((sx, sy - 0.1, z + 0.78), (0.9, 4.4, 0.14), yaw=-12.0, fit=False), (0, sy + 3.1, z + 1.0), -7.0))
+    # the back strip of the counter at its west end, in the lens's foreground: her mug (a stock model, the ring it left is in the top's wear), the ashtray with three
+    # stubs, a pencil rolled off the order book's side
+    K.prop('mug', 'p7_cup_coffee_mug', (-2246.0, 4399.3, z + 0.02), yaw=205.0, scale=1.35)
+    K.prop('ashtray', 'misc_ashtray', (-2236.0, 4399.2, z + 0.02), yaw=0.0, scale=1.5)
+    for k, (dx, dy, yw) in enumerate(((-1.0, 0.6, 20.0), (0.9, -0.3, 110.0), (0.1, 1.0, 70.0))):
+        K.prop('stub', 'food_trash_cigarettes', (-2236.0 + dx, 4399.2 + dy, z + 1.9), yaw=yw, scale=0.9)
+    K.prop('pencil', 'characters_accessories_pencil', (-2228.5, 4397.6, z + 0.25), yaw=0.0, angles=[90.0, 117.0, 0.0], scale=1.4)
     # laminator with a card half out of it
     it = K.item('laminator')
     lx = -2127.0

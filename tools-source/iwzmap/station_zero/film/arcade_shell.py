@@ -68,6 +68,7 @@ OWN = {   # B.material: name -> its pictures; the table above names them as w/<n
     'sz_arcade_ceiling': dict(color=TILES + r'\ceiling_c.png', gloss=0.12, tile=96.0),
     'sz_arcade_ceiling_stain': dict(color=TILES + r'\ceiling_stain_c.png', gloss=0.12, tile=96.0),
     'sz_arcade_pegboard': dict(color=TILES + r'\pegboard_c.png', gloss=0.25, tile=32.0),
+    'sz_arcade_counter_top': dict(color=TILES + r'\counter_top_c.png', gloss=0.3, tile=192.0),      # R9: the Copy Stop counter's worn blue laminate (tiles.counter_top)
 }
 SHOP_MAT = {   # per shop: walls, floor, ceiling, frame, fascia box, accent, joinery
     'needle_drop': dict(wall='w/plaster_wall_04_grey_dark_01', floor='w/stone_marble_tile_checker_01', ceil='w/plaster_wall_04_grey_dark_02',
@@ -502,7 +503,7 @@ def copy_stop(m):
         anchor('copy_stop.copier_%d_top' % (k + 1), [ccx - 18.0, cy - 12.0, 50.2, ccx + 18.0, cy + 13.0, 70.0], 's', 'an original left on the glass, paper on the tray')
     REPORT['fallbacks'].append('cs_copier_*: authored static copier bodies; the green-white bar is a fixed emissive strip and a baked light (no moving scan)')
     # the service counter and the pigeonholes of uncollected jobs on the back wall
-    service_counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], 'w/zmb_brushed_metal_01_blue', 'w/plastic_wall_plain_blue_01', MAT['chrome'], MAT['dark'])      # draft 1: the beige laminate still read as a flat pale slab; the shop's blue
+    service_counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], 'w/zmb_brushed_metal_01_blue', 'w/sz_arcade_counter_top', MAT['chrome'], MAT['dark'])      # draft 1: the beige laminate still read as a flat pale slab; the shop's blue
     anchor('copy_stop.counter_top', [cx + 40.0, Y1 + 76.0, 40.0, cx + 220.0, Y1 + 102.0, 64.0], 's', 'the tray of uncollected jobs, the forty-copy job (Strand memo), programmes of the gala')
     pg = [x1 - 38.0, Y1 + 100.0, 0.0, x1 - 16.0, PART_Y - 8.0, 96.0]          # on the east wall north of the booth (round 3: on the partition it left a 56 corridor with no nav)
     zs = shelving(m, 'cs_pigeonholes', pg, 3, MAT['alu_white'], 'w')
@@ -861,6 +862,8 @@ def build(name='sz_arcade_shell', base=None, settings=None):
     SH.hall_life(sys.modules[__name__], m)
     import hall_dress
     hall_dress.build(sys.modules[__name__], m)
+    import hall_dress_r9
+    hall_dress_r9.build(sys.modules[__name__], m)           # R9: wall dressing and litter to the measured density
     SH.fronts_by_models(sys.modules[__name__], m)
     gameplay(m)
     cameras(m)
