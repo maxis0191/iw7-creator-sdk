@@ -12,6 +12,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import goods_kit_a as K  # noqa: E402
+import goods_kit_b as GB  # noqa: E402
+import shellgeo as G  # noqa: E402
 from studio import build as B  # noqa: E402
 
 ART = K.ART
@@ -35,7 +37,7 @@ def sleeve(s, k, centre, facing, cls='S'):
     return s.flat(cls, 'lp', 'nd_sleeve_%d.png' % (k % 8 + 1), 'sleeve', centre, facing, thick=0.3, mat='black')     # R5 lead: a sleeve's back in the pale card read as a white cube from behind (arc_needle_drop_inside); dark, as a shrink-wrapped LP's back reads
 
 
-def ledge(s, name, b, lip_axis, lip_side, mat='black', lip='orange'):
+def ledge(s, name, b, lip_axis, lip_side, mat='ndwood', lip='orange'):
     """a shelf ledge with a lip (furniture)"""
     iid = s.item('F', name)
     s.box(iid, 'board', b, mat)
@@ -49,6 +51,44 @@ def ledge(s, name, b, lip_axis, lip_side, mat='black', lip='orange'):
     return iid
 
 
+
+# ------------------------------------------------------------------------------------------------ the window rack's carcass (R8)
+def rack_back(s, z0):
+    """R8 (reviews 7: "huge blocky low-detail grey shapes" in arc_needle_drop_inside): the window rack seen from the shop side was a 116 x 42 slab of black metal. Now a
+    plywood back in a stained-wood frame as shop joinery is built: three stiles, a capped top rail, a middle rail and a base rail framing two rows of recessed panels,
+    rear feet and two diagonal stays to the plinth, bolt heads on the stiles. The face toward the hall (the sleeves' side) is the plywood, flush. x -2806..-2690, y 4340..4352"""
+    iid = s.item('F', 'window_rack')
+    x0, x1 = -2806.0, -2690.0
+    yb, yf = 4340.0, 4341.4                       # the plywood: its face to the hall at 4340, the frame stands on its shop side
+    ztop = 106.0
+    s.box(iid, 'back_panel', [x0, yb, z0 + 30.0, x1, yf, ztop], 'ply')
+    for k, x in enumerate((x0, (x0 + x1) / 2.0 - 2.0, x1 - 4.0)):     # stiles 4 wide, 3 deep
+        s.box(iid, 'stile%d' % k, [x, yf, z0, x + 4.0, yf + 3.0, ztop], 'ndwood')
+    for k, (za, zb) in enumerate(((z0 + 30.0, z0 + 36.0), (z0 + 54.0, z0 + 58.0), (ztop - 6.0, ztop))):      # base, middle, top rails
+        s.box(iid, 'rail%d' % k, [x0, yf, za, x1, yf + 3.0, zb], 'ndwood')
+    s.box(iid, 'cap', [x0 - 1.2, yb - 1.0, ztop, x1 + 1.2, yf + 4.4, ztop + 1.8], 'ndwood')       # the capping board, a lip on both faces
+    for k, (xa, xb) in enumerate(((x0 + 4.0, (x0 + x1) / 2.0 - 2.0), ((x0 + x1) / 2.0 + 2.0, x1 - 4.0))):      # bead around each recessed row: a thin fillet stood proud of the ply
+        for j, (za, zb) in enumerate(((z0 + 36.0, z0 + 54.0), (z0 + 58.0, ztop - 6.0))):
+            s.box(iid, 'fillet%d%d' % (k, j), [xa, yf, za, xb, yf + 1.0, za + 1.0], 'ndwood')
+            s.box(iid, 'fillet%d%dt' % (k, j), [xa, yf, zb - 1.0, xb, yf + 1.0, zb], 'ndwood')
+    for k, x in enumerate((x0, (x0 + x1) / 2.0 - 2.0, x1 - 4.0)):      # rear feet: a skid under each stile and a bevelled stay up to its middle
+        s.box(iid, 'foot%d' % k, [x - 0.5, yf, z0, x + 4.5, yf + 16.0, z0 + 2.6], 'ndwood')
+        if k != 1:
+            st = obox_tilt_stay(x + 2.0, yf + 15.0, z0 + 2.6, yf + 3.0, z0 + 60.0)
+            s.mesh(iid, 'stay%d' % k, 'ndwood', st)
+    for k, (x, z) in enumerate(((x0 + 2.0, ztop - 3.0), (x1 - 2.0, ztop - 3.0), (x0 + 2.0, z0 + 33.0), (x1 - 2.0, z0 + 33.0))):      # bolt heads through the stiles
+        s.mesh(iid, 'bolt%d' % k, 'chrome', G.cylinder((x, yf + 3.0, z), (x, yf + 3.5, z), 0.8, 8))
+    return iid
+
+
+def obox_tilt_stay(x, y0, z0, y1, z1, w=2.2, t=1.6):
+    """a flat bar (w along x, t thick) from the foot (y0, z0) up to (y1, z1), leaning toward -y: a box stood on the foot and turned about x"""
+    import math
+    L = math.hypot(y1 - y0, z1 - z0)
+    pitch = math.degrees(math.atan2(y0 - y1, z1 - z0))
+    return GB.tilt(GB.obox((x, y0, z0), (w, t, L), fit=False, tile=8.0), (0.0, y0, z0), pitch)
+
+
 # ------------------------------------------------------------------------------------------------ the window
 def window(s, A):
     pl = A['needle_drop.window_plinth']['box']           # x -2836..-2662, y 4314..4340, top z 22
@@ -58,12 +98,15 @@ def window(s, A):
         iid = s.item('P', name)
         s.pic(iid, 'face', f, (x, 4311.2, 72.0), 's', 'poster', glow=0.6)
     # the "new this week" stand: a two-step riser in the brand's black and orange; four new 45s in front, three LPs behind, the card on top
-    iid = s.item('F', 'new_stand')
-    s.box(iid, 'step1', [-2790.0, 4315.0, z0, -2712.0, 4330.0, z0 + 4.0], 'black')
-    s.box(iid, 'step2', [-2790.0, 4322.0, z0 + 4.0, -2712.0, 4330.0, z0 + 14.0], 'black')
+    iid = s.item('F', 'new_stand')                       # R8: a two-step riser of stained wood with a nosing and a kick, not two black slabs
+    s.box(iid, 'step1', [-2790.0, 4315.0, z0, -2712.0, 4330.0, z0 + 4.0], 'ndwood')
+    s.box(iid, 'step2', [-2790.0, 4322.0, z0 + 4.0, -2712.0, 4330.0, z0 + 14.0], 'ndwood')
     s.box(iid, 'edge1', [-2790.0, 4314.6, z0 + 3.0, -2712.0, 4315.0, z0 + 4.0], 'orange')
     s.box(iid, 'edge2', [-2790.0, 4321.6, z0 + 13.0, -2712.0, 4322.0, z0 + 14.0], 'orange')
-    s.box(iid, 'card_board', [-2733.0, 4329.0, z0 + 26.0, -2715.0, 4330.0, z0 + 42.0], 'black')
+    s.box(iid, 'kick', [-2788.0, 4316.0, z0 - 0.01, -2714.0, 4320.0, z0 + 0.8], 'rubber')
+    for k, x in enumerate((-2789.0, -2713.0)):          # end blocks: the stand reads as built joinery from the shop side too
+        s.box(iid, 'end%d' % k, [x - 1.0, 4322.0, z0 + 14.0, x + 1.0, 4330.0, z0 + 15.5], 'ndwood')
+    s.box(iid, 'card_board', [-2733.0, 4329.0, z0 + 26.0, -2715.0, 4330.0, z0 + 42.0], 'ndwood')
     for k, x in enumerate((-2779.0, -2765.0, -2737.0, -2723.0)):
         s.prop(s.item('S', 'single_45'), 'cp_town_45_record_0%d' % (k + 1), (x, 4318.0, z0 + 4.0 + 6.4), yaw=90.0)
     for k, x in enumerate((-2783.0, -2765.0, -2731.0)):
@@ -72,10 +115,7 @@ def window(s, A):
     s.pic(iid, 'face', 'nd_card_1.png', (-2724.0, 4329.0, z0 + 14.0 + 20.0), 's', 'card')
     # the window rack behind the plinth: two uprights and three lipped rails of face-out sleeves
     rk = A['needle_drop.window_rack_1']['box']           # y 4332..4340
-    iid = s.item('F', 'window_rack')
-    for k, x in enumerate((-2806.0, -2690.0)):
-        s.box(iid, 'upright%d' % k, [x - 1.0, 4336.0, z0, x + 1.0, 4340.0, 104.0], 'black')
-    s.box(iid, 'back_panel', [-2806.0, 4340.0, z0 + 40.0, -2690.0, 4341.0, 104.0], 'black')      # R5: closes the slits between the rails: the OPEN neon showed through them edge-on as magenta and blue pixels (arc_needle_drop_inside)
+    rack_back(s, z0)
     for r, (zc, order) in enumerate(((64.0, 'ab'), (80.0, 'ca'), (96.0, 'bc'))):
         ledge(s, 'window_rail', [-2806.0, 4334.0, zc - 7.5, -2690.0, 4340.0, zc - 6.5], 'y', 's')
         for j, xc in enumerate((-2776.0, -2720.0)):

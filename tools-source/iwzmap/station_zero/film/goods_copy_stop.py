@@ -210,30 +210,48 @@ def counter(K):
     behind it the price board and her two notices"""
     z = 40.0
     yc = 4389.0
-    # guillotine cutter (blade along y, raised at the front)
+    # R8 (reviews 7: "unreadable foreground prop" in arc_copy_stop_inside): the camera stands at x -2265, 50 from the counter's west end, so everything west of x -2215 is the
+    # foreground. The low, small things stand there (wire tray, programmes, a phone, a book); the two machines moved east, out of the lens's near field, and were rebuilt
+    # with real parts. Order west to east: tray, programmes, phone and book, stamp tree, binder, guillotine, stapler, laminator, till.
+    # guillotine cutter: a stained-wood base with the steel rule and fence, the hinge post with its pivot bolt, the blade arm raised at the front with its handle bar and knob
     it = K.item('guillotine')
-    gx = -2250.0
-    K.box(it, 'base', [gx - 9.0, yc - 12.0, z, gx + 9.0, yc + 12.0, z + 1.2], M['white'])
-    K.box(it, 'grid', [gx - 8.0, yc - 11.0, z + 1.2, gx + 6.0, yc + 11.0, z + 1.25], 'w/linoleum_floor_tiles_02_dark')
-    K.box(it, 'fence', [gx - 9.0, yc + 10.5, z + 1.2, gx + 9.0, yc + 12.0, z + 2.6], M['alu'])
-    blade = G.merge(obox((gx + 7.5, yc, z + 1.2), (1.2, 24.0, 1.6), fit=False, tile=8.0), obox((gx + 7.5, yc - 11.0, z + 2.8), (2.4, 3.0, 2.4), fit=False))
-    K.mesh(it, 'blade', M['chrome'], tilt(blade, (0, yc + 11.0, z + 2.0), -32.0))
-    paper_stack(K, 'cut_sheets', (gx - 2.0, yc - 1.0, z + 1.25), (8.5, 11.0, 0.8), yaw=2.0, top='cs_copy_page.png')
-    # spiral binder
+    gx = -2160.0
+    K.box(it, 'base', [gx - 8.0, yc - 11.0, z, gx + 8.0, yc + 11.0, z + 1.8], M['wood'])
+    K.box(it, 'grid', [gx - 6.5, yc - 10.0, z + 1.8, gx + 5.0, yc + 9.0, z + 1.85], 'w/linoleum_floor_tiles_02_dark')
+    K.box(it, 'rule', [gx - 8.0, yc - 11.0, z + 1.8, gx - 6.6, yc + 11.0, z + 2.3], M['alu'])
+    K.box(it, 'fence', [gx - 8.0, yc + 9.6, z + 1.8, gx + 8.0, yc + 11.0, z + 3.4], M['alu'])
+    K.box(it, 'clamp', [gx - 5.0, yc + 5.0, z + 1.85, gx + 3.0, yc + 8.0, z + 3.2], M['black'])
+    K.box(it, 'hinge_post', [gx + 5.4, yc + 9.0, z + 1.8, gx + 8.0, yc + 11.0, z + 6.0], M['black'])
+    K.mesh(it, 'pivot', M['chrome'], G.cylinder((gx + 5.2, yc + 10.0, z + 5.0), (gx + 8.4, yc + 10.0, z + 5.0), 0.9, 10))
+    blade = G.merge(obox((gx + 6.7, yc, z + 4.2), (1.1, 22.0, 1.3), fit=False, tile=8.0), obox((gx + 6.7, yc - 10.0, z + 3.4), (1.1, 2.4, 1.1), fit=False, tile=8.0))
+    K.mesh(it, 'blade', M['chrome'], tilt(blade, (0, yc + 10.0, z + 5.0), -30.0))
+    K.mesh(it, 'handle', M['black'], tilt(obox((gx + 6.7, yc - 10.0, z + 4.6), (3.6, 1.2, 5.0), fit=False), (0, yc + 10.0, z + 5.0), -30.0))
+    K.mesh(it, 'knob', M['rubber'], tilt(obox((gx + 6.7, yc - 10.2, z + 9.4), (2.4, 2.4, 2.6), fit=False), (0, yc + 10.0, z + 5.0), -30.0))
+    paper_stack(K, 'cut_sheets', (gx - 2.0, yc - 1.0, z + 1.85), (8.5, 11.0, 0.8), yaw=2.0, top='cs_copy_page.png')
+    # spiral binder: a punch-and-bind machine, a cream body on four feet, a black deck with the punch slot, a throat of comb teeth, the lever on its pivot with a rubber grip
     it = K.item('spiral_binder')
-    bx = -2230.0
-    K.box(it, 'body', [bx - 7.0, yc - 6.0, z, bx + 7.0, yc + 5.0, z + 5.0], M['grey'])
+    bx = -2183.0
+    for k, (fx, fy) in enumerate(((-6.2, -5.2), (6.2, -5.2), (-6.2, 4.4), (6.2, 4.4))):
+        K.box(it, 'foot%d' % k, [bx + fx - 0.9, yc + fy - 0.9, z, bx + fx + 0.9, yc + fy + 0.9, z + 0.7], M['rubber'])
+    K.box(it, 'body', [bx - 7.0, yc - 6.0, z + 0.7, bx + 7.0, yc + 5.0, z + 5.0], M['beige'])
     K.box(it, 'deck', [bx - 7.5, yc - 6.5, z + 5.0, bx + 7.5, yc + 5.5, z + 5.6], M['black'])
+    K.box(it, 'slot', [bx - 5.5, yc - 6.55, z + 3.2, bx + 5.5, yc - 6.0, z + 3.9], M['black'])
+    K.box(it, 'plate', [bx - 5.0, yc - 6.1, z + 1.4, bx - 1.0, yc - 6.0, z + 2.6], M['chrome'])
     K.mesh(it, 'lever', M['chrome'], tilt(obox((bx + 8.0, yc - 1.0, z + 3.0), (0.6, 12.0, 0.6), fit=False), (0, yc + 5.0, z + 3.0), -24.0))
+    K.mesh(it, 'grip', M['rubber'], tilt(obox((bx + 8.0, yc - 6.2, z + 2.4), (1.4, 3.6, 1.4), fit=False), (0, yc + 5.0, z + 3.0), -24.0))
     for k in range(3):
         K.mesh(it, 'comb%d' % k, 'w/plastic_wall_plain_blue_01', prism((bx - 4.0 + 4 * k, yc + 3.0, z + 5.6), 0.5, 2.0, 6))
     # the gala programmes she printed
-    for k, (dx, h, yaw) in enumerate(((-2206.0, 2.4, 3.0), (-2195.0, 1.8, -7.0), (-2184.0, 3.0, 11.0))):
+    for k, (dx, h, yaw) in enumerate(((-2246.0, 2.4, 3.0), (-2239.0, 1.8, -7.0), (-2232.0, 3.0, 11.0))):
         paper_stack(K, 'programmes', (dx, yc - 2.0, z), (6.0, 9.0, h), yaw=yaw, top_mat=K.mat('mat_cs_programme.png'))
-    paper_stack(K, 'programmes', (-2194.0, yc - 8.0, z + 0.01), (6.0, 9.0, 0.15), yaw=58.0, top_mat=K.mat('mat_cs_programme.png'))
+    paper_stack(K, 'programmes', (-2239.0, yc - 9.0, z + 0.01), (6.0, 9.0, 0.15), yaw=58.0, top_mat=K.mat('mat_cs_programme.png'))
+    # near end, low and small: the shop's phone, her order book (stock models of the donor kits)
+    K.prop('desk_phone', 'cp_town_desk_phone_01_black', (-2222.0, yc + 7.0, z + 0.02), yaw=270.0)
+    K.prop('order_book', 'office_book_set_iw6', (-2211.0, yc - 5.0, z), yaw=18.0, scale=0.75)
+    K.prop('loose_sheet', 'office_paper_piece01_iw6', (-2224.0, yc - 7.0, z + 0.3), yaw=64.0)
     # the wire tray of uncollected jobs
     it = K.item('job_tray')
-    jx = -2165.0
+    jx = -2258.0
     K.box(it, 'bottom', [jx - 6.5, yc - 8.0, z, jx + 6.5, yc + 8.0, z + 0.4], M['chrome'])
     for k, b in enumerate(([jx - 6.5, yc - 8.0, z, jx - 6.2, yc + 8.0, z + 3.0], [jx + 6.2, yc - 8.0, z, jx + 6.5, yc + 8.0, z + 3.0],
                            [jx - 6.5, yc - 8.0, z, jx + 6.5, yc - 7.7, z + 3.0], [jx - 6.5, yc + 7.7, z, jx + 6.5, yc + 8.0, z + 3.0])):
@@ -243,7 +261,7 @@ def counter(K):
     K.decal(j, 'ticket', art_b('cs_ticket_a.png'), (jx + 1.0, yc - 3.0, z + 0.4 + 0.9 * 3), (0.0, 0.0, 1.0), (5.0, 3.1), rot=-6.0)
     # rubber stamp tree
     it = K.item('stamp_tree')
-    sx, sy = -2150.0, yc + 2.0
+    sx, sy = -2199.0, yc + 3.0
     K.mesh(it, 'base', M['wood'], prism((sx, sy, z), 4.0, 1.0, 12))
     K.mesh(it, 'post', M['chrome'], prism((sx, sy, z + 1.0), 0.35, 10.0, 6))
     for tier, tz in enumerate((z + 6.5, z + 10.0)):
@@ -255,8 +273,8 @@ def counter(K):
             K.mesh(it, 'die%d%d' % (tier, k), M['rubber'], obox((ex, ey, tz - 3.3), (1.6, 1.0, 0.7), yaw=120 * k, fit=False))
     # stapler
     it = K.item('stapler')
-    K.mesh(it, 'base', M['black'], obox((-2140.0, yc - 4.0, z), (1.6, 6.5, 0.8), yaw=-12.0, fit=False))
-    K.mesh(it, 'arm', M['chrome'], obox((-2140.0, yc - 4.0, z + 0.8), (1.4, 6.2, 1.1), yaw=-12.0, fit=False))
+    K.mesh(it, 'base', M['black'], obox((-2141.0, yc - 4.0, z), (1.6, 6.5, 0.8), yaw=-12.0, fit=False))
+    K.mesh(it, 'arm', M['chrome'], obox((-2141.0, yc - 4.0, z + 0.8), (1.4, 6.2, 1.1), yaw=-12.0, fit=False))
     # laminator with a card half out of it
     it = K.item('laminator')
     lx = -2127.0

@@ -38,6 +38,8 @@ MAT = {
     'grey': 'w/metal_painted_wall_panel_04', 'beige': 'w/plastic_wall_frp_01_beige', 'red': 'w/plastic_wall_plain_red_01',
     'cream': 'w/plaster_wall_04_beige', 'card': 'w/plaster_wall_04_grey', 'brass': 'w/metal_painted_scratched_yellow',
     'blue': 'w/zmb_brushed_metal_01_blue',
+    'ndwood': 'w/wood_antique_flat_trim_darkbrown_01',      # R8: Needle Drop's joinery in a dark stained wood: w/metal_painted_01_black read as a noisy speckle at 1 to 2 m (reviews 7)
+    'ply': 'w/dt_plywood_dirty',                              # R8: the plain plywood of a display's back
 }
 
 NORMAL = {'s': (0.0, -1.0, 0.0), 'n': (0.0, 1.0, 0.0), 'e': (1.0, 0.0, 0.0), 'w': (-1.0, 0.0, 0.0), 'up': (0.0, 0.0, 1.0)}

@@ -126,9 +126,11 @@ def streamer(A, m, id, pts, mat):
 def night_it_stopped(A, m):
     """three clusters with a reason each (not sprinkled): the gala buffet by the banner, the toast under the banner, the rush to D4"""
     n = 0
-    # C1 the buffet: Hole Number Nine catered the gala; the folding table by the banner, glasses left, balloons tied to its leg
-    tx, ty = -2250.0, 4040.0
-    B.prop(m, 'com_folding_table', (tx, ty, 0.0), yaw=90.0, layer='hall', id='gala_table', clip=[-19.0, -41.0, 0.0, 19.0, 41.0, 34.0])
+    # C1 the buffet: Hole Number Nine catered the gala; the folding table on the south side by the Hole Number Nine end, glasses left, balloons tied to its leg.
+    # R8: it stood at (-2250, 4040), in the middle of the Copy Stop front for anyone walking by (reviews 7): moved to the hall's side, in the bay of the south wall between the colonnade's
+    # columns at x -1996 and -1708 (the first Copy Stop camera and every front camera look north and never see it), still a party of its own
+    tx, ty = -1900.0, 3808.0
+    B.prop(m, 'com_folding_table', (tx, ty, 0.0), yaw=90.0, layer='hall', id='gala_table', clip=[-41.0, -19.0, 0.0, 41.0, 19.0, 34.0])
     for k, (dx, dy, mdl) in enumerate(((-30.0, -8.0, 'p7_cup_glass'), (-18.0, 6.0, 'p7_cup_glass'), (-4.0, -10.0, 'ma_cup_stack'), (12.0, 4.0, 'p7_cup_glass'),
                                        (26.0, -6.0, 'cup_paper_open_iw6'), (34.0, 8.0, 'p7_cup_glass'))):
         B.prop(m, mdl, (tx + dx, ty + dy, 33.9), yaw=17.0 * k, layer='hall', id='gala_cup_%d' % k)
@@ -136,8 +138,8 @@ def night_it_stopped(A, m):
     for k, (dx, mdl) in enumerate(((-44.0, 'balloon_on_string_1_red'), (-40.0, 'balloon_on_string_3_blue'))):
         B.prop(m, mdl, (tx + dx, ty + 16.0, 0.0), yaw=60.0 * k, layer='hall', id='gala_balloon_%d' % k)
         n += 1
-    B.prop(m, 'p7_foliage_flower_bouquet_glass_dead', (tx + 52.0, ty - 30.0, 0.0), angles=[85.0, 30.0, 0.0], layer='hall', id='gala_bouquet')
-    for k, pts in enumerate((((tx - 70, ty - 50), (tx - 30, ty - 62), (tx + 10, ty - 48), (tx + 60, ty - 70)), ((tx - 20, ty + 40), (tx + 30, ty + 55), (tx + 70, ty + 44)))):
+    B.prop(m, 'p7_foliage_flower_bouquet_glass_dead', (tx + 52.0, ty + 26.0, 0.0), angles=[85.0, 30.0, 0.0], layer='hall', id='gala_bouquet')
+    for k, pts in enumerate((((tx - 70, ty - 30), (tx - 30, ty - 38), (tx + 10, ty - 28), (tx + 60, ty - 40)), ((tx - 20, ty + 34), (tx + 30, ty + 44), (tx + 70, ty + 36)))):
         streamer(A, m, 'gala_streamer_%d' % k, pts, STREAMER_MATS[k])
     n += 3
     # C2 the toast under the banner: glasses and cups dropped round the second bench island

@@ -171,12 +171,33 @@ def washes(m, A):
     REPORT['washes'] = n
 
 
+END_WALL_K = _f('R8_END_WALL_K', 0.4)      # R8: Needle Drop's west bulb strip stands 109 from the hall's west wall (it lit that wall at 0.16 of its 0.31, in 2000 K orange: "blown-out yellow", reviews 7)
+END_WALL_REACH = 140.0
+
+
+def end_walls(m, A):
+    """a baked point light of a shop front's bulb strip within END_WALL_REACH of an end wall of the hall washes that wall in the strip's orange (the strip is a marquee for the floor and
+    the fascia, not a wall wash): its energy is cut, selected by position"""
+    n = 0
+    for o in _lights(m):
+        if o.get('runtime') or o.get('type') == 'spot' or o.get('origin') is None or o.get('group') != 'emergency':
+            continue
+        if _prop_source(m, o['id']) != 'bulb_strip':
+            continue
+        x = o['origin'][0]
+        if x - A.XW < END_WALL_REACH or A.XE - x < END_WALL_REACH:
+            m.update(o['id'], intensity=round(o['intensity'] * END_WALL_K, 3))
+            n += 1
+    REPORT['end_walls'] = n
+
+
 def apply(m, A):
     troffers(m)
     pools(m)
     fills(m)
     interiors(m, A)
     tame(m, A)
+    end_walls(m, A)
     spills(m, A)
     washes(m, A)
     return dict(REPORT)

@@ -71,7 +71,7 @@ OWN = {   # B.material: name -> its pictures; the table above names them as w/<n
 }
 SHOP_MAT = {   # per shop: walls, floor, ceiling, frame, fascia box, accent, joinery
     'needle_drop': dict(wall='w/plaster_wall_04_grey_dark_01', floor='w/stone_marble_tile_checker_01', ceil='w/plaster_wall_04_grey_dark_02',
-                        frame=MAT['alu_black'], fascia=MAT['alu_black'], accent=MAT['band'], join=MAT['alu_black']),
+                        frame=MAT['alu_black'], fascia=MAT['alu_black'], accent=MAT['band'], join='w/wood_antique_flat_trim_darkbrown_01'),      # R8: the joinery (bins, sleeve wall, counter, plinth) in stained wood: the black painted metal read as noisy speckle at 1 to 2 m (reviews 7)
     'copy_stop': dict(wall='w/plaster_wall_04_white', floor='w/linoleum_floor_tiles_02', ceil='w/sz_arcade_ceiling',
                       frame=MAT['alu_white'], fascia='w/zmb_brushed_metal_01_blue', accent='w/plastic_wall_plain_blue_01', join=MAT['alu_white']),
     'hole_nine': dict(wall='w/plaster_wall_04_beige', floor='w/stone_marble_tile_checker_01_brown', ceil='w/plaster_wall_04_beige',
@@ -366,6 +366,26 @@ def counter(m, tag, box, top_mat, body_mat, kick=None):
         rbox(m, '%s_kick' % tag, [x0 + 0.5, y0 - 0.4, z0, x1 - 0.5, y1 + 0.4, z0 + 5.0], kick)
 
 
+def service_counter(m, tag, box, body_mat, top_mat, edge_mat, kick_mat):
+    """R8 (reviews 7: "flat white counter" in arc_copy_stop_inside): the service counter as joinery. A recessed kick, a carcass whose two long faces carry a raised frame of
+    stiles (every 30) and rails with the panels left recessed between them, a laminate top 2.4 thick that overhangs the customer side by 1.5 and the staff side by 1, with
+    a metal edge band on the customer side. One clip box (solid)."""
+    x0, y0, z0, x1, y1, z1 = box
+    solid(m, tag, box)
+    rbox(m, '%s_kick' % tag, [x0 + 1.5, y0 + 2.0, z0, x1 - 1.5, y1 - 2.0, z0 + 4.0], kick_mat)
+    rbox(m, '%s_body' % tag, [x0, y0, z0 + 4.0, x1, y1, z1 - 2.4], body_mat)
+    n = max(2, int(round((x1 - x0) / 30.0)))
+    pitch = (x1 - x0) / n
+    for face, (ya, yb) in (('s', (y0 - 0.8, y0)), ('n', (y1, y1 + 0.8))):
+        for k in range(n + 1):
+            xk = x0 + k * pitch
+            rbox(m, '%s_%s_stile%d' % (tag, face, k), [max(x0, xk - 1.5), ya, z0 + 4.0, min(x1, xk + 1.5), yb, z1 - 2.4], body_mat)
+        rbox(m, '%s_%s_rail_t' % (tag, face), [x0, ya, z1 - 7.0, x1, yb, z1 - 2.4], body_mat)
+        rbox(m, '%s_%s_rail_b' % (tag, face), [x0, ya, z0 + 4.0, x1, yb, z0 + 8.0], body_mat)
+    rbox(m, '%s_top' % tag, [x0 - 0.5, y0 - 1.5, z1 - 2.4, x1 + 0.5, y1 + 1.0, z1], top_mat)
+    rbox(m, '%s_edge' % tag, [x0 - 0.5, y0 - 2.1, z1 - 2.4, x1 + 0.5, y0 - 1.5, z1 + 0.2], edge_mat)
+
+
 def shops(m):
     m.use('fronts')
     needle_drop(m)
@@ -392,7 +412,7 @@ def needle_drop(m):
     rbox(m, 'nd_riser', [door_x1 + 2.0, gy - 3.0, 0.0, a1, gy + 3.0, 20.0], MAT['dark'])
     glazing(m, 'nd_win', door_x1 + 2.0, a1, gy, 20.0, 138.0, fr, mull=[door_x1 + 2.0 + (a1 - door_x1 - 2.0) / 2])
     rbox(m, 'nd_transom', [a0, gy - 2.0, 138.0, a1, gy + 2.0, OPEN_Z], fr)
-    rbox(m, 'nd_plinth', [door_x1 + 8.0, gy + 4.0, 0.0, a1 - 6.0, gy + 30.0, 22.0], MAT['alu_black'])
+    rbox(m, 'nd_plinth', [door_x1 + 8.0, gy + 4.0, 0.0, a1 - 6.0, gy + 30.0, 22.0], SHOP_MAT[nm]['join'])
     solid(m, 'nd_plinth', [door_x1 + 8.0, gy + 4.0, 0.0, a1 - 6.0, gy + 30.0, 22.0])
     rbox(m, 'nd_plinth_lip', [door_x1 + 8.0, gy + 3.4, 18.0, a1 - 6.0, gy + 4.0, 22.0], SHOP_MAT[nm]['accent'])
     anchor('needle_drop.window_plinth', [door_x1 + 8.0, gy + 4.0, 22.0, a1 - 6.0, gy + 30.0, 110.0], 's', 'sleeves on stands, a Roll-In poster: the window display (goods)')
@@ -414,7 +434,7 @@ def needle_drop(m):
         rbox(m, 'nd_bin_%d_trim' % k, [b[0] - 0.3, b[1] - 0.3, 14.0, b[3] + 0.3, b[4] + 0.3, 18.0], SHOP_MAT[nm]['accent'])
         anchor('needle_drop.bin_%d' % (k + 1), [b[0] + 2.0, b[1] + 2.0, 18.0, b[3] - 2.0, b[4] - 2.0, 32.0], 'up', 'LPs standing in the trough, browsed from both sides')
     # the counter at the east side, with the cassette carousel position on it
-    counter(m, 'nd_counter', [x1 - 46.0, Y1 + 80.0, 0.0, x1 - 20.0, Y1 + 170.0, 40.0], MAT['alu_black'], SHOP_MAT[nm]['join'], kick=SHOP_MAT[nm]['accent'])
+    counter(m, 'nd_counter', [x1 - 46.0, Y1 + 80.0, 0.0, x1 - 20.0, Y1 + 170.0, 40.0], SHOP_MAT[nm]['join'], SHOP_MAT[nm]['join'], kick=SHOP_MAT[nm]['accent'])
     anchor('needle_drop.counter_top', [x1 - 46.0, Y1 + 80.0, 40.0, x1 - 20.0, Y1 + 170.0, 70.0], 'w', 'till, the cassette carousel, rental tapes, the empty tape case of the party tape')
     # the jukebox closing the long view, against the partition, glowing
     jy = PART_Y - 0.5
@@ -482,7 +502,7 @@ def copy_stop(m):
         anchor('copy_stop.copier_%d_top' % (k + 1), [ccx - 18.0, cy - 12.0, 50.2, ccx + 18.0, cy + 13.0, 70.0], 's', 'an original left on the glass, paper on the tray')
     REPORT['fallbacks'].append('cs_copier_*: authored static copier bodies; the green-white bar is a fixed emissive strip and a baked light (no moving scan)')
     # the service counter and the pigeonholes of uncollected jobs on the back wall
-    counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], MAT['alu_white'], 'w/zmb_brushed_metal_01_blue', kick=MAT['dark'])
+    service_counter(m, 'cs_counter', [cx + 40.0, Y1 + 76.0, 0.0, cx + 220.0, Y1 + 102.0, 40.0], 'w/zmb_brushed_metal_01_blue', 'w/plastic_wall_frp_01_beige', MAT['chrome'], MAT['dark'])
     anchor('copy_stop.counter_top', [cx + 40.0, Y1 + 76.0, 40.0, cx + 220.0, Y1 + 102.0, 64.0], 's', 'the tray of uncollected jobs, the forty-copy job (Strand memo), programmes of the gala')
     pg = [x1 - 38.0, Y1 + 100.0, 0.0, x1 - 16.0, PART_Y - 8.0, 96.0]          # on the east wall north of the booth (round 3: on the partition it left a 56 corridor with no nav)
     zs = shelving(m, 'cs_pigeonholes', pg, 3, MAT['alu_white'], 'w')

@@ -50,7 +50,7 @@ def wall_bench(A, m, x, id):
         D.put(m, 'cp_disco_bus_bench', x + dx, A.YS + 14.5, 0.0, yaw=270.0, id='%s_%d' % (id, k), clip='auto', layer='south')
 
 
-def plaque(A, m, id, axis, plane, along, z0, w=84.0, h=52.0, away=1.0, chalk=None):
+def plaque(A, m, id, axis, plane, along, z0, w=84.0, h=52.0, away=1.0):
     """R5: the mounting of a wall buy, built, not a stock pegboard slab (every reviewer read the grey slats with the engine's cyan outline as a placeholder).
     A black felt panel in a brass frame: the engine's outline hangs on the felt, as on a gun shop's wall.
     axis 'y': the panel stands in the plane y = plane and shows its face to -y (away = -1: to +y); axis 'x': a wall at x = plane, the panel shows to +x (away = +1) or -x.
@@ -70,15 +70,16 @@ def plaque(A, m, id, axis, plane, along, z0, w=84.0, h=52.0, away=1.0, chalk=Non
     bx_('fr_b', u0, u1, 0.0, d_rim, z0, z0 + f, BRASS)
     bx_('fr_l', u0, u0 + f, 0.0, d_rim, z0 + f, z1 - f, BRASS)
     bx_('fr_r', u1 - f, u1, 0.0, d_rim, z0 + f, z1 - f, BRASS)
-    if chalk:
-        # R6: the engine draws a thin cyan outline of the weapon over the board (stock script, a glow no map file can recolour; every reviewer read it as a placeholder).
-        # A chalk silhouette of the weapon class is printed on the felt under it (art/chalk_outlines.py), so the outline reads as the highlight of a drawn mount, not a bare line.
-        at = [along, plane - sg * 1.8, (z0 + z1) / 2.0] if axis == 'y' else [plane - sg * 1.8, along, (z0 + z1) / 2.0]
-        nrm = (0.0, sg, 0.0) if axis == 'y' else (sg, 0.0, 0.0)
-        A.picture(m, '%s_chalk' % id, 'wallbuy_chalk_%s.png' % chalk, at, nrm, (w - 2 * f - 2.0, (w - 2 * f - 2.0) / 2.0))
+    # R8: no chalk print. The engine's own outline (stock wall-buy script) is the game's language for a wall weapon and stays alone; the felt carries only a small printed card,
+    # low in the right corner, clear of where the outline hangs (centre)
+    cw, ch = 9.0, 5.6
+    cu, cz = u1 - f - 2.0 - cw / 2.0, z0 + f + 2.0 + ch / 2.0
+    at = [cu, plane - sg * 1.8, cz] if axis == 'y' else [plane - sg * 1.8, cu, cz]
+    nrm = (0.0, sg, 0.0) if axis == 'y' else (sg, 0.0, 0.0)
+    A.picture(m, '%s_price' % id, 'wallbuy_price_card.png', at, nrm, (cw, ch))
 
 
 def buy_boards(A, m):
-    plaque(A, m, 'hk_buy_board', 'y', 4301.0, -1490.0, 44.0, away=-1.0, chalk='rifle')
+    plaque(A, m, 'hk_buy_board', 'y', 4301.0, -1490.0, 44.0, away=-1.0)
     x0, _ = A.UNITS['hole_nine']
-    plaque(A, m, 'h9_buy_board', 'x', x0 + 16.0, 4437.0, 40.0, away=+1.0, chalk='smg')
+    plaque(A, m, 'h9_buy_board', 'x', x0 + 16.0, 4437.0, 40.0, away=+1.0)
