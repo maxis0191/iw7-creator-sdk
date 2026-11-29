@@ -22,11 +22,11 @@ def _f(name, default):
     return float(os.environ.get(name, default))
 
 
-TROF_ROW = _f('L2_TROF', 3.4)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
-TROF_RADIUS = _f('L2_TROF_R', 280.0)
-TROF_CONE = (_f('L2_TROF_IN', 3.0), _f('L2_TROF_OUT', 16.0))
-POOL_K = _f('L2_POOL_K', 0.75)           # the four pools' strength against what they were
-POOL_CONE = (_f('L2_POOL_IN', 6.0), _f('L2_POOL_OUT', 24.0))
+TROF_ROW = _f('L2_TROF', 0.15)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
+TROF_RADIUS = _f('L2_TROF_R', 360.0)
+TROF_CONE = (_f('L2_TROF_IN', 20.0), _f('L2_TROF_OUT', 40.0))
+POOL_K = _f('L2_POOL_K', 0.5)           # the four pools' strength against what they were
+POOL_CONE = (_f('L2_POOL_IN', 15.0), _f('L2_POOL_OUT', 35.0))
 SPILL_I = _f('L2_SPILL', 1.2)
 SPILL_RADIUS = _f('L2_SPILL_R', 520.0)
 SPILL_DEPTH = _f('L2_SPILL_DEPTH', 170.0)     # R5: 70 put the light 33 from the Needle Drop window rack (E = I (100/33)^2 = 9 I): the racks' backs and the sleeves read as blown stone and white cubes
