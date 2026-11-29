@@ -56,7 +56,7 @@ def lights(F, m):
         hung = inbay(x, y)
         z = 330.0 if hung else F.BEAM[0]
         ids = B.fixture(m, 'ceiling_tube', (x, y, z), 0.0 if k % 2 else 90.0, bake='baked', id='fare_tube_%d' % k, **g)
-        key(m, ids, 0.30 * f)
+        key(m, ids, 0.36 * f)
         if hung:                                    # two rods from the tube up to the coffered ceiling
             for dx in (-40.0, 40.0):
                 F.rbox([x + dx - 0.5 if k % 2 == 0 else x - 0.5, y - 0.5 if k % 2 == 0 else y + dx - 0.5, z, x + dx + 0.5 if k % 2 == 0 else x + 0.5, y + 0.5 if k % 2 == 0 else y + dx + 0.5, F.RZ], F.MAT['trim'])
@@ -75,7 +75,12 @@ def lights(F, m):
         n += 1
     for k, (px_, y) in enumerate(((700.0, 3520.0), (712.0, 3690.0), (750.0, 3830.0), (718.0, 4030.0))):                               # pendants over the banquet table: a lamp model on its cord and the spot under it (20 / 40, shadowed)
         B.prop(m, 'light_interior_hanging_ceiling_lamp_01_on', (px_, y, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_pendant_banq_%d' % k)
-        spot(m, 'fare_pendant_banq_light_%d' % k, (px_, y, 266.0), (px_, y, 40.0), (1.0, 0.82, 0.55), 0.7, radius=420.0, inner=20.0, outer=40.0)
+        spot(m, 'fare_pendant_banq_light_%d' % k, (px_, y, 266.0), (px_, y, 40.0), (1.0, 0.82, 0.55), 0.35, radius=420.0, inner=30.0, outer=60.0)
+        n += 1
+    # F9: F6's cove light again: warm spots on the ledge of the raised bay aimed up at the coffers (the lit strip on the ledge is their source)
+    bx0, by0, bx1, by1 = F.BAY
+    for k, (x, y) in enumerate(((bx0 + 40, 3700.0), (bx0 + 40, 4150.0), (bx1 - 40, 3700.0), (bx1 - 40, 4150.0), (-300.0, by0 + 40), (100.0, by0 + 40), (-300.0, by1 - 40), (100.0, by1 - 40))):
+        spot(m, 'fare_cove_%d' % k, (x, y, 360.0), (x * 0.8, 3910.0 + (y - 3910.0) * 0.5, F.RZ), (1.0, 0.84, 0.6), 0.03, radius=260.0, inner=30.0, outer=65.0, shadows=False)
         n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
@@ -84,11 +89,13 @@ def lights(F, m):
     n += 1
     # the wall around the board: a warm amber wash on the tile behind it (two spots from over the board, aimed at the wall), and a wash on the gates' header
     for k, dx in enumerate((-90.0, 90.0)):
+        B.prop(m, 'light_interior_ceiling_spotlight_01_on', (cx + dx, fy - 30.0, F.BEAM[0]), yaw=0.0, layer='fare_lights', id='fare_board_wall_body_%d' % k)      # F9: a body for every light seen in the frames
         spot(m, 'fare_board_wall_%d' % k, (cx + dx, fy - 30.0, z1 + 14.0), (cx + dx, F.YS + 1.0, 190.0), (1.0, 0.7, 0.32), 0.3, radius=240.0, inner=30.0, outer=62.0, shadows=False)
         n += 1
     # wall washes (F2 point 6: floor_map measured wall / floor 0.29): narrow warm spots from the beams grazing the tile, so the walls carry light and the ceiling stays dark
     for k, (x, y, tx, ty) in enumerate(((-1000.0, 3330.0, -1000.0, F.YS), (150.0, 3330.0, 150.0, F.YS), (800.0, 3330.0, 800.0, F.YS), (-820.0, 4500.0, -820.0, F.YN), (600.0, 4500.0, 600.0, F.YN),
                                         (-1120.0, 3600.0, F.XW, 3600.0), (-1120.0, 4300.0, F.XW, 4300.0), (930.0, 3400.0, F.XE, 3400.0))):
+        B.prop(m, 'light_interior_ceiling_spotlight_01_on', (x, y, 313.0), yaw=90.0, layer='fare_lights', id='fare_wallwash_body_%d' % k)
         spot(m, 'fare_wallwash_%d' % k, (x, y, 296.0), (tx, ty, 150.0), (1.0, 0.86, 0.66), 0.16, radius=300.0, inner=26.0, outer=58.0, shadows=False)
         n += 1
     # token booths: the desk lamp inside, the spill out through the glass, a wash on the sign

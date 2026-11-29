@@ -307,7 +307,7 @@ def ceiling(m):
     ni, nj = int(math.ceil((XE - XW) / MOD)), int(math.ceil((YN - YS) / MOD))
     inbay = lambda x0, y0, x1, y1: bx0 - 1.0 <= (x0 + x1) / 2.0 <= bx1 + 1.0 and by0 - 1.0 <= (y0 + y1) / 2.0 <= by1 + 1.0     # noqa: E731
     live7 = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(7)}
-    live = set(sorted(live7)[:3])                      # F7: three lit panels (a darker ceiling), the rng sequence and the dead / hole / stain sets are as before
+    live = live7                                       # F9: F6's seven lit panels again (review 14: the darker ceiling read murky)
     dead = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(40)} - live7
     holes = {(rng.randrange(2, ni - 2), rng.randrange(2, nj - 2)) for _ in range(10)} - live7 - dead
     stains = {(rng.randrange(ni), rng.randrange(nj)) for _ in range(60)} - live7 - dead - holes
@@ -354,7 +354,7 @@ def ceiling(m):
         soup.add(MAT['slab'], P.strip(a_, b_, [(0.0, LED), (3.0, LED), (3.0, LED + 12.0), (0.0, LED + 12.0)]))
     for a_, b_ in (((bx0 + 10.0, by0 + 10.0), (bx1 - 10.0, by0 + 10.0)), ((bx1 - 10.0, by1 - 10.0), (bx0 + 10.0, by1 - 10.0)), ((bx0 + 10.0, by1 - 10.0), (bx0 + 10.0, by0 + 10.0)),
                    ((bx1 - 10.0, by0 + 10.0), (bx1 - 10.0, by1 - 10.0))):     # the lit strip on the ledge (emissive, faces up)
-        soup.add(MAT['slab'], P.strip(a_, b_, [(-0.8, LED + 0.4), (0.8, LED + 0.4), (0.8, LED + 0.9), (-0.8, LED + 0.9)]))      # F7: the cove strip is unlit (the ceiling must read darker than the floor)
+        soup.add(MAT['panel_on'], P.strip(a_, b_, [(-0.8, LED + 0.4), (0.8, LED + 0.4), (0.8, LED + 0.9), (-0.8, LED + 0.9)]))      # F9: the lit cove strip again (F6)
     W_, D_ = cx1 - cx0, cy1 - cy0
     nx, ny = int(round(W_ / 88.0)), int(round(D_ / 88.0))
     mx, my = W_ / nx, D_ / ny
@@ -850,11 +850,11 @@ def banquet(m):
     place(m, 'cp_disco_trophy', -218.0, 3350.0, z=49.0, id='fare_podium_cup', layer='fare_dress')
     # F8 (review 13: the gala must be legible): the Arcade's banner over the banquet and the stage, two sided, on wires to the ceiling, bunting strips from its ends to the first two columns
     art = r'C:/studio-data/sz/film/art/arcade'
-    bx_, byc, bz = 700.0, 3880.0, 135.0              # on the table line's axis, low enough to be in the frame of the banquet, announcer and long west cameras (the first F8 try at x 560, z 235 was out of every frame)
+    bx_, byc, bz = 700.0, 3880.0, 100.0              # on the table line's axis, 240 x 36, centre z 100: fully inside the long west and banquet frames (F8's 320 x 48 at z 135 was cut off at the top, review 14)
     for sg, tag in ((1.0, 'a'), (-1.0, 'b')):
-        B.sign(m, image=art + '/banner_new_year.png', at=(bx_ - sg * 3.3, byc, bz), normal=(sg, 0.0, 0.0), size=(320.0, 48.0), layer='fare_dress', id='fare_banner_ny_%s' % tag)
-    for k, yy in enumerate((byc - 160.0, byc + 160.0)):
-        rbox([bx_ - 0.2, yy - 0.2, bz + 24.0, bx_ + 0.2, yy + 0.2, CEIL_Z], MAT['tbar'])
+        B.sign(m, image=art + '/banner_new_year.png', at=(bx_ - sg * 3.3, byc, bz), normal=(sg, 0.0, 0.0), size=(240.0, 36.0), layer='fare_dress', id='fare_banner_ny_%s' % tag)
+    for k, yy in enumerate((byc - 120.0, byc + 120.0)):
+        rbox([bx_ - 0.2, yy - 0.2, bz + 18.0, bx_ + 0.2, yy + 0.2, CEIL_Z], MAT['tbar'])
         ex, ey, cx2, cy2 = bx_, yy, 216.0, 3880.0                   # a strip from the banner's end to the face of the middle column
         dx, dy = cx2 - ex, cy2 - ey
         ln = math.hypot(dx, dy)
@@ -973,7 +973,6 @@ def build(m, A=None):
     for ly in ('fare_shell', 'fare_joinery', 'fare_dress', 'fare_lights', 'fare_gameplay', 'fare_cams'):
         m.add_layer(ly)
     linen_material(m)
-    ceiling_material(m)
     shell(m)
     gates(m)
     for tag, k in KIOSKS.items():
