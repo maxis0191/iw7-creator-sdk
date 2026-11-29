@@ -76,9 +76,9 @@ def lights(F, m):
         n += 1
     # the board's amber wash on the gates and the floor before it
     cx, fy, z0, z1 = F.BOARD
-    for k, dx in enumerate((-80.0, 0.0, 80.0)):
-        spot(m, 'fare_board_wash_%d' % k, (cx + dx, fy - 6.0, z0 - 12.0), (cx + dx, fy + 120.0, 0.0), (1.0, 0.64, 0.22), 0.22, radius=360.0, inner=24.0, outer=52.0)
-        n += 1
+    # F6: the amber floor wash of the board drew an orange cone in the volumetric fog seen from the entrance (the "fire" of reviews 10 and 11, found by the vision A/B frames): one weak wash, aimed down at the floor in front of the board, no cone toward the camera
+    spot(m, 'fare_board_wash_0', (cx, fy - 6.0, z0 - 12.0), (cx, fy + 40.0, 0.0), (1.0, 0.7, 0.3), 0.07, radius=200.0, inner=18.0, outer=40.0, shadows=False)
+    n += 1
     # the wall around the board: a warm amber wash on the tile behind it (two spots from over the board, aimed at the wall), and a wash on the gates' header
     for k, dx in enumerate((-90.0, 90.0)):
         spot(m, 'fare_board_wall_%d' % k, (cx + dx, fy - 30.0, z1 + 14.0), (cx + dx, F.YS + 1.0, 190.0), (1.0, 0.7, 0.32), 0.3, radius=240.0, inner=30.0, outer=62.0, shadows=False)
@@ -340,7 +340,7 @@ def litter(F, m):
     clus(['newspaper_stack_fn_01'], 14, 76, 'fl_stack', min_dist=40.0, pad=6.0)
     clus(['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_duffelbag_01'], 22, 77, 'fl_bag', min_dist=40.0, pad=6.0)
     clus(['cp_disco_trash_pile_01', 'trash_can_garbagebin_trashbundle_static_no_logo'], 10, 78, 'fl_heap', min_dist=56.0, pad=6.0, scale=(0.4, 0.6))
-    clus(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], 18, 79, 'fl_clothes', min_dist=46.0, pad=4.0, scale=(0.95, 1.1))
+    clus(['p7_debris_clothing_tshirts_02'], 6, 79, 'fl_clothes', min_dist=80.0, pad=4.0, scale=(0.9, 1.0))
     clus(['glass_beer_bottle_fn_01_dlc1', 'p7_bottle_glass_wine_broken_01'], 22, 80, 'fl_glass', min_dist=28.0, pad=3.0)
     sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [[F.XW + 10.0, F.YS + 4.0, F.XE - 10.0, F.YS + 44.0]], 14, 82, 'fl_box', min_dist=40.0, pad=4.0)
     REPORT['litter'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0

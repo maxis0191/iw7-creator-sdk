@@ -138,3 +138,18 @@ cream kiosks with a cornice.
 
 **Seen on the frames, not fixed:** (1) a red fire-like glow on the floor in `fare_entrance` and `fare_booth_e`: the base's fire effect was dropped (`fare_base.py`), so it is probably the live session's player or a zombie at the start point (-100, 3880) after power on, not map content; not verified; (2) all_ps 55 above the band; (3) the banquet cloth's lower
 edge and the counters still read plain grey in shade; (4) the Arcade's frames under the module were not re-measured this round (the F4 A/B 'current' row, all_ps 41.7, is the last measure).
+
+## 8. Round F6 (29 Nov): stock pieces in, authored pieces out; what is left
+
+Done: the banquet is the stock tables with the stock gingham table cloth model `ch_russian_table_cloth3` (no authored cloth); the floor is the stock checker `w/stone_marble_tile_checker_01` at its native scale (no procedural texture); the booths are filled (books and ledgers on the shelves, `furniture_rack_forms_iw6`
+racks, `cp_disco_peep_show_coin` tokens on the trays, a cork board with notices, posters); mid-size stock pieces break the long views (`p7_planter_concrete_box_128x32` planters, `street_bench_long_iw6` benches, ottomans, `com_wheelbarrow` and `equipment_moving_dolly_01` luggage carts with bags, a janitor's bucket and mop,
+the band's crates, barrels); litter is clustered at wall feet, column feet, queue lines and the new pieces; `fare_booth_w` looks 6 degrees up (no player legs). The floor wear is NOT done: the stock decal materials are world geometry in this emit (emitcheck `OPEN_EDGE_TO_VOID`, `NAV_FLOATING`) and picture decals draw with the sign
+material, which glows orange; `floor_wear` is kept behind `F6_WEAR=1`. A patch of mine cut the walls out of `fare_hall.py` once (found by the lead's diff: `OPEN_EDGE_TO_VOID` at the annex's south and east and the hall's north strip); restored from the committed version.
+Base (`fare_base.py`): also drops the old room's `hall_motes`, `hall_glitter`, `hall_cone` ambient fx rows from the level script (the orange glow in `fare_long_east`) and five old ceiling lamp models (`mp_dart_lightfluo`, z 303) from `ents.txt`.
+
+Measured (final run, then the 12-camera shoot on the `fare` vision, all 12 cameras True): `studio check` ok, no `ZOMBIE_STOPS`; clearance 12 of 12; 1,168 props (3.86 per 10k); acceptance batch 10 of 10 PASS on the usermap of this build (six standard plans, `i1_fare_a`, `i1_fare_b`, `f2_d3_shutter`, `f5_vision`). Frames median:
+lum 0.068, floor_lum 0.061, wall_lum 0.074, ceil_lum 0.069, ceil_over_floor 1.14, all_ps 34.8, floor_ps 9.0, tile_sd 1.08. Floor and `all_ps` are in the targets; the ceiling is brighter than the floor.
+
+**Open: the bodies and the orange glow near the entrance.** Zombie bodies on dark patches and a fire-like glow appear in `fare_entrance` (and, fainter, `fare_booth_e` and the banquet frame) in every frame since F2 (11:31). Checked and excluded: base `ents.txt`, scriptables, the compiled entity list, the usermap script, our props, script models of the whole hall (the `f6_world` probe),
+corpse and AI counts in the headless plan (0 and 0), the old ambient fx rows (removed). `pixel_owner` has no geometry at the pixels. The lead's hypothesis, which I could not confirm because the live cell's console log of the shoot was gone (cells are recycled): `gamelab_rt.gsc` `gl_cond_watch` kills stray stock zombies every 0.25 s under conditions quiet, and a zombie
+rising at the ground spawner (-96, 4416) leaves a ragdoll and blood in the live client. The headless cells' `GL COND` lines show `zombies=off ... stop=1 ... paused=1` at start and end. Platform lane.

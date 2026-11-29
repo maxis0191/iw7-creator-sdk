@@ -48,8 +48,35 @@ def main(argv=None):
     needle = 'iwz_fx( "iwz_fx_0", ( -100, 4440, 10 ), 1 );'
     lines = gtxt.split(chr(10))
     kept = [ln for ln in lines if needle not in ln]
+    # F6: the old hall's placed ambient kit is also written into the level script as iwz_fx_def rows (hall_motes, hall_glitter, hall_cone: dust motes and a light cone at (-1000, 3800, 200)
+    # and (-600, 3400, 300), inside the new hall): the layout rows were dropped above, these lines are the ones the game plays (the orange glow of the review frames)
+    kept = [ln for ln in kept if 'iwz_fx_def( "hall_' not in ln]
     with open(gp, 'w', encoding='utf-8', newline='') as f:
         f.write(chr(10).join(kept))
+    # F6: the old room's own ceiling lamps and a stray pipe are script models of ents.txt (iwz_power_fixture, models mp_dart_lightfluo[_on], pipe_metal_painted_bend_90_lrg_blue; found by
+    # the whole-hall entity probe f6_world): five lamps hang at z 303 in the new hall, a pipe at (-640, 4371, 52). Their lights went with the 21 records above; the models go too.
+    import re
+    ep0 = os.path.join(a.out, 'ents.txt')
+    et = open(ep0, encoding='utf-8', newline='').read()
+    gone = []
+
+    def drop(mo):
+        b = mo.group(0)
+        mm = re.search(r'497 "([^"]*)"', b)
+        oo = re.search(r'543 "([^"]*)"', b)
+        if mm and oo and '"script_model"' in b and (mm.group(1).startswith('mp_dart_lightfluo') or mm.group(1) == 'pipe_metal_painted_bend_90_lrg_blue'):
+            try:
+                x, y, z = [float(v) for v in oo.group(1).split()]
+            except ValueError:
+                return b
+            if -1200 <= x <= 1000 and 3200 <= y <= 4600 and -50 <= z <= 400:
+                gone.append('%s %g %g %g' % (mm.group(1), x, y, z))
+                return ''
+        return b
+    et2 = re.sub(r'[{][^{}]*[}](?:' + chr(92) + 'r?' + chr(92) + 'n)?', drop, et)
+    with open(ep0, 'w', encoding='utf-8', newline='') as f:
+        f.write(et2)
+    print(json.dumps({'hall_script_models_removed': gone}))
     # F2: D3's roll shutter as the door's own moving part: script models (the stock corrugated panels and the roll-up door's bottom bar) with targetname
     # iwz_doorshutter_<blockers>, shut in the doorway; the door-dressing watcher (iwz_door_dressing_watch) raises them with moveto when the purchase hook has flagged the door
     ep = os.path.join(a.out, 'ents.txt')
@@ -106,7 +133,7 @@ def main(argv=None):
     print(json.dumps({'shutter_models': len(shutter), 'gsc': 'iwz_door_dressing_watch raises iwz_doorshutter_*'}))
     print(json.dumps({'out': a.out, 'lights_before': len(old), 'lights_after': len(keep), 'light_groups': g,
                       'fx_removed': [x['fx'].split('/')[-1] + ' ' + str(x['origin']) for x in fx_drop], 'fx_placed_removed': [x['name'] for x in placed_drop],
-                      'gsc_lines_removed': len(lines) - len(kept)}))
+                      'gsc_lines_removed': len(lines) - len(kept), 'hall_fx_def_rows_left': sum(1 for ln in kept if 'iwz_fx_def( "hall_' in ln)}))
 
 
 if __name__ == '__main__':
