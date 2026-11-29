@@ -6,7 +6,7 @@ Stock places: the control room's prefab `ctl_subway_east_lay` (rooms/prefabs, re
 of cp_disco (grammar/db) for the shop boxes. The document: the layers' props, cut to the hall box and to the four shop boxes. Classes (by model name; the
 order matters, the first hit wins; `ceiling` models are those that hang):
     ceiling  hanging tubes and lamps, wire bundles and hanging wires
-    wall     cables, pipes, conduit, fuse boxes, speakers, signs, posters, flyers, clocks, emergency lights, vents, hoses, panels, cabinets on a wall
+    wall     cables, pipes, conduit, fuse boxes, speakers, signs, posters, extinguishers, clocks, emergency lights, vents, hoses, panels, cabinets on a wall
     floor    litter, bags, boxes, bins, paper, bottles, cones, debris, clothes, pallets, tools
     other    structure, furniture, vehicles, fixtures, trade goods
 Units are inches. "per 10k" = per 100 x 100 units of floor (K1's unit). "per m wall" = per 39.37 units of the measuring box's perimeter (the hall's north side is its
@@ -27,8 +27,9 @@ STOCK_FLOOR_Z = 280.0                                           # platform floor
 SHOP_BOXES = {'market': (-2760, 4690, 745, -2245, 5110, 1010), 'tl_lounge': (-2245, 4690, 745, -1865, 5110, 1010), 'pinkcat': (-1865, 4690, 745, -1125, 5110, 1010),
               'pizzeria': (-1125, 4690, 745, -685, 5110, 1010), 'crankshaft': (-685, 4690, 745, -215, 5110, 1010)}
 CEILING = re.compile(r'lightfluohang|ceiling_mob|hanging_wire|wires_hanging|hanging_ceiling_lamp|ceiling_lamp|ceiling_spot|ceiling_recessed|fluorescent_light|bulb_strip')
-WALL = re.compile(r'wire|pipe|conduit|fuse_box|loudspeaker|speaker|exit_sign|signage|poster|flyer|clk_|clock|emergency_light|_vent|hose|elec_|junction|wall_mounted|wall_light|'
+WALL = re.compile(r'wire|pipe|conduit|fuse_box|loudspeaker|speaker|exit_sign|signage|poster|extinguisher|shutoff|panel|gauge|guage|clk_|clock|emergency_light|_vent|hose|elec_|junction|wall_mounted|wall_light|'
                   r'outlet|breaker|sign_|_sign|ow_sign|stopsign|caution|cable|bracket|trim_|handrail|equipment_wall')
+FLOOR_FIRST = re.compile(r'flyer|wet_floor')
 FLOOR = re.compile(r'trash|garbage|bag|newspaper|paper|debris|cardboard|_box|box_|burger|cigarette|bottle|container|duffle|pallet|hardhat|cloth|shirt|pants|magazine|toolbox|sandbag|'
                    r'sleeping|junktire|barrel|dumpster|plywood|food_trash|cup_|crate|cone|tire|mat_|coir|tool_|biohazard|luggage|suitcase|rubble|brick')
 
@@ -37,6 +38,8 @@ def classify(model, z_rel=0.0):
     n = model.lower()
     if CEILING.search(n):
         return 'ceiling'
+    if FLOOR_FIRST.search(n):
+        return 'floor'
     if WALL.search(n):
         return 'wall'
     if FLOOR.search(n):
