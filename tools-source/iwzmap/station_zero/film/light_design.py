@@ -11,6 +11,8 @@ frames   per set of frames, medians over its frames, on LINEAR luminance (sRGB d
          floor band (rows 70 to 97 %: the pool to shadow ratio on the floor), all_ps = 95th / 5th over the frame, contrast = the local contrast of
          control_compare (mean |log2 lum - log2 9 x 9 box mean|) of the floor band and of the whole frame, tile_sd = standard deviation of the
          16 x 9 tile grid's log2 luminance (how unevenly light falls over the frame), dark = share under 0.03 display.
+         R7: grain_hp = median over the frame of |display luminance - its 3 x 3 box mean| (film grain and texture noise; the median ignores edges),
+         hi_ratio = 99.5th / 50th percentile of linear luminance (specular and light highlights over the body of the frame).
 """
 import json
 import os
@@ -54,7 +56,9 @@ def frame_numbers(path):
     tiles = np.log2(np.maximum(y[:h // 9 * 9, :w // 16 * 16].reshape(9, h // 9, 16, w // 16).mean((1, 3)), 1e-4))
     flp = _box_blur(y, 41)[int(.70 * h):int(.97 * h)]        # the floor band with texture, litter and joints blurred away: light only
     p = lambda v, q: float(np.percentile(v, q))     # noqa: E731
-    return {'lum': float(y.mean()), 'ceil_lum': float(y[:int(.30 * h)].mean()), 'wall_lum': float(y[int(.30 * h):int(.70 * h)].mean()), 'floor_lum': float(fl.mean()),
+    yd = a @ Y709                                   # display-encoded luminance: the grain and the highlight numbers are read on what the player sees
+    hp = np.abs(yd - _box_blur(yd, 3))
+    return {'grain_hp': float(np.median(hp)), 'hi_ratio': p(y, 99.5) / max(p(y, 50), 1e-4), 'lum': float(y.mean()), 'ceil_lum': float(y[:int(.30 * h)].mean()), 'wall_lum': float(y[int(.30 * h):int(.70 * h)].mean()), 'floor_lum': float(fl.mean()),
             'floor_hi_share': float((fl > 4 * np.median(fl)).mean()), 'clip': float((a.max(2) >= 0.98).mean()),
             'floor_ps': p(fl, 90) / max(p(fl, 10), 1e-4), 'floor_lp_ps': p(flp, 90) / max(p(flp, 10), 1e-4),
             'ceil_over_floor': float(y[:int(.30 * h)].mean() / max(fl.mean(), 1e-6)), 'all_ps': p(y, 95) / max(p(y, 5), 1e-4),
