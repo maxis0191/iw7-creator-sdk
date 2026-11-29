@@ -30,7 +30,7 @@ slot: `"normal": "source"` (the source's image of the same typeHash), `"emissive
 A slot value may also be a list tried in order (`"s": ["source", "$white"]`: the first that resolves wins; a bare "source" with
 no source image of that typeHash falls back to the donor's image, authored for another UV layout), or a recolour object
 `{"recolour": "source"|"colour", "ramp": [[t, [r, g, b]], ...], "contrast": 1.6, "edge": 0.8, "size": 512}`: a SMALL image made
-from the source's own image (top mip: luminance -> contrast about 0.5 -> edge boost (high pass) -> colour ramp, alpha kept,
+from the source's own image (top mip: luminance -> contrast about 0.5 -> edge boost (high pass) -> colour ramp, alpha kept or set by "alpha": a constant or [a0, a1] over the luminance,
 longer side <= size), block-compressed (BC7, one mip, the sRGB-ness of the source format) and written as an embedded
 `images/<prefix><source image>_<slot>.iw7Image`. The report lists `recolouredImages` and `embeddedBytes`; the spec field
 `embedBudget` (default 8 MB) refuses a bigger total; --dry-run reads no pixel; --preview-dir saves a PNG of each.
@@ -176,7 +176,7 @@ def resolve_slot(want, h, src_by_hash):
         s = src_by_hash.get(COLOUR if mode == 'colour' else h)
         if not s:
             return None
-        params = {k: want[k] for k in ('ramp', 'contrast', 'edge', 'size') if k in want}
+        params = {k: want[k] for k in ('ramp', 'contrast', 'edge', 'size', 'alpha') if k in want}
         return s['image'], 'recolour of the source' + (' colour' if mode == 'colour' else '') + ' image', dict(
             params, sourceImage=s['image'])
     if want == 'donor':
@@ -205,9 +205,11 @@ def blur2(a):
     return sum(k[i] * h[i:i + a.shape[0], :] for i in range(5))
 
 
-def recolour_array(rgba, ramp=None, contrast=1.0, edge=0.0):
+def recolour_array(rgba, ramp=None, contrast=1.0, edge=0.0, alpha=None):
     """uint8 HxWx4 (RGBA as stored) -> uint8 HxWx4: luminance, contrast about 0.5, edge boost (high pass), colour ramp;
-    the alpha is the source's"""
+    the alpha: the source's (None), a constant in [0,1], or [a0, a1]: a0 + a1 * the final luminance (dark parts more see-through, carved
+    lines more solid). The source's alpha is data on Meph's maps (0 on the horns of the head): a translucent donor shader reads it as opacity
+    and the horns vanished (29 Nov 2026), so a spirit look sets it."""
     f = rgba.astype(np.float32) / 255.0
     lum = 0.2126 * f[..., 0] + 0.7152 * f[..., 1] + 0.0722 * f[..., 2]
     lum = np.clip((lum - 0.5) * float(contrast) + 0.5, 0.0, 1.0)
@@ -215,7 +217,12 @@ def recolour_array(rgba, ramp=None, contrast=1.0, edge=0.0):
         lum = np.clip(lum + float(edge) * np.abs(lum - blur2(lum)) * 4.0, 0.0, 1.0)
     out = np.empty(rgba.shape, np.uint8)
     out[..., :3] = np.clip(np.round(ramp_apply(lum, ramp) * 255.0), 0, 255).astype(np.uint8)
-    out[..., 3] = rgba[..., 3]
+    if alpha is None:
+        out[..., 3] = rgba[..., 3]
+    elif isinstance(alpha, (list, tuple)):
+        out[..., 3] = np.clip(np.round((float(alpha[0]) + float(alpha[1]) * lum) * 255.0), 0, 255).astype(np.uint8)
+    else:
+        out[..., 3] = int(round(max(0.0, min(1.0, float(alpha))) * 255))
     return out
 
 
@@ -266,7 +273,7 @@ def render_recolour(index, src_image, params, game=None):
     w, h = out_dims(im.width, im.height, params.get('size', 512))
     if (w, h) != im.size:
         im = im.resize((w, h), Image.LANCZOS)
-    return recolour_array(np.asarray(im), params.get('ramp'), params.get('contrast', 1.0), params.get('edge', 0.0))
+    return recolour_array(np.asarray(im), params.get('ramp'), params.get('contrast', 1.0), params.get('edge', 0.0), params.get('alpha'))
 
 
 def encode_bc7(rgba):
