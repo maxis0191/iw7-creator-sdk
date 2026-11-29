@@ -132,7 +132,7 @@ def build(A, m):
     B.replace(m, box=[-1170, 3900, -1, -1106, 4100, 100], what=['props'], id='clear_bench_props')           # FE24: the base bench in D4
     B.replace(m, box=[-1170, 3900, 2, -1106, 4100, 100], what=['collision'], clip=True, id='clear_bench_clip')
     # R6: the stock map's door stub (charcoal tile, black rubber foot and black floor tile, seen from the ticket hall: reviews 3 to 5 "black slab", "a hole at the bottom of arc_directory") clad in the hall's own tile
-    A.bx(m, 'r6_door_stub_clad', [-1192.0, 3785.0, 10.6, -1190.6, 3910.0, 224.0], A.MAT['tile'], mode='render')
+    A.bx(m, 'r6_door_stub_clad', [-1192.0, 3782.0, 10.6, -1190.6, 3820.0, 105.0], A.MAT['tile'], mode='render')
     A.bx(m, 'r6_door_plinth', [-1200.5, 3759.0, 0.0, -1189.4, 3868.0, 10.6], A.MAT['tile'], mode='render')
     B.floor(m, [-1189.4, 3759.0, -1176.0, 3830.0], 0.8, A.MAT['floor'], mode='render', id='r6_door_floor')
     m.use('shell')

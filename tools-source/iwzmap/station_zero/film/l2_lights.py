@@ -22,10 +22,10 @@ def _f(name, default):
     return float(os.environ.get(name, default))
 
 
-TROF_ROW = _f('L2_TROF', 2.7)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
+TROF_ROW = _f('L2_TROF', 3.4)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
 TROF_RADIUS = _f('L2_TROF_R', 280.0)
 TROF_CONE = (_f('L2_TROF_IN', 3.0), _f('L2_TROF_OUT', 16.0))
-POOL_K = _f('L2_POOL_K', 0.6)           # the four pools' strength against what they were
+POOL_K = _f('L2_POOL_K', 0.75)           # the four pools' strength against what they were
 POOL_CONE = (_f('L2_POOL_IN', 6.0), _f('L2_POOL_OUT', 24.0))
 SPILL_I = _f('L2_SPILL', 1.2)
 SPILL_RADIUS = _f('L2_SPILL_R', 520.0)
