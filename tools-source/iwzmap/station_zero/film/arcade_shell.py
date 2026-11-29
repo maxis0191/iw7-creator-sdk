@@ -777,7 +777,8 @@ def cameras(m):
         cx = (x0 + x1) / 2
         cams.append(('arc_%s_front' % nm, (cx, 3900.0, 60.0), 90.0, -8.0))
         dx = -320.0 if cx - 320.0 > XW + 40.0 else 320.0          # pass 1: the Needle Drop oblique stood outside the hall (x -3120)
-        cams.append(('arc_%s_oblique' % nm, (cx + dx, 3960.0, 60.0), round(math.degrees(math.atan2(Y1 - 3960.0, -dx)), 1), -6.0))
+        oy = 3920.0 if nm == 'hole_nine' else 3960.0                     # R6: at y 3960 the eye stood 15.6 from island_1_bench_1 (clearance check); 40 south keeps the view
+        cams.append(('arc_%s_oblique' % nm, (cx + dx, oy, 60.0), round(math.degrees(math.atan2(Y1 - oy, -dx)), 1), -6.0))
         if nm != 'heel_key':
             if nm == 'hole_nine':                                       # A3b request 1: 17 behind the glass rack before
                 cams.append(('arc_hole_nine_inside', (-1730.0, 4440.0, 66.0), 200.0, 0.0))
