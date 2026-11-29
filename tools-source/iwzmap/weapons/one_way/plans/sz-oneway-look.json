@@ -1,0 +1,413 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "sz_oneway_look",
+ "map": "cp_zmb",
+ "conditions": "quiet",
+ "libraries": [
+  "cp_sz_oneway",
+  "szoneway_driver"
+ ],
+ "about": "v4 look probes (joined client; forge run --joined ... --file boot/szoneway_fxboot.gsc=...; zone z20): the base frame, then five door variants 160 units ahead (dA default v4, dB brighter, dC colour above 1, dD leaves only, dE pool and light only) with frames open, hold and shut; then three zombies in a row 110 units ahead, 60 apart, each with the ticket placed 5 (old), 10 and 14 units out of j_spine4 (29 Nov 2026).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "tp",
+   "at": [
+    1467.65,
+    4134.45,
+    0.2
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 16
+  },
+  {
+   "do": "give",
+   "weapon": "iw7_szoneway_zm"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "owt_start",
+   "args": [
+    "start",
+    "szoneway",
+    0
+   ],
+   "s": 0.2
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxmap",
+   "args": [
+    "fxmap"
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "call",
+   "fn": "owt_beat",
+   "args": [
+    "beat",
+    600000
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "base",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "da_p",
+    "ow_probe_da",
+    160,
+    0
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "da_open",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "client_frame",
+   "name": "da_hold",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "client_frame",
+   "name": "da_shut",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "db_p",
+    "ow_probe_db",
+    160,
+    0
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "db_open",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "client_frame",
+   "name": "db_hold",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "client_frame",
+   "name": "db_shut",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "dc_p",
+    "ow_probe_dc",
+    160,
+    0
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "dc_open",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "client_frame",
+   "name": "dc_hold",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "client_frame",
+   "name": "dc_shut",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "dd_p",
+    "ow_probe_dd",
+    160,
+    0
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "dd_open",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "client_frame",
+   "name": "dd_hold",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "client_frame",
+   "name": "dd_shut",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "call",
+   "fn": "owt_fx",
+   "args": [
+    "de_p",
+    "ow_probe_de",
+    160,
+    0
+   ],
+   "s": 0.1
+  },
+  {
+   "do": "client_frame",
+   "name": "de_open",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "client_frame",
+   "name": "de_hold",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 0.6
+  },
+  {
+   "do": "client_frame",
+   "name": "de_shut",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.6
+  },
+  {
+   "do": "spawn",
+   "tag": "t",
+   "at": [
+    1617,
+    4134,
+    0
+   ],
+   "count": 3,
+   "round": 10
+  },
+  {
+   "do": "until",
+   "what": "alive",
+   "n": 3,
+   "s": 20
+  },
+  {
+   "do": "call",
+   "fn": "owt_row",
+   "args": [
+    "t_row",
+    "t",
+    110,
+    60
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_before",
+   "pause": 0
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxtagi",
+   "args": [
+    "tk5",
+    "t",
+    0,
+    "ow_probe_tk5",
+    "j_spine4"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxtagi",
+   "args": [
+    "tk10",
+    "t",
+    1,
+    "ow_probe_tk10",
+    "j_spine4"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "call",
+   "fn": "owt_fxtagi",
+   "args": [
+    "tk14",
+    "t",
+    2,
+    "ow_probe_tk14",
+    "j_spine4"
+   ],
+   "s": 0.05
+  },
+  {
+   "do": "wait",
+   "s": 0.4
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_row_a",
+   "pause": 0
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "client_frame",
+   "name": "tk_row_b",
+   "pause": 0
+  },
+  {
+   "do": "kill",
+   "tag": "t"
+  },
+  {
+   "do": "expect",
+   "that": "probe:da_p.defined",
+   "eq": 1,
+   "why": "door variant dA is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:db_p.defined",
+   "eq": 1,
+   "why": "door variant dB is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:dc_p.defined",
+   "eq": 1,
+   "why": "door variant dC is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:dd_p.defined",
+   "eq": 1,
+   "why": "door variant dD is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:de_p.defined",
+   "eq": 1,
+   "why": "door variant dE is loaded"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t_row.placed",
+   "eq": 3,
+   "why": "three zombies stand in a row facing the player"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tk5.played",
+   "eq": 1,
+   "why": "the tk5 ticket played on its zombie's chest bone"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tk10.played",
+   "eq": 1,
+   "why": "the tk10 ticket played on its zombie's chest bone"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tk14.played",
+   "eq": 1,
+   "why": "the tk14 ticket played on its zombie's chest bone"
+  }
+ ]
+}

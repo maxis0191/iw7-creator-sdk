@@ -18,6 +18,14 @@ init()
     names[names.size] = "ow_probe_light";
     names[names.size] = "ow_probe_leaf";
     names[names.size] = "ow_probe_axes";
+    names[names.size] = "ow_probe_tk5";
+    names[names.size] = "ow_probe_tk10";
+    names[names.size] = "ow_probe_tk14";
+    names[names.size] = "ow_probe_da";
+    names[names.size] = "ow_probe_db";
+    names[names.size] = "ow_probe_dc";
+    names[names.size] = "ow_probe_dd";
+    names[names.size] = "ow_probe_de";
     level.owb_fx = [];
     n = 0;
     for ( i = 0; i < names.size; i++ )

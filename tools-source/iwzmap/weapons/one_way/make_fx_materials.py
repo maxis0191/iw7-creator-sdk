@@ -39,7 +39,8 @@ DEFAULT_TEXCONV = os.path.join(os.path.expanduser("~"), "Documents", "IW7-Tools"
 
 CARD_TECH, CARD_DONOR = "eq_effectunlit_blend_lin_ndw_nocast_evc", "vfx_pyro_flash_ark_green_p"
 DOOR_TECH, DOOR_DONOR = "eq_effectunlit_add_lin_ndw_nocast_evc", "vfx_ui_square"
-MATERIALS = (("iwz_ow_card", CARD_TECH, CARD_DONOR), ("iwz_ow_door", DOOR_TECH, DOOR_DONOR))
+MATERIALS = (("iwz_ow_card", CARD_TECH, CARD_DONOR), ("iwz_ow_door", DOOR_TECH, DOOR_DONOR),
+             ("iwz_ow_pool", DOOR_TECH, DOOR_DONOR), ("iwz_ow_halo", DOOR_TECH, DOOR_DONOR))
 
 
 # ---------------------------------------------------------------- images
@@ -102,25 +103,53 @@ def smoothstep(e0, e1, x):
 
 
 def draw_door():
-    """One door leaf seen as light: soft-edged vertical rectangle (200 x 464 of the 512 canvas), brighter at the
-    centre, darker horizontal window bar a third from the top. Grey scale, RGB = alpha = intensity."""
-    # v2 (29 Nov, independent review of z13: "flat overexposed quads, hard edges, the window a dark hole"): light, not a
-    # panel. The leaf fades out over its top fifth and its base, its sides are soft; inside, a dim glow, a thin brighter
-    # frame along the stiles and rails, and the window pane (upper third) is the brightest part, soft-edged.
+    """v4 (29 Nov 2026, independent review of the v3 leaf: "flat ochre, no glow, no light spill"): a lit carriage doorway.
+    The leaf (200 x 464 of the 512 canvas) has a dim body (~0.22), a bright soft rim along the two stiles and the top
+    rail (~0.95 peak, ~10 px wide), the window pane (upper third) ~0.6, soft sides, a top that fades over its top 6% and
+    a bottom edge NOT faded (the light meets the floor). Grey scale, RGB = alpha = intensity."""
     yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
     cx, cy, hw, hh = SIZE / 2.0, SIZE / 2.0, 100.0, 232.0
     top, bot = cy - hh, cy + hh
     dx = hw - np.abs(xx - cx)                                         # distance inside, from the sides
-    sides = smoothstep(0.0, 34.0, dx)
-    vert = smoothstep(top, top + 0.10 * 2 * hh, yy) * (1.0 - smoothstep(bot - 0.10 * 2 * hh, bot, yy))
-    glow = 0.80 + 0.10 * np.exp(-(((xx - cx) / 80.0) ** 2))      # bright over its full height: at night only the bright part shows, and a dimmer body made the leaves read square (third review, z18)
-    rim = 0.30 * np.exp(-((dx - 14.0) / 5.0) ** 2)                    # the lit edge of the stiles
-    wy0, wy1 = top + 0.16 * 2 * hh, top + 0.42 * 2 * hh               # the window pane
+    dy = yy - top                                                     # distance below the top edge
+    sides = smoothstep(0.0, 4.0, dx)
+    vert = smoothstep(0.0, 0.06 * 2 * hh, dy) * (yy < bot + 0.5)      # top fades over 6%, the bottom is cut, not faded
+    body = 0.22
+    rim_x = np.exp(-((dx - 8.0) / 6.0) ** 2)                          # bright soft band hugging the stiles (centre 8 px in)
+    rim_t = np.exp(-((dy - 22.0) / 6.0) ** 2)                         # and the top rail (inside the top fade)
+    rim = np.maximum(rim_x, rim_t * smoothstep(0.0, 14.0, dx))
+    wy0, wy1 = top + 0.16 * 2 * hh, top + 0.42 * 2 * hh               # the window pane (geometry kept from v3)
     pane = smoothstep(0.0, 14.0, (hw - 30.0) - np.abs(xx - cx)) * smoothstep(wy0, wy0 + 14.0, yy) * (1.0 - smoothstep(wy1 - 14.0, wy1, yy))
-    inten = np.clip(sides * vert * (glow + 0.6 * rim + 0.12 * pane), 0.0, 1.0)
-    v = np.clip(inten * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    inten = np.maximum.reduce([np.full_like(xx, body), 0.95 * rim, 0.6 * pane])
+    inten = np.clip(inten * sides * vert, 0.0, 1.0)
+    inside = ((np.abs(xx - cx) <= hw) & (yy >= top) & (yy <= bot)).astype(np.float32)
+    v = np.clip(inten * inside * 255.0 + 0.5, 0, 255).astype(np.uint8)
     px = np.stack([v, v, v, v], axis=-1)
     return Image.fromarray(px, "RGBA")
+
+
+def draw_pool():
+    """Additive floor pool of light: a soft ellipse falloff exp(-(r/0.5)^2.2), exactly 0 on the outer 8 px.
+    Grey scale, RGB = alpha = intensity."""
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
+    r = np.sqrt(((xx - SIZE / 2.0) / (SIZE / 2.0 - 8.0)) ** 2 + ((yy - SIZE / 2.0) / (SIZE / 2.0 - 8.0)) ** 2)
+    inten = np.exp(-(r / 0.5) ** 2.2) * smoothstep(1.0, 0.8, r)       # 0 from r = 1 (8 px in from the border)
+    v = np.clip(inten * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    v[:8, :] = v[-8:, :] = 0
+    v[:, :8] = v[:, -8:] = 0
+    return Image.fromarray(np.stack([v, v, v, v], axis=-1), "RGBA")
+
+
+def draw_halo():
+    """Soft vertical oval glow: gaussian, sigma_x 0.22 and sigma_y 0.34 of the canvas, peak 1.0, 0 at the border."""
+    yy, xx = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32) + 0.5
+    g = np.exp(-0.5 * (((xx - SIZE / 2.0) / (0.22 * SIZE)) ** 2 + ((yy - SIZE / 2.0) / (0.34 * SIZE)) ** 2))
+    wd = np.minimum(np.minimum(xx, SIZE - xx), np.minimum(yy, SIZE - yy))
+    inten = np.clip(g * smoothstep(0.0, 0.12 * SIZE, wd), 0.0, 1.0)     # window: exactly 0 at the border
+    v = np.clip(inten * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    v[0, :] = v[-1, :] = 0
+    v[:, 0] = v[:, -1] = 0
+    return Image.fromarray(np.stack([v, v, v, v], axis=-1), "RGBA")
 
 
 def preview(img, additive):
@@ -227,13 +256,13 @@ def main(argv=None):
     os.makedirs(a.out_images, exist_ok=True)
     os.makedirs(os.path.join(mod, "images"), exist_ok=True)
 
-    images = {"iwz_ow_card": draw_card(), "iwz_ow_door": draw_door()}
+    images = {"iwz_ow_card": draw_card(), "iwz_ow_door": draw_door(), "iwz_ow_pool": draw_pool(), "iwz_ow_halo": draw_halo()}
     report = {}
     for name, tech, donor in MATERIALS:
         image = name + "_c"
         img = images[name]
         img.save(os.path.join(a.out_images, image + ".png"))
-        preview(img, additive=(name == "iwz_ow_door")).save(os.path.join(a.out_images, name + "_preview.png"))
+        preview(img, additive=(name != "iwz_ow_card")).save(os.path.join(a.out_images, name + "_preview.png"))
         with tempfile.TemporaryDirectory() as tmp:
             png = os.path.join(tmp, image + ".png")
             img.save(png)

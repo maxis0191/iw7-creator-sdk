@@ -409,6 +409,44 @@ owt_mswap( name, weapon, assign )
     print( "[IWZ local] GL PROBE name=" + name + " old=" + old + " new=" + weapon + " has=" + has + " t=" + gettime() );
 }
 
+// The tag's zombies on one line `dist` units in front of the player, `gap` units apart across, facing the player and held
+// there the owt_spread way (the look plan, plans/sz-oneway-look.json: ticket placements side by side in one frame).
+owt_row( name, tag, dist, gap )
+{
+    zs = self owt_tagged( tag );
+    fwd = anglestoforward( ( 0, self.angles[1], 0 ) );
+    right = anglestoright( ( 0, self.angles[1], 0 ) );
+    placed = 0;
+    foreach ( i, z in zs )
+    {
+        spot = self.origin + fwd * dist + right * ( ( i - ( zs.size - 1 ) / 2 ) * gap );
+        q = getclosestpointonnavmesh( spot );
+        if ( isdefined( q ) )
+            spot = q;
+        z.scripted_mode = 1;
+        z.goalradius = 16;
+        z setorigin( spot );
+        z.angles = ( 0, self.angles[1] + 180, 0 );
+        z setgoalpos( spot );
+        z.owt_apart = 1;
+        placed++;
+    }
+    print( "[IWZ local] GL PROBE name=" + name + " placed=" + placed + " t=" + gettime() );
+}
+
+// Like owt_fxtag, on the zombie number `idx` of the tag (the ticket placements, one zombie each).
+owt_fxtagi( name, tag, idx, fx, bone )
+{
+    zs = self owt_tagged( tag );
+    ok = 0;
+    if ( zs.size > idx && isdefined( level.owb_fx ) && isdefined( level.owb_fx[fx] ) )
+    {
+        playfxontag( level.owb_fx[fx], zs[idx], bone );
+        ok = 1;
+    }
+    print( "[IWZ local] GL PROBE name=" + name + " fx=" + fx + " bone=" + bone + " idx=" + idx + " played=" + ok + " zombies=" + zs.size + " t=" + gettime() );
+}
+
 // Which axis of a bone faces out of the chest: the dot products of the bone's x (forward), -y (right) and z (up) with
 // the zombie's facing, and the bone's offset from the zombie's origin along its facing. playfxontag spawns in the bone's
 // frame, so the card is offset along the axis that faces out.

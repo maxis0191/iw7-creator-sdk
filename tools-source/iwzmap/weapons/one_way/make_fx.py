@@ -15,7 +15,7 @@ Writes <out>/particlesystem/vfx/iwz/oneway/*.iw7VFX, <out>/tracer/szoneway_ticke
 | ow_issue_v, ow_issue_v_ads, ow_issue_w | tag_flash (the weapon's flash slots) | card dust puff, three to six card chips, a press spark and a short warm light; no flame |
 | szoneway_ticket (tracer) | every shot | a short pale card streak that wobbles as it flies |
 | ow_ticket_2 / ow_ticket_1 / ow_ticket_r | on the booked zombie (script, playfxontag) | a card stuck to the chest: buff, buff with red (first class), pale green (upgraded) |
-| ow_door | at the bell, at each zombie taken, carried or put back (script, playfx) | two leaves of warm carriage light 76 high opening and closing in 1.0 s, a warm light on the floor and bodies |
+| ow_door | at the bell, at each zombie taken, carried or put back (script, playfx) | two leaves of warm carriage light 76 high opening and closing in 1.6 s with a halo behind, a pool of light on the floor and a warm light (v4, 29 Nov 2026) |
 | ow_door_full | the full train | the same, whiter and brighter |
 | ow_taken | the zombie taken through its door | two or three cards left turning in the air |
 """
@@ -45,6 +45,8 @@ SQUARE = "eq/vfx_ui_square"                         # vfx_zmb_pillage_box (a thi
 # square; a carriage-door leaf of light, additive, the leaf 200 x 464 of a 512 square. Neither feathers by depth.
 OW_CARD = "eq/iwz_ow_card"
 OW_DOOR = "eq/iwz_ow_door"
+OW_POOL = "eq/iwz_ow_pool"                          # additive soft ellipse of light, lies flat on the floor
+OW_HALO = "eq/iwz_ow_halo"                          # additive soft vertical oval glow
 CARD_Q = 512.0 / 480.0                              # quad half-size per card half-height
 CARD = (1.0, 0.95, 0.84)            # ticket card, buff
 CARD_RED = (0.95, 0.32, 0.25)
@@ -122,6 +124,10 @@ def one_shot(e, burst, life, delay=(0.0, 0.0)):
     e["particleLife"] = {"min": float(life[0]), "max": float(life[1])}
     e["particleDelay"] = {"min": float(delay[0]), "max": float(delay[1])}
     e["particleCountMax"] = max(int(burst[1]), 1)
+    # emitter flag 0x2 = one burst (the stock muzzle emitters carry it). Without it an emitter cloned from the continuous
+    # kickup dust kept spawning one particle a second for ever: the floor pool stayed lit after every door, and the
+    # taken cards piled up on the ground (look-3, 29 Nov 2026)
+    e["flags"] = int(e.get("flags", 0)) | 0x2
     sp = mod(e, "INIT_SPAWN")
     if sp:   # spawn curve flat at 1 (the stock kickup fades its emission out)
         sp["m_curves"][0]["controlPoints"] = vfx.new_curve_points([(0.0, 1.0), (1.0, 1.0)])
@@ -293,6 +299,10 @@ def follow_bone(e, S):
 
 
 def system(name, template, emitters):
+    # the client finds an effect by its lowercased name: ow_probe_dA was loaded on the server (defined=1) and drew
+    # nothing on the client, every lowercase effect drew (look-2, 29 Nov 2026)
+    if name != name.lower():
+        raise SystemExit("effect name %s has capitals: the client looks effects up in lowercase" % name)
     for e in emitters:
         fix_state_flags(e)
     m = copy.deepcopy(template)
@@ -348,7 +358,7 @@ def issue(S, scale, world):
     return system("ow_issue_" + ("w" if world else "v"), S["atom_w" if world else "atom_v"], out)
 
 
-def ticket(S, name, rgb, band=None):
+def ticket(S, name, rgb, band=None, out=(1.0, -10.0, 0.5)):
     """A card stuck to the booked zombie's chest, held for the rest of the departure (up to 6.5 s)."""
     kick = S["kickup"]
     # a camera-facing card: the kickup's oriented paper (identity orientation) lies flat and was never seen, in the world or
@@ -371,12 +381,13 @@ def ticket(S, name, rgb, band=None):
     c["flags"] = int(c.get("flags", 0)) | 0x2 | 0x8
     follow_bone(c, S)
     graph(c, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
-    # 3 units out of the chest, in the bone's frame (playfxontag): j_spine4's x and right axes both face along the
-    # zombie's facing (dot 0.70 and 0.70, measured 29 Nov 2026, ticket-5 owt_axes), right = -y, so out = (x - y) / sqrt 2
+    # out of the chest, in the bone's frame (playfxontag): j_spine4's -y axis faces out of the chest (right_dot 0.93-0.98, x
+    # 0.19-0.28, measured 29 Nov 2026); the old (3.5, -3.5, 0.5) put the card centre ~4 units out of the bone, mostly
+    # inside the torso (depth test): a speck. `out` is tested at -10 and -14.
     box = mod(c, "INIT_SPAWN_SHAPE_BOX")
     if box:
-        box["m_dimensionsMin"] = [3.5, -3.5, 0.5, 0.0]
-        box["m_dimensionsMax"] = [3.5, -3.5, 0.5, 0.0]
+        box["m_dimensionsMin"] = [float(out[0]), float(out[1]), float(out[2]), 0.0]
+        box["m_dimensionsMax"] = [float(out[0]), float(out[1]), float(out[2]), 0.0]
     out = [c]
     if band:      # first class: a red band across the card
         b = copy.deepcopy(c)
@@ -387,28 +398,31 @@ def ticket(S, name, rgb, band=None):
     return system(name, kick, out)
 
 
-def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
-    """Two leaves of carriage light 76 high, opening for 1.0 s and shutting, and the light they throw."""
+def door(S, name, rgb, brightness, material=OW_DOOR, leaf_k=0.55, halo_k=0.25, pool_k=0.5, light_i=2.0, life=1.6, hdr=1.0,
+         parts=("leaves", "halo", "pool", "light")):    # BEAM drew nothing (fxprobe-5, pr_leaf); the god ray drew a soft vertical glow (pr_glow)
+    """v4 (29 Nov 2026): a lit carriage doorway. Two leaves of light 76 high opening and shutting in `life` seconds, a soft
+    halo behind them, a pool of light on the floor and a light on the floor and bodies. `parts` picks what is emitted."""
     atom = S["atom_w"]
     out = []
+    shape = [(0.0, 0.05), (0.19, 1.0), (0.81, 1.0), (1.0, 0.05)]          # open / shut in normalised time
+    inten = [(0.0, 0.2), (0.15, 1.0), (0.85, 1.0), (1.0, 0.0)]
+    leaves = []
     for side in (-1, 1):
         leaf = emitter(atom, find_by_material(atom, GLOW))
         set_material(leaf, material)
-        one_shot(leaf, (1, 1), (1.0, 1.0))
+        one_shot(leaf, (1, 1), (life, life))
         velocity(leaf, (0, 0, 0), (0, 0, 0))
         drop(leaf, "INIT_ROTATION", "INIT_MIRROR_TEXTURE", "INIT_ATLAS", "SIZE_LERP")
         graph_sized(leaf)
         mod(leaf, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
-        # the drawn size is the graph's (curve_peak): width 40 (half 20) opens in 0.25 s, holds, shuts in the last 0.25 s;
-        # height 76 (half 38) stays
-        graph(leaf, "SIZE_GRAPH", [(0.0, 0.05), (0.25, 1.0), (0.75, 1.0), (1.0, 0.05)], scale=20.0 * 512.0 / 200.0, curves=X)
+        # the drawn size is the graph's (curve_peak): width 40 (half 20) opens, holds, shuts; height 76 (half 38) stays
+        graph(leaf, "SIZE_GRAPH", shape, scale=20.0 * 512.0 / 200.0, curves=X)
         graph(leaf, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=38.0 * 512.0 / 464.0, curves=Y)
         graph(leaf, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
-        graph(leaf, "INTENSITY_GRAPH", [(0.0, 0.2), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)], scale=brightness)
-        # The glow material adds light: alpha 0.85 then 0.4 changed little and six doors at a bell washed out the frame
-        # (fx-2, fx-3: fx_doors_a); its brightness is the colour: x 0.3 read well for three doors (fx-4, fx_carry), six
-        # at a bell still washed the frame: x 0.2. (Measured with the starburst; the beam material is re-judged.)
-        k = min(1.0, 0.3 * brightness)      # x 0.5: a door opening beside the player washed the whole frame (z17); x 1.0 overexposed six doors (z16); our door image carries its own light levels (glow 0.22-0.32, pane 0.9): x 0.35 left only the panes (z14)
+        graph(leaf, "INTENSITY_GRAPH", inten, scale=brightness * hdr)
+        # additive material: the brightness is the colour. No clamp at 1.0 (leaf_k 2.0 probes colour above 1); the image
+        # carries its own light levels (dim body 0.22, rim 0.95)
+        k = min(2.0, leaf_k * brightness)
         tint = tuple(x * k for x in rgb)
         colour(leaf, tint, tint, alpha=(0.85, 0.85))
         box = mod(leaf, "INIT_SPAWN_SHAPE_BOX")
@@ -416,15 +430,52 @@ def door(S, name, rgb, brightness, material=OW_DOOR):    # BEAM drew nothing (fx
             raise SystemExit("door leaf template has no spawn box")
         box["m_dimensionsMin"] = [0.0, side * 21.0, 38.0, 0.0]
         box["m_dimensionsMax"] = [0.0, side * 21.0, 38.0, 0.0]
-        out.append(leaf)
-    li = emitter(atom, find_by_element(atom, "LIGHT_OMNI"))
-    light(li, rgb, radius=150.0, intensity=0.8 * brightness, life=(1.0, 1.0))
-    graph(li, "INTENSITY_GRAPH", [(0.0, 0.0), (0.2, 1.0), (0.8, 1.0), (1.0, 0.0)])
-    box = mod(li, "INIT_SPAWN_SHAPE_BOX")
-    if box:
-        box["m_dimensionsMin"] = [0.0, 0.0, 40.0, 0.0]
-        box["m_dimensionsMax"] = [0.0, 0.0, 40.0, 0.0]
-    out.append(li)
+        leaves.append(leaf)
+    if "leaves" in parts:
+        out += leaves
+    if "halo" in parts:
+        h = copy.deepcopy(leaves[0])      # cloned the same way as a leaf, one sprite centred
+        set_material(h, OW_HALO)
+        graph(h, "SIZE_GRAPH", shape, scale=46.0, curves=X)
+        graph(h, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=58.0, curves=Y)
+        graph(h, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
+        tint = tuple(x * halo_k * brightness for x in rgb)
+        colour(h, tint, tint, alpha=(0.85, 0.85))
+        box = mod(h, "INIT_SPAWN_SHAPE_BOX")
+        box["m_dimensionsMin"] = [0.0, 0.0, 38.0, 0.0]
+        box["m_dimensionsMax"] = [0.0, 0.0, 38.0, 0.0]
+        out.append(h)
+    if "pool" in parts:
+        # an oriented sprite with identity orientation lies flat on the ground (measured): a pool of light on the floor
+        kick = S["kickup"]
+        p = emitter(kick, find_by_material(kick, PAPER, "ORIENTED_SPRITE"))
+        set_material(p, OW_POOL)
+        drop(p, "INIT_ATLAS", "SIZE_LERP", "INIT_ROTATION", "INIT_ROTATION_3D", "ROTATION_GRAPH", "ROTATION_GRAPH_3D",
+             "INIT_MIRROR_TEXTURE", "VELOCITY_GRAPH")
+        one_shot(p, (1, 1), (life, life))
+        velocity(p, (0, 0, 0), (0, 0, 0))
+        graph_sized(p)
+        mod(p, "INIT_ATTRIBUTES")["m_useNonUniformInterpolationForSize"] = True
+        graph(p, "SIZE_GRAPH", [(0.0, 1.0), (1.0, 1.0)], scale=60.0, curves=XY)
+        graph(p, "SIZE_GRAPH", [(0.0, 0.0), (1.0, 0.0)], scale=0.0, curves=Z)
+        graph(p, "INTENSITY_GRAPH", inten, scale=brightness * hdr)     # False when the template has none
+        tint = tuple(x * pool_k * brightness for x in rgb)
+        colour(p, tint, tint, alpha=(0.85, 0.85))
+        box = mod(p, "INIT_SPAWN_SHAPE_BOX")
+        if box is None:
+            raise SystemExit("pool template has no spawn box")
+        box["m_dimensionsMin"] = [0.0, 0.0, 1.5, 0.0]
+        box["m_dimensionsMax"] = [0.0, 0.0, 1.5, 0.0]
+        out.append(p)
+    if "light" in parts:
+        li = emitter(atom, find_by_element(atom, "LIGHT_OMNI"))
+        light(li, rgb, radius=180.0, intensity=light_i * brightness, life=(life, life))
+        graph(li, "INTENSITY_GRAPH", [(0.0, 0.0), (0.15, 1.0), (0.85, 1.0), (1.0, 0.0)])
+        box = mod(li, "INIT_SPAWN_SHAPE_BOX")
+        if box:
+            box["m_dimensionsMin"] = [0.0, 0.0, 24.0, 0.0]
+            box["m_dimensionsMax"] = [0.0, 0.0, 24.0, 0.0]
+        out.append(li)
     return system(name, atom, out)
 
 
@@ -454,6 +505,16 @@ def probes(S):
         box["m_dimensionsMax"] = [float(off[0]), float(off[1]), float(off[2]), 0.0]
         cards.append(c)
     out.append(system("ow_probe_axes", S["kickup"], cards))
+    # v4 A/B (plans/sz-oneway-look.json): the ticket further out of the chest, and door variants
+    tk = (0.80, 0.72, 0.56)
+    out.append(ticket(S, "ow_probe_tk5", tk, out=(3.5, -3.5, 0.5)))
+    out.append(ticket(S, "ow_probe_tk10", tk, out=(1.0, -10.0, 0.5)))
+    out.append(ticket(S, "ow_probe_tk14", tk, out=(1.0, -14.0, 0.5)))
+    out.append(door(S, "ow_probe_da", WARM, 1.0))
+    out.append(door(S, "ow_probe_db", WARM, 1.0, leaf_k=0.9, halo_k=0.4, pool_k=0.8, light_i=3.5))
+    out.append(door(S, "ow_probe_dc", WARM, 1.0, leaf_k=2.0))
+    out.append(door(S, "ow_probe_dd", WARM, 1.0, parts=("leaves",)))
+    out.append(door(S, "ow_probe_de", WARM, 1.0, parts=("pool", "light")))
     return out
 
 
