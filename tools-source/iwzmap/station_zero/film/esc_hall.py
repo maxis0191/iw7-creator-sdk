@@ -1,0 +1,127 @@
+r"""esc_hall: the Escalator Hall (bible zone 3) as shell, three lanes, landings, stepped soffit (worker E1, 29 Nov 2026; docs/station-zero/redesign/E1-ESCALATOR-HALL.md).
+
+    called by station_doc.build after fare_hall.build:  esc_hall.build(m)
+
+Inner faces: west x -784, east x -216, top y 3184 (the base's wall with D3), foot y 2416 (Platform A's wall with the arch, widened here). Floor 0 falling to -320.
+The flight is three stock stair constructions (B.stair: step solids, the exporter adds the clip ramp sheet over the nosings) at the stock escalator slope 2:3
+(rise 8, run 12, 40 steps = 480): west escalator, stair, east escalator, with sloped dividers between.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
+from studio import build as B  # noqa: E402
+import shellparts as P  # noqa: E402
+import hall_body as HB  # noqa: E402
+
+XW, XE = -784.0, -216.0          # inner faces
+Y_FOOT, Y_TOP = 2400.0, 3192.0
+Z_FOOT = -320.0
+RISE, RUN, STEPS = 8.0, float(os.environ.get('E1_RUN', '16')), 40
+Y_F0 = 2464.0                    # first riser (the floor in front of it is the foot landing)
+Y_F1 = Y_F0 + RUN * STEPS        # 3040: the top tread, the top landing starts
+LANES = {'esc_w': (-784.0, -656.0), 'div_w': (-656.0, -640.0), 'stair': (-640.0, -360.0), 'div_e': (-360.0, -344.0), 'esc_e': (-344.0, -216.0)}
+REPORT = {}
+MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_bare_diamondplate_01',
+       'stair': 'w/rubber_non_skid_stair_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03'}
+SOUP = None
+
+
+def zf(y):
+    """the tread height of the lanes at y (the nosing line), -320 at the first riser"""
+    return Z_FOOT + (y - Y_F0) * RISE / RUN
+
+
+def shell(m):
+    m.use('esc_shell')
+    B.replace(m, box=[-810.0, 2417.0, -345.0, -390.0, 3183.0, 330.0], what=['render', 'collision', 'nav', 'props'], id='esc_old_inside')
+    B.floor(m, [XW, Y_FOOT, XE, Y_F0], Z_FOOT, MAT['floor'], id='esc_floor_foot')
+    B.floor(m, [XW, Y_F1, -400.0, 3184.0], 0.0, MAT['floor'], id='esc_floor_top_w')      # the base's wall (3184..3192, D3 in it) stands on the west part
+    B.floor(m, [-400.0, Y_F1, XE, Y_TOP], 0.0, MAT['floor'], id='esc_floor_top_e')
+    B.wall(m, [XW - 16.0, 2416.0, Z_FOOT - 8.0, XW, 3184.0, 330.0], MAT['tile'], axis='y', id='esc_wall_w')
+    B.wall(m, [XE, 2416.0, Z_FOOT - 8.0, XE + 16.0, 3200.0, 330.0], MAT['tile'], axis='y', id='esc_wall_e')
+    # the base's north wall (3184..3192, D3 in it) is not a layer solid: its collision twin lets the cell-near-solid rule see it
+    B.wall(m, [XW - 16.0, 3184.0, -8.0, -400.0, 3192.0, 330.0], MAT['tile'], axis='x', openings=[(-696.0, -504.0, 0.0, 224.0)], mode='collision', id='esc_wall_n_west_clip')
+    B.wall(m, [-416.0, 3192.0, -8.0, XE + 16.0, 3200.0, 330.0], MAT['tile'], axis='x', id='esc_wall_n_east')
+    # Platform A's wall: the arch is widened to the hall's width (a clean cut in the stock construction)
+    B.doorway(m, [XW, 2400.0, Z_FOOT, XE, 2416.0, -64.0], MAT['tile'], id='esc_foot_doorway')
+
+
+def flight(m):
+    m.use('esc_flight')
+    for tag, (x0, x1) in LANES.items():
+        xc, w = (x0 + x1) / 2.0, x1 - x0
+        if tag.startswith('div'):
+            continue
+        B.stair(m, (xc, Y_F0, Z_FOOT), 90.0, STEPS, RISE, RUN, MAT['stair'] if tag == 'stair' else MAT['esc'], width=w, name='esc_' + tag, id='esc_flight_' + tag)
+    # dividers: sloped solid walls between the lanes, 40 above the tread line
+    for tag in ('div_w', 'div_e'):
+        x0, x1 = LANES[tag]
+        ya, yb = Y_F0, Y_F1
+        za, zb = zf(ya) - 0.0, zf(yb)
+        top = 40.0
+        pts = [(ya, Z_FOOT - 8.0), (yb, Z_FOOT - 8.0), (yb, zb + top), (ya, za + top)]
+        SOUP.add(MAT['steel'], _prism(x0, x1, pts))
+        B.mesh(m, MAT['steel'], tris=_prism(x0, x1, pts), mode='collision', layer='esc_flight', id='esc_%s_clip' % tag)
+
+
+def _prism(x0, x1, pts):
+    """a convex profile in (y, z) extruded from x0 to x1"""
+    A = [(x0, p[0], p[1]) for p in pts]
+    Bq = [(x1, p[0], p[1]) for p in pts]
+    tris = P.quad(*A) + P.quad(*Bq)
+    n = len(pts)
+    for i in range(n):
+        j = (i + 1) % n
+        tris += P.quad(A[i], A[j], Bq[j], Bq[i])
+    return P._outward(tris, [sum(p[k] for p in A + Bq) / (2 * n) for k in range(3)])
+
+
+def soffit(m):
+    """the stepped tiled barrel: slabs following the slope, rising toward the top landing; each slab 60 thick so the risers close"""
+    m.use('esc_shell')
+    levels = [(Y_FOOT, Y_F0, -56.0)]
+    nseg = int(round((Y_F1 - Y_F0) / 80.0))
+    for j in range(nseg):
+        ya = Y_F0 + (Y_F1 - Y_F0) / nseg * j
+        yb = Y_F0 + (Y_F1 - Y_F0) / nseg * (j + 1)
+        levels.append((ya, yb, zf(yb) + 232.0))
+    levels.append((Y_F1, Y_TOP, 300.0))
+    for k, (ya, yb, z) in enumerate(levels):
+        B.ceiling(m, [XW, ya, XE, yb], z, MAT['tile'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
+        if k:                                                    # the riser between two levels: a face wall hanging from the higher slab to the lower
+            zl = levels[k - 1][2]
+            if z > zl:
+                B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['tile'], mode='render', id='esc_soffit_riser_%d' % k)
+    B.ceiling(m, [XW, Y_FOOT, XE, Y_TOP], 330.0, MAT['tile'], thick=8.0, mode='collision', id='esc_ceiling_clip')   # the soffit is drawn only: the stair check reads upward faces under 80 above the top tread as floors
+    REPORT['soffit'] = [round(l[2], 1) for l in levels]
+
+
+def gameplay(m):
+    m.use('esc_gameplay')
+    B.zone(m, 'esc_east', [-400.0, 2400.0, -336.0, -200.0, 3200.0, 304.0])
+    B.link(m, 'stair_a', 'esc_east')
+
+
+def cameras(m):
+    m.use('esc_cams')
+    cams = [('esc_top', (-500.0, 3170.0, 62.0), 270.0, 14.0), ('esc_foot_up', (-500.0, 2440.0, -258.0), 90.0, 6.0)]
+    for nm, eye, yaw, pitch in cams:
+        B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
+    REPORT['cameras'] = [c[0] for c in cams]
+
+
+def build(m, A=None):
+    global SOUP
+    SOUP = P.Soup()
+    for ly in ('esc_shell', 'esc_flight', 'esc_dress', 'esc_lights', 'esc_gameplay', 'esc_cams'):
+        m.add_layer(ly)
+    shell(m)
+    flight(m)
+    soffit(m)
+    gameplay(m)
+    cameras(m)
+    REPORT['trim_meshes'] = HB.put_soup(m, SOUP, 'esc_trim', layer='esc_shell')
+    return {'layers': ['esc_shell', 'esc_flight', 'esc_dress', 'esc_lights', 'esc_gameplay', 'esc_cams'], 'report': REPORT}
