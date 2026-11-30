@@ -328,11 +328,11 @@ def vaults(m):
 
 
 # ================================================================================================ P1: light
-TUBES = {1852.0: ('LdxLoLxdL', 'xdLoxLdxL'), 2148.0: ('xLdLxLoLd', 'LxdxLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
+TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
-TUBE_I = float(os.environ.get('P1_TUBE_I', '1.3'))
+TUBE_I = float(os.environ.get('P1_TUBE_I', '1.1'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
-TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '19')), float(os.environ.get('P1_TUBE_OUT', '44')))
+TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '21')), float(os.environ.get('P1_TUBE_OUT', '47')))
 TUBE_Z = -66.0
 PIT_I = float(os.environ.get('P1_PIT_I', '0.5'))
 UP_I = float(os.environ.get('P1_UP_I', '0.08'))
