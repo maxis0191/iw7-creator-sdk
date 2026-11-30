@@ -43,6 +43,8 @@ init()
     s.riding = 0;
     s.events = 0;
     s.markers = t1_markers();
+    s.rec_spawned = 0;
+    s.rec_parked = 3;       // the parked capsule, green and amber lamp (map entities)
     s.capsules = [];        // the capsule models in flight: the parked one first, then up to 4 more (records: see t1_main)
     s.extra_caps = 0;
     t1_tubes();
@@ -68,6 +70,32 @@ init()
     level.iwz_post_ride = ::t1_test_ride;
     level.iwz_post_pass = ::t1_test_pass;
     level thread t1_main();
+}
+
+// a moving part of the module: the map's parked entity of this kind the first time (its model is linked into the zone by that entity), a spawned one after; counted in the record budget
+t1_part( kind, model, origin )
+{
+    s = level.iwz_t1;
+    e = undefined;
+    if ( !isdefined( s.parts_taken ) )
+        s.parts_taken = [];
+    if ( !isdefined( s.parts_taken[kind] ) && kind != "capsule_rest" )
+    {
+        e = getent( "iwz_post_park_" + kind, "targetname" );
+        if ( isdefined( e ) )
+        {
+            s.parts_taken[kind] = 1;
+            s.rec_parked++;
+            e.origin = origin;
+        }
+    }
+    if ( !isdefined( e ) )
+    {
+        e = spawn( "script_model", origin );
+        e setmodel( model );
+        s.rec_spawned++;
+    }
+    return e;
 }
 
 // filled by the emit (sz_modules.py): [ kind, id, zone, origin, yaw ( , lo, hi ) ]
@@ -223,21 +251,23 @@ t1_main()
             continue;
         // the hatch: the body is a static model of the map (sz_post_place.py); the door is the entity that is used, the gauge needle, the dial pointer
         // and the lamp lens are the moving parts (iwz_post_* anchors: body origin = the wall face, +x out of the wall, +y to the left, z up from the floor)
-        h = spawn( "script_model", t1_world( m[3], m[4], ( 8.8, -24, 52 ) ) );
-        h setmodel( "iwz_post_hatch_door" );
+        h = t1_part( "door", "iwz_post_hatch_door", t1_world( m[3], m[4], ( 8.8, -24, 52 ) ) );
         h.angles = ( 0, m[4], 0 );
         h.iwz_yaw = m[4];
         h.iwz_base = m[3];
-        h.needle = spawn( "script_model", t1_world( m[3], m[4], ( 9.2, -14, 91 ) ) );
-        h.needle setmodel( "iwz_post_gauge_needle" );
+        h.needle = t1_part( "needle", "iwz_post_gauge_needle", t1_world( m[3], m[4], ( 9.2, -14, 91 ) ) );
         h.needle.angles = ( 0, m[4], 0 );
-        h.pointer = spawn( "script_model", t1_world( m[3], m[4], ( 7.8, 52, 62 ) ) );
-        h.pointer setmodel( "iwz_post_dial_pointer" );
+        h.pointer = t1_part( "pointer", "iwz_post_dial_pointer", t1_world( m[3], m[4], ( 7.8, 52, 62 ) ) );
         h.pointer.angles = ( 0, m[4], 0 );
-        h.lamp = spawn( "script_model", t1_world( m[3], m[4], ( 7.6, 18, 91 ) ) );
-        h.lamp setmodel( "iwz_post_lamp_red" );
+        h.lamp = t1_part( "lamp_red", "iwz_post_lamp_red", t1_world( m[3], m[4], ( 7.6, 18, 91 ) ) );
         h.lamp.angles = ( 0, m[4], 0 );
         h.iwz_lamp = "red";
+        // the resting capsule behind the door's glass (CP4): rear lid at the mouth, nose into the pocket; shown while a capsule of this hatch is available,
+        // it is also the model that flies when this hatch sends a rider (the model's origin is the rider's eye: 22 forward of the capsule's centre, 4 above its axis)
+        h.iwz_rest = t1_part( "capsule_rest", "iwz_post_capsule", t1_world( m[3], m[4], ( -62, 0, 56 ) ) );
+        h.iwz_rest.angles = ( 0, m[4] + 180, 0 );
+        h.iwz_rest.iwz_home = h.iwz_rest.origin;
+        h.iwz_rest.iwz_home_ang = h.iwz_rest.angles;
         h.targetname = "iwz_t1_hatch_" + tolower( m[1] );
         h.iwz_id = m[1];
         h.iwz_zone = m[2];
@@ -251,7 +281,7 @@ t1_main()
             g = m[3] + f * 44;
         h.iwz_out = g;
         h makeusable();
-        h sethintstring( "CAPSULE POST " + m[1] + ": THE BELLOWS IS COLD (NO POWER)" );
+        h sethintstring( "CAPSULE POST " + t1_label( m[1] ) + ": THE BELLOWS IS COLD (NO POWER)" );
         s.hatches[m[1]] = h;
         h thread t1_hatch_use();
         h thread t1_lamp_loop();
@@ -265,8 +295,7 @@ t1_main()
     if ( isdefined( lm ) )
     {
         // the lever plate is a static model; the handle (the used entity) swings about the plate's pivot
-        s.lever = spawn( "script_model", t1_world( lm[3], lm[4], ( 9, 0, 34 ) ) );
-        s.lever setmodel( "iwz_post_lever_handle" );
+        s.lever = t1_part( "lever", "iwz_post_lever_handle", t1_world( lm[3], lm[4], ( 9, 0, 34 ) ) );
         s.lever.iwz_yaw = lm[4];
         s.lever.angles = ( 0, lm[4], t1_lever_roll( s.dir ) );
         s.lever.targetname = "iwz_t1_lever";
@@ -274,10 +303,12 @@ t1_main()
         s.lever sethintstring( "BELLOWS LEVER: COLD (NO POWER)" );
         s.lever thread t1_lever_use();
     }
-    // script_model records of this module: 4 hatches x (door, needle, pointer, lamp) + the lever handle + the 3 parked models of the map (capsule, green
-    // and amber lamp) = 20, plus up to 4 more capsules in flight (the parked one is the first): at most 24
-    s.records = s.hatches.size * 4 + isdefined( s.lever ) + 3;
-    t1_log( "INIT hatches=" + s.hatches.size + " lever=" + isdefined( s.lever ) + " dir=" + s.dir + " records=" + s.records + " max=" + ( s.records + 4 ) );
+    // script_model records of this module (CP4): 4 hatches x (door, needle, pointer, lamp, resting capsule) + the lever handle + the parked capsule, green and amber
+    // lamp = 24 in all, 8 of them the map's parked entities: a model that is only spawned at run time is not linked into the zone and is not drawn (the door, needle, pointer,
+    // red lamp and lever handle were invisible until CP4), so the first hatch and the lever take the parked entity of their model. And no more than 24: a hatch sends with its own resting capsule model, a second one in flight from the same hatch takes
+    // the parked capsule, a third flies without a model (the rider still flies)
+    s.records = s.rec_spawned + s.rec_parked;
+    t1_log( "INIT hatches=" + s.hatches.size + " lever=" + isdefined( s.lever ) + " dir=" + s.dir + " records=" + s.records + " max=" + s.records );
     while ( !scripts\engine\utility::flag_exist( "power_on" ) )
         wait 0.5;
     scripts\engine\utility::flag_wait( "power_on" );
@@ -291,14 +322,17 @@ t1_sounds_check()
     s = level.iwz_t1;
     s.sounds = [];
     have = 0;
-    names = [ "purchase_deny", "purchase_generic", "zmb_wheel_spin_tick", "ftl_phase_out", "ftl_phase_in", "zmb_portal_travel_lr", "trap_rocket_start", "trap_waterfall_valve", "zmb_challenge_complete" ];
+    names = [ "purchase_deny", "purchase_generic", "zmb_wheel_spin_tick", "ftl_phase_out", "ftl_phase_in", "zmb_portal_travel_lr", "trap_rocket_start", "zmb_challenge_start", "zmb_challenge_complete" ];
+    missing = "";
     foreach ( n in names )
     {
         s.sounds[n] = soundexists( n );
         if ( s.sounds[n] )
             have++;
+        else
+            missing += n + " ";
     }
-    t1_log( "SOUNDS have=" + have + " of=" + names.size );
+    t1_log( "SOUNDS have=" + have + " of=" + names.size + " missing=" + missing );
 }
 
 t1_sound( ent, alias )
@@ -379,6 +413,21 @@ t1_next_address( h )
     return -1;
 }
 
+// the name on an address plate (post_models / make_post_art COPY 'addr' carries the same four). PLACEHOLDER copy: Gemini Neon was not reachable on 30 Nov 2026
+// (Antigravity not running, ledger neon-no-antigravity-2026-11-30); replace these four and the hint lines below with Neon's when it answers
+t1_label( id )
+{
+    if ( id == "HALL" )
+        return "FARE HALL";
+    if ( id == "OLD_STATION" )
+        return "OLD PLATFORM";
+    if ( id == "GENERATOR" )
+        return "GENERATOR";
+    if ( id == "SIGNALS" )
+        return "SIGNAL CABIN";
+    return id;
+}
+
 t1_hints()
 {
     s = level.iwz_t1;
@@ -402,29 +451,29 @@ t1_hint( h )
         return;
     if ( h.iwz_sealed )
     {
-        h sethintstring( "Hold Use: unseal the " + h.iwz_id + " hatch (750)" );
+        h sethintstring( "Hold Use: unseal the " + t1_label( h.iwz_id ) + " hatch (750)" );
         return;
     }
     if ( gettime() < h.iwz_insp_until )
     {
-        h sethintstring( h.iwz_id + ": INSPECTION" );
+        h sethintstring( t1_label( h.iwz_id ) + ": INSPECTION" );
         return;
     }
     if ( gettime() < s.changeover_until )
     {
-        h sethintstring( h.iwz_id + ": CHANGEOVER (all lamps amber)" );
+        h sethintstring( t1_label( h.iwz_id ) + ": CHANGEOVER (all lamps amber)" );
         return;
     }
     if ( h.iwz_dial < 0 || s.hatches[s.ring[h.iwz_dial]].iwz_sealed )
         h.iwz_dial = t1_next_address( h );
     if ( h.iwz_dial < 0 )
     {
-        h sethintstring( h.iwz_id + ": NO OTHER HATCH UNSEALED (TUBE SEALED)" );
+        h sethintstring( t1_label( h.iwz_id ) + ": NO OTHER HATCH UNSEALED (TUBE SEALED)" );
         return;
     }
     to = s.ring[h.iwz_dial];
     segs = t1_segments( h.iwz_id, to, s.dir );
-    h sethintstring( "To " + to + " " + t1_lamps( segs ) + " " + s.price[segs] + " - tap Use: next address, hold Use: send" );
+    h sethintstring( "To " + t1_label( to ) + " " + t1_lamps( segs ) + " " + s.price[segs] + " - tap Use: next address, hold Use: send" );
 }
 
 // ---------------------------------------------------------------------------------------------- use
@@ -508,7 +557,7 @@ t1_unseal( h, p )
     t1_sound( h, "purchase_generic" );
     t1_fx( "iwz_rail_spark", h.origin );
     t1_log( "UNSEAL hatch=" + h.iwz_id + " by=" + p.name + " unsealed=" + s.unsealed );
-    t1_msg( p, h.iwz_id + " HATCH UNSEALED", 2 );
+    t1_msg( p, t1_label( h.iwz_id ) + " HATCH UNSEALED", 2 );
     t1_hints();
 }
 
@@ -668,7 +717,7 @@ t1_ride( from, to, p, segs, price, cap, path )
     p playerlinkto( mover, undefined, 1, 0, 0, 0, 0, 0 );
     // the capsule (iwz_post_capsule): everybody sees it, the rider sits in it and sees its canopy rim and the tube through it. It flies the same legs as
     // the rider's link (his eye on the tube's centre line), oriented along each leg
-    cap = t1_take_capsule( path[0], heads[1] );
+    cap = t1_take_capsule( path[0], heads[1], from );
     t1_door_cycle( from );
     from thread t1_gauge();
     t1_log( "PATH ride=" + ride + " points=" + path.size + " len=" + int( plen ) + " speed=" + int( plen / secs ) );
@@ -683,7 +732,7 @@ t1_ride( from, to, p, segs, price, cap, path )
     if ( isdefined( p ) )
         p unlink();
     mover delete();
-    t1_free_capsule( cap );
+    t1_free_capsule( cap, from );
     t1_door_cycle( to );
     if ( !isdefined( p ) )
     {
@@ -892,7 +941,7 @@ t1_test_ride( p, from, to )
 
 // lab frames: an EMPTY capsule flies the tubes of the segments from `from` to `to`, the way a ride flies them (a camera standing in a room sees it pass overhead);
 // no rider, no price, no hatch state. 1 when it left
-t1_test_pass( from, to )
+t1_test_pass( from, to, secs )
 {
     s = level.iwz_t1;
     i = t1_index( to );
@@ -902,7 +951,9 @@ t1_test_pass( from, to )
     path = t1_path( from, segs, s.dir );
     if ( !isdefined( path ) )
         return 0;
-    level thread t1_pass( s.hatches[from], path, s.ride_s[segs] );
+    if ( !isdefined( secs ) || secs <= 0 )
+        secs = s.ride_s[segs];      // a lab frame may slow the empty capsule down (a window seen from the floor lasts a second) : secs > 0
+    level thread t1_pass( s.hatches[from], path, secs );
     return 1;
 }
 
@@ -911,13 +962,13 @@ t1_pass( h, path, secs )
     level endon( "game_ended" );
     s = level.iwz_t1;
     heads = t1_headings( path, h.iwz_yaw );
-    cap = t1_take_capsule( path[0], heads[1] );
+    cap = t1_take_capsule( path[0], heads[1], h );
     if ( !isdefined( cap ) )
         return;
     t1_door_cycle( h );
     h thread t1_gauge();
     t1_fly( cap, path, heads, secs, undefined, undefined );
-    t1_free_capsule( cap );
+    t1_free_capsule( cap, h );
 }
 
 // ---------------------------------------------------------------------------------------------- the Bellows lever
@@ -966,7 +1017,7 @@ t1_changeover()
     else
         s.dir = "BLOW";
     s.lever_ready_at = gettime() + 45000;
-    t1_sound( s.lever, "trap_waterfall_valve" );
+    t1_sound( s.lever, "zmb_challenge_start" );        // the stock alias trap_waterfall_valve is not in this zone (T1 SOUNDS missing=); zmb_challenge_start is, same role: a valve settling
     t1_log( "LEVER changed dir=" + s.dir );
     t1_hints();
     wait 45.5;
@@ -1028,6 +1079,7 @@ t1_lamp_loop()
             self.iwz_lamp = w;
             self.lamp setmodel( "iwz_post_lamp_" + w );
         }
+        t1_rest_update( self );
         wait 0.25;
     }
 }
@@ -1068,20 +1120,18 @@ t1_gauge()
 
 // the first capsule is the map's parked one; up to 4 more are spawned for rides in flight at the same time (24 records at most, see INIT); a ride
 // with no capsule model left flies without one
-t1_take_capsule( at, ang )
+t1_take_capsule( at, ang, h )
 {
     s = level.iwz_t1;
     c = undefined;
-    if ( !isdefined( s.park ) )
-        s.park = getent( "iwz_post_park_capsule", "targetname" );
-    if ( isdefined( s.park ) && !isdefined( s.park.iwz_flying ) )
-        c = s.park;
-    else if ( s.extra_caps < 4 )
+    if ( isdefined( h ) && isdefined( h.iwz_rest ) && !isdefined( h.iwz_rest.iwz_flying ) )
+        c = h.iwz_rest;
+    else
     {
-        c = spawn( "script_model", at );
-        c setmodel( "iwz_post_capsule" );
-        c.iwz_extra = 1;
-        s.extra_caps++;
+        if ( !isdefined( s.park ) )
+            s.park = getent( "iwz_post_park_capsule", "targetname" );
+        if ( isdefined( s.park ) && !isdefined( s.park.iwz_flying ) )
+            c = s.park;
     }
     if ( !isdefined( c ) )
         return undefined;
@@ -1092,19 +1142,37 @@ t1_take_capsule( at, ang )
     return c;
 }
 
-t1_free_capsule( c )
+t1_free_capsule( c, h )
 {
-    s = level.iwz_t1;
     if ( !isdefined( c ) )
         return;
-    if ( isdefined( c.iwz_extra ) )
+    c.iwz_flying = undefined;
+    if ( isdefined( c.iwz_home ) )
     {
-        s.extra_caps--;
-        c delete();
+        c.origin = c.iwz_home;
+        c.angles = c.iwz_home_ang;
+        if ( isdefined( h ) )
+            t1_rest_update( h );
         return;
     }
-    c.iwz_flying = undefined;
     c.origin = ( 0, 0, -3000 );
+}
+
+// the resting capsule is seen behind the glass while one of the hatch's two capsules is back and the model is not out flying
+t1_rest_update( h )
+{
+    if ( !isdefined( h.iwz_rest ) || isdefined( h.iwz_rest.iwz_flying ) )
+        return;
+    free = 0;
+    foreach ( c in h.iwz_caps )
+    {
+        if ( gettime() >= c )
+            free = 1;
+    }
+    if ( free )
+        h.iwz_rest show();
+    else
+        h.iwz_rest hide();
 }
 
 // ---------------------------------------------------------------------------------------------- the Night Inspector
