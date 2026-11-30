@@ -195,7 +195,7 @@ def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None):
 
 
 # the deck's three candidate floors, laid in bands along x so that ONE shoot compares them (R2): the winner replaces the others in the next round
-FLOOR_BANDS = ((-2398.0, -900.0, PLATFORM, 40.0, 'A'), (-900.0, 900.0, PAINTED, 40.0, 'B'), (900.0, 2398.0, PLATFORM, 112.0, 'C'))
+FLOOR_BANDS = ((-2398.0, 2398.0, PLATFORM, 40.0, 'A'),)      # R2c: candidate A over the whole deck (B and C dropped)
 
 
 def floor(m):
@@ -272,7 +272,7 @@ def walls(m):
         pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
-    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
+    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
     n = 1
     soup = P.Soup()
     SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
@@ -328,13 +328,13 @@ def vaults(m):
 
 
 # ================================================================================================ P1: light
-TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
+TUBES = {1852.0: ('LdxLoLxdL', 'xdLoxLdxL'), 2148.0: ('xLdLxLoLd', 'LxdxLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
-TUBE_I = float(os.environ.get('P1_TUBE_I', '1.15'))
+TUBE_I = float(os.environ.get('P1_TUBE_I', '1.3'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
-TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '20')), float(os.environ.get('P1_TUBE_OUT', '46')))
+TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '19')), float(os.environ.get('P1_TUBE_OUT', '44')))
 TUBE_Z = -66.0
-PIT_I = float(os.environ.get('P1_PIT_I', '0.9'))
+PIT_I = float(os.environ.get('P1_PIT_I', '0.5'))
 UP_I = float(os.environ.get('P1_UP_I', '0.08'))
 VARY = (1.0, 0.75, 1.1, 0.9, 1.0, 0.8, 1.15, 0.7, 1.0)
 PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
