@@ -126,11 +126,15 @@ def kiosk(m):
     place('ma_cup_stack', x0 + 90.0, y0 - 5.0, z=ledge_z, tag='kiosk_cup', layer='plat_places')
     for k, xr in enumerate((x0 + 20.0, (x0 + x1) / 2.0 - 4.0, x1 - 20.0)):                   # real stock racks standing on the floor in front, loaded with magazines
         place('misc_magazine_rack_01', xr, y0 - 15.0, yaw=270.0, z=FZ, clip=True, tag='kiosk_floor_rack', layer='plat_places')
-        for jj in range(3):
-            place('com_magazine_english_single_03_dyn', xr - 4.0 + 4.0 * jj, y0 - 16.5, yaw=270.0, z=FZ + 9.0 + 8.0 * jj, tag='kiosk_floor_mag', layer='plat_places')
+        for jj in range(2):
+            place(rng.choice(MAGS), xr - 3.0 + 6.0 * jj + rng.uniform(-1, 1), y0 - 16.5, yaw=270.0 + rng.uniform(-14, 14), z=FZ + 9.0 + 9.0 * jj + rng.choice((0.0, 8.0)), tag='kiosk_floor_mag', layer='plat_places')
     for k, (bx, by) in enumerate(((x0 + 8.0, y0 - 30.0), (x0 + 22.0, y0 - 36.0), (x1 - 10.0, y0 - 28.0))):                      # bundled papers on the floor in front
         for lv in range(3 - k % 2):
             place('newspaper_stack_fn_01', bx, by, yaw=rng.uniform(-12, 12) + 90.0 * (lv % 2), z=FZ + 6.0 * lv, tag='kiosk_bundle_floor', layer='plat_places')
+    B.prop(m, 'newspaper_stack_fn_01', (x0 + 66.0, y0 - 38.0, FZ), angles=[14.0, 35.0, 0.0], layer='plat_places', id=nid('pd_torn_bundle'))                     # torn open bundles
+    B.prop(m, 'newspaper_stack_fn_01', (x0 + 98.0, y0 - 34.0, FZ), angles=[0.0, 80.0, 10.0], layer='plat_places', id=nid('pd_torn_bundle'))
+    for k in range(6):
+        place('newspaper_single_fn_01', x0 + 56.0 + 9.0 * k + rng.uniform(-5, 5), y0 - 44.0 + rng.uniform(-8, 6), yaw=rng.uniform(0, 360), z=FZ, tag='kiosk_torn', layer='plat_places')
     # an awning over the front (authored canvas, red and cream stripes, 2-sided), a blank sign board on a bracket at the west corner, a padlock on the shutter's bottom bar, posters on the sides
     A = P.Soup()
     nst = 12
@@ -153,7 +157,7 @@ def kiosk(m):
     B.sign(m, image='w/iwz_art_poster_illustration_2_c', at=(x0 + 3.0, 2000.0, Z0 + 74.0), normal=(-1.0, 0.0, 0.0), size=(22.0, 28.0), layer='plat_places', id='plat_kiosk_poster_w')
     B.sign(m, image='w/iwz_poster_mindgap_c', at=((x0 + x1) / 2.0, y1 - 3.0, Z0 + 60.0), normal=(0.0, 1.0, 0.0), size=(30.0, 44.0), layer='plat_places', id='plat_kiosk_poster_n')
     for k in range(3):                                                                                                           # a few inside on the shelf
-        place('com_magazine_english_single_01_dyn', x0 + 24.0 + 30.0 * k, y0 + 28.0, yaw=rng.uniform(0, 360), z=Z0 + 54.0, tag='kiosk_inside', layer='plat_places')
+        place(rng.choice(MAGS), x0 + 24.0 + 30.0 * k, y0 + 28.0, yaw=rng.uniform(0, 360), z=Z0 + 54.0, tag='kiosk_inside', layer='plat_places')
     place('cp_disco_bar_stool_01', (x0 + x1) / 2.0 + 30.0, y0 - 24.0, yaw=35.0, z=FZ, clip=True, tag='kiosk_stool', layer='plat_places')
     # west face: two stock vending boxes (front west); east face: two racks and two bundles
     for k, yy in enumerate((1980.0, 2012.0)):
@@ -162,8 +166,8 @@ def kiosk(m):
     place('newspaper_stack_fn_01', x0 - 10.0, 1962.0, yaw=-20.0, z=FZ, tag='kiosk_bundle', layer='plat_places')
     for k, yy in enumerate((1990.0, 2016.0)):
         place('misc_magazine_rack_01', x1 + 2.0, yy, yaw=0.0, z=FZ, clip=True, tag='kiosk_rack', layer='plat_places')
-        for j in range(3):
-            place('com_magazine_english_single_03_dyn', x1 + 2.5, yy - 4.0 + 4.0 * j, yaw=90.0, z=FZ + 14.0 + 7.0 * j, tag='kiosk_rackmag', layer='plat_places')
+        for j in range(2):
+            place(rng.choice(MAGS), x1 + 2.5, yy - 3.0 + 6.0 * j, yaw=90.0 + rng.uniform(-12, 12), z=FZ + 14.0 + 9.0 * j + rng.choice((0.0, 6.0)), tag='kiosk_rackmag', layer='plat_places')
     keep(x0 - 34.0, y0 - 6.0, x0, y1 + 2.0)
     keep(x1, y0 - 2.0, x1 + 12.0, y1)
     keep((x0 + x1) / 2.0 + 18.0, y0 - 40.0, (x0 + x1) / 2.0 + 44.0, y0 - 10.0)
@@ -224,9 +228,10 @@ def _ring_png(path):
 def benches(m):
     """four more worn subway benches, back to back on the column line between columns (x -1100 and 640), plus (base) the benches at the north wall"""
     for xc in (-1100.0, 640.0):
-        F.place(m_, 'cp_disco_worn_subway_bench', xc, CY - 20.0, yaw=90.0, z=Z0, clip=True, layer='plat_places', id=nid('plat_bench'))    # faces the edge (-y)
-        F.place(m_, 'cp_disco_worn_subway_bench', xc, CY + 20.0, yaw=270.0, z=Z0, clip=True, layer='plat_places', id=nid('plat_bench'))   # faces the wall (+y)
+        F.place(m_, 'cp_disco_worn_subway_bench', xc, CY - 20.0, yaw=90.0, z=FZ, clip=True, layer='plat_places', id=nid('plat_bench'))    # faces the edge (-y)
+        F.place(m_, 'cp_disco_worn_subway_bench', xc, CY + 20.0, yaw=270.0, z=FZ, clip=True, layer='plat_places', id=nid('plat_bench'))   # faces the wall (+y)
         keep(xc - 100.0, CY - 42.0, xc + 100.0, CY + 42.0)
+        shadow(m, xc, CY, 214.0, 100.0, 0.0, 'bench')
     REPORT['benches'] = {'new': 4, 'at': [[-1100.0, CY], [640.0, CY]], 'base_north_wall': 2}
 
 
@@ -298,6 +303,10 @@ def litter(m):
         n += scatter(x + rng.uniform(-50, 50), y, 3, 12.0, MIX, rng, 'benchfoot', r_free=6.0)
     for bx in (-1890.0, -1250.0, 1050.0):                                                           # at the bins
         n += scatter(bx + 16.0, 1946.0, 3, 10.0, DARK + DIRTY, rng, 'binfoot', r_free=6.0)
+    for bx in (-2048.0, -1024.0, 64.0, 1300.0):
+        shadow(m, bx, 2350.0, 210.0, 58.0, 0.0, 'bench')
+    shadow(m, -1030.0, 2343.0, 60.0, 50.0, 0.0, 'gift')
+    shadow(m, -2010.0, 2340.0, 50.0, 46.0, 0.0, 'gift')
     place('iw7_foliage_flower_bouquet_jar_01', -1052.0, 2345.0, yaw=75.0, z=FZ, tag='bouquet')       # one dropped bouquet and two gifts half under the benches at the wall
     place('toy_gift_wrap_02', -1000.0, 2342.0, yaw=20.0, z=FZ, tag='gift')
     place('toy_gift_wrap_01', -2010.0, 2340.0, yaw=200.0, z=FZ, tag='gift')
@@ -392,6 +401,9 @@ def decals(m):
     dec('w/sov_scuff_marks_01', -1600.0, 1906.0, (140.0, 60.0), 5.0, 'kiosk')
     for tag, mat, x, z, sz in (('kiosk_rust', 'w/stain_leak_rust_01_dec', -1585.0, -300.0, (30.0, 17.0)), ('kiosk_dirt', 'w/dirt_water_stain_01', -1610.0, -306.0, (96.0, 22.0))):   # grime on the kiosk's counter front
         B.decal(m, material=mat, at=(x, 1960.0, z), normal=(0, -1, 0), size=sz, layer='plat_dress', id=nid('pd_dec_' + tag))
+    for tag, mat, x, y, z, nrm, sz in (('kiosk_n_dirt', 'w/dirt_water_stain_01', -1600.0, 2040.0, -270.0, (0, 1, 0), (80.0, 36.0)), ('kiosk_n_rust', 'w/stain_leak_rust_01_dec', -1575.0, 2040.0, -255.0, (0, 1, 0), (28.0, 40.0)),
+                                       ('kiosk_n_wet', 'w/dirt_water_stain_01', -1628.0, 2040.0, -295.0, (0, 1, 0), (50.0, 26.0)), ('kiosk_e_dirt', 'w/dirt_water_stain_01', -1540.0, 2000.0, -280.0, (1, 0, 0), (64.0, 36.0))):
+        B.decal(m, material=mat, at=(x, y, z), normal=nrm, size=sz, layer='plat_dress', id=nid('pd_dec_' + tag))
     dec('w/asphalt_flooring_stain_01', -520.0, 2335.0, (130.0, 100.0), 15.0, 'threshold')                                         # the arch threshold
     dec('w/sov_scuff_marks_01', -640.0, 2320.0, (120.0, 70.0), 100.0, 'threshold')
     dec('w/sov_scuff_marks_01', -380.0, 2320.0, (120.0, 70.0), 80.0, 'threshold')
@@ -571,7 +583,6 @@ def podium_and_press(m):
     keep(lx - 18.0, ly - 14.0, lx + 38.0, ly + 14.0)
     place('ctl_light_spotlight_generator_on', 10.0, 1862.0, yaw=24.0, z=FZ, clip=True, tag='film_light', layer='plat_places')          # a stock work-light tower with its generator, lamps facing -y turned to the cab
     place('ctl_light_spotlight_generator_on', 80.0, 1866.0, yaw=18.0, z=FZ, clip=True, tag='film_light', layer='plat_places')
-    place('ground_wires_01_multicolored', 45.0, 1852.0, yaw=8.0, z=FZ, scale=0.3, tag='film_cable', layer='plat_places')
     keep(-12.0, 1836.0, 100.0, 1890.0)
     F.place(m_, 'equipment_moving_dolly_01', 300.0, 1874.0, yaw=200.0, z=FZ, clip=True, layer='plat_places', id=nid('pd_dolly'))
     for dz, mdl, dx in ((8.0, 'misc_duffelbag_01', -2.0), (30.0, 'misc_luxury_bag_01', 1.0), (50.0, 'misc_luxury_bag_03', 0.0)):
@@ -630,6 +641,146 @@ def gala(m):
     podium_and_press(m)
 
 
+# ================================================================================================ R3: where people dropped things when the night stopped
+F.PARTS.setdefault('p7_medical_wheelchair_01', {'mins': [-12.1, -13.9, 0.05], 'maxs': [32.8, 13.9, 37.5]})
+F.PARTS.setdefault('baby_stroller_fn_01', {'mins': [-28.3, -16.2, 0.0], 'maxs': [28.3, 16.2, 53.3]})
+F.PARTS.setdefault('barrier_yellow_post_01', {'mins': [-3.6, -3.6, 0.0], 'maxs': [3.6, 3.6, 42.7]})
+F.PARTS.setdefault('park_standing_light_on_white', {'mins': [-10.8, -10.8, 0.0], 'maxs': [10.8, 10.8, 115.9]})
+F.PARTS.setdefault('com_janitor_bucket_mop_iw6', {'mins': [-9.5, -15.7, 0.02], 'maxs': [9.5, 12.0, 55.2]})
+MAGS = ['com_magazine_english_single_03_dyn', 'com_magazine_english_single_01_dyn', 'com_office_book_red_flat', 'base_book_group_01a', 'newspaper_single_fn_01']
+
+
+def shadow(m, x, y, sx, sy, rot=0.0, tag='shadow'):
+    """a dark contact decal under a piece so that it does not hover on the dark floor"""
+    if inside_deck(x, y, max(sx, sy) / 2.0):
+        B.decal(m, material='w/asphalt_flooring_stain_01', at=(x, y, FZ), normal=(0, 0, 1), size=(sx, sy), rot=rot, layer='plat_dress', id=nid('pd_dec_' + tag))
+
+
+def story(m):
+    """story clusters of mid-size stock pieces at the places the camera frames showed bare floor; outside the edge walking line (y 1610..1700); small clips only on what stands"""
+    rng = random.Random(4711)
+    S = {}
+
+    def put(model, x, y, yaw=None, z=FZ, scale=1.0, angles=None, clip=None, tag='story'):
+        return place(model, x, y, yaw=rng.uniform(0, 360) if yaw is None else yaw, z=z, scale=scale, angles=angles, clip=clip, tag=tag, layer='plat_places')
+
+    # C1 coats and handbags by the edge, column side (x -760, y 1750)
+    put('clothing_jumpsuit_ground_tangled_dirty', -770.0, 1752.0, scale=0.7, tag='c1')
+    put('misc_luxury_bag_01', -745.0, 1745.0, tag='c1')
+    put('misc_luxury_bag_02', -792.0, 1762.0, tag='c1')
+    put('misc_duffelbag_01', -762.0, 1728.0, tag='c1')
+    put('misc_luxury_bag_03', -730.0, 1768.0, tag='c1')
+    put('p7_debris_clothing_pants_02', -800.0, 1738.0, tag='c1')
+    put('p7_clothes_womens_crumpled_01_shirt', -750.0, 1770.0, tag='c1')
+    put('construction_hardhat', -718.0, 1738.0, tag='c1_hat')
+    for k in range(3):
+        put(rng.choice(DIRTY), -760.0 + rng.uniform(-45, 45), 1750.0 + rng.uniform(-18, 22), tag='c1_prog')
+    shadow(m, -765.0, 1750.0, 120.0, 70.0, 20.0)
+    keep(-815.0, 1715.0, -705.0, 1785.0)
+    # C2 an overturned stanchion line with its rope on the floor (x -1100, y 1745)
+    for k, (x, y, a) in enumerate(((-1140.0, 1742.0, 80.0), (-1100.0, 1750.0, 100.0), (-1060.0, 1738.0, 70.0))):
+        B.prop(m, 'queue_pole_iw6', (x, y, FZ + 6.6), angles=[90.0, a, 0.0], layer='plat_places', id=nid('pd_c2_pole'))
+    for k, (x, y, a) in enumerate(((-1128.0, 1752.0, 10.0), (-1082.0, 1744.0, 350.0))):
+        B.prop(m, 'queue_pole_rope_b_iw6', (x, y, FZ + 0.6), angles=[0.0, a, 90.0], layer='plat_places', id=nid('pd_c2_rope'))
+    B.prop(m, 'queue_pole_iw6', (-1020.0, 1748.0, FZ), clip=[-6.6, -6.6, 0.0, 6.6, 6.6, 34.0], layer='plat_places', id=nid('pd_c2_pole_up'))
+    put('cup_paper_open_iw6', -1110.0, 1762.0, tag='c2')
+    put(rng.choice(DIRTY), -1090.0, 1735.0, tag='c2')
+    shadow(m, -1100.0, 1746.0, 150.0, 40.0, 5.0)
+    keep(-1160.0, 1725.0, -1000.0, 1775.0)
+    # C3 the cleaner's bucket and mop with a wet-floor sign (no text of ours) and a spill (x -1450, y 1765)
+    put('com_janitor_bucket_mop_iw6', -1452.0, 1766.0, yaw=210.0, clip=True, tag='c3')
+    put('sign_wet_floor', -1420.0, 1752.0, yaw=15.0, clip=True, tag='c3_sign')
+    put('zmb_bucket_01', -1480.0, 1778.0, tag='c3')
+    B.decal(m, material='w/dirt_water_stain_01', at=(-1440.0, 1760.0, FZ), normal=(0, 0, 1), size=(110.0, 80.0), rot=30.0, layer='plat_dress', id=nid('pd_dec_c3'))
+    keep(-1500.0, 1735.0, -1395.0, 1795.0)
+    # C4 the band's gear at the arch (x -690, y 2300): drum kit, flight cases, crates, mic stand
+    put('cp_disco_punk_drum_01', -700.0, 2296.0, yaw=270.0, tag='c4_drum')
+    put('cp_disco_punk_drum_stool_01', -700.0, 2268.0, tag='c4')
+    put('cp_disco_punk_drum_cymbol_01', -722.0, 2312.0, tag='c4')
+    put('tool_cabinet_02_iw6', -750.0, 2336.0, yaw=0.0, clip=True, tag='c4_case')
+    put('tool_cabinet_02_iw6', -690.0, 2350.0, yaw=0.0, clip=True, tag='c4_case')
+    put('crate_wood_closed_iw6', -640.0, 2344.0, yaw=10.0, clip=True, tag='c4_crate')
+    put('crate_wood_closed_iw6', -640.0, 2344.0, yaw=0.0, z=FZ + 16.0, tag='c4_crate')
+    put('cp_disco_mic_stand_tall', -660.0, 2290.0, yaw=0.0, tag='c4')
+    put('cp_disco_microphone', -600.0, 2300.0, tag='c4')
+    shadow(m, -700.0, 2300.0, 160.0, 90.0, 0.0)
+    keep(-775.0, 2255.0, -625.0, 2365.0)
+    # C5 a pram and coats at the carpet's foot (x -300, y 2230)
+    put('baby_stroller_fn_01', -296.0, 2236.0, yaw=130.0, tag='c5_pram')
+    put('clothing_jumpsuit_ground_tangled_dirty', -330.0, 2215.0, scale=0.7, tag='c5')
+    put('misc_luxury_bag_01', -266.0, 2212.0, tag='c5')
+    put('misc_duffelbag_01', -300.0, 2262.0, tag='c5')
+    for k in range(3):
+        put(rng.choice(DIRTY), -300.0 + rng.uniform(-40, 40), 2235.0 + rng.uniform(-25, 25), tag='c5_prog')
+    shadow(m, -298.0, 2236.0, 100.0, 70.0, 130.0)
+    keep(-340.0, 2195.0, -255.0, 2275.0)
+    # C6 luggage and a wheelchair on the east run's west end (x -680, y 1815)
+    put('p7_medical_wheelchair_01', -650.0, 1812.0, yaw=200.0, tag='c6_wheelchair')
+    put('misc_luxury_bag_01', -700.0, 1800.0, tag='c6')
+    put('misc_luxury_bag_03', -690.0, 1830.0, tag='c6')
+    put('misc_duffelbag_01', -610.0, 1840.0, tag='c6')
+    put('p7_debris_clothing_tshirts_02', -668.0, 1790.0, tag='c6')
+    shadow(m, -665.0, 1815.0, 140.0, 80.0, 0.0)
+    keep(-720.0, 1780.0, -590.0, 1855.0)
+    # C7 the west end: flight cases and crates by the tunnel frame, a hat
+    put('crate_wood_closed_iw6', -2290.0, 1722.0, yaw=5.0, clip=True, tag='c7_crate')
+    put('crate_wood_closed_iw6', -2262.0, 1718.0, yaw=350.0, clip=True, tag='c7_crate')
+    put('crate_wood_closed_iw6', -2276.0, 1720.0, yaw=0.0, z=FZ + 16.0, tag='c7_crate')
+    put('tool_cabinet_02_iw6', -2330.0, 1760.0, yaw=90.0, clip=True, tag='c7_case')
+    put('construction_hardhat', -2240.0, 1745.0, tag='c7_hat')
+    for k in range(3):
+        put(rng.choice(DIRTY), -2270.0 + rng.uniform(-40, 40), 1735.0 + rng.uniform(-15, 25), tag='c7_prog')
+    shadow(m, -2290.0, 1730.0, 150.0, 70.0, 0.0)
+    keep(-2350.0, 1700.0, -2230.0, 1785.0)
+    # C8 in front of the column-line bench (plat_across): coats, bags, a knocked bin with its spill (x -950, y 2190)
+    put('clothing_jumpsuit_ground_tangled_dirty', -960.0, 2190.0, scale=0.7, tag='c8')
+    put('misc_luxury_bag_02', -930.0, 2200.0, tag='c8')
+    put('misc_duffelbag_01', -985.0, 2176.0, tag='c8')
+    B.prop(m, 'street_trashcan_metal_old_iw6_havok', (-905.0, 2172.0, FZ + 12.5), angles=[0.0, 70.0, 90.0], layer='plat_places', id=nid('pd_c8_bin'))
+    for x, y, mdl in ((-880.0, 2190.0, 'food_trash_container_02_open'), (-870.0, 2165.0, 'food_trash_burger_box_01_open'), (-888.0, 2150.0, 'com_trashbag2_black')):
+        put(mdl, x, y, tag='c8_spill')
+    for k in range(3):
+        put(rng.choice(DIRTY), -940.0 + rng.uniform(-50, 50), 2185.0 + rng.uniform(-20, 20), tag='c8_prog')
+    shadow(m, -945.0, 2188.0, 120.0, 70.0, 0.0)
+    keep(-1010.0, 2140.0, -855.0, 2225.0)
+    # C9 more programmes and a hat at the stud's side
+    put('construction_hardhat', -610.0, 1925.0, tag='c9_hat')
+    for k in range(3):
+        put(rng.choice(DIRTY), -610.0 + rng.uniform(-24, 24), 1935.0 + rng.uniform(-24, 24), tag='c9_prog')
+    keep(-640.0, 1900.0, -575.0, 1965.0)
+    REPORT['story'] = {'clusters': 9, 'pieces': ['coats/handbags', 'overturned stanchions + rope', 'mop bucket + wet-floor sign + spill', 'band gear (drum kit, cases, crates)', 'pram', 'wheelchair + luggage',
+                                                 'west-end crates', 'knocked bin + coats', 'hats + programmes']}
+
+
+def well_w(m):
+    """well_w as a real stair into the track: hazard-striped lip (yellow/black stock paint), yellow barrier posts, a stock work lamp at the foot, debris on the steps. Render-only: its nav stays open."""
+    Sp = P.Soup()
+    Y, K = 'w/metal_painted_scratched_yellow', 'w/metal_painted_01_black'
+    z = FZ + 0.08
+    n = 0
+    for k in range(26):                                                                       # the north lip, x -2112..-1904, 8 deep
+        xa = -2112.0 + 8.0 * k
+        Sp.add(Y if k % 2 == 0 else K, P.quad((xa, 1762.0, z), (xa + 8.0, 1762.0, z), (xa + 8.0, 1770.0, z), (xa, 1770.0, z)))
+        n += 1
+    for k in range(19):                                                                       # the top edge, y 1604..1760, 8 wide, on the deck next to the first step
+        ya = 1608.0 + 8.0 * k
+        Sp.add(Y if k % 2 == 0 else K, P.quad((-1904.0, ya, z), (-1896.0, ya, z), (-1896.0, ya + 8.0, z), (-1904.0, ya + 8.0, z)))
+        n += 1
+    HB.put_soup(m, Sp, 'plat_wellw_hazard', 'plat_places')
+    for x in (-2090.0, -2010.0, -1930.0):
+        B.prop(m, 'barrier_yellow_post_01', (x, 1780.0, FZ), layer='plat_places', id=nid('pd_wellw_post'))
+    B.prop(m, 'park_standing_light_on_white', (-2130.0, 1588.0, PIT), layer='plat_places', id=nid('pd_wellw_lamp'))
+    rng = random.Random(88)
+    for k, mdl in ((0, 'debris_concrete_rubble_sm_11'), (1, 'com_debris_paper_iw6_01'), (2, 'cup_paper_open_iw6'), (3, 'com_debris_paper_iw6_02'), (4, 'food_trash_cigarettes'), (5, 'com_debris_paper_single_brn_iw6_03')):
+        ztop = PIT + 10.667 * (k + 1) + 0.1                                                  # step k: x -2048 + 24 k .. + 24
+        x = -2048.0 + 24.0 * k + 12.0 + rng.uniform(-3, 3)
+        y = 1612.0 + rng.uniform(10.0, 130.0)
+        place(mdl, x, y, yaw=rng.uniform(0, 360), z=ztop, tag='wellw_step', layer='plat_places')
+    place('construction_hardhat', -2060.0, 1650.0, yaw=60.0, z=PIT + 0.1, tag='wellw_hat', layer='plat_places')
+    place('debris_concrete_rubble_sm_11', -2090.0, 1690.0, yaw=200.0, z=PIT + 0.1, scale=0.8, tag='wellw_rubble', layer='plat_places')
+    REPORT['well_w'] = {'hazard_segments': n, 'posts': 3, 'lamp': 'park_standing_light_on_white at (-2130, 1588, pit)', 'steps_debris': 6, 'nav': 'untouched (render only)'}
+
+
 # ================================================================================================ cameras
 CAMS = [('plat_kiosk', (-1600.0, 1830.0, -258.0), 90.0, 3.0),
         ('plat_clock', (-500.0, 2280.0, -258.0), 270.0, -5.0),
@@ -671,6 +822,8 @@ def build(m):
     cameras(m)
     spawners(m)
     gala(m)
+    story(m)
+    well_w(m)
     m.use('plat_dress')
     nl = litter(m)
     npit = pit(m)
