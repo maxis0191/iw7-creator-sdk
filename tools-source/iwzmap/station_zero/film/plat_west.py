@@ -167,7 +167,7 @@ def _floor_mask(path, scale=0.5):
     return path, (-2398.0, 1604.0, 2398.0, 2398.0)
 
 
-def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None):
+def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None, blobs=()):
     """a blotchy weight map over the deck field (4796 x 794 units): fractal value noise (octaves of 600, 300, 150, 75 units) pushed through a soft threshold between lo and hi,
     plus an optional `paths` mask (0..255 gray). Deterministic"""
     import numpy as np
@@ -188,6 +188,19 @@ def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None):
     if paths is not None:
         p = np.asarray(Image.open(paths).convert('L'), dtype=np.float64) / 255.0
         t = np.maximum(t, p)
+    if blobs:                                      # irregular patches: (x, y, rx, ry, weight 0..1) in deck coordinates, feathered, over the noise
+        from PIL import ImageDraw, ImageFilter
+        bm = Image.new('L', (W, H), 0)
+        d = ImageDraw.Draw(bm)
+        br = np.random.RandomState(seed + 1)
+        for (bx, by, rx, ry, v) in blobs:
+            for _ in range(5):                    # a patch is a cluster of ellipses, not one oval
+                ox, oy = br.uniform(-0.5, 0.5) * rx, br.uniform(-0.5, 0.5) * ry
+                ex, ey = (bx + ox + 2398.0) * scale, (2398.0 - (by + oy)) * scale
+                ax, ay = rx * br.uniform(0.5, 0.9) * scale, ry * br.uniform(0.5, 0.9) * scale
+                d.ellipse([ex - ax, ey - ay, ex + ax, ey + ay], fill=int(255 * v))
+        bm = bm.filter(ImageFilter.GaussianBlur(9.0))
+        t = np.maximum(t, np.asarray(bm, dtype=np.float64) / 255.0)
     out = Image.fromarray((np.clip(t, 0.0, 1.0) * 255).astype('uint8'))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out.save(path)
@@ -195,15 +208,20 @@ def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None):
 
 
 # the deck's three candidate floors, laid in bands along x so that ONE shoot compares them (R2): the winner replaces the others in the next round
-FLOOR_BANDS = ((-2398.0, 2398.0, PLATFORM, 40.0, 'A'),)      # R2c: candidate A over the whole deck (B and C dropped)
+FLOOR_BANDS = ((-2398.0, 2398.0, PLATFORM, 48.0, 'A'),)      # R2c: candidate A over the whole deck (B and C dropped)
 
 
 def floor(m):
     """the deck's face: the stock platform blend over the base's tile (render-only, 0.4 proud), the lip with its bevelled nose, the worn yellow line"""
     mask, rect = _floor_mask(os.path.join(ART, 'floor_wear.png'))
-    stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.40, 0.62, 0.9, paths=mask)      # layer 2: the asphalt stain, in blotches, the walking paths over it
-    water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.56, 0.74, 0.8)                # layer 1: the water stains
-    pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.62, 0.80, 0.7)                 # layer 3: puddle footprints
+    # R3: patches where water and dirt gather, at the scale of metres: under the north wall's leaks (x -1900, -400, 1500), along the lip (damp edge), at the column feet, low spots
+    leaks = [(-1900.0, 2330.0, 150.0, 90.0, 0.9), (-400.0, 2330.0, 170.0, 90.0, 0.9), (1500.0, 2330.0, 150.0, 90.0, 0.8), (-800.0, 2250.0, 90.0, 60.0, 0.6)]
+    lipdamp = [(x, 1640.0, 160.0, 36.0, 0.7) for x in range(-2200, 2300, 420)]
+    feet = [(x, 2000.0, 70.0, 70.0, 0.8) for x in (-1920.0, -1280.0, -768.0, 256.0, 1024.0, 1792.0)]
+    low = [(-1300.0, 1850.0, 220.0, 120.0, 0.8), (150.0, 1750.0, 200.0, 110.0, 0.7), (1250.0, 2100.0, 240.0, 120.0, 0.8), (-2100.0, 2050.0, 160.0, 120.0, 0.6)]
+    stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.30, 0.72, 1.0, paths=mask, blobs=feet + lipdamp)      # layer 2: dirt, a broad tone drift (600 unit octave) plus the paths
+    water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.52, 0.72, 0.9, blobs=leaks + low)                      # layer 1: the damp / water stains
+    pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.66, 0.84, 0.8, blobs=[(x, y, rx * 0.5, ry * 0.5, 0.95) for (x, y, rx, ry, v) in leaks + low])    # layer 3: the wet, reflective spots inside the damp areas
     z = Z0 + 0.4
     paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 2},
              {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 1},
@@ -328,14 +346,16 @@ def vaults(m):
 
 
 # ================================================================================================ P1: light
-TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
+TUBES = {1852.0: ('LdxLdLLLL', 'xLdxodxdL'), 2148.0: ('LxLdxoLLd', 'LxdxLdoxL')}
+HERO = {(1852.0, 7), (2148.0, 6), (1852.0, 10)}      # R3: a working tube with a stronger, narrower spot: the clock and the zero stud, the arch threshold, car 1's door
+WARM_K = range(5, 9)                               # the gala area (x -896..-128) is lit warm (3800 K), the rest cool (5600 K)      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
 TUBE_I = float(os.environ.get('P1_TUBE_I', '1.1'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
 TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '21')), float(os.environ.get('P1_TUBE_OUT', '47')))
 TUBE_Z = -66.0
 PIT_I = float(os.environ.get('P1_PIT_I', '0.5'))
-UP_I = float(os.environ.get('P1_UP_I', '0.08'))
+UP_I = float(os.environ.get('P1_UP_I', '0.15'))
 VARY = (1.0, 0.75, 1.1, 0.9, 1.0, 0.8, 1.15, 0.7, 1.0)
 PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
 
@@ -344,6 +364,7 @@ def lights(m):
     from studio import fixtures as F
     m.use('plat_lights')
     cool = F.kelvin_rgb(5600)
+    warm = F.kelvin_rgb(3800)
     rods = P.Soup()
     live = {'west': 0, 'east': 0}
     kinds = {'L': 0, 'o': 0, 'd': 0, 'x': 0}
@@ -357,9 +378,11 @@ def lights(m):
                 rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
             if ch in 'Lo':
                 f = 1.0 if ch == 'L' else 0.35
-                B.light(m, (x, y, TUBE_Z - 7.0), color=cool, radius=TUBE_R, intensity=round(TUBE_I * f * VARY[k % 9], 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
-                        inner=TUBE_CONE[0], outer=TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
-                B.light(m, (x, y, TUBE_Z + 1.0), color=cool, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
+                hero = (y, k) in HERO and ch == 'L'
+                col = warm if k in WARM_K else cool
+                B.light(m, (x, y, TUBE_Z - 7.0), color=col, radius=TUBE_R * (1.15 if hero else 1.0), intensity=round(TUBE_I * f * (1.7 if hero else VARY[k % 9]), 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
+                        inner=17.0 if hero else TUBE_CONE[0], outer=36.0 if hero else TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
+                B.light(m, (x, y, TUBE_Z + 1.0), color=col, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
                         inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)      # the tube's own glow on the vault (baked, no runtime slot)
                 if ch == 'L':
                     live['west' if x < 0 else 'east'] += 1
