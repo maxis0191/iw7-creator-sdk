@@ -247,6 +247,20 @@ def floor(m):
     return len(FLOOR_BANDS) + 2
 
 
+def pit_floor(m):
+    """R2: the pit's own floor (the base's iwz_conc_warm, pick on plat_edge.png: the pale blue-lilac strip beside the track) re-faced in the platform's grey concrete,
+    render-only, 0.4 proud: the two strips y 1201..1424 and y 1552..1599 either side of the ballast bed"""
+    st = _noise_mask(os.path.join(ART, 'pit_stain.png'), 5, 0.38, 0.6, 1.0)
+    rect = [-2398.0, 1200.0, 2398.0, 1994.0]
+    z = -383.6
+    quads = []
+    for y0, y1 in ((1201.0, 1424.0), (1552.0, 1599.0)):
+        quads += P.quad((-2398.0, y0, z), (2398.0, y0, z), (2398.0, y1, z), (-2398.0, y1, z))
+    HB.put(m, PLATFORM, quads, 'plat_pit_floor', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': st, 'rect': rect, 'axis': 'z', 'grid': 24.0, 'layer': 2}], 'z0': z}, size=64.0)
+    REPORT['pit_floor'] = {'strips': [[1201.0, 1424.0], [1552.0, 1599.0]], 'material': PLATFORM}
+    return 1
+
+
 def walls(m):
     """north wall, the west end wall's deck part, the far wall above the pit, the pilasters: WALL_FIELD overlays 0.5 proud, courses, pilaster cladding"""
     chalk = (-1294.0, -1206.0, -276.0, -228.0)             # the base's chalk decal marking the wall buy sits 0.1 behind the face: left open
@@ -365,7 +379,7 @@ def build(m, A=None):
         m.add_layer(lay)
     m.use('plat_shell')
     remove_old_columns(m)
-    n = columns(m) + girders(m) + floor(m) + walls(m) + vaults(m)
+    n = columns(m) + girders(m) + floor(m) + pit_floor(m) + walls(m) + vaults(m)
     lights(m)
     REPORT['authored_mesh_objects'] = n
     return {'layers': ['plat_cams', 'plat_shell', 'plat_lights'], 'report': REPORT}
