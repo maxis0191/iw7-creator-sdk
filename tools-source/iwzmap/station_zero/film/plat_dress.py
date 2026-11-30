@@ -137,11 +137,13 @@ def kiosk(m):
     wstr = (x1 - x0 + 16.0) / nst
     for q in range(nst):
         xa = x0 - 8.0 + wstr * q
-        pts = [(xa, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 36.0, zt - 14.0), (xa, y0 - 36.0, zt - 14.0)]
-        mat = 'w/plastic_wall_plain_red_01' if q % 2 == 0 else 'w/plaster_wall_04_white'
+        sag0 = 3.5 * math.sin(math.pi * q / nst)                      # the front edge sags between the ribs
+        sag1 = 3.5 * math.sin(math.pi * (q + 1) / nst)
+        pts = [(xa, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 26.0, zt - 8.0 - sag1), (xa, y0 - 26.0, zt - 8.0 - sag0)]
+        mat = 'w/metal_painted_02_dark' if q % 2 == 0 else 'w/metal_painted_grey_03'
         A.add(mat, P.quad(*pts))
         A.add(mat, P.quad(*pts[::-1]))
-    A.add(MAT['steel'], P.bevel_box(x0 - 8.0, y0 - 37.0, zt - 16.0, x1 + 8.0, y0 - 35.0, zt - 13.0, c=0.3, top=0.3))              # the awning's front bar
+    A.add(MAT['black'], P.bevel_box(x0 - 8.0, y0 - 27.0, zt - 12.0, x1 + 8.0, y0 - 25.0, zt - 8.0, c=0.3, top=0.3))              # the awning's front bar
     A.add(MAT['black'], P.bevel_box(x0 - 14.0, y0 - 9.0, zt - 4.0, x0 - 12.0, y0 - 2.0, zt + 10.0, c=0.2, top=0.2))                  # bracket
     A.add(MAT['black'], P.bevel_box(x0 - 30.0, y0 - 8.0, zt - 4.0, x0 - 12.0, y0 - 6.0, zt + 12.0, c=0.4, top=0.4))                  # a blank board
     A.add(MAT['brass'], P.bevel_box(x0 + 48.0, y0 - 1.0, Z0 + 46.0, x0 + 53.0, y0 + 1.0, Z0 + 52.0, c=0.3, top=0.3))                   # the padlock
@@ -302,7 +304,8 @@ def litter(m):
     place('construction_hardhat', -330.0, 2380.0, yaw=30.0, z=FZ, tag='hat')
     for cx, cy in ((-2200.0, 2374.0), (-1700.0, 2378.0), (-1400.0, 2378.0), (-1090.0, 2376.0), (-880.0, 2378.0), (-60.0, 2378.0), (520.0, 2378.0), (1700.0, 2378.0)):   # the north wall's foot: drifts
         n += scatter(cx, cy, 4, 14.0, MIX, rng, 'northdrift', ok=lambda x, y: inside_deck(x, y) and y > 2352.0, stretch=0.4, r_free=8.0)
-    n += scatter(-1600.0, 1920.0, 3, 16.0, DARK + CUPS, rng, 'kiosk_front', r_free=6.0)             # at the kiosk
+    n += scatter(-1600.0, 1920.0, 3, 16.0, DIRTY + CUPS, rng, 'kiosk_front', r_free=6.0)
+    place('food_trash_bag_chips_01', -1528.0, 1950.0, yaw=40.0, z=FZ, tag='kiosk_side_bag')             # at the kiosk
     n += scatter(-1690.0, 2040.0, 3, 10.0, MIX, rng, 'kiosk_west', r_free=4.0)
     n += scatter(-1600.0, 2060.0, 3, 14.0, DIRTY + DARK, rng, 'kiosk_back', r_free=6.0)
     n += scatter(-2300.0, 2340.0, 4, 24.0, MIX, rng, 'corner', ok=lambda x, y: inside_deck(x, y) and y > 2300.0)
@@ -314,6 +317,9 @@ def litter(m):
     F.place(m_, 'street_trashcan_metal_old_iw6_havok', -980.0, 1985.0, yaw=30.0, z=FZ, clip=True, layer='plat_places', id=nid('plat_bin'))        # a bin at the bench's end
     keep(-1004.0, 1960.0, -956.0, 2010.0)
     n += scatter(-975.0, 1950.0, 3, 10.0, DARK + DIRTY, rng, 'binfoot2', r_free=4.0)
+    F.place(m_, 'cp_disco_street_news_vending_01', -1216.0, 2034.0, yaw=90.0, z=FZ, clip=True, layer='plat_places', id=nid('plat_vend'))       # at the bench's far end
+    place('clothing_jumpsuit_ground_tangled_dirty', -1100.0, 2062.0, yaw=130.0, z=FZ, scale=0.7, tag='coat_floor')
+    keep(-1236.0, 2016.0, -1196.0, 2052.0)
     e = 0                                                                                          # east deck (the train side)
     for x, y, mdl in ((985.0, 1665.0, 'misc_luxury_bag_01'), (1010.0, 1650.0, 'misc_duffelbag_01'), (1280.0, 1672.0, 'misc_luxury_bag_03'), (1560.0, 1660.0, 'p7_debris_clothing_tshirts_02')):
         place(mdl, x, y, yaw=rng.uniform(0, 360), z=FZ, tag='east_drop')
@@ -433,6 +439,7 @@ def spawners(m):
 CZ = FZ + 0.5                                            # the carpet's top over P1's deck
 RED, RED_DARK, BRASS = 'w/plastic_wall_plain_red_01', 'w/iwz_panel_dark_red', 'w/metal_bare_bronze_01'
 CARPET = [(-436.0, 1760.0, -364.0, 2392.0), (-436.0, 1760.0, 386.0, 1830.0), (314.0, 1612.0, 386.0, 1830.0)]       # arch foot south, east along the train, south to car 1's door bay
+F.PARTS.setdefault('ctl_light_spotlight_generator_on', {'mins': [-17.2, -32.1, 0.1], 'maxs': [17.1, 26.0, 121.5]})
 F.PARTS.setdefault('zmb_bucket_01', {'mins': [-6.5, -6.9, 0.0], 'maxs': [6.5, 6.9, 13.1]})
 F.PARTS.setdefault('cp_town_studiolight_stand', {'mins': [-15.8, -14.5, 0.0], 'maxs': [15.8, 14.4, 71.9]})
 F.PARTS.setdefault('p7_table_oriental_wood_01', {'mins': [-18.0, -35.5, 0.0], 'maxs': [18.0, 35.5, 39.7]})
@@ -562,18 +569,60 @@ def podium_and_press(m):
     place('cp_disco_microphone', lx, ly - 2.0, z=FZ + 41.0, yaw=270.0, tag='lectern_mic', layer='plat_places')
     place('cp_disco_mic_stand_tall', lx + 30.0, ly + 6.0, z=FZ, yaw=250.0, tag='mic_stand', layer='plat_places')
     keep(lx - 18.0, ly - 14.0, lx + 38.0, ly + 14.0)
-    place('cp_town_studiolight_stand', 40.0, 1850.0, yaw=300.0, z=FZ, clip=True, tag='film_light', layer='plat_places')
-    keep(20.0, 1830.0, 62.0, 1872.0)
-    F.place(m_, 'equipment_moving_dolly_01', 330.0, 1900.0, yaw=200.0, z=FZ, clip=True, layer='plat_places', id=nid('pd_dolly'))
+    place('ctl_light_spotlight_generator_on', 10.0, 1862.0, yaw=24.0, z=FZ, clip=True, tag='film_light', layer='plat_places')          # a stock work-light tower with its generator, lamps facing -y turned to the cab
+    place('ctl_light_spotlight_generator_on', 80.0, 1866.0, yaw=18.0, z=FZ, clip=True, tag='film_light', layer='plat_places')
+    place('ground_wires_01_multicolored', 45.0, 1852.0, yaw=8.0, z=FZ, scale=0.3, tag='film_cable', layer='plat_places')
+    keep(-12.0, 1836.0, 100.0, 1890.0)
+    F.place(m_, 'equipment_moving_dolly_01', 300.0, 1874.0, yaw=200.0, z=FZ, clip=True, layer='plat_places', id=nid('pd_dolly'))
     for dz, mdl, dx in ((8.0, 'misc_duffelbag_01', -2.0), (30.0, 'misc_luxury_bag_01', 1.0), (50.0, 'misc_luxury_bag_03', 0.0)):
-        place(mdl, 330.0 + dx, 1900.0, yaw=190.0, z=FZ + dz - 6.0, tag='dolly_bag', layer='plat_places')
+        place(mdl, 300.0 + dx, 1874.0, yaw=190.0, z=FZ + dz - 6.0, tag='dolly_bag', layer='plat_places')
     for x, y, mdl in ((372.0, 1920.0, 'misc_luxury_bag_01'), (352.0, 1930.0, 'misc_duffelbag_01'), (300.0, 1935.0, 'cp_disco_equipment_duffle_bag_01'), (388.0, 1895.0, 'misc_luxury_bag_02')):
         place(mdl, x, y, yaw=random.Random(int(x)).uniform(0, 360), z=FZ, tag='cases', layer='plat_places')
-    keep(285.0, 1880.0, 400.0, 1945.0)
+    keep(270.0, 1855.0, 400.0, 1945.0)
     REPORT['press'] = {'lectern': [lx, ly], 'film_light': 'cp_town_studiolight_stand at (40, 1850)', 'dolly': 'equipment_moving_dolly_01 (330, 1900) + 3 bags + 4 cases'}
 
 
+def east_run(m):
+    """more mid-size pieces along the carpet's east run to car 1: a second buffet table pair, two coat racks, a stack of chairs, crates of champagne"""
+    rng = random.Random(1984)
+    for ty in (1975.0, 2050.0):
+        F.place(m_, 'p7_table_oriental_wood_01', 205.0, ty, yaw=0.0, z=FZ, clip=40.0, layer='plat_places', id=nid('pd_table'))
+        F.place(m_, 'ch_russian_table_cloth3', 205.0, ty + 0.5, yaw=90.0, z=FZ + 3.5, scale=0.93, layer='plat_places', id=nid('pd_cloth'))
+    for i in range(10):
+        place('p7_glassware_wine_01', 205.0 + rng.uniform(-9, 9), 1945.0 + 14.0 * i + rng.uniform(-3, 3), z=FZ + 40.4, tag='glass', layer='plat_places')
+    for y in (1962.0, 2030.0, 2072.0):
+        place('misc_bottle_wine_01', 205.0 + rng.uniform(-8, 8), y, z=FZ + 40.4, tag='bottle', layer='plat_places')
+    place('zmb_bucket_01', 212.0, 2008.0, z=FZ + 40.4, tag='icebucket', layer='plat_places')
+    keep(180.0, 1935.0, 232.0, 2090.0)
+    S = P.Soup()
+    for k, rx in enumerate((335.0, 372.0)):                                                      # coat racks: a pole on a cross base with arms, coats on two
+        ry = 1985.0
+        S.add('w/wood_antique_flat_trim_darkbrown_01', G.cylinder((rx, ry, FZ), (rx, ry, FZ + 66.0), 1.4, 8)[0])
+        S.add('w/wood_antique_flat_trim_darkbrown_01', P.bevel_box(rx - 11.0, ry - 1.5, FZ, rx + 11.0, ry + 1.5, FZ + 2.0, c=0.3, top=0.3))
+        S.add('w/wood_antique_flat_trim_darkbrown_01', P.bevel_box(rx - 1.5, ry - 11.0, FZ, rx + 1.5, ry + 11.0, FZ + 2.0, c=0.3, top=0.3))
+        for ax, ay in ((-6.0, 0.0), (6.0, 0.0), (0.0, -6.0), (0.0, 6.0)):
+            S.add(MAT['brass'], P.box(rx + ax - 0.5, ry + ay - 0.5, FZ + 62.0, rx + ax + 0.5, ry + ay + 0.5, FZ + 66.0))
+        B.clip(m, [rx - 5.0, ry - 5.0, FZ, rx + 5.0, ry + 5.0, FZ + 66.0], layer='plat_places', id=nid('pd_rack_clip'))
+        for j, (dx, yw) in enumerate(((-6.0, 90.0), (6.0, 90.0))):
+            B.prop(m, 'me_hanging_clothes_sweater_brown', (rx + dx, ry, FZ + 12.0), yaw=yw + 90.0 * (j % 2), layer='plat_places', id=nid('pd_rack_coat'))
+    HB.put_soup(m, S, 'plat_coatracks', 'plat_places')
+    keep(318.0, 1968.0, 392.0, 2004.0)
+    for lv in range(4):                                                                          # a stack of folding chairs (one on another)
+        place('chair_folding_iw6', -40.0, 1905.0, yaw=270.0 + 6.0 * lv, z=FZ + 5.5 * lv, tag='chair_stack', layer='plat_places')
+    B.clip(m, [-52.0, 1894.0, FZ, -28.0, 1916.0, FZ + 37.0], layer='plat_places', id='plat_chairstack_clip')
+    keep(-56.0, 1890.0, -24.0, 1920.0)
+    for k, (cx, cy) in enumerate(((120.0, 2030.0), (150.0, 2034.0))):                              # crates of champagne with bottles on top
+        for lv in range(2 - k):
+            place('crate_wood_iw6', cx, cy, yaw=rng.uniform(-8, 8), z=FZ + 16.0 * lv, tag='crate', layer='plat_places')
+        for jj in range(3):
+            place('misc_bottle_wine_01', cx - 6.0 + 6.0 * jj, cy, z=FZ + 16.0 * (2 - k) + 0.2, tag='crate_bottle', layer='plat_places')
+    B.clip(m, [107.0, 2022.0, FZ, 163.0, 2044.0, FZ + 32.0], layer='plat_places', id='plat_crates_clip')
+    keep(100.0, 2015.0, 170.0, 2050.0)
+    REPORT['east_run'] = {'tables': 2, 'coat_racks': 2, 'chair_stack': 4, 'crates': 3}
+
+
 def gala(m):
+    east_run(m)
     carpet(m)
     stanchions(m)
     seating(m)
