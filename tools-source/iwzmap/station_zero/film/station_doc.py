@@ -78,7 +78,29 @@ def _post_kit(m, base):
     b['kit'] = kit
     m.settings['build'] = b
     m._rev += 1
+    _post_props(m, base)
     return len(names)
+
+
+def _post_props(m, base):
+    """CP4: the Post's static models inside a box where a layer of the document replaces the base's props (the Fare Hall's old inside) are removed with the base's
+    dressing, which hid the hall's pipe: the same rows are added as props of the document, which the replace does not touch (Studio based.py: the cut runs on the base's rows only)"""
+    import studio.build as SB
+    boxes = [o['box'] for o in m.objects() if o['kind'] == 'replace' and o.get('box') and 'props' in (o.get('what') or [])]
+    sp = os.path.join(base, 'smodels.txt')
+    if not boxes or not os.path.isfile(sp):
+        return 0
+    n = 0
+    m.use('post_hall')
+    for ln in open(sp, encoding='utf-8').read().splitlines():
+        w = ln.split()
+        if len(w) < 8 or not w[0].startswith('iwz_post_'):
+            continue
+        p = [float(v) for v in w[1:4]]
+        if any(b[0] <= p[0] <= b[3] and b[1] <= p[1] <= b[4] and b[2] <= p[2] <= b[5] for b in boxes):
+            SB.prop(m, w[0], p, angles=[float(v) for v in w[4:7]], layer='post_hall', id='post_hall_%d' % n)
+            n += 1
+    return n
 
 
 def build(base=BASE, name=NAME):

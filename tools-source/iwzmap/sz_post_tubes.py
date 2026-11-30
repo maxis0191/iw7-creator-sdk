@@ -389,6 +389,8 @@ def pieces(tubes, air=None):
                 inroom = room_hits(lo, hi, air)
                 model = 'iwz_post_tube_window_256' if inroom else 'iwz_post_tube_256'
                 ang = straight_angles(ax)
+                if inroom and ax in (0, 1):
+                    ang = (ang[0], ang[1], -90)           # CP4: the window on the underside, so a rider's capsule is seen from the room's floor (the +Y side of the model turns down)
                 key = (model, tuple(round(v, 1) for v in pos), ang)
                 if key not in seen:
                     seen.add(key)

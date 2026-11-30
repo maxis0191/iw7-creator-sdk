@@ -35,7 +35,7 @@ COPY = {
     'capsule_plate': 'LODESTAR REFIT 1984',                                 # PLACEHOLDER
     'capsule_maker': 'MAKER TO THE POST OFFICE 1893',                       # PLACEHOLDER
     'lodestar_tag': 'LODESTAR',                                             # PLACEHOLDER
-    'addr': ['PLAZA', 'EXCHANGE', 'BARN'],                                  # PLACEHOLDER: the ring renames them per map
+    'addr': ['FARE HALL', 'OLD PLATFORM', 'GENERATOR', 'SIGNAL CABIN'],     # PLACEHOLDER (Neon unreachable, 30 Nov): the four addresses in ring order HALL, OLD_STATION, GENERATOR, SIGNALS; each hatch's dial shows the other three
 }
 
 
@@ -406,12 +406,12 @@ def make_text_atlas(out, copy, seed):
 
 
 def make_addr_atlas(out, copy, seed):
-    """Three enamel name plates (cream, black serif capitals, brass edge). Placeholder names: the ring is renamed per map."""
-    W, H = 1024, 512
+    """Four enamel name plates (cream, black serif capitals, brass edge). Placeholder names: the ring is renamed per map."""
+    W, H = 1024, 1024
     im = Image.new('RGB', (W, H), (12, 11, 10))
     d = ImageDraw.Draw(im)
     rects = {}
-    for i, name in enumerate(copy['addr'][:3]):
+    for i, name in enumerate(copy['addr'][:4]):
         y0 = i * 168
         rects['addr%d' % i] = (0, y0, W, y0 + 160)
         d.rectangle((0, y0, W - 1, y0 + 159), fill=(234, 224, 196))

@@ -166,3 +166,14 @@ its train props file and car box file are lost, so the Post is added to the emit
   overlapping pieces only out of sight, every 2 and 3 segment chain (both directions) axis aligned at its junctions (tail / head points, the marker yaw 1 / 2 of `post_tube`).
 - post.gsc: per hatch the door (the used entity, swings 0.5 s at launch and arrival), the gauge needle (rises in the inhale, falls after), the dial pointer, the lamp lens (green ready, amber changeover or no capsule, red sealed, no power, inspection);
   the lever handle swings 0.5 s; the capsule (iwz_post_capsule) flies the centre line with the rider's eye on it. Records: 4 x 4 + 1 + 3 parked (capsule, green and amber lamp) = 20, plus up to 4 capsules in flight = 24.
+
+## 12. CP4: polish (30 Nov 2026)
+
+Measured on `C:\studio-data\sz\film\post\int2` (t1_routes 224/224, t1_rules 39/39, film acceptance 13/13, cp4_input 6/6; sheet `sheet_cp4.png`).
+
+- Found and fixed: models that post.gsc only spawns at run time are not linked into the zone and are not drawn. The hatch doors, gauge needles, dial pointers, red lamp lens and the lever handle were invisible until now; the first hatch and the lever now take the map's parked entity of their model (`iwz_post_park_*`), so the record budget is unchanged at 24 (8 parked + 16 spawned, `T1 INIT records=24`).
+- The hall's tube pieces were removed by Studio with the old hall's props (`fare_old_inside`): `station_doc._post_props` adds them back as document props.
+- Rider: the capsule model's origin is the rider's eye (front of the canopy, low), matte lining and seat, the seat ends behind the eye. Window pieces face down; a capsule is seen from the floor through them (amber glow strips inside the model, no runtime light).
+- Each hatch has its own address plates (`iwz_post_hatch_{hall,old,gen,sig}`: the other three addresses in ring order). Names and hint lines are PLACEHOLDER copy (Gemini Neon was not reachable: ledger `neon-no-antigravity-2026-11-30`).
+- Tube iron: own stock `iwz_post_pipe` = `mo/pipe_metal_painted_gray` (hall A/B against `mo/metal_painted_dark_blue` and `mo/pipe_metal_painted_red` in `AB_PIPE`).
+- Sound: `trap_waterfall_valve` is not in the zone; the changeover uses `zmb_challenge_start`. A resting capsule shows behind each door's glass while one of its two capsules is back.

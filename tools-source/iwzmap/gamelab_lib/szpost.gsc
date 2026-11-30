@@ -174,9 +174,79 @@ szpost_mark( name )
 }
 
 // the frames plan: an empty capsule flies from `from` to `to` (the module's lab entry), its start time kept for szpost_wait
-szpost_pass( from, to )
+szpost_pass( from, to, secs )
 {
-    ok = [[ level.iwz_post_pass ]]( from, to );
+    ok = [[ level.iwz_post_pass ]]( from, to, secs );
     level.szpost_t0 = gettime();
     print( "[IWZ local] GL PROBE name=pass started=" + scripts\engine\utility::is_true( ok ) + " from=" + from + " to=" + to );
+}
+
+
+// CP4 frames and real-input plans: stand `dist` in front of an entity (by targetname) on the floor and face it (as szq_face of the szq library does)
+szpost_face( targetname, dist )
+{
+    e = getent( targetname, "targetname" );
+    if ( !isdefined( e ) )
+    {
+        print( "[IWZ local] GL PROBE name=face_" + targetname + " found=0" );
+        return;
+    }
+    f = anglestoforward( ( 0, e.angles[1], 0 ) );
+    if ( isdefined( e.iwz_yaw ) )
+        f = anglestoforward( ( 0, e.iwz_yaw, 0 ) );
+    p = e.origin + f * dist;
+    g = playerphysicstrace( ( p[0], p[1], e.origin[2] + 8 ), ( p[0], p[1], e.origin[2] - 200 ) );
+    self setvelocity( ( 0, 0, 0 ) );
+    self setorigin( g );
+    wait 0.1;
+    a = vectortoangles( e.origin - self geteye() );
+    self setplayerangles( ( a[0], a[1], 0 ) );
+    wait 0.4;
+    print( "[IWZ local] GL PROBE name=face_" + targetname + " found=1 dist=" + int( distance( self geteye(), e.origin ) ) );
+}
+
+// the state a real-input plan reads back: the dial of a hatch, arrivals, the last arrival
+szpost_state( name, id )
+{
+    s = level.iwz_t1;
+    h = s.hatches[id];
+    last = "none";
+    if ( isdefined( s.last ) )
+        last = s.last.to;
+    dd = "none";
+    if ( h.iwz_dial >= 0 )
+        dd = s.ring[h.iwz_dial];
+    print( "[IWZ local] GL PROBE name=" + name + " dial=" + h.iwz_dial + " dialed=" + dd + " arrivals=" + s.arrivals + " rides=" + s.rides + " last=" + last + " riding=" + s.riding + " records=" + s.records );
+}
+
+// the record budget (CP4: 24 script_models) and the resting capsules shown
+szpost_records( name )
+{
+    s = level.iwz_t1;
+    shown = 0;
+    foreach ( id, h in s.hatches )
+    {
+        if ( isdefined( h.iwz_rest ) && !isdefined( h.iwz_rest.iwz_flying ) )
+            shown++;
+    }
+    print( "[IWZ local] GL PROBE name=" + name + " records=" + s.records + " hatches=" + s.hatches.size + " rest=" + shown );
+}
+
+// the lever handle (CP4): where it is, its angles, whether it is hidden
+szpost_lever( name )
+{
+    l = level.iwz_t1.lever;
+    print( "[IWZ local] GL PROBE name=" + name + " defined=" + isdefined( l ) + " origin=" + l.origin + " angles=" + l.angles + " model=" + l.model );
+}
+
+// lab (CP4 lever diagnosis): a second handle model in front of the plate, and the facts of the real one
+szpost_lever_test( name )
+{
+    l = level.iwz_t1.lever;
+    f = anglestoforward( ( 0, l.iwz_yaw, 0 ) );
+    t = spawn( "script_model", l.origin + f * 24 + ( 0, 0, 12 ) );
+    t setmodel( "iwz_post_lever_handle" );
+    t.angles = ( 0, l.iwz_yaw, 0 );
+    d = getent( "iwz_t1_hatch_hall", "targetname" );
+    print( "[IWZ local] GL PROBE name=" + name + " test_origin=" + t.origin + " real_origin=" + l.origin + " real_model=[" + l.model + "] door_model=[" + d.model + "] test_model=[" + t.model + "]" );
 }

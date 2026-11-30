@@ -25,10 +25,10 @@ TEXCONV = os.environ.get('IWZ_TEXCONV') or os.path.join(HOME, 'Documents', 'IW7-
 
 # name -> collision (voxel size in inches) or None; the moving parts and the glass have none
 MODELS = {
-    'iwz_post_hatch_body': 4, 'iwz_post_hatch_door': None, 'iwz_post_gauge_needle': None, 'iwz_post_dial_pointer': None,
+    'iwz_post_hatch_hall': 4, 'iwz_post_hatch_old': 4, 'iwz_post_hatch_gen': 4, 'iwz_post_hatch_sig': 4, 'iwz_post_hatch_door': None, 'iwz_post_gauge_needle': None, 'iwz_post_dial_pointer': None,
     'iwz_post_lamp_amber': None, 'iwz_post_lamp_green': None, 'iwz_post_lamp_red': None,
     'iwz_post_capsule': None, 'iwz_post_tube_256': 8, 'iwz_post_tube_elbow': 8, 'iwz_post_tube_window_256': 8,
-    'iwz_post_lever': 4, 'iwz_post_lever_handle': None,
+    'iwz_post_lever': 4, 'iwz_post_tube_ab0': None, 'iwz_post_tube_ab1': None, 'iwz_post_tube_ab2': None, 'iwz_post_lever_handle': None,
 }
 
 
@@ -76,7 +76,9 @@ def main(argv=None):
     if a.swatches:
         mapping = {'iwz_post_sw_%s%d' % (r, k): n for r, ns in CANDIDATES.items() for k, n in enumerate(ns)}
     else:
+        from stock_materials import AB_PIPE
         mapping = dict(FINAL)
+        mapping.update(AB_PIPE)
         if a.stock_map:
             mapping.update(json.load(open(a.stock_map)))
     mp = os.path.join(root, sub + 'stock_map.json')

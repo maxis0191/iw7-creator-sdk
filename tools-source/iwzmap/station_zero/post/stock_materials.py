@@ -38,5 +38,9 @@ FINAL = {
     # no stock red leather tiles (the red ones are chair atlases), so the pad is a plain red
     'iwz_post_iron': 'mo/metal_painted_01_black', 'iwz_post_inside': 'mo/metal_painted_01_black', 'iwz_post_lever_metal': 'mo/metal_painted_10',
     'iwz_post_yellow': 'mo/metal_painted_indistrial_beam_yellow',
+    'iwz_post_pipe': 'mo/pipe_metal_painted_gray',      # CP4: the tubes' iron read black against the dark ceilings; A/B in the hall (AB_PIPE)
     'iwz_post_zz_glass': 'mo/glass_clear_rough_model_no_imp',
 }
+
+# CP4 hall A/B of the tube iron (iwz_post_sw_iron0..2 on iwz_post_tube_ab0..2)
+AB_PIPE = {'iwz_post_sw_iron0': 'mo/pipe_metal_painted_gray', 'iwz_post_sw_iron1': 'mo/metal_painted_dark_blue', 'iwz_post_sw_iron2': 'mo/pipe_metal_painted_red'}
