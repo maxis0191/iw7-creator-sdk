@@ -140,4 +140,4 @@ Solo: identical. With eight players two capsules per hatch are deliberately too 
 | The view through the glass | everything is always drawn, so the path may pass anywhere; the path is a list of axis-aligned points with elbows | path data in the map source so that `iwz_emitcheck.py at` verifies no point is inside a wall |
 | Blowback | the stock spawner calls place a zombie at a point; the old one is removed without reward and a new one given the same health | script |
 | The rider's zone during a ride | unknown how the stock zone tracking treats a linked player passing through walls | T1 reads zone and spawner activity during rides; the rule in section 6 is the fix if needed |
-| Version 1 | a 2.5 s black-out with the full sound sequence and a camera shake (scaled 2.5, 4.5, 6.5 s by distance), same rules | rules first, the visible ride second (package T2) |
+| Version 1 | (replaced by T2, 30 Nov 2026) a 2.5 s black-out | the rules first, the visible ride second: done, section 10 |

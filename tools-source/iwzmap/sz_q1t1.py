@@ -258,11 +258,16 @@ def t2_zones(L):
     alive are read before, during and at arrival (szpost_zone_ride). Four rides: one to a zone nobody visited, one home, one to a second unvisited zone, a 3 segment ride"""
     ring = RING
     pairs = [(ring[2], ring[3]), (ring[3], ring[0]), (ring[0], ring[1]), (ring[1], ring[0])]    # GENERATOR>SIGNALS, SIGNALS>HALL, HALL>OLD_STATION, OLD_STATION>HALL on BLOW (3 segments)
-    s = head() + [{'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'}, {'do': 'call', 'fn': 'szq_state', 'args': ['t_start'], 's': 1}]
+    # no `doors` step: it opens every zone, and the question is what the ride does to a zone nobody has visited
+    s = [{'do': 'ignore', 'on': True}, {'do': 'money', 'value': 500000}, {'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'},
+         {'do': 'call', 'fn': 'szq_state', 'args': ['t_start'], 's': 1}]
     s += q1_power(L)
     for h in ring:                                                  # unsealed without a visit: the zones of the destinations stay unvisited
         s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
     e = [exp('probe:t_start.t1', 'eq', 1, 'the Capsule Post module runs')]
+    s += [{'do': 'tp', 'at': L.hatch[ring[2]]['origin'], 'snap': True}, {'do': 'wait', 's': 2},
+          {'do': 'spawn', 'tag': 'zc0', 'at': L.hatch[ring[2]]['origin'], 'count': 4}, {'do': 'wait', 's': 2},
+          {'do': 'call', 'fn': 'szpost_stay', 'args': ['z0_control', ring[2], RIDE_S[1] + 2], 's': RIDE_S[1] + 3}, {'do': 'kill', 'tag': 'zc0'}]
     for k, (a, b) in enumerate(pairs):
         m = L.hatch[a]
         yaw = math.radians(m['yaw'] or 0)
@@ -276,9 +281,9 @@ def t2_zones(L):
               {'do': 'wait', 's': 2},
               {'do': 'call', 'fn': 'szpost_zone_ride', 'args': [n, a, b], 's': RIDE_S[sg] + 2},
               {'do': 'kill', 'tag': 'zc%d' % (k + 1)}]
-        e += [exp('probe:%s.arrived' % n, 'eq', 1, '%s to %s arrives' % (a, b)), exp('probe:%s.alive0' % n, 'ge', 4, 'four zombies live in the source room')]
+        e += [exp('probe:%s.arrived' % n, 'eq', 1, '%s to %s arrives' % (a, b)), exp('probe:%s.set' % n, 'ge', 4, 'four zombies live in the source room')]
     return plan(L.map, 't2_zones', 'T2: four rides with 4 zombies placed in the source room; the active spawn volumes and the zombies alive before, during and at arrival (headless).', s + e,
-                libs=('szq', 'szpost'), conditions=T1_CONDITIONS)
+                libs=('szq', 'szpost'), conditions={'preset': 'ignored'})
 
 
 def t2_frames(L):
@@ -324,8 +329,8 @@ def t1_rules(L):
           {'do': 'call', 'fn': 'szq_state', 'args': ['dial1'], 's': 1},
           {'do': 'use', 'name': 'tap2', 'ent': T0, 'near': P['origin'], 's': 1},
           {'do': 'call', 'fn': 'szq_state', 'args': ['dial2'], 's': 1},
-          {'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'},
-          {'do': 'use', 'name': 'hold_send', 'ent': T0, 'near': P['origin'], 's': 7},
+          {'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'}, {'do': 'call', 'fn': 'szq_bots', 'args': [2], 's': 10},
+          {'do': 'use', 'name': 'hold_send', 'ent': T0, 'near': P['origin'], 's': 1 + RIDE_S[2]},   # 0.8 s hold, then the ride of two segments (the black-out of version 1 was 4.5 s)
           {'do': 'call', 'fn': 'szq_state', 'args': ['sent'], 's': 1},
           {'do': 'call', 'fn': 'szq_ride', 'args': ['rest', H2, H0], 's': 2}]
     e = [exp('probe:dial1.dial_' + H0.lower(), 'eq', 2, 'a tap turns the dial to the only unsealed address (the third address)'),
@@ -337,12 +342,11 @@ def t1_rules(L):
          exp('probe:sent.volume', 'eq', B['zone'], 'the rider stands in the third address zone'),
          exp('probe:rest.started', 'eq', 0, 'a rider who just arrived rests 45 s')]
     # capsules: the first hatch has used one; one more leaves, the third is refused
-    s += [{'do': 'call', 'fn': 'szq_rest_clear', 'args': [0], 's': 0}, {'do': 'call', 'fn': 'szq_ride', 'args': ['back1', H2, H0], 's': 9},
-          {'do': 'call', 'fn': 'szq_rest_clear', 'args': [0], 's': 0}, {'do': 'call', 'fn': 'szq_ride', 'args': ['cap2', H0, H2], 's': 9}]
-    s += [{'do': 'call', 'fn': 'szq_ride', 'args': ['cap_x', H2, H0], 's': 2}]   # third hatch: rest not cleared -> rest
-    # the capsule rule on the first hatch: both used within 30 s
-    s += [{'do': 'call', 'fn': 'szq_bots', 'args': [2], 's': 10},
-          {'do': 'call', 'fn': 'szq_bot_ride', 'args': [0, H0, H2], 's': 1}, {'do': 'call', 'fn': 'szq_state', 'args': ['caps'], 's': 1}]
+    # (T2: a ride takes 9 s, so the two capsules of the first hatch must go within 30 s of each other: sent, cap2, then the bot; back1 after)
+    s += [{'do': 'call', 'fn': 'szq_rest_clear', 'args': [0], 's': 0}, {'do': 'call', 'fn': 'szq_ride', 'args': ['cap2', H0, H2], 's': RIDE_S[2]},
+          {'do': 'call', 'fn': 'szq_ride', 'args': ['cap_x', H2, H0], 's': 2},   # third hatch: rest not cleared -> rest
+          {'do': 'call', 'fn': 'szq_bot_ride', 'args': [0, H0, H2], 's': 1}, {'do': 'call', 'fn': 'szq_state', 'args': ['caps'], 's': 1},
+          {'do': 'call', 'fn': 'szq_rest_clear', 'args': [0], 's': 0}, {'do': 'call', 'fn': 'szq_ride', 'args': ['back1', H2, H0], 's': RIDE_S[2]}]
     e += [exp('probe:back1.arrived', 'eq', 1, 'third address to first address'), exp('probe:cap2.arrived', 'eq', 1, 'the second capsule of the first hatch leaves'),
           exp('probe:botride_0.started', 'eq', 0, 'no third capsule within 30 s'), exp('probe:caps.r_capsule', 'ge', 1, 'refused: no capsule')]
     # changeover and the lever's reset

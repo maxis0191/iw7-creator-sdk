@@ -71,41 +71,72 @@ szpost_volume_of( p )
     return "none";
 }
 
-// the zone and cull facts of one ride: the spawn volumes active before, during (the most) and after, whether the destination's is active when the
-// rider arrives, and how many of the zombies alive at launch are gone at arrival (the stock far-from-players cleanup, or anything else)
+// the zombies alive within r of a point (an array of them)
+szpost_near( at, r )
+{
+    out = [];
+    foreach ( z in level.spawned_enemies )
+    {
+        if ( isdefined( z ) && isalive( z ) && distance( z.origin, at ) < r )
+            out[out.size] = z;
+    }
+    return out;
+}
+
+szpost_gone( set )
+{
+    n = 0;
+    foreach ( z in set )
+    {
+        if ( !isdefined( z ) || !isalive( z ) )
+            n++;
+    }
+    return n;
+}
+
+// the zone and cull facts of one ride: the zombies within 1200 of the source hatch at launch and how many of them are gone at arrival (the stock
+// far-from-players cleanup, or anything else), the spawn volumes active before, during (the most) and after, whether the destination's is active at arrival
 szpost_zone_ride( name, from, to )
 {
     s = level.iwz_t1;
     n0 = s.arrivals;
     dest = s.hatches[to].iwz_zone;
-    alive0 = szpost_alive();
+    set = szpost_near( s.hatches[from].iwz_out, 1200 );
     vols0 = level.active_spawn_volumes.size;
     names0 = szpost_vols();
     dest_before = szpost_vol_active( dest );
     ok = [[ level.iwz_post_ride ]]( self, from, to );
     t0 = gettime();
-    amin = alive0;
     vmax = vols0;
     far = 0;
     names_mid = names0;
+    gone_at = -1;
     while ( scripts\engine\utility::is_true( ok ) && s.arrivals == n0 && gettime() - t0 < 16000 )
     {
-        a = szpost_alive();
-        if ( a < amin )
-            amin = a;
         if ( level.active_spawn_volumes.size > vmax )
         {
             vmax = level.active_spawn_volumes.size;
             names_mid = szpost_vols();
         }
+        if ( gone_at < 0 && szpost_gone( set ) > 0 )
+            gone_at = gettime() - t0;
         d = distance( self.origin, s.hatches[from].iwz_out );
         if ( d > far )
             far = d;
         wait 0.1;
     }
-    print( "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " alive0=" + alive0 + " alive_min=" + amin + " alive1=" + szpost_alive() + " culled=" + ( alive0 - amin )
+    print( "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " set=" + set.size + " gone=" + szpost_gone( set ) + " first_gone_ms=" + gone_at
         + " vols0=" + vols0 + " vols_max=" + vmax + " vols1=" + level.active_spawn_volumes.size + " dest=" + dest + " dest_active_before=" + dest_before + " dest_active_at_arrival=" + szpost_vol_active( dest )
         + " farthest=" + int( far ) + " names0=" + names0 + " names_mid=" + names_mid + " names1=" + szpost_vols() );
+}
+
+// the control: the same zombies and the same time with the rider standing at the hatch (what the cleanup does with no ride)
+szpost_stay( name, from, secs )
+{
+    s = level.iwz_t1;
+    set = szpost_near( s.hatches[from].iwz_out, 1200 );
+    wait secs;
+    print( "[IWZ local] GL PROBE name=" + name + " set=" + set.size + " gone=" + szpost_gone( set ) + " secs=" + secs );
 }
 
 // test setup: a hatch unsealed without the 750 points and without a visit (so the zone it lies in stays unvisited)

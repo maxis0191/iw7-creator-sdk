@@ -754,8 +754,9 @@ t1_headings( feet, yaw0 )
     return h;
 }
 
-// fly the feet points at a constant speed: every leg's time is the time left times its share of the length left, so the legs add up to `secs` to
-// within one server frame
+// fly the feet points at a constant speed. Every leg is a whole number of server frames (a moveto ends on a frame; waiting for its movedone
+// costs another one: measured, each leg took its time rounded up plus 50 ms and a 13 s ride took 13.35 s), and its time is the time left times
+// its share of the length left, so the legs add up to `secs` to within one frame
 t1_fly( mover, feet, heads, secs )
 {
     n = feet.size;
@@ -763,21 +764,25 @@ t1_fly( mover, feet, heads, secs )
     rem[n - 1] = 0;
     for ( i = n - 2; i >= 0; i-- )
         rem[i] = rem[i + 1] + distance( feet[i], feet[i + 1] );
+    lab = getdvar( "gamelab" ) != "";
     t0 = gettime();
     for ( i = 1; i < n; i++ )
     {
         left = secs - ( gettime() - t0 ) / 1000;
-        if ( left < 0.1 )
-            left = 0.1;
         t = left * distance( feet[i - 1], feet[i] ) / rem[i - 1];
-        if ( t < 0.05 )
-            t = 0.05;
+        k = int( t / 0.05 + 0.5 );
+        if ( k < 1 )
+            k = 1;
+        t = k * 0.05;
         rt = t;
         if ( rt > 0.3 )
             rt = 0.3;
+        l0 = gettime();
         mover rotateto( heads[i], rt );
         mover moveto( feet[i], t );
-        mover waittill( "movedone" );
+        wait t;
+        if ( lab )
+            print( "[IWZ level] T1 LEG i=" + i + " of=" + ( n - 1 ) + " len=" + int( distance( feet[i - 1], feet[i] ) ) + " frames=" + k + " took=" + ( gettime() - l0 ) + " t=" + gettime() );
     }
     level.iwz_t1.fly_ms = gettime() - t0;
 }
@@ -846,6 +851,12 @@ t1_test_ride( p, from, to )
     i = t1_index( to );
     if ( !isdefined( h ) || i < 0 || !isdefined( p ) )
         return 0;
+    // Use is pressed at the hatch: a rider sent from far away (a test) is put there first, so the flight starts at the mouth
+    if ( distance( p.origin, h.iwz_out ) > 160 && isalive( p ) )
+    {
+        p dontinterpolate();
+        p setorigin( h.iwz_out );
+    }
     return t1_send( h, p, i );
 }
 
