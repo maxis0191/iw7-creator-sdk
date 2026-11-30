@@ -652,6 +652,11 @@ def cp4_lever(L):
             'about': 'CP4 lever handle diagnosis.', 'steps': s}
 
 
+# a short key press right after a capture or a cold boot is lost by the lab client under load (30 Nov 2026: 200 ms taps gave no server trigger
+# 1/6, 4/6, 1/6 and 3/6 on old and new builds; with 1.5 s of quiet before each tap 6/6, trigger logged for every key; holds always pass);
+# ledger lab-press-lost-after-capture: the lab's press step is the fault, a player's tap is not
+SETTLE = {'do': 'wait', 's': 1.5}
+
 def cp4_input(L):
     """(CP4) real input: at an unsealed HALL hatch a tap of Use turns the dial to the next address (the prompt on screen is captured after each press and the dial read back), a hold sends;
     the rider arrives. No iwz_test_hold dvar. (The ui dump of the client did not run its Lua context in this lab, 30 Nov 2026: the on-screen prompt is a captured frame.)"""
@@ -662,9 +667,9 @@ def cp4_input(L):
         s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
     s += [{'do': 'wait', 's': 3}, {'do': 'call', 'fn': 'szpost_face', 'args': ['iwz_t1_hatch_' + a.lower(), 44], 's': 1},
           {'do': 'dvar', 'name': 'cg_draw2D', 'value': '1'},
-          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_before', a], 's': 0}, {'do': 'capture', 'name': 'prompt_0', 'pause': 0.3},
-          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap1', a], 's': 0}, {'do': 'capture', 'name': 'prompt_1', 'pause': 0.3},
-          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap2', a], 's': 0}, {'do': 'capture', 'name': 'prompt_2', 'pause': 0.3},
+          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_before', a], 's': 0}, {'do': 'capture', 'name': 'prompt_0', 'pause': 0.3}, SETTLE,
+          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap1', a], 's': 0}, {'do': 'capture', 'name': 'prompt_1', 'pause': 0.3}, SETTLE,
+          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap2', a], 's': 0}, {'do': 'capture', 'name': 'prompt_2', 'pause': 0.3}, SETTLE,
           {'do': 'hold', 'button': 'use'}, {'do': 'wait', 's': 1.2}, {'do': 'release', 'button': 'use'}, {'do': 'wait', 's': 1.5},
           {'do': 'call', 'fn': 'szpost_state', 'args': ['k_riding', a], 's': 0}, {'do': 'wait', 's': 9}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_end', a], 's': 0}, {'do': 'wait', 's': 1}]
     to0, to1 = RING[1], RING[2]
