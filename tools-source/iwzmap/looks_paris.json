@@ -1,0 +1,138 @@
+{
+  "variants": [
+    {
+      "name": "paris_meph_spirit",
+      "donor": {
+        "material": "mopw/zmb_zombie_ghost_body",
+        "zone": "cp_final"
+      },
+      "zone": "cp_final",
+      "tintConstant": "colorTint",
+      "model": "zmb_mephistopheles",
+      "prefix": "paris_spirit_",
+      "constants": {
+        "emissivePara": [
+          4,
+          0,
+          0,
+          0
+        ]
+      },
+      "slots": {
+        "colour": {
+          "recolour": "source",
+          "ramp": [
+            [
+              0,
+              [
+                0.25,
+                0.75,
+                0.95
+              ]
+            ],
+            [
+              0.4,
+              [
+                0.75,
+                1.0,
+                1.0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "contrast": 1.0,
+          "edge": 1.2,
+          "size": 256
+        },
+        "emissive": {
+          "recolour": "colour",
+          "ramp": [
+            [
+              0,
+              [
+                0.1,
+                0.45,
+                0.6
+              ]
+            ],
+            [
+              0.15,
+              [
+                0.25,
+                0.75,
+                0.95
+              ]
+            ],
+            [
+              0.4,
+              [
+                0.6,
+                0.95,
+                1.0
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "contrast": 1.0,
+          "edge": 2.0,
+          "size": 512
+        },
+        "normal": "source",
+        "s": {
+          "recolour": "colour",
+          "ramp": [
+            [
+              0,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0.15,
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            [
+              0.17,
+              [
+                1,
+                1,
+                1
+              ]
+            ],
+            [
+              1,
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "contrast": 1.0,
+          "edge": 2.0,
+          "size": 512
+        }
+      }
+    }
+  ]
+}

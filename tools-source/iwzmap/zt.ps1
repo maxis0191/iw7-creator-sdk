@@ -39,6 +39,9 @@ try{
   $p=Start-Process -FilePath "$env:ComSpec" -ArgumentList "/d /s /c `"$line < NUL > `"$Work\zt-$tag.out.log`" 2> `"$Work\zt-$tag.err.log`"`"" -WorkingDirectory $Work -PassThru -WindowStyle Hidden
   $zt=$null; for($k=0;$k -lt 50 -and -not $zt;$k++){ $zt=Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id) AND Name='zonetool.exe'" | Select-Object -First 1; if(-not $zt){ Start-Sleep -Milliseconds 200 } }
   if($zt){ try{ Add-IW7ResourceProcess -Token $lease.Token -ProcessId $zt.ProcessId | Out-Null }catch{} }
+  # above normal: ZoneTool's database thread runs below normal, and four cores pinned by other work kept it from ever running
+  # (29 Nov 2026: every build hung at 'initializing' while using CPU; 15 s with this priority)
+  if($zt){ try{ (Get-Process -Id $zt.ProcessId).PriorityClass='AboveNormal' }catch{} }
   try{ Add-IW7ResourceProcess -Token $lease.Token -ProcessId $p.Id | Out-Null }catch{}
   # time stamps for every log line (zt_timeline.py report <file> says where the minutes went)
   try{ Start-Process -FilePath python -ArgumentList @('-I',"`"$PSScriptRoot\zt_timeline.py`"",'follow',"`"$Work\zt-$tag.out.log`"","`"$Work\zt-$tag.timeline.tsv`"",'--pid',"$($p.Id)") -WindowStyle Hidden | Out-Null }catch{}
