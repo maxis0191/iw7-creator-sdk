@@ -25,12 +25,14 @@ TAU = 2 * math.pi
 MATS = {
     # stand-ins: the port bakes a plain colour, swap_stock.py then points them at STOCK materials (stock_materials.py)
     'iwz_post_iron': dict(kind='plain', tint=[0.05, 0.05, 0.05], rough=0.6, uv=64.0),
+    'iwz_post_pipe': dict(kind='plain', tint=[0.12, 0.12, 0.12], rough=0.6, uv=64.0),         # the tubes' painted iron (CP4: its own stock swap, lighter than the hatches' iron)
     'iwz_post_inside': dict(kind='plain', tint=[0.06, 0.05, 0.045], rough=0.7, uv=64.0),
     'iwz_post_lever_metal': dict(kind='plain', tint=[0.3, 0.3, 0.3], rough=0.4, uv=64.0),
     'iwz_post_brass': dict(kind='metal', map='post_brass', uv=24.0),      # own, clean: stock brass reads black here
     'iwz_post_copper': dict(kind='metal', map='post_copper', uv=48.0),    # own, clean: stock copper reads black here
     'iwz_post_yellow': dict(kind='plain', tint=[0.7, 0.45, 0.02], rough=0.45, uv=64.0),
-    'iwz_post_leather': dict(kind='plain', tint=[0.2, 0.02, 0.02], rough=0.5, uv=32.0),
+    'iwz_post_leather': dict(kind='plain', tint=[0.2, 0.02, 0.02], rough=0.92, uv=32.0),       # matte (CP4: no blown highlight in the rider's view)
+    'iwz_post_lining': dict(kind='plain', tint=[0.30, 0.13, 0.05], rough=0.95, uv=64.0),       # matte copper-brown lining of the capsule (CP4)
     # our own graphics (kept clean): hazard chevrons, printed plates, gauge face, address plates
     'iwz_post_chevron': dict(kind='paint', map='post_chevron', uv=24.0),
     'iwz_post_text': dict(kind='paint', map='post_text', uv=0, atlas='text'),
@@ -294,7 +296,8 @@ def plate_front(b, mat, x, y0, y1, z0, z1, hy, hz, r, seg=40):
 
 
 # ---------------------------------------------------------------- 1. hatch body
-def hatch_body(b):
+def hatch_body(b, own=0):
+    """own: the hatch's index in the ring (HALL, OLD_STATION, GENERATOR, SIGNALS); its dial shows the three OTHER addresses, nearest first on BLOW"""
     MZ = 52.0                              # mouth centre height
     # cast-iron wall plate 72 x 102 with a 20 radius opening, raised bead round the edge, bolts at the corners
     PY0, PY1, PZ0, PZ1 = -36.0, 36.0, 0.0, 104.0
@@ -338,7 +341,7 @@ def hatch_body(b):
     for k in range(3):
         zc = 48.0 - 9.0 * k
         b.box('iwz_post_brass', 3.4, 4.6, DY - 9.5, DY + 5.5, zc - 3.4, zc + 3.4, bevel=0.25)          # brass slot frame
-        b.front('iwz_post_addr', 'addr.addr%d' % k, 4.7, DY - 9.0, DY + 5.0, zc - 2.7, zc + 2.7)      # enamel name plate (placeholder name)
+        b.front('iwz_post_addr', 'addr.addr%d' % ((own + 1 + k) % 4), 4.7, DY - 9.0, DY + 5.0, zc - 2.7, zc + 2.7)      # enamel name plate (CP4: the other three addresses of the ring)
         for d in range(k + 1):                                                                         # distance lamps: 1, 2, 3
             b.sweep('iwz_post_brass', [fx(4.0, DY + 8.0 + d * 0.0 - 0.0, zc + (d - k / 2.0) * 2.3, 0.95), fx(4.9, DY + 8.0, zc + (d - k / 2.0) * 2.3, 0.95),
                                        fx(4.9, DY + 8.0, zc + (d - k / 2.0) * 2.3, 0.0)], 8, uvd=24.0)
@@ -454,14 +457,14 @@ def capsule(b):
     ext = math.radians(25.0)
     lo0, lo1 = math.pi + ext, TAU - ext                    # copper lower shell
     ro = rev_x(b, 'iwz_post_copper', xs, 0, 0, half, 96.0, True, lo0, lo1)
-    ri = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(inner)], half, lo0, lo1, True, 96.0)
-    b.shell_edges('iwz_post_copper', ro, ri[::-1])
+    ri = b.sweep('iwz_post_lining', [fx(x, 0, 0, r) for x, r in reversed(inner)], half, lo0, lo1, True, 96.0)
+    b.shell_edges('iwz_post_lining', ro, ri[::-1])
     up0, up1 = -ext, math.pi + ext                         # the upper side: lid at the rear, glass from x -22 forward
     rear = [p for p in xs if p[0] <= -22.0 + 1e-9] + [(-22.0, R)]
     rear_in = [(x + (T if x < 0 else 0), max(r - T, 0.0)) for (x, r) in rear]
     ro2 = rev_x(b, 'iwz_post_copper', rear, 0, 0, half + 2, 96.0, True, up0, up1)
-    ri2 = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(rear_in)], half + 2, up0, up1, True, 96.0)
-    b.shell_edges('iwz_post_copper', ro2, ri2[::-1])
+    ri2 = b.sweep('iwz_post_lining', [fx(x, 0, 0, r) for x, r in reversed(rear_in)], half + 2, up0, up1, True, 96.0)
+    b.shell_edges('iwz_post_lining', ro2, ri2[::-1])
     fr = [(-22.0, R + 0.1), (26.0, R + 0.1), (32.0, 17.6), (36.8, 15.7), (39.8, 12.1), (41.4, 7.1), (42.0, 0.0)]
     b.sweep('iwz_post_zz_glass', [fx(x, 0, 0, r) for x, r in fr], half + 2, up0, up1, True)
     for x0 in (-33.0, 33.0):                                # the two end bands (brass)
@@ -474,8 +477,8 @@ def capsule(b):
     b.quad('iwz_post_text', [(-24.6, R + 0.45, 3.4), (-35.4, R + 0.45, 3.4), (-35.4, R + 0.45, 4.8), (-24.6, R + 0.45, 4.8)], 'text.capsule')
     # interior: the pad shows through the glass; brass buttons in a diamond lattice, bolster, belt
     PZ = -7.0
-    b.box('iwz_post_leather', -35.0, 33.0, -10.0, 10.0, -14.0, PZ, bevel=1.5)
-    for ix in range(-30, 30, 8):
+    b.box('iwz_post_leather', -35.0, 12.0, -10.0, 10.0, -14.0, PZ, bevel=1.5)      # the seat ends behind the rider's eye (CP4)
+    for ix in range(-30, 10, 8):
         for jy, yy in enumerate((-6.0, 0.0, 6.0)):
             xx = ix + (4.0 if jy % 2 else 0.0)
             b.rivet('iwz_post_brass', (xx, yy, PZ), (0, 0, 1), 0.9, 6)
@@ -483,7 +486,14 @@ def capsule(b):
     b.box('iwz_post_belt', 4.0, 8.4, -10.2, 10.2, PZ - 0.05, PZ + 0.3)
     b.box('iwz_post_brass', 5.0, 7.4, -2.8, 2.8, PZ + 0.25, PZ + 0.95, bevel=0.2)             # buckle
     b.box('iwz_post_iron', 5.4, 7.0, -1.8, 1.8, PZ + 0.95, PZ + 1.15)
-    return {'rider_eye': [10.0, 0.0, 0.0]}
+    # CP4: an amber glow from inside (emissive strips, no runtime light): along the roof and along both sides of the seat, so the capsule reads when it passes a window
+    b.box('iwz_post_lamp_amber', -24.0, 12.0, -2.4, 2.4, 14.4, 15.4)
+    for sy in (-1, 1):
+        b.box('iwz_post_lamp_amber', -30.0, 10.0, sy * 14.2 - 0.6, sy * 14.2 + 0.6, -4.5, -3.0)
+    # the model's origin is the rider's eye: front of the canopy, low, looking forward along +X (the capsule flies the tube's centre line with the eye on it)
+    EYE = (22.0, 0.0, 4.0)
+    bmesh.ops.translate(b.bm, vec=(-EYE[0] * INCH, -EYE[1] * INCH, -EYE[2] * INCH), verts=b.bm.verts)
+    return {'rider_eye': [0.0, 0.0, 0.0], 'origin_is_eye_at_capsule_xyz_in': list(EYE)}
 
 
 # ---------------------------------------------------------------- 5. tubes
@@ -491,7 +501,7 @@ def flange_set(b, x, outward):
     """Bolt heads on the face of a flange at station x (axis along +X); outward = +1 for a +X facing flange."""
     for k in range(12):
         t = TAU * (k + 0.5) / 12
-        b.hexbolt('iwz_post_iron', (x, 28.6 * math.cos(t), 28.6 * math.sin(t)), (outward, 0, 0), 1.7, 1.3)
+        b.hexbolt('iwz_post_pipe', (x, 28.6 * math.cos(t), 28.6 * math.sin(t)), (outward, 0, 0), 1.7, 1.3)
 
 
 TR, TI, TF, TW = 26.0, 24.2, 31.0, 125.0     # tube outer radius, inner radius, flange radius, flange inner edge (|x|)
@@ -510,27 +520,27 @@ def tube_256(b, window=False):
     if not window:
         outer = [(-L2, TI), (-L2, TF), (-L2 + 3.0, TF), (-L2 + 3.0, TR), (-64 - 1.5, TR), (-64 - 1.5, TR + 1.4), (-64 + 1.5, TR + 1.4), (-64 + 1.5, TR),
                  (64 - 1.5, TR), (64 - 1.5, TR + 1.4), (64 + 1.5, TR + 1.4), (64 + 1.5, TR), (L2 - 3.0, TR), (L2 - 3.0, TF), (L2, TF), (L2, TI)]
-        b.sweep('iwz_post_iron', [fx(x, 0, 0, r) for x, r in outer], N, uvd=48.0)
+        b.sweep('iwz_post_pipe', [fx(x, 0, 0, r) for x, r in outer], N, uvd=48.0)
         b.sweep('iwz_post_inside', [fx(x, 0, 0, TI) for x in (L2, -L2)], N, uvd=32.0)
     else:
         hw = math.radians(50.0)                      # window half width in angle, centred on +Y (t = 0)
         wl = 26.0                                    # window half length along x
         outer_l = [(-L2, TI), (-L2, TF), (-L2 + 3.0, TF), (-L2 + 3.0, TR), (-wl, TR)]
         outer_r = [(wl, TR), (L2 - 3.0, TR), (L2 - 3.0, TF), (L2, TF), (L2, TI)]
-        b.sweep('iwz_post_iron', [fx(x, 0, 0, r) for x, r in outer_l], N, uvd=48.0)
-        b.sweep('iwz_post_iron', [fx(x, 0, 0, r) for x, r in outer_r], N, uvd=48.0)
+        b.sweep('iwz_post_pipe', [fx(x, 0, 0, r) for x, r in outer_l], N, uvd=48.0)
+        b.sweep('iwz_post_pipe', [fx(x, 0, 0, r) for x, r in outer_r], N, uvd=48.0)
         b.sweep('iwz_post_inside', [fx(x, 0, 0, TI) for x in (-wl, -L2)], N, uvd=32.0)             # inner, left of the window
         b.sweep('iwz_post_inside', [fx(x, 0, 0, TI) for x in (L2, wl)], N, uvd=32.0)
         # middle section, the 310 degrees outside the window: outer, inner, and the cut edges
         a0, a1 = hw, TAU - hw
         nm = int(N * (a1 - a0) / TAU) + 1
-        ro = b.sweep('iwz_post_iron', [fx(-wl, 0, 0, TR), fx(wl, 0, 0, TR)], nm, a0, a1, True, 48.0)
+        ro = b.sweep('iwz_post_pipe', [fx(-wl, 0, 0, TR), fx(wl, 0, 0, TR)], nm, a0, a1, True, 48.0)
         ri = b.sweep('iwz_post_inside', [fx(wl, 0, 0, TI), fx(-wl, 0, 0, TI)], nm, a0, a1, True, 32.0)
-        b.shell_edges('iwz_post_iron', ro, ri[::-1])
+        b.shell_edges('iwz_post_pipe', ro, ri[::-1])
         # the window frame faces at x = +-wl (annular segments of the wall's end) and the long cut edges are closed by the bezel
         for s_, sign in ((-wl, -1), (wl, 1)):
             st = [fx(s_, 0, 0, TI), fx(s_, 0, 0, TR)] if sign < 0 else [fx(s_, 0, 0, TR), fx(s_, 0, 0, TI)]
-            b.sweep('iwz_post_iron', st, nm // 2 + 1, -hw, hw, False) if False else None
+            b.sweep('iwz_post_pipe', st, nm // 2 + 1, -hw, hw, False) if False else None
         # brass bezel: two arc strips at x = +-wl (width 2.2, proud 1.2) and two bars along the cut edges
         for sx in (-wl - 1.1, wl - 1.1):
             b.sweep('iwz_post_brass', [fx(sx, 0, 0, TR - 0.4), fx(sx, 0, 0, TR + 1.2), fx(sx + 2.2, 0, 0, TR + 1.2), fx(sx + 2.2, 0, 0, TR - 0.4)],
@@ -565,7 +575,7 @@ def tube_256(b, window=False):
                 b.rivet('iwz_post_brass', (sx + (-1.1 + 1.1) , (TR + 1.2) * math.cos(t), (TR + 1.2) * math.sin(t)), (0, math.cos(t), math.sin(t)), 0.7, 6)
         # collars outside the window zone only
         for x0 in (-64.0, 64.0):
-            b.sweep('iwz_post_iron', [fx(x0 - 1.5, 0, 0, TR), fx(x0 - 1.5, 0, 0, TR + 1.4), fx(x0 + 1.5, 0, 0, TR + 1.4), fx(x0 + 1.5, 0, 0, TR)], N, uvd=48.0)
+            b.sweep('iwz_post_pipe', [fx(x0 - 1.5, 0, 0, TR), fx(x0 - 1.5, 0, 0, TR + 1.4), fx(x0 + 1.5, 0, 0, TR + 1.4), fx(x0 + 1.5, 0, 0, TR)], N, uvd=48.0)
     flange_set(b, -L2, -1)
     flange_set(b, L2, 1)
     return {}
@@ -605,7 +615,7 @@ def tube_elbow(b):
         outs.append((sd, TR))
     outs += [(total - 3.0, TF), (total, TF), (total, TI)]
     st = [station(sd, r) for sd, r in outs]
-    b.sweep('iwz_post_iron', st, N, uvd=48.0)
+    b.sweep('iwz_post_pipe', st, N, uvd=48.0)
     ins = [station(sd, TI) for sd in [total] + sds[::-1] + [0.0]]
     # fix: inner wall walked backwards from B to A
     ins = [station(total, TI)] + [station(sd, TI) for sd in sds[::-1]] + [station(0.0, TI)]
@@ -614,7 +624,7 @@ def tube_elbow(b):
     mid = S + math.pi / 4 * RB
     for off, rr in ((-1.5, TR), (-1.5, TR + 1.4), (1.5, TR + 1.4), (1.5, TR)):
         pass
-    b.sweep('iwz_post_iron', [station(mid - 1.5, TR), station(mid - 1.5, TR + 1.4), station(mid + 1.5, TR + 1.4), station(mid + 1.5, TR)], N, uvd=48.0)
+    b.sweep('iwz_post_pipe', [station(mid - 1.5, TR), station(mid - 1.5, TR + 1.4), station(mid + 1.5, TR + 1.4), station(mid + 1.5, TR)], N, uvd=48.0)
     # bolts on both flange faces
     for sd, sign in ((0.0, -1), (total, 1)):
         c = station(sd, 0.0)
@@ -623,7 +633,7 @@ def tube_elbow(b):
         for k in range(12):
             a = TAU * (k + 0.5) / 12
             p = c[0] + 28.6 * (math.cos(a) * e1 + math.sin(a) * e2) + t * (0.0 if sign < 0 else 0.0)
-            b.hexbolt('iwz_post_iron', (p.x, p.y, p.z), tuple(t * sign), 1.7, 1.3)
+            b.hexbolt('iwz_post_pipe', (p.x, p.y, p.z), tuple(t * sign), 1.7, 1.3)
     return {}
 
 
@@ -703,7 +713,10 @@ def swatch_models():
 
 
 MODELS = {
-    'iwz_post_hatch_body': hatch_body,
+    'iwz_post_hatch_hall': lambda b: hatch_body(b, 0),
+    'iwz_post_hatch_old': lambda b: hatch_body(b, 1),
+    'iwz_post_hatch_gen': lambda b: hatch_body(b, 2),
+    'iwz_post_hatch_sig': lambda b: hatch_body(b, 3),
     'iwz_post_hatch_door': hatch_door,
     'iwz_post_gauge_needle': needle,
     'iwz_post_dial_pointer': pointer,
@@ -717,6 +730,18 @@ MODELS = {
     'iwz_post_lever': lever_base,
     'iwz_post_lever_handle': lever_handle,
 }
+
+
+def _ab(k):
+    def f(b):
+        r = tube_256(b)
+        b.names[b.names.index('iwz_post_pipe')] = 'iwz_post_sw_iron%d' % k
+        return r
+    return f
+
+
+for _k in range(3):         # CP4 A/B: the tube in three candidate stocks (placed in the hall by sz_post_place.py overlay --ab)
+    MODELS['iwz_post_tube_ab%d' % _k] = _ab(_k)
 
 
 # ---------------------------------------------------------------- materials.json and the Blender render materials
@@ -873,8 +898,8 @@ def main():
         anchors[name] = extra
         if a.renders:
             os.makedirs(a.renders, exist_ok=True)
-            az = 35.0 if name in ('iwz_post_hatch_body', 'iwz_post_lever') else -35.0
-            render_views(ob, os.path.join(a.renders, name + '.png'), a.art, az=az if name.startswith('iwz_post_hatch_body') else 35.0)
+            az = 35.0 if name.startswith('iwz_post_hatch_') or name == 'iwz_post_lever' else -35.0
+            render_views(ob, os.path.join(a.renders, name + '.png'), a.art, az=az if name.startswith('iwz_post_hatch_') and name not in ('iwz_post_hatch_door',) else 35.0)
         print('MODEL', name, stats[name]['tris'], 'tris', used)
     json.dump(stats, open(os.path.join(a.out, 'stats.json'), 'w'), indent=1)
     anchors['_layout'] = {

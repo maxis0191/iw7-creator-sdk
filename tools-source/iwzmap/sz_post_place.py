@@ -20,9 +20,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import sz_post_tubes as T  # noqa: E402
 
-POST_KIT = ['iwz_post_hatch_body', 'iwz_post_hatch_door', 'iwz_post_gauge_needle', 'iwz_post_dial_pointer', 'iwz_post_lamp_green', 'iwz_post_lamp_amber',
+POST_KIT = ['iwz_post_hatch_hall', 'iwz_post_hatch_old', 'iwz_post_hatch_gen', 'iwz_post_hatch_sig', 'iwz_post_hatch_door', 'iwz_post_gauge_needle', 'iwz_post_dial_pointer', 'iwz_post_lamp_green', 'iwz_post_lamp_amber',
             'iwz_post_lamp_red', 'iwz_post_capsule', 'iwz_post_tube_256', 'iwz_post_tube_elbow', 'iwz_post_tube_window_256', 'iwz_post_lever',
             'iwz_post_lever_handle']
+HATCH_MODEL = {'HALL': 'iwz_post_hatch_hall', 'OLD_STATION': 'iwz_post_hatch_old', 'GENERATOR': 'iwz_post_hatch_gen', 'SIGNALS': 'iwz_post_hatch_sig'}   # per hatch: its own address plates
 PARKED = [('iwz_post_park_capsule', 'iwz_post_capsule'), ('iwz_post_park_lamp_green', 'iwz_post_lamp_green'), ('iwz_post_park_lamp_amber', 'iwz_post_lamp_amber')]
 OLD_PARKED_MODEL = 'pipe_metal_painted_bend_90_lrg_blue'        # the stand-in capsule of T2, no longer used
 KEY = {'classname': '157', 'targetname': '822', 'model': '497', 'origin': '543', 'angles': '65'}
@@ -31,7 +32,7 @@ KEY = {'classname': '157', 'targetname': '822', 'model': '497', 'origin': '543',
 def static_rows(air=None):
     rows = []
     for hid, zone, o, yaw in T.HATCHES:
-        rows.append(('iwz_post_hatch_body', o, (0, yaw, 0)))
+        rows.append((HATCH_MODEL[hid], o, (0, yaw, 0)))
     rows.append(('iwz_post_lever', T.LEVER[2], (0, T.LEVER[3], 0)))
     pieces, stat, faults = T.pieces(T.TUBES, air)
     if faults:
@@ -53,7 +54,10 @@ def ent_text(targetname, model):
     return '{\n157 "script_model"\n822 "%s"\n497 "%s"\n543 "0 0 -3000"\n65 "0 0 0"\n}\n' % (targetname, model)
 
 
-def overlay(base, out, dump_root, module_src=None):
+AB_ROWS = [('iwz_post_tube_ab%d' % k, (-600 + 0, 3560 + 120 * k, 275), (0, 0, 0)) for k in range(3)]      # CP4: the three candidate tube stocks in the Fare Hall (test only, never in the shipped base)
+
+
+def overlay(base, out, dump_root, module_src=None, ab=False):
     if os.path.exists(out):
         shutil.rmtree(out)
     shutil.copytree(base, out)
@@ -68,6 +72,9 @@ def overlay(base, out, dump_root, module_src=None):
         raise SystemExit('Capsule Post tubes: ' + '; '.join(bad))
     lay['kit_models'] = sorted(set(lay.get('kit_models', [])) | set(POST_KIT))
     rows = static_rows()
+    if ab:
+        lay['kit_models'] = sorted(set(lay['kit_models']) | {r[0] for r in AB_ROWS})
+        rows = rows + AB_ROWS
     lay['post_static'] = {'rows': len(rows), 'models': sorted({r[0] for r in rows})}
     json.dump(lay, open(lp, 'w'), indent=1)
     # smodels.txt
@@ -102,6 +109,6 @@ def overlay(base, out, dump_root, module_src=None):
 
 if __name__ == '__main__':
     if len(sys.argv) >= 5 and sys.argv[1] == 'overlay':
-        print(json.dumps(overlay(sys.argv[2], sys.argv[3], sys.argv[4]), indent=1))
+        print(json.dumps(overlay(sys.argv[2], sys.argv[3], sys.argv[4], ab='--ab' in sys.argv), indent=1))
     else:
         print(__doc__)
