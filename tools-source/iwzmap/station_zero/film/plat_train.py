@@ -30,6 +30,7 @@ CARS = [465.5, 999.5, 1533.5, 2067.5]            # origins; a car spans c -267 .
 HALF_X, HALF_Y = 268.0, 66.5
 DOOR_BAY = (-158.0, -70.0)                        # car-local x of the one open bay on the +y side
 REPORT = {}
+RUNTIME_INSIDE = False                            # True: two runtime omnis per car (the R3 glow, black side); False: shipped
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
 K3800 = (1.0, 0.86, 0.68)                         # about 3800 K
 K4500 = (1.0, 0.93, 0.84)                         # about 4500 K
@@ -45,7 +46,7 @@ def base_rows(lay, smodels_lines, build_json):
     lay, lines, bj = copy.deepcopy(lay), list(smodels_lines), copy.deepcopy(build_json)
     rep = {'smodels': 0, 'decor': 0, 'train_spec': 0, 'kit_models': 0, 'dump_root_added': False}
     def pick(x):
-        return {465.5: NEW2, 999.5: NEW3}.get(round(float(x), 1), NEW)
+        return NEW                                   # shipped: the R3 car on all four (the isolation variants silver_b / silver_c stay in the dump root)
     for i, ln in enumerate(lines):
         w = ln.split()
         if w and w[0] in (OLD, NEW, NEW2, NEW3):
@@ -149,7 +150,7 @@ def lights(m):
     # R3: the car glows from inside: two RUNTIME omnis per car (unnamed: no network record; the engine lights the stock models per pixel and the light spills through the windows
     # and door bays), at car-local x +-130, z -240; bake=False so they are not also baked (the baked rows above stay: they feed the grid and the bounce)
     for ci, c in enumerate(CARS):
-        if ci == 2:                                  # isolation round: car 3 has no runtime inside omnis
+        if not RUNTIME_INSIDE:                       # isolation round (30 Nov): with the runtime inside omnis the side shell renders black, without them dark steel with grain
             continue
         for tag, dx in (('rw', -130.0), ('re', 130.0)):
             B.light(m, (c + dx, Y, -240.0), color=K3800, radius=240.0, intensity=1.2, runtime=True, bake=False, shadows=False, layer='train_lights',
@@ -162,7 +163,7 @@ def lights(m):
     # the cab end has red and amber lamps on its face: a small warm omni at the coupler lights the bottle against them
     B.light(m, (184.0, Y, -318.0), color=(1.0, 0.72, 0.45), radius=60.0, intensity=0.2, group='emergency', shadows=False, layer='train_lights', id='train_light_bottle')
     REPORT['lights_added'] = added + [('bottle', 184.0)]
-    REPORT['runtime_lights'] = 6
+    REPORT['runtime_lights'] = 8 if RUNTIME_INSIDE else 0
 
 
 CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end from the pit
