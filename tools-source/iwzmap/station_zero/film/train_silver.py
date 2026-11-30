@@ -27,7 +27,10 @@ TECHSETS = os.path.join(RT, 'iwz-stage2', 'kitimport', 'ztwork', 'dump', 'techse
 DEFAULT_ROOT = os.path.join(RT, 'iwz-stage2', 'train', 'port', 'silver_v1')
 NEW = 'iwz_t7e_subway_car_silver'
 SEAT = 'mo_t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385_packed_cs'
-SEAT_RGB = (0.40, 0.07, 0.09)
+SEAT_RGB = (0.52, 0.09, 0.11)          # R6: a lighter vinyl with a vertical gradient (top lighter) and a sheen
+SEAT_RGB_LOW = (0.34, 0.05, 0.07)
+POLE = 'mo_t7e_mtl_p7_sin_bs_train_subway_insi_dfe70beb_packed_cs'      # the 138-triangle full-height material (z 33..171): the poles
+POLE_RGB = (0.74, 0.76, 0.80)
 GLASS = 'mo_t7e_iwz_end_door_glass_packed_cs'
 GLASS_RGB = (0.30, 0.33, 0.36)               # a dim lit interior behind the end door window (the glass is opaque: one flat 16 x 16 colour)
 LINING = ['mo/t7e_mtl_p7_sin_bs_train_subway_insi_32df3046', 'mo/t7e_mtl_p7_zur_train_subway_01_interior_gray']
@@ -39,10 +42,10 @@ NEW3 = 'iwz_t7e_subway_car_silver_c'
 BODY = ['mo/t7e_mtl_p7_sin_bs_train_subway_meta_0902fc82', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_3119df12',
         'mo/t7e_mtl_p7_sin_bs_train_subway_meta_ed47bddf', 'mo/t7e_mtl_p7_zur_train_subway_01_exte_2bf565d9',
         'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_00711d64',
-        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door', 'mo/t7e_iwz_end_door_glass']
+        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door', 'mo/t7e_mtl_p7_sin_bs_train_subway_insi_dfe70beb']
 
 
-SHELL_B = [m for m in BODY if 'insi_68bd0385' not in m and 'end_door_glass' not in m]      # R4: the shell set of the brighter car (the seats and the glass stay)
+SHELL_B = [m for m in BODY if 'insi_68bd0385' not in m and 'insi_dfe70beb' not in m]      # R4: the shell set of the brighter car (the seats and the glass stay)
 
 
 def spec(keep):
@@ -112,10 +115,28 @@ def main(argv=None):
             'name': 'iwz_t7e_silver_tmp_c', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': LINING[0]},
             'donors': donors(LINING), 'prefix': 'sv_', 'keep': keep, 'tint': [1.5, 1.5, 1.5, 1.0], 'tintConstant': 'colorTint',
             # round R2: the lining and the ceiling panels a lighter warm grey (they read muddy), their own alpha kept
-            'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.50, 0.47, 0.42]], [1, [0.86, 0.83, 0.77]]], 'contrast': 1.4, 'edge': 0.5, 'size': 512}}}]}),
+            'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.58, 0.55, 0.50]], [1, [0.86, 0.83, 0.77]]], 'contrast': 1.2, 'edge': 0.2, 'size': 512}}}]}),
         ('d', LAMP, lambda keep: {'variants': [{
             'name': 'iwz_t7e_silver_tmp_d', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': LAMP[0]},
             'donors': donors(LAMP), 'prefix': 'sv_', 'keep': keep, 'constants': {'emissivePara': [6.0, 0.0, 0.0, 0.0]}, 'slots': {}}]}),
+    ]
+    WHITE = 'mo/t7e_t7_metal_heavy_painted_01_white'
+
+    def emi(mat, rgb, emi_rgb, strength, gloss):
+        return lambda keep: {'variants': [{
+            'name': 'iwz_t7e_silver_tmp_' + mat[-6:], 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': LAMP[0]},
+            'prefix': 'sv_', 'keep': keep, 'constants': {'emissivePara': [strength, 0.0, 0.0, 0.0]},
+            'slots': {'colour': {'recolour': 'source', 'ramp': [[0, list(rgb)], [1, list(rgb)]], 'contrast': 1.0, 'edge': 0.0, 'size': 16, 'alpha': gloss},
+                      'emissive': {'recolour': 'colour', 'ramp': [[0, list(emi_rgb)], [1, list(emi_rgb)]], 'contrast': 1.0, 'edge': 0.0, 'size': 16},
+                      'normal': 'source'}}]}
+    extras += [
+        ('g', ['mo/t7e_iwz_end_door_glass'], emi('mo/t7e_iwz_end_door_glass', (0.30, 0.33, 0.36), (0.80, 0.68, 0.45), 1.0, 0.9)),
+        ('lw', ['mo/t7e_iwz_end_lamp_white'], emi('mo/t7e_iwz_end_lamp_white', (0.85, 0.85, 0.85), (1.0, 0.97, 0.9), 4.0, 0.9)),
+        ('lr', ['mo/t7e_iwz_end_lamp_red'], emi('mo/t7e_iwz_end_lamp_red', (0.80, 0.45, 0.10), (1.0, 0.6, 0.12), 3.0, 0.9)),
+        ('pw', [WHITE], lambda keep: {'variants': [{
+            'name': 'iwz_t7e_silver_tmp_pw', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': WHITE},
+            'donors': donors([WHITE]), 'prefix': 'sv_', 'keep': keep,
+            'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.62, 0.64, 0.68]], [1, [0.92, 0.94, 0.97]]], 'contrast': 1.2, 'edge': 0.2, 'size': 512, 'alpha': 0.85}}}]}),
     ]
     for tag, mats, fn in extras:
         keep_x = [m for m in all_materials() if m not in mats]
@@ -137,7 +158,7 @@ def main(argv=None):
         data, _ = L.patch_xmb(open(xp, 'rb').read(), NEW, NEW, {g: g.replace('mo/', 'mo/sv_', 1) for g in mats})
         open(xp, 'wb').write(data)
     # flat one-colour images: the seats (a luminance ramp cannot make blue into red) and the end door glass (opaque: a dim lit interior colour)
-    for src_img, rgb, gloss in ((SEAT, SEAT_RGB, 0.6), (GLASS, GLASS_RGB, 0.9)):
+    for src_img, rgb, gloss in ((SEAT, SEAT_RGB, 0.6), (POLE, POLE_RGB, 0.9)):
         sname = 'sv_' + src_img + '_colour'
         simg = os.path.join(zt, 'images', sname + '.iw7Image')
         src = os.path.join(BANZAI, 'images', src_img + '.iw7Image')
@@ -145,37 +166,13 @@ def main(argv=None):
         w, h, fmt = L.source_dims(src)
         rgba = np.zeros((h, w, 4), np.uint8)
         rgba[..., :3] = [int(round(c * 255)) for c in rgb]
+        if src_img == SEAT:                          # a vertical gradient on the 16 x 16: the top lighter (a sheen), the bottom darker
+            for r in range(h):
+                t = r / max(1, h - 1)
+                rgba[r, :, :3] = [int(round((rgb[k] * (1 - t) + SEAT_RGB_LOW[k] * t) * 255)) for k in range(3)]
         rgba[..., 3] = int(gloss * 255)
         iw7image.write_iw7image(simg, head, sname, 98 if fmt in (98, 72, 75, 78, 81, 84, 99) else fmt, w, h, L.encode_bc7(rgba), embedded=True)
         Image.fromarray(rgba[..., :3], 'RGB').save(os.path.join(prev, sname + '.png'))
-    # isolation round: two more models from the R3 car. silver_b: the shell at gloss alpha 0.15 (materials sw_*); silver_c: the grime and chip overlays fully transparent (sz_*)
-    def merge(tag, spx, mats, pre, model, base_model_pre):
-        spp = os.path.join(a.scratch, 'spec_%s.json' % tag)
-        json.dump(spx, open(spp, 'w'), indent=1)
-        pk = os.path.join(a.scratch, 'pack_' + tag)
-        rc = L.main([pk, '--spec', spp, '--dump', 'train=' + BANZAI + ';' + TECHSETS, '--report', os.path.join(a.scratch, 'report_%s.json' % tag),
-                     '--preview-dir', os.path.join(a.scratch, 'preview_' + tag)])
-        if rc:
-            raise SystemExit('look_variant (%s) failed %s' % (tag, rc))
-        ztx = os.path.join(pk, 'zonetool', 'mod')
-        for q in glob.glob(os.path.join(ztx, '**', pre + '*'), recursive=True):
-            if os.path.isfile(q):
-                d = os.path.join(zt, os.path.relpath(q, ztx))
-                os.makedirs(os.path.dirname(d), exist_ok=True)
-                shutil.copyfile(q, d)
-        data, _ = L.patch_xmb(open(os.path.join(zt, 'xmodel', NEW + '.xmb'), 'rb').read(), NEW, model,
-                              {m.replace('mo/', 'mo/sv_', 1): m.replace('mo/', 'mo/%s' % pre, 1) for m in mats})
-        open(os.path.join(zt, 'xmodel', model + '.xmb'), 'wb').write(data)
-    spe = spec([m for m in all_materials() if m not in SHELL_B])
-    v = spe['variants'][0]
-    v.update({'name': 'iwz_t7e_silver_tmp_e', 'prefix': 'sw_'})
-    v['slots']['colour']['alpha'] = 0.15
-    merge('e', spe, SHELL_B, 'sw_', NEW2, 'sv_')
-    spf = spec_grime([m for m in all_materials() if m not in GRIME])
-    vf = spf['variants'][0]
-    vf.update({'name': 'iwz_t7e_silver_tmp_f', 'prefix': 'sz_'})
-    vf['slots']['colour']['alpha'] = 0.0
-    merge('f', spf, GRIME, 'sz_', NEW3, 'sv_')
     # assemble the dump root: only the new files
     shutil.rmtree(a.root, ignore_errors=True)
     n = 0
@@ -186,9 +183,7 @@ def main(argv=None):
         shutil.copyfile(os.path.join(zt, *rel.split('/')), d)
         n += 1
     put('xmodel/%s.xmb' % NEW)
-    put('xmodel/%s.xmb' % NEW2)
-    put('xmodel/%s.xmb' % NEW3)
-    for pat in ('sv_*', 'sw_*', 'sz_*'):
+    for pat in ('sv_*',):
         for p in glob.glob(os.path.join(zt, '**', pat), recursive=True):
             if os.path.isfile(p):
                 put(os.path.relpath(p, zt).replace(os.sep, '/'))
