@@ -20,6 +20,7 @@ RING = ['PLAZA', 'EXCHANGE', 'BARN', 'PARLOUR']        # the 19-zone map; a layo
 DEFAULT_RING = list(RING)
 PRICE = {1: 250, 2: 400, 3: 550}
 T1_CONDITIONS = {'preset': 'quiet'}     # zombies off: the Capsule Post plans spawn the zombies they need (blowback) themselves
+T1_RULES_CONDITIONS = {'preset': 'quiet', 'damage': 'on'}   # a bot must go down to be refused ("downed"); quiet's damage off forbids it
 
 
 def segs(a, b, d):
@@ -52,7 +53,7 @@ class Lay:
             self.m.setdefault(m['kind'], []).append(m)
         its = self.lay['interactions']
         self.gen = next(i for i in its if i['kind'] == 'generator')['origin']
-        self.pap = next(i for i in its if i['kind'] == 'weapon_upgrade')['origin']
+        self.pap = next((i['origin'] for i in its if i['kind'] == 'weapon_upgrade'), None)    # None on the film base (Pack-a-Punch moved to the Terminus module)
         self.hatch = {m['id']: m for m in self.m.get('hatch', [])}
         ids = [m['id'] for m in self.m.get('hatch', [])]
         if len(ids) == 4 and not all(r in ids for r in DEFAULT_RING):    # the hatch markers, in order, are the ring (post.gsc does the same)
@@ -324,7 +325,7 @@ def t1_rules(L):
           {'do': 'call', 'fn': 'szq_ride_kick', 'args': [0, H2, H0], 's': 10}, {'do': 'call', 'fn': 'szq_state', 'args': ['t_end'], 's': 1}]
     e += [exp('probe:race.first', 'eq', 1, 'the first Use wins the last capsule'), exp('probe:race.second', 'eq', 0, 'the second is refused'),
           exp('probe:ride_kick.started', 'eq', 1, 'the leaving rider had launched'), exp('probe:ride_kick.riding', 'eq', 0, 'the capsule completed empty: nobody riding')]
-    return plan(L.map, 't1_rules', 'T1: every refusal, the dial (tap and hold), capsules, rest, changeover, inspection, blowback, a player on the hatch, the last capsule raced, a rider who leaves (headless).', s + e, conditions=T1_CONDITIONS)
+    return plan(L.map, 't1_rules', 'T1: every refusal, the dial (tap and hold), capsules, rest, changeover, inspection, blowback, a player on the hatch, the last capsule raced, a rider who leaves (headless).', s + e, conditions=T1_RULES_CONDITIONS)
 
 
 def travel_points(L):
@@ -448,9 +449,9 @@ def client(L):
 
 def post_plans(src):
     """the plans the layout supports: the Capsule Post plans always, the Q1 and travel plans when the layout has the quest markers
-    (the nine-zone g27 line has a Capsule Post but no quest module)"""
+    (the nine-zone g27 line and the film base have a Capsule Post but no Q1 quest: the film base's quest_cab is the Terminus trip)"""
     L = Lay(src)
-    if 'quest_cab' in L.m:
+    if 'quest_lever' in L.m and L.pap is not None:
         return all_plans(src)
     return [t1_routes(L), t1_rules(L)]
 
