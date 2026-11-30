@@ -144,7 +144,7 @@ def kiosk(m):
         sag0 = 3.5 * math.sin(math.pi * q / nst)                      # the front edge sags between the ribs
         sag1 = 3.5 * math.sin(math.pi * (q + 1) / nst)
         pts = [(xa, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 8.0, zt + 6.0), (xa + wstr, y0 - 26.0, zt - 8.0 - sag1), (xa, y0 - 26.0, zt - 8.0 - sag0)]
-        mat = 'w/metal_painted_02_dark' if q % 2 == 0 else 'w/metal_painted_grey_03'
+        mat = 'w/metal_painted_grey_03' if q % 2 == 0 else 'w/frag_metal_trim_gray'
         A.add(mat, P.quad(*pts))
         A.add(mat, P.quad(*pts[::-1]))
     A.add(MAT['black'], P.bevel_box(x0 - 8.0, y0 - 27.0, zt - 12.0, x1 + 8.0, y0 - 25.0, zt - 8.0, c=0.3, top=0.3))              # the awning's front bar
@@ -306,10 +306,8 @@ def litter(m):
     for bx in (-2048.0, -1024.0, 64.0, 1300.0):
         shadow(m, bx, 2350.0, 210.0, 58.0, 0.0, 'bench')
     shadow(m, -1030.0, 2343.0, 60.0, 50.0, 0.0, 'gift')
-    shadow(m, -2010.0, 2340.0, 50.0, 46.0, 0.0, 'gift')
     place('iw7_foliage_flower_bouquet_jar_01', -1052.0, 2345.0, yaw=75.0, z=FZ, tag='bouquet')       # one dropped bouquet and two gifts half under the benches at the wall
-    place('toy_gift_wrap_02', -1000.0, 2342.0, yaw=20.0, z=FZ, tag='gift')
-    place('toy_gift_wrap_01', -2010.0, 2340.0, yaw=200.0, z=FZ, tag='gift')
+    place('toy_gift_wrap_02', -1000.0, 2342.0, yaw=20.0, z=FZ + 6.0, angles=[0.0, 20.0, 90.0], tag='gift')     # one gift lying on its side under the bench
     place('construction_hardhat', -330.0, 2380.0, yaw=30.0, z=FZ, tag='hat')
     for cx, cy in ((-2200.0, 2374.0), (-1700.0, 2378.0), (-1400.0, 2378.0), (-1090.0, 2376.0), (-880.0, 2378.0), (-60.0, 2378.0), (520.0, 2378.0), (1700.0, 2378.0)):   # the north wall's foot: drifts
         n += scatter(cx, cy, 4, 14.0, MIX, rng, 'northdrift', ok=lambda x, y: inside_deck(x, y) and y > 2352.0, stretch=0.4, r_free=8.0)
@@ -330,7 +328,7 @@ def litter(m):
     place('clothing_jumpsuit_ground_tangled_dirty', -1100.0, 2062.0, yaw=130.0, z=FZ, scale=0.7, tag='coat_floor')
     keep(-1236.0, 2016.0, -1196.0, 2052.0)
     e = 0                                                                                          # east deck (the train side)
-    for x, y, mdl in ((985.0, 1665.0, 'misc_luxury_bag_01'), (1010.0, 1650.0, 'misc_duffelbag_01'), (1280.0, 1672.0, 'misc_luxury_bag_03'), (1560.0, 1660.0, 'p7_debris_clothing_tshirts_02')):
+    for x, y, mdl in ((985.0, 1665.0, 'misc_luxury_bag_01'), (1010.0, 1650.0, 'misc_luxury_bag_02'), (1280.0, 1672.0, 'misc_luxury_bag_03'), (1560.0, 1660.0, 'p7_debris_clothing_tshirts_02')):
         place(mdl, x, y, yaw=rng.uniform(0, 360), z=FZ, tag='east_drop')
         e += 1
     REPORT['litter'] = {'deck_scatter': n, 'east_scatter': e}
@@ -585,9 +583,9 @@ def podium_and_press(m):
     place('ctl_light_spotlight_generator_on', 80.0, 1866.0, yaw=18.0, z=FZ, clip=True, tag='film_light', layer='plat_places')
     keep(-12.0, 1836.0, 100.0, 1890.0)
     F.place(m_, 'equipment_moving_dolly_01', 300.0, 1874.0, yaw=200.0, z=FZ, clip=True, layer='plat_places', id=nid('pd_dolly'))
-    for dz, mdl, dx in ((8.0, 'misc_duffelbag_01', -2.0), (30.0, 'misc_luxury_bag_01', 1.0), (50.0, 'misc_luxury_bag_03', 0.0)):
+    for dz, mdl, dx in ((8.0, 'misc_luxury_bag_02', -2.0), (30.0, 'misc_luxury_bag_01', 1.0), (50.0, 'misc_luxury_bag_03', 0.0)):
         place(mdl, 300.0 + dx, 1874.0, yaw=190.0, z=FZ + dz - 6.0, tag='dolly_bag', layer='plat_places')
-    for x, y, mdl in ((372.0, 1920.0, 'misc_luxury_bag_01'), (352.0, 1930.0, 'misc_duffelbag_01'), (300.0, 1935.0, 'cp_disco_equipment_duffle_bag_01'), (388.0, 1895.0, 'misc_luxury_bag_02')):
+    for x, y, mdl in ((372.0, 1920.0, 'misc_luxury_bag_01'), (352.0, 1930.0, 'misc_luxury_bag_02'), (300.0, 1935.0, 'cp_disco_equipment_duffle_bag_01'), (388.0, 1895.0, 'misc_luxury_bag_02')):
         place(mdl, x, y, yaw=random.Random(int(x)).uniform(0, 360), z=FZ, tag='cases', layer='plat_places')
     keep(270.0, 1855.0, 400.0, 1945.0)
     REPORT['press'] = {'lectern': [lx, ly], 'film_light': 'cp_town_studiolight_stand at (40, 1850)', 'dolly': 'equipment_moving_dolly_01 (330, 1900) + 3 bags + 4 cases'}
@@ -668,7 +666,7 @@ def story(m):
     put('clothing_jumpsuit_ground_tangled_dirty', -770.0, 1752.0, scale=0.7, tag='c1')
     put('misc_luxury_bag_01', -745.0, 1745.0, tag='c1')
     put('misc_luxury_bag_02', -792.0, 1762.0, tag='c1')
-    put('misc_duffelbag_01', -762.0, 1728.0, tag='c1')
+    put('misc_luxury_bag_02', -762.0, 1728.0, tag='c1')
     put('misc_luxury_bag_03', -730.0, 1768.0, tag='c1')
     put('p7_debris_clothing_pants_02', -800.0, 1738.0, tag='c1')
     put('p7_clothes_womens_crumpled_01_shirt', -750.0, 1770.0, tag='c1')
@@ -709,7 +707,7 @@ def story(m):
     put('baby_stroller_fn_01', -296.0, 2236.0, yaw=130.0, tag='c5_pram')
     put('clothing_jumpsuit_ground_tangled_dirty', -330.0, 2215.0, scale=0.7, tag='c5')
     put('misc_luxury_bag_01', -266.0, 2212.0, tag='c5')
-    put('misc_duffelbag_01', -300.0, 2262.0, tag='c5')
+    put('misc_luxury_bag_02', -300.0, 2262.0, tag='c5')
     for k in range(3):
         put(rng.choice(DIRTY), -300.0 + rng.uniform(-40, 40), 2235.0 + rng.uniform(-25, 25), tag='c5_prog')
     shadow(m, -298.0, 2236.0, 100.0, 70.0, 130.0)
@@ -718,7 +716,7 @@ def story(m):
     put('p7_medical_wheelchair_01', -650.0, 1812.0, yaw=200.0, tag='c6_wheelchair')
     put('misc_luxury_bag_01', -700.0, 1800.0, tag='c6')
     put('misc_luxury_bag_03', -690.0, 1830.0, tag='c6')
-    put('misc_duffelbag_01', -610.0, 1840.0, tag='c6')
+    put('misc_luxury_bag_02', -610.0, 1840.0, tag='c6')
     put('p7_debris_clothing_tshirts_02', -668.0, 1790.0, tag='c6')
     shadow(m, -665.0, 1815.0, 140.0, 80.0, 0.0)
     keep(-720.0, 1780.0, -590.0, 1855.0)
@@ -735,7 +733,7 @@ def story(m):
     # C8 in front of the column-line bench (plat_across): coats, bags, a knocked bin with its spill (x -950, y 2190)
     put('clothing_jumpsuit_ground_tangled_dirty', -960.0, 2190.0, scale=0.7, tag='c8')
     put('misc_luxury_bag_02', -930.0, 2200.0, tag='c8')
-    put('misc_duffelbag_01', -985.0, 2176.0, tag='c8')
+    put('misc_luxury_bag_02', -985.0, 2176.0, tag='c8')
     B.prop(m, 'street_trashcan_metal_old_iw6_havok', (-905.0, 2172.0, FZ + 12.5), angles=[0.0, 70.0, 90.0], layer='plat_places', id=nid('pd_c8_bin'))
     for x, y, mdl in ((-880.0, 2190.0, 'food_trash_container_02_open'), (-870.0, 2165.0, 'food_trash_burger_box_01_open'), (-888.0, 2150.0, 'com_trashbag2_black')):
         put(mdl, x, y, tag='c8_spill')
