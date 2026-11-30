@@ -141,3 +141,13 @@ Solo: identical. With eight players two capsules per hatch are deliberately too 
 | Blowback | the stock spawner calls place a zombie at a point; the old one is removed without reward and a new one given the same health | script |
 | The rider's zone during a ride | unknown how the stock zone tracking treats a linked player passing through walls | T1 reads zone and spawner activity during rides; the rule in section 6 is the fix if needed |
 | Version 1 | (replaced by T2, 30 Nov 2026) a 2.5 s black-out | the rules first, the visible ride second: done, section 10 |
+
+## 10. The ride as built (T2, 30 Nov 2026)
+
+Paths: `tools-source/iwzmap/sz_post_tubes.py` (`TUBES`, emitted as `post_tube` markers; checked at generation and by `tests/test_sz_q1t1.py`). Each ring segment is
+mouth, into the wall behind the hatch, up to z 480 (above every zone volume), across, down behind the destination's wall, mouth. Lengths on BLOW: HALL to OLD_STATION
+5048, OLD_STATION to GENERATOR 7168, GENERATOR to SIGNALS 3800, SIGNALS to HALL 5648 units; a 2 or 3 segment ride turns at the cruise point above the intermediate
+hatch. The capsule is a script_origin (the stock method of Beast from Beyond, `cp_final_fast_travel.gsc`: playerlinkto, moveto, unlink) moved leg by leg, each leg a
+whole number of server frames (a moveto ends on a frame and waiting for its `movedone` costs another: legs timed that way ran 13.35 s for 13 s), so the ride takes 5.00,
+9.00 and 13.00 s. Measured, 24 routes: top speed 787 to 1,500 units a second. Zombies left in the source room: the stock far-from-players cleanup removes some while the
+rider is away (control with the rider standing still: 0 of 4 in 7 s; rides: 2 to 7 of 4 to 8 gone, first loss 0.1 to 1.0 s after launch).
