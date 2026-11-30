@@ -147,12 +147,13 @@ def soffit(m):
         levels.append((ya, yb, zf(yb) + 232.0))
     levels.append((Y_F1, Y_TOP, 300.0))
     for k, (ya, yb, z) in enumerate(levels):
-        B.ceiling(m, [XW, ya, XE, yb], z, MAT['ceil'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
+        B.ceiling(m, [XW, ya, XE, yb], z, MAT['slab'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
         if k:                                                    # the riser between two levels: a face wall hanging from the higher slab to the lower
             zl = levels[k - 1][2]
             if z > zl:
                 B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['slab'], mode='render', id='esc_soffit_riser_%d' % k)
-    B.ceiling(m, [XW, Y_FOOT, XE, Y_TOP], 330.0, MAT['tile'], thick=8.0, mode='collision', id='esc_ceiling_clip')   # the soffit is drawn only: the stair check reads upward faces under 80 above the top tread as floors
+    B.ceiling(m, [XW, Y_FOOT, XE, Y_TOP], 330.0, MAT['tile'], thick=8.0, mode='collision', id='esc_ceiling_clip')
+    B.ceiling(m, [XW - 16.0, Y_FOOT, XE + 16.0, Y_TOP + 8.0], 342.0, MAT['slab'], thick=8.0, mode='render', id='esc_roof_cap')      # E3: light-tight above the stepped soffit (blue bands on the walls = sky light through the soffit's ceiling material)   # the soffit is drawn only: the stair check reads upward faces under 80 above the top tread as floors
     REPORT['soffit'] = [round(l[2], 1) for l in levels]
 
 
@@ -166,8 +167,8 @@ def cameras(m):
     m.use('esc_cams')
     cams = [('esc_top', (-500.0, 3158.0, 62.0), 270.0, 12.0), ('esc_land_w', (-600.0, 3158.0, 62.0), 248.0, 10.0), ('esc_land_e', (-400.0, 3158.0, 62.0), 292.0, 10.0),
             ('esc_mid_west', (-720.0, 2900.0, zf(2900.0) + 62.0), 270.0, 8.0), ('esc_mid_down', (-500.0, 2900.0, zf(2900.0) + 62.0), 270.0, 14.0),
-            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-520.0, 2740.0, zf(2740.0) + 62.0), 10.0, -9.0),
-            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-340.0, 2452.0, -262.0), 350.8, 0.0), ('esc_stair_up', (-500.0, 2780.0, zf(2780.0) + 62.0), 90.0, -8.0)]
+            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-420.0, 2772.0, zf(2772.0) + 62.0), 3.0, -8.0),
+            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-310.0, 2450.0, -262.0), 349.2, 0.0), ('esc_stair_up', (-500.0, 2780.0, zf(2780.0) + 62.0), 90.0, -8.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]

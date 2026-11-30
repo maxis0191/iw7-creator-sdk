@@ -173,6 +173,8 @@ def build(E, m):
         place('grate_catwalk_metal_02', x, 2432.0, yaw=90.0, z=E.Z_FOOT, id=nid('e_grate'))
     # ---- gameplay: the LMG at the foot (price: the level script sets the stock cost to the place's price (2000) at every frame, the purchase reads that), three wall vents, two floor grates (+ the base's 3 = 8)
     m.use('esc_gameplay')
+    S_ = E.SOUP
+    S_.add('w/metal_panel_painted_01_white', P.bevel_box(E.XE - 2.6, 2406.0, E.Z_FOOT + 24.0, E.XE - 0.2, 2462.0, E.Z_FOOT + 92.0, c=0.4, top=0.4))      # a pale backing plate so the red outline of the wall weapon reads on the charcoal dado
     B.wallbuy(m, (E.XE - 6.0, 2432.0, E.Z_FOOT), 'lmg', 2000, 180.0, layer='esc_gameplay', id='esc_buy_lmg')
     for side, y, z in vents:
         x = E.XW + 28.0 if side == 'w' else E.XE - 28.0
