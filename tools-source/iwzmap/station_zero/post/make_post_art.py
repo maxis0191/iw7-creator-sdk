@@ -6,7 +6,7 @@ Writes, per material, the maps the env-model port reads (see build_models.py):
   <m>_c.png albedo (sRGB)   <m>_s.png specular F0 colour (metals only; sRGB-coded)   <m>_r.png roughness (r channel)
   <m>_n.png normal (OpenGL-style, +Y up; the port's materials.json says encoding xy)   <m>_e.png emissive (glow materials)
 and two atlases that carry the words a player reads, each in its own file so the text can change without touching the
-metals:  post_text_*  (plates, stencils, gauge face)   post_addr_*  (the three address name plates; PLACEHOLDER names, the
+metals:  post_text_*  (plates, stencils, gauge face)   post_addr_*  (the address name plates; names from the copy, the
 ring is renamed per map).  <out>/atlas.json holds the atlas rectangles (u0 v0 u1 v1, v up) the Blender script maps.
 
 All the tileable maps are spectral noise (FFT-filtered white noise), so they wrap exactly.
@@ -22,20 +22,20 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 FONTS = os.path.join(os.environ.get('WINDIR', 'C:/Windows'), 'Fonts')
 
-# Player-facing words. Gemini Neon was not reachable when these were made (Antigravity not running), so every line other
-# than the three the spec gives is a PLACEHOLDER: replace via --copy <json> with the same keys (build_models.py --copy).
+# Player-facing words. Source: Gemini 4 Neon, 30 Nov 2026, C:/studio-data/sz/film/post/copy (post_copy_neon.json), verbatim;
+# the three spec lines (postage, inspection, dispatch) come from 03-TRANSPORT. --copy <json> with the same keys overrides.
 COPY = {
     'postage': 'POSTAGE',                                                   # spec 03-TRANSPORT section 5
     'inspection': 'INSPECTION CAPSULE - ONE PERSON - KEEP ARMS IN',         # spec 03-TRANSPORT section 5
     'dispatch': 'DISPATCH',                                                 # spec 03-TRANSPORT section 3
-    'gauge_title': 'PNEUMATIC',                                             # PLACEHOLDER
-    'gauge_unit': 'LBS/SQ IN',                                              # PLACEHOLDER
-    'lamp_plate': 'READY  WAIT  CLOSED',                                    # PLACEHOLDER
-    'lever_plate': 'BELLOWS  BLOW - DRAW',                                  # PLACEHOLDER
-    'capsule_plate': 'LODESTAR REFIT 1984',                                 # PLACEHOLDER
-    'capsule_maker': 'MAKER TO THE POST OFFICE 1893',                       # PLACEHOLDER
-    'lodestar_tag': 'LODESTAR',                                             # PLACEHOLDER
-    'addr': ['FARE HALL', 'OLD PLATFORM', 'GENERATOR', 'SIGNAL CABIN'],     # PLACEHOLDER (Neon unreachable, 30 Nov): the four addresses in ring order HALL, OLD_STATION, GENERATOR, SIGNALS; each hatch's dial shows the other three
+    'gauge_title': 'PRESSURE',
+    'gauge_unit': 'LBS/SQ.IN',
+    'lamp_plate': 'CLEAR / WAIT / SHUT',
+    'lever_plate': 'BELLOWS: BLOW / DRAW',
+    'capsule_plate': 'LODESTAR - 1 RIDER',
+    'capsule_maker': 'PNEUMATIC POST WORKS - 1893',
+    'lodestar_tag': 'LODESTAR-84',
+    'addr': ['TICKET HALL', 'OLD PLATFORM', 'GENERATOR', 'SIGNAL CABIN'],   # ring order HALL, OLD_STATION, GENERATOR, SIGNALS; each hatch's dial shows the other three
 }
 
 
@@ -360,7 +360,7 @@ def make_text_atlas(out, copy, seed):
         a0, a1 = math.radians(225 - 270 * i / 50), math.radians(225 - 270 * (i + 1) / 50)
         d.polygon([(cx_ + 232 * math.cos(a0), cy_ - 232 * math.sin(a0)), (cx_ + 240 * math.cos(a0), cy_ - 240 * math.sin(a0)),
                    (cx_ + 240 * math.cos(a1), cy_ - 240 * math.sin(a1)), (cx_ + 232 * math.cos(a1), cy_ - 232 * math.sin(a1))], fill=(170, 28, 22))
-    for txt_, yy, sz in ((copy['gauge_title'], cy_ - 78, 34), (copy['gauge_unit'], cy_ + 40, 26)):
+    for txt_, yy, sz in ((copy['gauge_title'], cy_ - 64, 28), (copy['gauge_unit'], cy_ + 40, 26)):
         ff = font('georgiab.ttf', sz)
         bb = d.textbbox((0, 0), txt_, font=ff)
         d.text((cx_ - (bb[2] - bb[0]) / 2 - bb[0], yy - bb[1]), txt_, font=ff, fill=(26, 24, 22))
