@@ -25,7 +25,7 @@ Y_F1 = Y_F0 + RUN * STEPS        # 3040: the top tread, the top landing starts
 LANES = {'esc_w': (-784.0, -656.0), 'stair': (-656.0, -344.0), 'esc_e': (-344.0, -216.0)}
 DIVS = {'div_w': (-662.0, -650.0), 'div_e': (-350.0, -338.0)}      # balustrades standing ON the treads between the lanes (the steps are contiguous)
 REPORT = {}
-MAT = {'tile': 'w/dt_tile_ceramic_white', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_trim_ribbed_01_dark',
+MAT = {'tile': 'w/dt_tile_ceramic_white', 'tile_dmg': 'w/dt_tile_ceramic_white_dmg', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_trim_ribbed_01_dark',
        'stair': 'w/rubber_non_skid_stair_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03',
        'orange': 'w/ceramic_tile_01_orange', 'brass': 'w/metal_chrome_trim_03', 'hazard': 'w/metal_painted_scratched_yellow', 'ceil': 'w/sz_arcade_ceiling',
        'black': 'w/metal_painted_01_black'}
@@ -102,7 +102,22 @@ def flight(m):
     m.use('esc_flight')
     for tag, (x0, x1) in LANES.items():
         xc, w = (x0 + x1) / 2.0, x1 - x0
-        B.stair(m, (xc, Y_F0, Z_FOOT), 90.0, STEPS, RISE, RUN, MAT['stair'] if tag == 'stair' else MAT['esc'], width=w, name='esc_' + tag, id='esc_flight_' + tag)
+        B.stair(m, (xc, Y_F0, Z_FOOT), 90.0, STEPS, RISE, RUN, 'w/rubber_trim_black', width=w, name='esc_' + tag, id='esc_flight_' + tag)
+    # treads (E4): one texture repeat of 16 x 16 per tread (explicit coordinates: the exporter's projection stretched the stripes along the run), a dark riser under each nosing
+    for tag, (x0, x1) in LANES.items():
+        tris, uvs = [], []
+        U = (x1 - x0) / 16.0
+        mat = MAT['stair'] if tag == 'stair' else MAT['esc']
+        for kk in range(STEPS):
+            ys = Y_F0 + RUN * kk
+            zt = Z_FOOT + RISE * (kk + 1) + 0.25
+            t = P.quad((x0, ys, zt), (x1, ys, zt), (x1, ys + RUN, zt), (x0, ys + RUN, zt))
+            tris += t
+            uvs += [[[0.0, 0.0], [U, 0.0], [U, 1.0]], [[0.0, 0.0], [U, 1.0], [0.0, 1.0]]]
+            zl = Z_FOOT + RISE * kk
+            for q in (P.quad((x0, ys - 0.2, zl), (x0, ys - 0.2, zt), (x1, ys - 0.2, zt), (x1, ys - 0.2, zl)), P.quad((x1, ys - 0.2, zl), (x1, ys - 0.2, zt), (x0, ys - 0.2, zt), (x0, ys - 0.2, zl))):
+                SOUP.add('w/rubber_trim_black', q)
+        B.mesh(m, mat, tris=tris, uvs=uvs, mode='render', layer='esc_flight', id='esc_treads_' + tag)
     # nosings: a yellow safety edge on every tread of the stair, the yellow demarcation along both sides of each escalator step (render only)
     for kk in range(STEPS):
         ys = Y_F0 + RUN * kk
@@ -147,11 +162,11 @@ def soffit(m):
         levels.append((ya, yb, zf(yb) + 232.0))
     levels.append((Y_F1, Y_TOP, 300.0))
     for k, (ya, yb, z) in enumerate(levels):
-        B.ceiling(m, [XW, ya, XE, yb], z, MAT['slab'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
+        B.ceiling(m, [XW, ya, XE, yb], z, MAT['tile_dmg'] if k % 3 == 1 else MAT['tile'], thick=8.0, mode='render', id='esc_soffit_%d' % k)
         if k:                                                    # the riser between two levels: a face wall hanging from the higher slab to the lower
             zl = levels[k - 1][2]
             if z > zl:
-                B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['slab'], mode='render', id='esc_soffit_riser_%d' % k)
+                B.box(m, [XW, ya - 4.0, zl, XE, ya + 4.0, z + 8.0], MAT['tile_dmg'], mode='render', id='esc_soffit_riser_%d' % k)
     B.ceiling(m, [XW, Y_FOOT, XE, Y_TOP], 330.0, MAT['tile'], thick=8.0, mode='collision', id='esc_ceiling_clip')
     B.ceiling(m, [XW - 16.0, Y_FOOT, XE + 16.0, Y_TOP + 8.0], 342.0, MAT['slab'], thick=8.0, mode='render', id='esc_roof_cap')      # E3: light-tight above the stepped soffit (blue bands on the walls = sky light through the soffit's ceiling material)   # the soffit is drawn only: the stair check reads upward faces under 80 above the top tread as floors
     REPORT['soffit'] = [round(l[2], 1) for l in levels]
@@ -167,8 +182,8 @@ def cameras(m):
     m.use('esc_cams')
     cams = [('esc_top', (-500.0, 3158.0, 62.0), 270.0, 12.0), ('esc_land_w', (-600.0, 3158.0, 62.0), 248.0, 10.0), ('esc_land_e', (-400.0, 3158.0, 62.0), 292.0, 10.0),
             ('esc_mid_west', (-720.0, 2900.0, zf(2900.0) + 62.0), 270.0, 8.0), ('esc_mid_down', (-500.0, 2900.0, zf(2900.0) + 62.0), 270.0, 14.0),
-            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-420.0, 2772.0, zf(2772.0) + 62.0), 3.0, -8.0),
-            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-310.0, 2450.0, -262.0), 349.2, 0.0), ('esc_stair_up', (-500.0, 2780.0, zf(2780.0) + 62.0), 90.0, -8.0)]
+            ('esc_ad_wall', (-700.0, 3000.0, zf(3000.0) + 62.0), 345.0, 4.0), ('esc_booth', (-380.0, 2794.0, zf(2794.0) + 62.0), 0.0, 0.0),
+            ('esc_foot_up', (-420.0, 2434.0, -262.0), 78.0, -9.0), ('esc_foot_lmg', (-420.0, 2520.0, -262.0), 336.7, -12.0), ('esc_stair_up', (-500.0, 2780.0, zf(2780.0) + 62.0), 90.0, -8.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]

@@ -173,9 +173,7 @@ def build(E, m):
         place('grate_catwalk_metal_02', x, 2432.0, yaw=90.0, z=E.Z_FOOT, id=nid('e_grate'))
     # ---- gameplay: the LMG at the foot (price: the level script sets the stock cost to the place's price (2000) at every frame, the purchase reads that), three wall vents, two floor grates (+ the base's 3 = 8)
     m.use('esc_gameplay')
-    S_ = E.SOUP
-    S_.add('w/metal_panel_painted_01_white', P.bevel_box(E.XE - 2.6, 2406.0, E.Z_FOOT + 24.0, E.XE - 0.2, 2462.0, E.Z_FOOT + 92.0, c=0.4, top=0.4))      # a pale backing plate so the red outline of the wall weapon reads on the charcoal dado
-    B.wallbuy(m, (E.XE - 6.0, 2432.0, E.Z_FOOT), 'lmg', 2000, 180.0, layer='esc_gameplay', id='esc_buy_lmg')
+    B.wallbuy(m, (E.XE - 6.0, 2432.0, E.Z_FOOT + 56.0), 'lmg', 2000, 180.0, layer='esc_gameplay', id='esc_buy_lmg')
     for side, y, z in vents:
         x = E.XW + 28.0 if side == 'w' else E.XE - 28.0
         B.spawner(m, (x, y, z), 0.0 if side == 'w' else 180.0, kind='wall', layer='esc_gameplay', id=nid('esc_spawn_vent'))
@@ -201,7 +199,7 @@ def build(E, m):
     FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
     ids = B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube_blue'))
     FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
-    B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 112.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
+    B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 190.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
     dressing(E, m, place)
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]
 
@@ -288,21 +286,11 @@ def dressing(E, m, place):
             place(rng.choice(PAPER[:4] + ['cup_paper_open_iw6']), xx, 2794.0 + rng.uniform(-30.0, 30.0), yaw=rng.uniform(0, 360), z=E.ALC_Z0 - 24.0 + 10.0 * (k + 1), id=nid('e3_alc'))
     # 7. the party: balloons stuck under the soffit, streamers hanging from it, the banner across the top landing
     zs = E.REPORT['soffit']
-    for k, (xb, mdl) in enumerate(((-770.0, 'balloon_on_string_1_red'), (-300.0, 'balloon_on_string_2_yellow'), (-690.0, 'balloon_on_string_3_blue'), (-230.0, 'balloon_on_string_4_orange'),
-                                   (-520.0, 'balloon_on_string_1_red'), (-420.0, 'balloon_on_string_3_blue'))):
-        seg = [2, 3, 5, 6, 7, 8][k]
-        yb = E.Y_F0 + 80.0 * (seg - 1) + 30.0 + rng.uniform(0.0, 20.0)
-        place(mdl, xb, yb, yaw=rng.uniform(0, 360), z=zs[seg] - 53.0, id=nid('e3_balloon'))
-    for k, (xb, mdl) in enumerate(((-760.0, 'decor_balloon_single_red'), (-240.0, 'decor_balloon_single_blue'), (-650.0, 'decor_balloon_single_blue'), (-350.0, 'decor_balloon_single_red'),
-                                   (-700.0, 'decor_balloon_single_red'), (-270.0, 'decor_balloon_single_red'), (-560.0, 'decor_balloon_single_blue'))):
-        seg = [1, 2, 4, 5, 6, 7, 8][k]
-        yb = E.Y_F0 + 80.0 * (seg - 1) + 66.0 + rng.uniform(0.0, 8.0)         # tucked against the riser of the next step
-        place(mdl, xb, yb, yaw=0.0, z=zs[seg] - 11.0, id=nid('e3_balloon'))
-    for k in range(14):
-        seg = rng.randrange(1, 9)
-        xx = rng.choice((rng.uniform(-770, -670), rng.uniform(-640, -360), rng.uniform(-330, -228)))
-        yy = E.Y_F0 + 80.0 * (seg - 1) + rng.uniform(8.0, 70.0)
-        B.prop(m, 'hanging_wires_01_multicolored', (round(xx, 1), round(yy, 1), zs[seg] + 0.5), yaw=rng.uniform(0, 360), layer='esc_dress', id=nid('e3_streamer'))
+    for xb, mdl, seg in ((-740.0, 'balloon_on_string_1_red', 3), (-300.0, 'balloon_on_string_3_blue', 6)):                      # two caught under the soffit
+        place(mdl, xb, E.Y_F0 + 80.0 * (seg - 1) + 34.0, yaw=rng.uniform(0, 360), z=zs[seg] - 53.0, id=nid('e3_balloon'))
+    for k in range(5):                                                                                           # a few deflated on the steps (a flat, small balloon)
+        kk = rng.randrange(2, 38)
+        put(rng.choice(['decor_balloon_single_red', 'decor_balloon_single_blue']), rng.uniform(-630.0, -370.0), step_y(kk), z=tread(step_y(kk)) + 1.6, scale=0.28, tag='deflated')
     for xb in (-784.0, -516.0):
         B.prop(m, 'decor_ph_street_banner_flags_01_plain', (xb, 3128.0, 244.0), yaw=0.0, layer='esc_dress', id=nid('e3_banner'))
     E.REPORT['e3_props'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - n0
