@@ -167,35 +167,57 @@ def _floor_mask(path, scale=0.5):
     return path, (-2398.0, 1604.0, 2398.0, 2398.0)
 
 
-def _water_mask(path, scale=0.5):
-    from PIL import ImageFilter
-    x0, y1 = -2398.0, 2398.0
-    im, d = _mask_canvas(4796.0, 794.0, scale)
-    rng = random.Random(61)
-    for cx, cy in ((-1900, 2300), (-400, 2300), (-1100, 1900), (700, 2100), (1500, 1750), (-2200, 1750), (2000, 2250)):      # under the leaks
-        for _ in range(6):
-            r = rng.uniform(40, 110) * scale
-            px_, py_ = (cx + rng.uniform(-60, 60) - x0) * scale, (y1 - (cy + rng.uniform(-60, 60))) * scale
-            d.ellipse([px_ - r, py_ - r, px_ + r, py_ + r], fill=rng.choice((110, 150, 190)))
-    im = im.filter(ImageFilter.GaussianBlur(6.0 * scale + 1.0))
+def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None):
+    """a blotchy weight map over the deck field (4796 x 794 units): fractal value noise (octaves of 600, 300, 150, 75 units) pushed through a soft threshold between lo and hi,
+    plus an optional `paths` mask (0..255 gray). Deterministic"""
+    import numpy as np
+    from PIL import Image
+    W, H = int(4796 * scale), int(794 * scale)
+    rng = np.random.RandomState(seed)
+    acc = np.zeros((H, W), dtype=np.float64)
+    amp, tot = 1.0, 0.0
+    for cell in (600.0, 300.0, 150.0, 75.0):
+        gw, gh = max(2, int(4796 / cell) + 2), max(2, int(794 / cell) + 2)
+        g = Image.fromarray((rng.rand(gh, gw) * 255).astype('uint8')).resize((W, H), Image.BICUBIC)
+        acc += amp * (np.asarray(g, dtype=np.float64) / 255.0)
+        tot += amp
+        amp *= 0.55
+    acc /= tot
+    t = np.clip((acc - lo) / max(hi - lo, 1e-6), 0.0, 1.0)
+    t = t * t * (3.0 - 2.0 * t) * gain + base
+    if paths is not None:
+        p = np.asarray(Image.open(paths).convert('L'), dtype=np.float64) / 255.0
+        t = np.maximum(t, p)
+    out = Image.fromarray((np.clip(t, 0.0, 1.0) * 255).astype('uint8'))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path)
+    out.save(path)
     return path
+
+
+# the deck's three candidate floors, laid in bands along x so that ONE shoot compares them (R2): the winner replaces the others in the next round
+FLOOR_BANDS = ((-2398.0, -900.0, PLATFORM, 40.0, 'A'), (-900.0, 900.0, PAINTED, 40.0, 'B'), (900.0, 2398.0, PLATFORM, 112.0, 'C'))
 
 
 def floor(m):
     """the deck's face: the stock platform blend over the base's tile (render-only, 0.4 proud), the lip with its bevelled nose, the worn yellow line"""
     mask, rect = _floor_mask(os.path.join(ART, 'floor_wear.png'))
-    water = _water_mask(os.path.join(ART, 'floor_water.png'))
+    stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.40, 0.62, 0.9, paths=mask)      # layer 2: the asphalt stain, in blotches, the walking paths over it
+    water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.56, 0.74, 0.8)                # layer 1: the water stains
+    pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.62, 0.80, 0.7)                 # layer 3: puddle footprints
     z = Z0 + 0.4
-    quads = []
-    for a, b in HB.spans(-2398.0, 2398.0, WELLS):
-        quads += P.quad((a, 1604.0, z), (b, 1604.0, z), (b, 2398.0, z), (a, 2398.0, z))
-    for w0, w1 in WELLS:                                                       # over a well only the part north of its landing
-        quads += P.quad((w0, 1760.0, z), (w1, 1760.0, z), (w1, 2398.0, z), (w0, 2398.0, z))
-    paint = [{'type': 'mask', 'image': mask, 'rect': list(rect), 'axis': 'z', 'grid': 32.0, 'layer': 2},
-             {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 32.0, 'layer': 1}]
-    HB.put(m, PLATFORM, quads, 'plat_floor', 'plat_shell', blend={'paint': paint, 'z0': z}, size=64.0)
+    paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 2},
+             {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 1},
+             {'type': 'mask', 'image': pud, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 3}]
+    nq = 0
+    for x0, x1, mat, size, tag in FLOOR_BANDS:
+        quads = []
+        for a, b in HB.spans(x0, x1, WELLS):
+            quads += P.quad((a, 1604.0, z), (b, 1604.0, z), (b, 2398.0, z), (a, 2398.0, z))
+        for w0, w1 in WELLS:                                                       # over a well only the part north of its landing
+            if x0 <= w0 and w1 <= x1:
+                quads += P.quad((w0, 1760.0, z), (w1, 1760.0, z), (w1, 2398.0, z), (w0, 2398.0, z))
+        HB.put(m, mat, quads, 'plat_floor_%s' % tag, 'plat_shell', blend={'paint': paint, 'z0': z}, size=size)
+        nq += len(quads)
     # the lip y 1566..1590, nose bevelled; stock grey concrete
     lip = P.strip((-2398.0, 1566.0), (2398.0, 1566.0), [(-0.6, -326.0), (-0.6, -321.2), (0.4, z), (24.0, z), (24.0, -326.0)])
     HB.put(m, CONCRETE, lip, 'plat_lip', 'plat_shell', size=64.0)
@@ -221,8 +243,8 @@ def floor(m):
     for w0, w1 in WELLS:
         line += P.quad((w0, 1590.0, z + 0.05), (w1, 1590.0, z + 0.05), (w1, 1600.0, z + 0.05), (w0, 1600.0, z + 0.05))
     HB.put(m, PAINTED, line, 'plat_yellow_line', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': lp, 'rect': [-2398.0, 1590.0, 2398.0, 1604.0], 'axis': 'z', 'grid': 16.0, 'layer': 1}], 'z0': z}, size=32.0)
-    REPORT['floor'] = {'blend': PLATFORM, 'source': 'cp_disco station platform, z 286', 'field_tris': len(quads), 'line_tris': len(line), 'wells_cut': 2, 'mask': mask}
-    return 3
+    REPORT['floor'] = {'bands': [[b[0], b[1], b[2], b[3], b[4]] for b in FLOOR_BANDS], 'source': 'cp_disco station platform, z 286', 'field_tris': nq, 'line_tris': len(line), 'wells_cut': 2}
+    return len(FLOOR_BANDS) + 2
 
 
 def walls(m):
@@ -236,7 +258,7 @@ def walls(m):
         pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
-    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': Z0})
+    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
     n = 1
     soup = P.Soup()
     SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
@@ -294,11 +316,13 @@ def vaults(m):
 # ================================================================================================ P1: light
 TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
-TUBE_I = float(os.environ.get('P1_TUBE_I', '1.1'))
+TUBE_I = float(os.environ.get('P1_TUBE_I', '1.3'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
-TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '21')), float(os.environ.get('P1_TUBE_OUT', '47')))
+TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '20')), float(os.environ.get('P1_TUBE_OUT', '46')))
 TUBE_Z = -66.0
-PIT_I = float(os.environ.get('P1_PIT_I', '1.3'))
+PIT_I = float(os.environ.get('P1_PIT_I', '0.9'))
+UP_I = float(os.environ.get('P1_UP_I', '0.25'))
+VARY = (1.0, 0.75, 1.1, 0.9, 1.0, 0.8, 1.15, 0.7, 1.0)
 PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
 
 
@@ -319,8 +343,10 @@ def lights(m):
                 rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
             if ch in 'Lo':
                 f = 1.0 if ch == 'L' else 0.35
-                B.light(m, (x, y, TUBE_Z - 7.0), color=cool, radius=TUBE_R, intensity=round(TUBE_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
+                B.light(m, (x, y, TUBE_Z - 7.0), color=cool, radius=TUBE_R, intensity=round(TUBE_I * f * VARY[k % 9], 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
                         inner=TUBE_CONE[0], outer=TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
+                B.light(m, (x, y, TUBE_Z + 1.0), color=cool, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
+                        inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)      # the tube's own glow on the vault (baked, no runtime slot)
                 if ch == 'L':
                     live['west' if x < 0 else 'east'] += 1
             k_id += 1
