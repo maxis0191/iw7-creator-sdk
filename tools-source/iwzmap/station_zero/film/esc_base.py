@@ -26,6 +26,8 @@ def main(argv=None):
     lay = json.loads(raw)
     old = lay['lights']
     keep = [x for x in old if x.get('zone') != 'stair_a' or x.get('cue')]
+    # E4 test: the two live cold lamps of Platform A that shine up the widened arch (x -640 / y 1852 in line with it, x 128 / y 2148 across it): candidates for the blue bands
+    keep = [x for x in keep if not (x.get('zone') == 'platform_a' and x.get('intensity', 0) > 0 and tuple(x['origin'][:2]) in ((-640.0, 1852.0), (128.0, 2148.0)))]
     for x in keep:
         if x.get('zone') == 'stair_a':                      # the hint glow stands on the Fare Hall side (y 3262): its zone label must be the room it is in (the audio layout places a loop per zone's lights)
             x['zone'] = 'ticket_hall'

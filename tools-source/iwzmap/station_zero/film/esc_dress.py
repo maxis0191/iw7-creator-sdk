@@ -197,8 +197,7 @@ def build(E, m):
                 nd += 1
     ids = B.fixture(m, 'ceiling_tube', (-500.0, 3152.0, 300.0), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
     FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
-    ids = B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube_blue'))
-    FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
+    # E4 test: the cold tube at the foot (ceiling_tube_blue) is dropped, a candidate for the blue bands
     B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 190.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
     dressing(E, m, place)
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]
