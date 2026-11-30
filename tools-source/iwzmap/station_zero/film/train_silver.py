@@ -33,7 +33,7 @@ SEAT_RGB = (0.26, 0.06, 0.07)                                  # dark maroon vin
 BODY = ['mo/t7e_mtl_p7_sin_bs_train_subway_meta_0902fc82', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_3119df12',
         'mo/t7e_mtl_p7_sin_bs_train_subway_meta_ed47bddf', 'mo/t7e_mtl_p7_zur_train_subway_01_exte_2bf565d9',
         'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_00711d64',
-        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385']
+        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door']
 
 
 def spec(keep):
