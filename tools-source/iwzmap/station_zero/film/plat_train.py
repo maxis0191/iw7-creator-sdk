@@ -29,6 +29,7 @@ HALF_X, HALF_Y = 268.0, 66.5
 DOOR_BAY = (-158.0, -70.0)                        # car-local x of the one open bay on the +y side
 REPORT = {}
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
+K3800 = (1.0, 0.86, 0.68)                         # about 3800 K
 K4000 = (1.0, 0.88, 0.72)                         # about 4000 K, warm white
 BOTTLE = 'misc_bottle_wine_01'
 FLUO = 'iwz_fluo_subway_broken'
@@ -135,9 +136,16 @@ def lights(m):
             B.light(m, (c + dx, Y, -235.0), color=K4000, radius=300.0, intensity=1.0, group='emergency', shadows=False, layer='train_lights',
                     id='train_light_c%d%s' % (ci + 1, tag))
             added.append((ci + 1, tag, c + dx))
+    # R3: the car glows from inside: two RUNTIME omnis per car (unnamed: no network record; the engine lights the stock models per pixel and the light spills through the windows
+    # and door bays), at car-local x +-130, z -240; bake=False so they are not also baked (the baked rows above stay: they feed the grid and the bounce)
+    for ci, c in enumerate(CARS):
+        for tag, dx in (('rw', -130.0), ('re', 130.0)):
+            B.light(m, (c + dx, Y, -240.0), color=K3800, radius=240.0, intensity=1.2, runtime=True, bake=False, shadows=False, layer='train_lights',
+                    id='train_rt_c%d%s' % (ci + 1, tag))
     # the cab end has red and amber lamps on its face: a small warm omni at the coupler lights the bottle against them
     B.light(m, (184.0, Y, -318.0), color=(1.0, 0.72, 0.45), radius=60.0, intensity=0.2, group='emergency', shadows=False, layer='train_lights', id='train_light_bottle')
     REPORT['lights_added'] = added + [('bottle', 184.0)]
+    REPORT['runtime_lights'] = 8
 
 
 CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end from the pit

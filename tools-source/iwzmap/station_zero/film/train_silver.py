@@ -29,7 +29,7 @@ NEW = 'iwz_t7e_subway_car_silver'
 SEAT = 'mo_t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385_packed_cs'
 SEAT_RGB = (0.40, 0.07, 0.09)
 GLASS = 'mo_t7e_iwz_end_door_glass_packed_cs'
-GLASS_RGB = (0.20, 0.22, 0.26)               # a dim lit interior behind the end door window (the glass is opaque: one flat 16 x 16 colour)
+GLASS_RGB = (0.30, 0.33, 0.36)               # a dim lit interior behind the end door window (the glass is opaque: one flat 16 x 16 colour)
 LINING = ['mo/t7e_mtl_p7_sin_bs_train_subway_insi_32df3046', 'mo/t7e_mtl_p7_zur_train_subway_01_interior_gray']
 LAMP = ['mo/t7e_iwz_car_emergency_lamp']                                  # dark maroon vinyl, before the material tint
 
