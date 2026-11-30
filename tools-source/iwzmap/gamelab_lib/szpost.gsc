@@ -111,6 +111,7 @@ szpost_zone_ride( name, from, to )
     far = 0;
     names_mid = names0;
     gone_at = -1;
+    gone_d = -1;
     while ( scripts\engine\utility::is_true( ok ) && s.arrivals == n0 && gettime() - t0 < 16000 )
     {
         if ( level.active_spawn_volumes.size > vmax )
@@ -118,14 +119,17 @@ szpost_zone_ride( name, from, to )
             vmax = level.active_spawn_volumes.size;
             names_mid = szpost_vols();
         }
-        if ( gone_at < 0 && szpost_gone( set ) > 0 )
-            gone_at = gettime() - t0;
         d = distance( self.origin, s.hatches[from].iwz_out );
+        if ( gone_at < 0 && szpost_gone( set ) > 0 )
+        {
+            gone_at = gettime() - t0;
+            gone_d = int( d );
+        }
         if ( d > far )
             far = d;
         wait 0.1;
     }
-    print( "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " set=" + set.size + " gone=" + szpost_gone( set ) + " first_gone_ms=" + gone_at
+    print( "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " set=" + set.size + " gone=" + szpost_gone( set ) + " first_gone_ms=" + gone_at + " first_gone_rider_dist=" + gone_d
         + " vols0=" + vols0 + " vols_max=" + vmax + " vols1=" + level.active_spawn_volumes.size + " dest=" + dest + " dest_active_before=" + dest_before + " dest_active_at_arrival=" + szpost_vol_active( dest )
         + " farthest=" + int( far ) + " names0=" + names0 + " names_mid=" + names_mid + " names1=" + szpost_vols() );
 }

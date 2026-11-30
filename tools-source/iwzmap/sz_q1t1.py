@@ -266,7 +266,7 @@ def t2_zones(L):
         s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
     e = [exp('probe:t_start.t1', 'eq', 1, 'the Capsule Post module runs')]
     s += [{'do': 'tp', 'at': L.hatch[ring[2]]['origin'], 'snap': True}, {'do': 'wait', 's': 2},
-          {'do': 'spawn', 'tag': 'zc0', 'at': L.hatch[ring[2]]['origin'], 'count': 4}, {'do': 'wait', 's': 2},
+          {'do': 'spawn', 'tag': 'zc0', 'at': [round(L.hatch[ring[2]]['origin'][0] + math.cos(math.radians(L.hatch[ring[2]]['yaw'] or 0)) * 290, 1), round(L.hatch[ring[2]]['origin'][1] + math.sin(math.radians(L.hatch[ring[2]]['yaw'] or 0)) * 290, 1), L.hatch[ring[2]]['origin'][2]], 'count': 4}, {'do': 'wait', 's': 2},
           {'do': 'call', 'fn': 'szpost_stay', 'args': ['z0_control', ring[2], RIDE_S[1] + 2], 's': RIDE_S[1] + 3}, {'do': 'kill', 'tag': 'zc0'}]
     for k, (a, b) in enumerate(pairs):
         m = L.hatch[a]
@@ -283,7 +283,7 @@ def t2_zones(L):
               {'do': 'kill', 'tag': 'zc%d' % (k + 1)}]
         e += [exp('probe:%s.arrived' % n, 'eq', 1, '%s to %s arrives' % (a, b)), exp('probe:%s.set' % n, 'ge', 4, 'four zombies live in the source room')]
     return plan(L.map, 't2_zones', 'T2: four rides with 4 zombies placed in the source room; the active spawn volumes and the zombies alive before, during and at arrival (headless).', s + e,
-                libs=('szq', 'szpost'), conditions={'preset': 'ignored'})
+                libs=('szq', 'szpost'), conditions=T1_CONDITIONS)
 
 
 def t2_frames(L):
