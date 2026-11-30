@@ -149,14 +149,14 @@ def brass(n, seed):
     brush = gaussian(brush, 0.6)
     brush /= brush.std() + 1e-6
     low = noise(n, 2.0, seed + 2)
-    ver_m = smooth01(low + 0.35 * noise(n, 0.7, seed + 3) - 0.4, 0.55, 1.45)     # verdigris patches
-    tar = smooth01(noise(n, 1.7, seed + 4), -0.2, 1.4)
+    ver_m = smooth01(low + 0.35 * noise(n, 0.7, seed + 3) - 0.4, 1.1, 2.1) * 0.7     # verdigris patches
+    tar = smooth01(noise(n, 2.0, seed + 4), 0.0, 2.2) * 0.8
     dent = noise(n, 2.6, seed + 5)
     h = 0.12 * brush + 0.4 * dent - 0.6 * ver_m
     gold_s = srgb((236, 188, 96))
     spec = np.broadcast_to(gold_s, (n, n, 3)).copy()
     spec = mix(spec, srgb((146, 98, 46)), tar * 0.7)                      # tarnish
-    spec = mix(spec, srgb((84, 120, 98)), ver_m * 0.95)                   # verdigris is dielectric-ish and pale
+    spec = mix(spec, srgb((120, 140, 120)), ver_m * 0.8)                   # verdigris is dielectric-ish and pale
     alb = np.broadcast_to(srgb((118, 86, 34)), (n, n, 3)).copy()        # a gold diffuse base so brass reads warm in a dim room too
     alb = mix(alb, srgb((78, 132, 112)), ver_m * 0.8)
     alb = mix(alb, srgb((52, 32, 12)), tar * 0.6 * (1 - ver_m))
@@ -170,7 +170,7 @@ def copper(n, seed):
     fine = noise(n, 0.5, seed + 2)
     tar = smooth01(noise(n, 1.4, seed + 3), 0.0, 1.6)
     st = gaussian(noise(n, 1.5, seed + 4, aspect=(0.12, 1.0)), 1.2)
-    st = smooth01(st / (st.std() + 1e-6) + 0.35 * noise(n, 1.2, seed + 6), 0.9, 2.1)     # oxide streaks, vertical
+    st = smooth01(st / (st.std() + 1e-6) + 0.35 * noise(n, 1.2, seed + 6), 1.2, 2.4)     # oxide streaks, vertical
     h = 0.45 * dent + 0.1 * fine - 0.35 * st
     spec = np.broadcast_to(srgb((236, 142, 112)), (n, n, 3)).copy()
     spec = mix(spec, srgb((120, 66, 46)), tar * 0.75)
@@ -195,9 +195,9 @@ def yellow_paint(n, seed):
     alb = mix(alb, srgb((156, 108, 10)), grime * 0.6)
     alb = mix(alb, srgb((236, 206, 130)), scuff * 0.6)
     steel = mix(np.broadcast_to(srgb((46, 42, 40)), (n, n, 3)).copy(), srgb((98, 64, 44)), smooth01(noise(n, 1.2, seed + 6), 0.9, 1.9) * 0.7)
-    alb = mix(alb, steel, chip)
+    worn = mix(np.broadcast_to(srgb((150, 112, 22)), (n, n, 3)).copy(), srgb((96, 76, 40)), smooth01(noise(n, 1.2, seed + 6), 0.5, 1.8))
+    alb = mix(alb, worn, chip)
     spec = np.broadcast_to(np.array([0.045] * 3, np.float32), (n, n, 3)).copy()
-    spec = mix(spec, srgb((110, 106, 100)) * 0.9, chip * (1 - 0.0))
     h = -0.5 * chip + 0.1 * noise(n, 0.7, seed + 7)
     rough = np.clip(0.42 + 0.35 * grime + 0.3 * chip + 0.2 * scuff, 0.2, 0.95)
     return alb, spec, rough, h, chip
