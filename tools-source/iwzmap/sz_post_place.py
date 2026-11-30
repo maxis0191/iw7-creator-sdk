@@ -24,7 +24,8 @@ POST_KIT = ['iwz_post_hatch_hall', 'iwz_post_hatch_old', 'iwz_post_hatch_gen', '
             'iwz_post_lamp_red', 'iwz_post_capsule', 'iwz_post_tube_256', 'iwz_post_tube_elbow', 'iwz_post_tube_window_256', 'iwz_post_lever',
             'iwz_post_lever_handle']
 HATCH_MODEL = {'HALL': 'iwz_post_hatch_hall', 'OLD_STATION': 'iwz_post_hatch_old', 'GENERATOR': 'iwz_post_hatch_gen', 'SIGNALS': 'iwz_post_hatch_sig'}   # per hatch: its own address plates
-PARKED = [('iwz_post_park_capsule', 'iwz_post_capsule'), ('iwz_post_park_lamp_green', 'iwz_post_lamp_green'), ('iwz_post_park_lamp_amber', 'iwz_post_lamp_amber')]
+PARKED = [('iwz_post_park_door', 'iwz_post_hatch_door'), ('iwz_post_park_needle', 'iwz_post_gauge_needle'), ('iwz_post_park_pointer', 'iwz_post_dial_pointer'), ('iwz_post_park_lamp_red', 'iwz_post_lamp_red'),
+          ('iwz_post_park_lever', 'iwz_post_lever_handle'), ('iwz_post_park_capsule', 'iwz_post_capsule'), ('iwz_post_park_lamp_green', 'iwz_post_lamp_green'), ('iwz_post_park_lamp_amber', 'iwz_post_lamp_amber')]
 OLD_PARKED_MODEL = 'pipe_metal_painted_bend_90_lrg_blue'        # the stand-in capsule of T2, no longer used
 KEY = {'classname': '157', 'targetname': '822', 'model': '497', 'origin': '543', 'angles': '65'}
 

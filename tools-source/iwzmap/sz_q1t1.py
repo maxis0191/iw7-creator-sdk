@@ -567,14 +567,14 @@ def cp3_frames(L):
             'about': 'CP3 frames: hatch fronts and three quarters, the lever, one ride with frames at 10..90 %, and the hall floor with an empty capsule overhead.', 'steps': s}
 
 
-def _pass_time(a, n, secs, leg_pred):
-    """ms into a ride of `n` segments from hatch `a` at which the capsule is half way along the first leg of its tube where leg_pred(p0, p1) is true"""
+def _pass_time(a, n, secs, leg_pred, x=None):
+    """ms into a ride of `n` segments from hatch `a` at which the capsule is on the first leg of its tube where leg_pred(p0, p1) is true: half way along it, or (x) at that x"""
     import sz_post_tubes as T
     pts = T.chain(a, n)
     tot, d = T.length(pts), 0.0
     for p0, p1 in zip(pts, pts[1:]):
         if leg_pred(p0, p1):
-            return int(secs * 1000 * (d + T.length([p0, p1]) / 2) / tot)
+            return int(secs * 1000 * (d + (abs(p0[0] - x) if x is not None else T.length([p0, p1]) / 2)) / tot)
         d += T.length([p0, p1])
     return int(secs * 500)
 
@@ -583,6 +583,7 @@ def cp4_frames(L):
     """(CP4) the Capsule Post polished: hatch fronts (address plates, resting capsule), the rider's view at 10..90 % of HALL to OLD_STATION, the hall and the
     control room seen from the floor while an empty capsule passes, the three candidate tube stocks (A/B) and lane frames, the lever before and after a real throw"""
     a, b = RING[0], RING[1]
+    SLOW = 40.0           # the empty capsule of the pass frames flies 40 s instead of 5 (lab entry): a window lasts about a second
     s = [{'do': 'waves', 'on': False}, {'do': 'doors'}, {'do': 'money', 'value': 50000},
          {'do': 'call', 'fn': 'sz_power_direct', 'args': ['power', 20], 's': 1}, {'do': 'wait', 's': 12}]
     for h in RING:
@@ -618,23 +619,37 @@ def cp4_frames(L):
               {'do': 'capture', 'name': nm, 'pause': 0}, {'do': 'call', 'fn': 'szpost_mark', 'args': [nm], 's': 0}]
     s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [5700], 's': 0}, {'do': 'dvar', 'name': 'cg_drawGun', 'value': '1'},
           {'do': 'capture', 'name': 'ride_6_arrived', 'pause': 0}, {'do': 'wait', 's': 1}]
-    t_hall = _pass_time(a, 1, RIDE_S[1], lambda p0, p1: abs(p0[1] - 4040) < 1 and abs(p1[1] - 4040) < 1 and p0[2] == p1[2] and min(p0[0], p1[0]) <= -300 <= max(p0[0], p1[0]))
-    s += [{'do': 'tp', 'at': [-300, 3760, 0], 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [-300, 4040, 260]}, {'do': 'wait', 's': 1.5},
-          {'do': 'call', 'fn': 'szpost_pass', 'args': [a, b], 's': 0}]
-    for k, ms in enumerate((t_hall - 300, t_hall, t_hall + 300), 1):
+    t_hall = _pass_time(a, 1, SLOW, lambda p0, p1: abs(p0[1] - 4040) < 1 and abs(p1[1] - 4040) < 1 and p0[2] == p1[2] and min(p0[0], p1[0]) <= -274 <= max(p0[0], p1[0]), x=-274)
+    s += [{'do': 'tp', 'at': [-274, 3900, 0], 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [-274, 4040, 250]}, {'do': 'wait', 's': 1.5},
+          {'do': 'call', 'fn': 'szpost_pass', 'args': [a, b, SLOW], 's': 0}]
+    for k, ms in enumerate((t_hall - 500, t_hall, t_hall + 500), 1):
         s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [ms], 's': 0}, {'do': 'capture', 'name': 'pass_hall_%d' % k, 'pause': 0}]
-    s.append({'do': 'wait', 's': 4})
+    s.append({'do': 'wait', 's': 12})
     c0, c1 = 'SIGNALS', 'HALL'
-    t_ctl = _pass_time(c0, 1, RIDE_S[1], lambda p0, p1: abs(p0[1] - 3940) < 1 and abs(p1[1] - 3940) < 1 and p0[2] == p1[2] == -73 and min(p0[0], p1[0]) <= 2900 <= max(p0[0], p1[0]))
-    s += [{'do': 'tp', 'at': [3000, 3640, -320], 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [2900, 3940, -73]}, {'do': 'wait', 's': 1.5},
-          {'do': 'call', 'fn': 'szpost_pass', 'args': [c0, c1], 's': 0}]
-    for k, ms in enumerate((t_ctl - 300, t_ctl, t_ctl + 300), 1):
+    t_ctl = _pass_time(c0, 1, SLOW, lambda p0, p1: abs(p0[1] - 3940) < 1 and abs(p1[1] - 3940) < 1 and p0[2] == p1[2] == -73 and min(p0[0], p1[0]) <= 2878 <= max(p0[0], p1[0]), x=2878)
+    s += [{'do': 'tp', 'at': [2878, 3760, -320], 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [2878, 3940, -73]}, {'do': 'wait', 's': 1.5},
+          {'do': 'call', 'fn': 'szpost_pass', 'args': [c0, c1, SLOW], 's': 0}]
+    for k, ms in enumerate((t_ctl - 500, t_ctl, t_ctl + 500), 1):
         s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [ms], 's': 0}, {'do': 'capture', 'name': 'pass_ctl_%d' % k, 'pause': 0}]
-    s.append({'do': 'wait', 's': 4})
-    s += [{'do': 'call', 'fn': 'szpost_face', 'args': ['iwz_t1_lever', 70], 's': 1}, {'do': 'capture', 'name': 'lever_before', 'pause': 0.3},
-          {'do': 'press', 'button': 'use', 's': 0.3}, {'do': 'wait', 's': 0.9}, {'do': 'capture', 'name': 'lever_after', 'pause': 0.3}, {'do': 'wait', 's': 2}]
+    s.append({'do': 'wait', 's': 12})
+    s += [{'do': 'call', 'fn': 'szpost_face', 'args': ['iwz_t1_lever', 60], 's': 1}, {'do': 'call', 'fn': 'szpost_lever', 'args': ['lever_probe0'], 's': 0}, {'do': 'capture', 'name': 'lever_before', 'pause': 0.3},
+          {'do': 'press', 'button': 'use', 's': 0.3}, {'do': 'wait', 's': 0.9}, {'do': 'capture', 'name': 'lever_after', 'pause': 0.3}, {'do': 'call', 'fn': 'szpost_lever', 'args': ['lever_probe1'], 's': 0}, {'do': 'wait', 's': 2}]
     return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_cp4_frames' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
             'about': 'CP4 frames: hatch fronts with their own address plates and resting capsule, the tube stock A/B and lanes in the hall, one ride with frames at 10..90 %, passes seen from the hall and control room floors, the lever before and after a throw.', 'steps': s}
+
+
+def cp4_lever(L):
+    """(CP4) the lever handle diagnosis: the plate from the front and from the side, with a second handle model 24 in front of it"""
+    s = [{'do': 'waves', 'on': False}, {'do': 'doors'}, {'do': 'money', 'value': 50000},
+         {'do': 'call', 'fn': 'sz_power_direct', 'args': ['power', 20], 's': 1}, {'do': 'wait', 's': 12},
+         {'do': 'dvar', 'name': 'cg_draw2D', 'value': '0'},
+         {'do': 'call', 'fn': 'szpost_face', 'args': ['iwz_t1_lever', 60], 's': 1}, {'do': 'call', 'fn': 'szpost_lever_test', 'args': ['lever_test'], 's': 0},
+         {'do': 'wait', 's': 1}, {'do': 'capture', 'name': 'lever_front', 'pause': 0.3}]
+    lv = L.m['post_lever'][0]
+    o = lv['origin']
+    s += [{'do': 'tp', 'at': [o[0] + 70, o[1] - 40, o[2]], 'snap': True}, {'do': 'wait', 's': 0.8}, {'do': 'lookat', 'at': [o[0], o[1] - 9, o[2] + 34]}, {'do': 'wait', 's': 1}, {'do': 'capture', 'name': 'lever_side', 'pause': 0.3}]
+    return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_cp4_lever' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
+            'about': 'CP4 lever handle diagnosis.', 'steps': s}
 
 
 def cp4_input(L):
@@ -665,7 +680,7 @@ def post_plans(src):
     L = Lay(src)
     if 'quest_lever' in L.m and L.pap is not None:
         return all_plans(src)
-    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L), cp3_frames(L), cp4_frames(L), cp4_input(L)]
+    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L), cp3_frames(L), cp4_frames(L), cp4_input(L), cp4_lever(L)]
 
 
 def all_plans(src):

@@ -32,7 +32,7 @@ MATS = {
     'iwz_post_copper': dict(kind='metal', map='post_copper', uv=48.0),    # own, clean: stock copper reads black here
     'iwz_post_yellow': dict(kind='plain', tint=[0.7, 0.45, 0.02], rough=0.45, uv=64.0),
     'iwz_post_leather': dict(kind='plain', tint=[0.2, 0.02, 0.02], rough=0.92, uv=32.0),       # matte (CP4: no blown highlight in the rider's view)
-    'iwz_post_lining': dict(kind='plain', tint=[0.30, 0.13, 0.05], rough=0.95, uv=64.0),       # matte copper-brown lining of the capsule (CP4)
+    'iwz_post_lining': dict(kind='plain', tint=[0.07, 0.03, 0.012], rough=0.97, uv=64.0),       # matte copper-brown lining of the capsule (CP4)
     # our own graphics (kept clean): hazard chevrons, printed plates, gauge face, address plates
     'iwz_post_chevron': dict(kind='paint', map='post_chevron', uv=24.0),
     'iwz_post_text': dict(kind='paint', map='post_text', uv=0, atlas='text'),
@@ -491,7 +491,7 @@ def capsule(b):
     for sy in (-1, 1):
         b.box('iwz_post_lamp_amber', -30.0, 10.0, sy * 14.2 - 0.6, sy * 14.2 + 0.6, -4.5, -3.0)
     # the model's origin is the rider's eye: front of the canopy, low, looking forward along +X (the capsule flies the tube's centre line with the eye on it)
-    EYE = (22.0, 0.0, 4.0)
+    EYE = (22.0, 0.0, 6.0)
     bmesh.ops.translate(b.bm, vec=(-EYE[0] * INCH, -EYE[1] * INCH, -EYE[2] * INCH), verts=b.bm.verts)
     return {'rider_eye': [0.0, 0.0, 0.0], 'origin_is_eye_at_capsule_xyz_in': list(EYE)}
 

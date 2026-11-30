@@ -43,6 +43,8 @@ init()
     s.riding = 0;
     s.events = 0;
     s.markers = t1_markers();
+    s.rec_spawned = 0;
+    s.rec_parked = 3;       // the parked capsule, green and amber lamp (map entities)
     s.capsules = [];        // the capsule models in flight: the parked one first, then up to 4 more (records: see t1_main)
     s.extra_caps = 0;
     t1_tubes();
@@ -68,6 +70,32 @@ init()
     level.iwz_post_ride = ::t1_test_ride;
     level.iwz_post_pass = ::t1_test_pass;
     level thread t1_main();
+}
+
+// a moving part of the module: the map's parked entity of this kind the first time (its model is linked into the zone by that entity), a spawned one after; counted in the record budget
+t1_part( kind, model, origin )
+{
+    s = level.iwz_t1;
+    e = undefined;
+    if ( !isdefined( s.parts_taken ) )
+        s.parts_taken = [];
+    if ( !isdefined( s.parts_taken[kind] ) && kind != "capsule_rest" )
+    {
+        e = getent( "iwz_post_park_" + kind, "targetname" );
+        if ( isdefined( e ) )
+        {
+            s.parts_taken[kind] = 1;
+            s.rec_parked++;
+            e.origin = origin;
+        }
+    }
+    if ( !isdefined( e ) )
+    {
+        e = spawn( "script_model", origin );
+        e setmodel( model );
+        s.rec_spawned++;
+    }
+    return e;
 }
 
 // filled by the emit (sz_modules.py): [ kind, id, zone, origin, yaw ( , lo, hi ) ]
@@ -223,25 +251,20 @@ t1_main()
             continue;
         // the hatch: the body is a static model of the map (sz_post_place.py); the door is the entity that is used, the gauge needle, the dial pointer
         // and the lamp lens are the moving parts (iwz_post_* anchors: body origin = the wall face, +x out of the wall, +y to the left, z up from the floor)
-        h = spawn( "script_model", t1_world( m[3], m[4], ( 8.8, -24, 52 ) ) );
-        h setmodel( "iwz_post_hatch_door" );
+        h = t1_part( "door", "iwz_post_hatch_door", t1_world( m[3], m[4], ( 8.8, -24, 52 ) ) );
         h.angles = ( 0, m[4], 0 );
         h.iwz_yaw = m[4];
         h.iwz_base = m[3];
-        h.needle = spawn( "script_model", t1_world( m[3], m[4], ( 9.2, -14, 91 ) ) );
-        h.needle setmodel( "iwz_post_gauge_needle" );
+        h.needle = t1_part( "needle", "iwz_post_gauge_needle", t1_world( m[3], m[4], ( 9.2, -14, 91 ) ) );
         h.needle.angles = ( 0, m[4], 0 );
-        h.pointer = spawn( "script_model", t1_world( m[3], m[4], ( 7.8, 52, 62 ) ) );
-        h.pointer setmodel( "iwz_post_dial_pointer" );
+        h.pointer = t1_part( "pointer", "iwz_post_dial_pointer", t1_world( m[3], m[4], ( 7.8, 52, 62 ) ) );
         h.pointer.angles = ( 0, m[4], 0 );
-        h.lamp = spawn( "script_model", t1_world( m[3], m[4], ( 7.6, 18, 91 ) ) );
-        h.lamp setmodel( "iwz_post_lamp_red" );
+        h.lamp = t1_part( "lamp_red", "iwz_post_lamp_red", t1_world( m[3], m[4], ( 7.6, 18, 91 ) ) );
         h.lamp.angles = ( 0, m[4], 0 );
         h.iwz_lamp = "red";
         // the resting capsule behind the door's glass (CP4): rear lid at the mouth, nose into the pocket; shown while a capsule of this hatch is available,
         // it is also the model that flies when this hatch sends a rider (the model's origin is the rider's eye: 22 forward of the capsule's centre, 4 above its axis)
-        h.iwz_rest = spawn( "script_model", t1_world( m[3], m[4], ( -62, 0, 56 ) ) );
-        h.iwz_rest setmodel( "iwz_post_capsule" );
+        h.iwz_rest = t1_part( "capsule_rest", "iwz_post_capsule", t1_world( m[3], m[4], ( -62, 0, 56 ) ) );
         h.iwz_rest.angles = ( 0, m[4] + 180, 0 );
         h.iwz_rest.iwz_home = h.iwz_rest.origin;
         h.iwz_rest.iwz_home_ang = h.iwz_rest.angles;
@@ -272,8 +295,7 @@ t1_main()
     if ( isdefined( lm ) )
     {
         // the lever plate is a static model; the handle (the used entity) swings about the plate's pivot
-        s.lever = spawn( "script_model", t1_world( lm[3], lm[4], ( 9, 0, 34 ) ) );
-        s.lever setmodel( "iwz_post_lever_handle" );
+        s.lever = t1_part( "lever", "iwz_post_lever_handle", t1_world( lm[3], lm[4], ( 9, 0, 34 ) ) );
         s.lever.iwz_yaw = lm[4];
         s.lever.angles = ( 0, lm[4], t1_lever_roll( s.dir ) );
         s.lever.targetname = "iwz_t1_lever";
@@ -281,10 +303,11 @@ t1_main()
         s.lever sethintstring( "BELLOWS LEVER: COLD (NO POWER)" );
         s.lever thread t1_lever_use();
     }
-    // script_model records of this module (CP4): 4 hatches x (door, needle, pointer, lamp, resting capsule) + the lever handle + the 3 parked models of the map
-    // (capsule, green and amber lamp) = 24, and no more: a hatch sends with its own resting capsule model, a second one in flight from the same hatch takes
+    // script_model records of this module (CP4): 4 hatches x (door, needle, pointer, lamp, resting capsule) + the lever handle + the parked capsule, green and amber
+    // lamp = 24 in all, 8 of them the map's parked entities: a model that is only spawned at run time is not linked into the zone and is not drawn (the door, needle, pointer,
+    // red lamp and lever handle were invisible until CP4), so the first hatch and the lever take the parked entity of their model. And no more than 24: a hatch sends with its own resting capsule model, a second one in flight from the same hatch takes
     // the parked capsule, a third flies without a model (the rider still flies)
-    s.records = s.hatches.size * 5 + isdefined( s.lever ) + 3;
+    s.records = s.rec_spawned + s.rec_parked;
     t1_log( "INIT hatches=" + s.hatches.size + " lever=" + isdefined( s.lever ) + " dir=" + s.dir + " records=" + s.records + " max=" + s.records );
     while ( !scripts\engine\utility::flag_exist( "power_on" ) )
         wait 0.5;
@@ -299,7 +322,7 @@ t1_sounds_check()
     s = level.iwz_t1;
     s.sounds = [];
     have = 0;
-    names = [ "purchase_deny", "purchase_generic", "zmb_wheel_spin_tick", "ftl_phase_out", "ftl_phase_in", "zmb_portal_travel_lr", "trap_rocket_start", "trap_waterfall_valve", "zmb_challenge_complete" ];
+    names = [ "purchase_deny", "purchase_generic", "zmb_wheel_spin_tick", "ftl_phase_out", "ftl_phase_in", "zmb_portal_travel_lr", "trap_rocket_start", "zmb_challenge_start", "zmb_challenge_complete" ];
     missing = "";
     foreach ( n in names )
     {
@@ -918,7 +941,7 @@ t1_test_ride( p, from, to )
 
 // lab frames: an EMPTY capsule flies the tubes of the segments from `from` to `to`, the way a ride flies them (a camera standing in a room sees it pass overhead);
 // no rider, no price, no hatch state. 1 when it left
-t1_test_pass( from, to )
+t1_test_pass( from, to, secs )
 {
     s = level.iwz_t1;
     i = t1_index( to );
@@ -928,7 +951,9 @@ t1_test_pass( from, to )
     path = t1_path( from, segs, s.dir );
     if ( !isdefined( path ) )
         return 0;
-    level thread t1_pass( s.hatches[from], path, s.ride_s[segs] );
+    if ( !isdefined( secs ) || secs <= 0 )
+        secs = s.ride_s[segs];      // a lab frame may slow the empty capsule down (a window seen from the floor lasts a second) : secs > 0
+    level thread t1_pass( s.hatches[from], path, secs );
     return 1;
 }
 
@@ -992,7 +1017,7 @@ t1_changeover()
     else
         s.dir = "BLOW";
     s.lever_ready_at = gettime() + 45000;
-    t1_sound( s.lever, "trap_waterfall_valve" );
+    t1_sound( s.lever, "zmb_challenge_start" );        // the stock alias trap_waterfall_valve is not in this zone (T1 SOUNDS missing=); zmb_challenge_start is, same role: a valve settling
     t1_log( "LEVER changed dir=" + s.dir );
     t1_hints();
     wait 45.5;
