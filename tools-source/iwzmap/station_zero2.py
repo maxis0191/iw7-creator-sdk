@@ -19,6 +19,7 @@ import brushkit as bk
 import sz2_materials as MT
 import sz2_art_hooks as ART_HOOKS
 import iwz_rows as ROWS
+import sz_post_tubes
 ART_HOOKS.register()       # art drop-ins (sz2_art_hooks.py): present images become materials, missing ones change nothing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -265,9 +266,13 @@ def ceiling(zone, mat, x0, y0, x1, y1, z, tone='dark'):
     B.quad(mat, zone, [(x0, y1, z), (x1, y1, z), (x1, y0, z), (x0, y0, z)], n=(0, 0, -1), tone=tone)
 
 
+ROOMS = {}      # space -> {'zone', 'box': (x0, y0, x1, y1), 'z': (floor, ceiling)}: the flat rooms, for the Capsule Post's tube check (sz_post_tubes.py)
+
+
 def room(zone, space, box, zf, zc, style, floor_mat, ceil_mat, skip=(), walls=None, hole=None):
     """Flat room: floor, ceiling and the four banded walls (inward). hole: (hx0, hy0, hx1, hy1) left out of the floor."""
     x0, y0, x1, y1 = box
+    ROOMS[space] = {'zone': zone, 'box': (x0, y0, x1, y1), 'z': (zf, zc)}
     if hole:
         hx0, hy0, hx1, hy1 = hole
         for fx0_, fy0_, fx1_, fy1_ in ((x0, y0, x1, hy0), (x0, hy1, x1, y1), (x0, hy0, hx0, hy1), (hx1, hy0, x1, hy1)):
@@ -2810,6 +2815,7 @@ POST_HATCHES = [   # (id, zone, origin, yaw): the ids are single words (they nam
     ('SIGNALS', 'control_room', (3320, 3984, -320), 270),           # north wall, east of the Pack-a-Punch alcove
 ]
 POST_LEVER = ('BELLOWS', 'control_room', (2832, 3984, -320), 270)   # the signal lever: north wall, west of the Pack-a-Punch alcove
+POST_TUBES = sz_post_tubes.TUBES     # the ride's path of each ring segment (sz_post_tubes.py: the centre line from mouth to mouth, outside the rooms, checked below)
 POST_MODELS = ['pipe_metal_painted_bend_90_lrg_blue']   # spawned by post.gsc at run time (the lever's model is the power switch's): parked below so the zone links it
 
 ws = mapgen.stock_worldspawn(os.path.join(tpl, 'maps/cp/cp_zmb.d3dbsp.ents'))
@@ -3134,6 +3140,11 @@ for name, q in QUEST.items():
 if POST:    # Capsule Post: the markers and the spawn volumes post.gsc reads (sz_modules.py fills its tables), the model it spawns kept loaded
     layout['markers'] = [{'kind': 'hatch', 'id': i_, 'zone': z_, 'origin': list(o_), 'yaw': y_} for i_, z_, o_, y_ in POST_HATCHES] + \
                         [{'kind': 'post_lever', 'id': POST_LEVER[0], 'zone': POST_LEVER[1], 'origin': list(POST_LEVER[2]), 'yaw': POST_LEVER[3]}]
+    layout['markers'] += sz_post_tubes.marker_rows(POST_TUBES, {i_: z_ for i_, z_, o_, y_ in POST_HATCHES})
+    layout['rooms'] = {k_: {'zone': r_['zone'], 'box': list(r_['box']), 'z': list(r_['z'])} for k_, r_ in ROOMS.items()}
+    _tube_faults = sz_post_tubes.check(POST_TUBES, {i_: tuple(o_) for i_, z_, o_, y_ in POST_HATCHES}, {k_: tuple(v_['box']) for k_, v_ in ZONES.items()}, layout['rooms'])
+    if _tube_faults:
+        raise SystemExit('Capsule Post tubes: ' + '; '.join(_tube_faults))
     layout['volumes'] = [{'name': z_, 'zone': z_, 'box': list(zd_['box'])} for z_, zd_ in ZONES.items()]    # the spawn volumes above: name = zone = linkname
     layout['modules'] = [POST_MODULE]
     for m_ in POST_MODELS:

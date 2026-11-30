@@ -1,0 +1,139 @@
+// Station Zero T2 (the visible Capsule Post ride): a gamelab library for plans that ride 5, 9 and 13 s (plan field "libraries": ["szq", "szpost"]).
+// It lives in the SDK, not in iw7-paris-server ops/gamelab/lib: run it with  forge run --library-dir <this folder>  (the folder is added to the
+// plan compiler's libraries for the run, no checkout touched). szq_ride of ops/gamelab/lib waits 12 s for an arrival: a 3 segment ride takes 13.
+// It reads the state modules/post.gsc keeps (level.iwz_t1) and prints "GL PROBE name=<name> key=value" lines (expectations probe:<name>.<key>).
+
+szpost_alive()
+{
+    n = 0;
+    foreach ( z in level.spawned_enemies )
+    {
+        if ( isdefined( z ) && isalive( z ) )
+            n++;
+    }
+    return n;
+}
+
+// the names of the active spawn volumes, sorted by nothing (the order they became active), "none" when there are none
+szpost_vols()
+{
+    out = "";
+    if ( !isdefined( level.active_spawn_volumes ) || !level.active_spawn_volumes.size )
+        return "none";
+    foreach ( v in level.active_spawn_volumes )
+    {
+        if ( isdefined( v ) && isdefined( v.basename ) )
+            out += v.basename + ",";
+    }
+    return out;
+}
+
+szpost_vol_active( zone )
+{
+    v = level.spawn_volume_array[zone];
+    if ( isdefined( v ) && isdefined( v.active ) && v.active )
+        return 1;
+    return 0;
+}
+
+// ride from hatch to hatch through the module's test entry (no Use), wait for the arrival (up to 16 s), then probe the ride: what szq_ride prints, and
+// the flight (path length, flight time, the capsule's own clock)
+szpost_ride( name, from, to )
+{
+    s = level.iwz_t1;
+    n0 = s.arrivals;
+    m0 = self scripts\cp\cp_persistence::get_player_currency();
+    ok = [[ level.iwz_post_ride ]]( self, from, to );
+    t0 = gettime();
+    if ( scripts\engine\utility::is_true( ok ) )
+    {
+        while ( s.arrivals == n0 && gettime() - t0 < 16000 )
+            wait 0.05;
+    }
+    m1 = self scripts\cp\cp_persistence::get_player_currency();
+    line = "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " spent=" + ( m0 - m1 )
+        + " ms=" + ( gettime() - t0 ) + " px=" + int( self.origin[0] ) + " py=" + int( self.origin[1] ) + " pz=" + int( self.origin[2] ) + " fly=" + s.fly_ms;
+    if ( isdefined( s.last ) )
+        line += " lto=" + s.last.to + " lsegs=" + s.last.segs + " lprice=" + s.last.price + " lbb=" + s.last.blowback + " len=" + int( s.last.len ) + " lms=" + s.last.ms;
+    h = s.hatches[to];
+    if ( isdefined( h ) )
+        line += " hdist=" + int( distance( self.origin, h.iwz_out ) ) + " volume=" + szpost_volume_of( self );
+    print( line );
+}
+
+szpost_volume_of( p )
+{
+    foreach ( name, v in level.spawn_volume_array )
+    {
+        if ( isdefined( v ) && p istouching( v ) )
+            return name;
+    }
+    return "none";
+}
+
+// the zone and cull facts of one ride: the spawn volumes active before, during (the most) and after, whether the destination's is active when the
+// rider arrives, and how many of the zombies alive at launch are gone at arrival (the stock far-from-players cleanup, or anything else)
+szpost_zone_ride( name, from, to )
+{
+    s = level.iwz_t1;
+    n0 = s.arrivals;
+    dest = s.hatches[to].iwz_zone;
+    alive0 = szpost_alive();
+    vols0 = level.active_spawn_volumes.size;
+    names0 = szpost_vols();
+    dest_before = szpost_vol_active( dest );
+    ok = [[ level.iwz_post_ride ]]( self, from, to );
+    t0 = gettime();
+    amin = alive0;
+    vmax = vols0;
+    far = 0;
+    names_mid = names0;
+    while ( scripts\engine\utility::is_true( ok ) && s.arrivals == n0 && gettime() - t0 < 16000 )
+    {
+        a = szpost_alive();
+        if ( a < amin )
+            amin = a;
+        if ( level.active_spawn_volumes.size > vmax )
+        {
+            vmax = level.active_spawn_volumes.size;
+            names_mid = szpost_vols();
+        }
+        d = distance( self.origin, s.hatches[from].iwz_out );
+        if ( d > far )
+            far = d;
+        wait 0.1;
+    }
+    print( "[IWZ local] GL PROBE name=" + name + " started=" + scripts\engine\utility::is_true( ok ) + " arrived=" + ( s.arrivals - n0 ) + " alive0=" + alive0 + " alive_min=" + amin + " alive1=" + szpost_alive() + " culled=" + ( alive0 - amin )
+        + " vols0=" + vols0 + " vols_max=" + vmax + " vols1=" + level.active_spawn_volumes.size + " dest=" + dest + " dest_active_before=" + dest_before + " dest_active_at_arrival=" + szpost_vol_active( dest )
+        + " farthest=" + int( far ) + " names0=" + names0 + " names_mid=" + names_mid + " names1=" + szpost_vols() );
+}
+
+// test setup: a hatch unsealed without the 750 points and without a visit (so the zone it lies in stays unvisited)
+szpost_unseal( id )
+{
+    h = level.iwz_t1.hatches[id];
+    if ( isdefined( h ) )
+        h.iwz_sealed = 0;
+}
+
+// the frames plan: start a ride at once (the plan's steps go on while it flies), keep its start time, wait for a time into it, print where it is
+szpost_start( from, to )
+{
+    self.iwz_t1_rest_until = 0;
+    ok = [[ level.iwz_post_ride ]]( self, from, to );
+    level.szpost_t0 = gettime();
+    print( "[IWZ local] GL PROBE name=start started=" + scripts\engine\utility::is_true( ok ) + " from=" + from + " to=" + to );
+}
+
+szpost_wait( ms )
+{
+    while ( gettime() - level.szpost_t0 < ms )
+        wait 0.02;
+}
+
+szpost_mark( name )
+{
+    a = self getplayerangles();
+    print( "[IWZ local] GL PROBE name=" + name + " ms=" + ( gettime() - level.szpost_t0 ) + " px=" + int( self.origin[0] ) + " py=" + int( self.origin[1] ) + " pz=" + int( self.origin[2] )
+        + " ay=" + int( a[1] ) + " ap=" + int( a[0] ) + " arrivals=" + level.iwz_t1.arrivals + " riding=" + level.iwz_t1.riding );
+}

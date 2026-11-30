@@ -12,13 +12,14 @@
       <map>_t1_rules        every refusal, the dial (tap and hold of Use), capsules, rest, changeover, inspection,
                             blowback, a player standing on the hatch, two riders on the last capsule, a rider who leaves
   sz_q1t1.py report <run> [<run> ...]   every T1 ride sample (position and zone each 0.25 s), the Q1 and T1 events and
-                            the script errors of the runs, as one JSON summary (exit 1 if a ride left its zone)
+                            the script errors of the runs, as one JSON summary (T2: path length, sampled length, top speed and zones flown of each ride; exit 1 if a ride took more than 0.4 s off its 5, 9 or 13 s)
 """
-import argparse, glob, json, os, re, sys
+import argparse, glob, json, math, os, re, sys
 
 RING = ['PLAZA', 'EXCHANGE', 'BARN', 'PARLOUR']        # the 19-zone map; a layout with other hatch ids (Station Zero g27) replaces it in Lay
 DEFAULT_RING = list(RING)
 PRICE = {1: 250, 2: 400, 3: 550}
+RIDE_S = {1: 5, 2: 9, 3: 13}            # the ride of 1, 2, 3 ring segments, seconds (03-TRANSPORT.md; the black-out of version 1 was 2.5, 4.5, 6.5)
 T1_CONDITIONS = {'preset': 'quiet'}     # zombies off: the Capsule Post plans spawn the zombies they need (blowback) themselves
 T1_RULES_CONDITIONS = {'preset': 'quiet', 'damage': 'on'}   # a bot must go down to be refused ("downed"); quiet's damage off forbids it
 
@@ -239,13 +240,69 @@ def t1_routes(L):
                     continue
                 n = ('r_%s_%s_%s' % (d, a, b)).lower()[:40]
                 sg = segs(a, b, d)
-                s += [{'do': 'call', 'fn': 'szq_rest_clear', 'args': [1], 's': 0}, {'do': 'call', 'fn': 'szq_ride', 'args': [n, a, b], 's': 9}]
+                s += [{'do': 'call', 'fn': 'szq_rest_clear', 'args': [1], 's': 0}, {'do': 'call', 'fn': 'szpost_ride', 'args': [n, a, b], 's': RIDE_S[sg] + 2}]
                 e += [exp('probe:%s.arrived' % n, 'eq', 1, '%s %s to %s arrives' % (d, a, b)),
+                      exp('probe:%s.ms' % n, 'ge', RIDE_S[sg] * 1000 - 100, 'the ride takes %d s (not less)' % RIDE_S[sg]),
+                      exp('probe:%s.ms' % n, 'le', RIDE_S[sg] * 1000 + 400, 'the ride takes %d s (not more)' % RIDE_S[sg]),
+                      exp('probe:%s.fly' % n, 'ge', RIDE_S[sg] * 1000 - 100, 'the capsule flew %d s' % RIDE_S[sg]),
+                      exp('probe:%s.fly' % n, 'le', RIDE_S[sg] * 1000 + 300, 'the capsule flew %d s' % RIDE_S[sg]),
                       exp('probe:%s.spent' % n, 'eq', PRICE[sg], '%d segment(s): %d points' % (sg, PRICE[sg])),
                       exp('probe:%s.lsegs' % n, 'eq', sg, 'ring distance on %s' % d),
                       exp('probe:%s.volume' % n, 'eq', zone[b], 'the rider stands in %s' % zone[b]),
                       exp('probe:%s.hdist' % n, 'le', 80, 'at the %s hatch' % b)]
-    return plan(L.map, 't1_routes', 'T1: the four hatches unsealed, all 12 routes on BLOW, the Bellows lever, all 12 routes on DRAW; rider position and zone sampled every 0.25 s (headless).', s + e, conditions=T1_CONDITIONS)
+    return plan(L.map, 't1_routes', 'T1: the four hatches unsealed, all 12 routes on BLOW, the Bellows lever, all 12 routes on DRAW; rider position and zone sampled every 0.25 s (headless).', s + e, libs=('szq', 'szpost'), conditions=T1_CONDITIONS)
+
+
+def t2_zones(L):
+    """(T2) the zone and cull facts of the visible ride: 4 zombies placed in the source room, the rider flies, the spawn volumes and the zombies
+    alive are read before, during and at arrival (szpost_zone_ride). Four rides: one to a zone nobody visited, one home, one to a second unvisited zone, a 3 segment ride"""
+    ring = RING
+    pairs = [(ring[2], ring[3]), (ring[3], ring[0]), (ring[0], ring[1]), (ring[1], ring[0])]    # GENERATOR>SIGNALS, SIGNALS>HALL, HALL>OLD_STATION, OLD_STATION>HALL on BLOW (3 segments)
+    s = head() + [{'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'}, {'do': 'call', 'fn': 'szq_state', 'args': ['t_start'], 's': 1}]
+    s += q1_power(L)
+    for h in ring:                                                  # unsealed without a visit: the zones of the destinations stay unvisited
+        s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
+    e = [exp('probe:t_start.t1', 'eq', 1, 'the Capsule Post module runs')]
+    for k, (a, b) in enumerate(pairs):
+        m = L.hatch[a]
+        yaw = math.radians(m['yaw'] or 0)
+        o = m['origin']
+        at = [round(o[0] + math.cos(yaw) * 290, 1), round(o[1] + math.sin(yaw) * 290, 1), o[2]]
+        n = 'z%d_%s_%s' % (k + 1, a.lower(), b.lower())
+        sg = segs(a, b, 'BLOW')
+        s += [{'do': 'call', 'fn': 'szq_rest_clear', 'args': [1], 's': 0},
+              {'do': 'tp', 'at': [round(o[0] + math.cos(yaw) * 40, 1), round(o[1] + math.sin(yaw) * 40, 1), o[2]], 'snap': True}, {'do': 'wait', 's': 1},
+              {'do': 'spawn', 'tag': 'zc%d' % (k + 1), 'at': at, 'count': 4},
+              {'do': 'wait', 's': 2},
+              {'do': 'call', 'fn': 'szpost_zone_ride', 'args': [n, a, b], 's': RIDE_S[sg] + 2},
+              {'do': 'kill', 'tag': 'zc%d' % (k + 1)}]
+        e += [exp('probe:%s.arrived' % n, 'eq', 1, '%s to %s arrives' % (a, b)), exp('probe:%s.alive0' % n, 'ge', 4, 'four zombies live in the source room')]
+    return plan(L.map, 't2_zones', 'T2: four rides with 4 zombies placed in the source room; the active spawn volumes and the zombies alive before, during and at arrival (headless).', s + e,
+                libs=('szq', 'szpost'), conditions=T1_CONDITIONS)
+
+
+def t2_frames(L):
+    """(T2) a client plan: power on, HALL and OLD_STATION unsealed, one ride HALL to OLD_STATION (5 s); frames at 0.3 s (gun on), 0.5 s, 25, 50, 75 % of the
+    ride and 0.5 s after the arrival (gun on); the time and the position of each frame are printed"""
+    a, b = RING[0], RING[1]
+    o = L.hatch[a]['origin']
+    yaw = math.radians(L.hatch[a]['yaw'] or 0)
+    near = [round(o[0] + math.cos(yaw) * 40, 1), round(o[1] + math.sin(yaw) * 40, 1), o[2]]
+    s = [{'do': 'waves', 'on': False}, {'do': 'doors'}, {'do': 'money', 'value': 50000},
+         {'do': 'call', 'fn': 'sz_power_direct', 'args': ['power', 20], 's': 1}, {'do': 'wait', 's': 12},
+         {'do': 'call', 'fn': 'szpost_unseal', 'args': [a], 's': 0}, {'do': 'call', 'fn': 'szpost_unseal', 'args': [b], 's': 0},
+         {'do': 'dvar', 'name': 'cg_draw2D', 'value': '0'}, {'do': 'dvar', 'name': 'cg_drawGun', 'value': '1'},
+         {'do': 'tp', 'at': near, 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [o[0], o[1], o[2] + 50]}, {'do': 'wait', 's': 1.5},
+         {'do': 'capture', 'name': 'ride_0_before', 'pause': 0.5},
+         {'do': 'call', 'fn': 'szpost_start', 'args': [a, b], 's': 0}]
+    marks = [('ride_1_gun_on', 300, '1'), ('ride_2_t05', 500, '0'), ('ride_3_25', 1250, '0'), ('ride_4_50', 2500, '0'), ('ride_5_75', 3750, '0')]
+    for name, ms, gun in marks:
+        s += [{'do': 'dvar', 'name': 'cg_drawGun', 'value': gun}, {'do': 'call', 'fn': 'szpost_wait', 'args': [ms], 's': 0},
+              {'do': 'capture', 'name': name, 'pause': 0}, {'do': 'call', 'fn': 'szpost_mark', 'args': [name], 's': 0}]
+    s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [5700], 's': 0}, {'do': 'dvar', 'name': 'cg_drawGun', 'value': '1'},
+          {'do': 'capture', 'name': 'ride_6_arrived', 'pause': 0}, {'do': 'call', 'fn': 'szpost_mark', 'args': ['ride_6_arrived'], 's': 0}, {'do': 'wait', 's': 1}]
+    return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_t2_frames' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
+            'about': 'T2 frames of one Capsule Post ride (client plan): before, at 0.3 s, 0.5 s, 25, 50, 75 % and 0.5 s after the arrival.', 'steps': s}
 
 
 def t1_rules(L):
@@ -453,7 +510,7 @@ def post_plans(src):
     L = Lay(src)
     if 'quest_lever' in L.m and L.pap is not None:
         return all_plans(src)
-    return [t1_routes(L), t1_rules(L)]
+    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L)]
 
 
 def all_plans(src):
@@ -465,6 +522,10 @@ def all_plans(src):
 
 LINE = re.compile(r'\[IWZ level\] (Q1|T1) (\S+)(.*)')
 PAIR = re.compile(r'(\w+)=(\([^)]*\)|\S+)')
+
+
+def vec(txt):
+    return [float(x) for x in txt.strip('()').replace(' ', '').split(',')]
 
 
 def report(runs, zone_by_hatch=None):
@@ -482,7 +543,7 @@ def report(runs, zone_by_hatch=None):
                     f = dict(PAIR.findall(rest))
                     if ev == 'RIDE_S':
                         samples.append(dict(f, run=lg))
-                    elif ev in ('LAUNCH', 'ARRIVE'):
+                    elif ev in ('LAUNCH', 'ARRIVE', 'PATH'):
                         events.append(dict(f, ev=ev, run=lg))
                     else:
                         events.append({'sys': sysname, 'ev': ev, 'run': lg})
@@ -494,21 +555,32 @@ def report(runs, zone_by_hatch=None):
             except Exception:
                 pass
     launches = [e for e in events if e.get('ev') == 'LAUNCH']
+    paths = [e for e in events if e.get('ev') == 'PATH']
     bad = []
     for e in launches:
         key = (e['run'], e['ride'])
-        dest = zone_by_hatch.get(e['to'])
-        rs = [s for s in samples if (s['run'], s['ride']) == key]
-        off = [s for s in rs if s.get('zone') != dest]
+        rs = sorted([s for s in samples if (s['run'], s['ride']) == key], key=lambda s: int(s['ms']))
+        pts = [vec(s['origin']) for s in rs]
+        step = [math.dist(a, b) for a, b in zip(pts, pts[1:])]
+        pth = [x for x in paths if x['run'] == e['run'] and x.get('ride') == e['ride']]
         rides[key] = {'from': e['from'], 'to': e['to'], 'dir': e['dir'], 'segs': int(e['segs']), 'price': int(e['price']), 'samples': len(rs),
-                      'samples_in_dest_zone': len(rs) - len(off), 'engine_volume': sorted({s.get('volume') for s in rs})}
-        if off or not rs:
-            bad.append({'ride': e['ride'], 'to': e['to'], 'off': len(off), 'samples': len(rs)})
+                      'path_len': int(pth[0]['len']) if pth else None, 'sampled_len': int(sum(step)), 'max_speed_per_s': int(max(step) * 4) if step else None,
+                      'engine_volume': sorted({s.get('volume') for s in rs}), 'zones_flown': sorted({s.get('zone') for s in rs})}
+        if not rs or not pth:
+            bad.append({'ride': e['ride'], 'to': e['to'], 'why': 'no samples or no PATH line', 'samples': len(rs)})
+    pending = {}
+    for e in events:        # the arrival's own clock: the ride takes its seconds, to a frame
+        if e.get('ev') == 'LAUNCH':
+            pending[(e['run'], e['to'])] = e
+        elif e.get('ev') == 'ARRIVE':
+            ln = pending.pop((e['run'], e['to']), None)
+            if ln and abs(int(e['ms']) - RIDE_S[int(ln['segs'])] * 1000) > 400:
+                bad.append({'ride': ln['ride'], 'to': e['to'], 'why': 'the ride took %s ms, not %d' % (e['ms'], RIDE_S[int(ln['segs'])] * 1000)})
     counts = {}
     for e in events:
         k = '%s %s' % (e.get('sys', 'T1'), e['ev'])
         counts[k] = counts.get(k, 0) + 1
-    out = {'rides': len(rides), 'ride_samples': len(samples), 'rides_left_zone': bad, 'events': counts, 'script_errors': len(errors),
+    out = {'rides': len(rides), 'ride_samples': len(samples), 'rides_bad': bad, 'events': counts, 'script_errors': len(errors),
            'error_lines': errors[:20], 'per_ride': [dict(v, run=k[0], ride=k[1]) for k, v in rides.items()]}
     return out
 
@@ -535,7 +607,7 @@ def main(argv=None):
     if a.json:
         json.dump(r, open(a.json, 'w'), indent=1)
     print(json.dumps({k: v for k, v in r.items() if k != 'per_ride'}, indent=1))
-    return 1 if r['rides_left_zone'] or r['script_errors'] else 0
+    return 1 if r['rides_bad'] or r['script_errors'] else 0
 
 
 if __name__ == '__main__':

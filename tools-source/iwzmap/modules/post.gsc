@@ -1,13 +1,17 @@
-// Station Zero, package T1: the Capsule Post, version 1 (iw7-creator-sdk docs/station-zero/03-TRANSPORT.md).
+// Station Zero, packages T1 and T2: the Capsule Post (iw7-creator-sdk docs/station-zero/03-TRANSPORT.md).
 // Four hatches (PLAZA, EXCHANGE, BARN, PARLOUR) on a ring driven by the Bellows. Needs power. Unsealing a hatch: 750, once
 // per match, hold Use 1.5 s. At an unsealed hatch a tap of Use turns the dial to the next unsealed address, holding Use
-// 0.8 s sends: 1, 2 or 3 ring segments = 250, 400, 550 points and (version 1, black-out ride) 2.5, 4.5, 6.5 s. Two
+// 0.8 s sends: 1, 2 or 3 ring segments = 250, 400, 550 points and 5, 9, 13 s. Two
 // capsules per hatch, each back 30 s after it leaves; a rider rests 45 s after arriving. The lever in the Bellows Vault
 // swaps BLOW and DRAW (near and far): 12 s changeover with no launch, then 45 s before it can be thrown again.
 // Blowback: up to 3 zombies within 48 units of the hatch at launch come out of the destination hatch 2 s after the rider.
 // Refusals (no points, sealed, no capsule, changeover, inspection, rest, downed, busy) take nothing and say why.
-// The rider is placed at the destination at launch, hidden, frozen and protected, so the spawn system counts him in the
-// destination zone for the whole ride (03-TRANSPORT.md section 6).
+// The ride (T2): the rider is linked to a capsule (a script_origin, the stock method of cp_final_fast_travel.gsc: setorigin, playerlinkto,
+// moveto, unlink) that flies the tube path of the ring segments (modules table "post_tube", sz_post_tubes.py) at a constant speed so the
+// whole ride takes exactly 5, 9 or 13 s: into the wall behind the hatch, up above the rooms, across, down behind the destination's wall and out
+// of its hatch. During it the rider cannot shoot (weapons off), takes no damage, is ignored, and is hidden to the others (who see the capsule).
+// A ride of several segments flies past the intermediate hatches at the cruise height (their junctions). The spawn system sees the rider where
+// he really is.
 // Self-contained (no call by path): runs from the map zone or as a server custom script. State in level.iwz_t1, every
 // event printed "[IWZ level] T1 ...". Test entry: [[ level.iwz_post_ride ]]( player, from, to ) rides without Use (refusals
 // apply, points are taken); lab sessions (dvar "gamelab") also read dvar iwz_test_hold (1 = held, 0 = a tap).
@@ -23,7 +27,7 @@ init()
     level.iwz_t1 = s;
     s.ring = [ "PLAZA", "EXCHANGE", "BARN", "PARLOUR" ];
     s.price = [ 0, 250, 400, 550 ];
-    s.ride_s = [ 0, 2.5, 4.5, 6.5 ];
+    s.ride_s = [ 0, 5, 9, 13 ];
     s.dir = "BLOW";
     s.changeover_until = 0;
     s.lever_ready_at = 0;
@@ -39,6 +43,8 @@ init()
     s.riding = 0;
     s.events = 0;
     s.markers = t1_markers();
+    s.capsule_model = "pipe_metal_painted_bend_90_lrg_blue";
+    t1_tubes();
     // a map whose hatches carry other addresses than the four above (Station Zero g27: HALL, OLD_STATION, GENERATOR, SIGNALS):
     // the hatch markers, in their order, are the ring (ids are single words: they name entities and test probes)
     ids = [];
@@ -68,6 +74,91 @@ t1_markers()
     m = [];
     //@MARKERS@
     return m;
+}
+
+// the tube paths: markers [ "post_tube", "FROM>TO", zone, point, 0 ] in path order, one marker per point (sz_post_tubes.py)
+t1_tubes()
+{
+    s = level.iwz_t1;
+    s.tubes = [];
+    s.tube_keys = [];
+    s.cruise = -100000;
+    foreach ( m in s.markers )
+    {
+        if ( m[0] != "post_tube" )
+            continue;
+        if ( !isdefined( s.tubes[m[1]] ) )
+        {
+            parts = strtok( m[1], ">" );
+            t = spawnstruct();
+            t.from = parts[0];
+            t.to = parts[1];
+            t.points = [];
+            s.tubes[m[1]] = t;
+            s.tube_keys[s.tube_keys.size] = m[1];
+        }
+        t = s.tubes[m[1]];
+        t.points[t.points.size] = m[3];
+        if ( m[3][2] > s.cruise )
+            s.cruise = m[3][2];
+    }
+}
+
+// the tube centre line of a ride of `segs` ring segments from hatch id `from` (BLOW: the ring order, DRAW: the other way): the segments joined
+// at the cruise point above each intermediate hatch's pocket (no stop at the hatch: the capsule does not go down and up again). undefined when
+// a segment has no tube
+t1_path( from, segs, dir )
+{
+    s = level.iwz_t1;
+    out = [];
+    here = from;
+    for ( k = 0; k < segs; k++ )
+    {
+        pts = undefined;
+        nxt = undefined;
+        foreach ( key in s.tube_keys )
+        {
+            t = s.tubes[key];
+            if ( dir == "BLOW" && t.from == here )
+            {
+                pts = t.points;
+                nxt = t.to;
+            }
+            else if ( dir != "BLOW" && t.to == here )
+            {
+                pts = [];
+                for ( i = t.points.size - 1; i >= 0; i-- )
+                    pts[pts.size] = t.points[i];
+                nxt = t.from;
+            }
+        }
+        if ( !isdefined( pts ) )
+            return undefined;
+        if ( out.size )
+        {
+            // the junction: back along what is flown to its last cruise point, forward along the next to its first
+            c = out.size - 1;
+            while ( c > 0 && out[c][2] != s.cruise )
+                c--;
+            j = 0;
+            while ( j < pts.size - 1 && pts[j][2] != s.cruise )
+                j++;
+            joined = [];
+            for ( i = 0; i <= c; i++ )
+                joined[joined.size] = out[i];
+            for ( i = j; i < pts.size; i++ )
+            {
+                if ( i == j && pts[i] == out[c] )
+                    continue;
+                joined[joined.size] = pts[i];
+            }
+            out = joined;
+        }
+        else
+            out = pts;
+        here = nxt;
+    }
+    return out;
 }
 
 t1_volumes()
@@ -475,6 +566,9 @@ t1_send( h, p, to )
     if ( cap < 0 )
         return t1_refuse( p, h, "capsule", "NO CAPSULE: WAIT FOR ONE TO RETURN" );
     segs = t1_segments( h.iwz_id, s.ring[to], s.dir );
+    path = t1_path( h.iwz_id, segs, s.dir );
+    if ( !isdefined( path ) )
+        return t1_refuse( p, h, "sealed", "TUBE SEALED" );
     price = t1_price( p, segs );
     if ( !p scripts\cp\cp_persistence::player_has_enough_currency( price ) )
         return t1_refuse( p, h, "points", "NOT ENOUGH POINTS (" + price + ")" );
@@ -482,16 +576,17 @@ t1_send( h, p, to )
     h.iwz_caps[cap] = gettime() + 30000;
     p scripts\cp\cp_persistence::take_player_currency( price, 1, "trap" );
     p.iwz_busy = "post";
-    level thread t1_ride( h, s.hatches[s.ring[to]], p, segs, price, cap );
+    level thread t1_ride( h, s.hatches[s.ring[to]], p, segs, price, cap, path );
     return 1;
 }
 
-t1_ride( from, to, p, segs, price, cap )
+t1_ride( from, to, p, segs, price, cap, path )
 {
     level endon( "game_ended" );
     s = level.iwz_t1;
     s.rides++;
     s.riding++;
+    ride = s.rides;
     secs = s.ride_s[segs];
     name = p.name;
     t0 = gettime();
@@ -524,7 +619,7 @@ t1_ride( from, to, p, segs, price, cap )
             z setorigin( q, 1 );
         z scragentsetgoalpos( z.origin );
     }
-    // the rider: protected, frozen, hidden, behind a black screen, already standing in the destination zone
+    // the rider: protected, frozen, ignored, unarmed
     p scripts\cp\utility::adddamagemodifier( "iwz_t1_ride", 0.0, 0 );
     p.is_off_grid = 1;
     p.iwz_t1_ignore = p.ignoreme;
@@ -533,28 +628,42 @@ t1_ride( from, to, p, segs, price, cap )
     bon = scripts\engine\utility::is_true( p.iwz_bon_voyages );
     if ( !bon )
         p disableweapons();
-    p t1_black( 1 );
+    p allowfire( 0 );
     p playlocalsound( "zmb_portal_travel_lr" );
     p earthquakeforplayer( 0.25, secs, p.origin, 200 );
-    hold = to.iwz_out + anglestoforward( to.angles ) * -8;
     p playerhide();
+    // the capsule: the rider's feet fly 52 under the tube's centre line (the mouth is 52 above the hatch marker), from where he stands to
+    // the destination hatch's out point; the stock method (cp_final_fast_travel.gsc): a script_origin, playerlinkto, moveto, unlink
+    g = playerphysicstrace( to.iwz_out + ( 0, 0, 32 ), to.iwz_out - ( 0, 0, 64 ) );
+    feet = [ p.origin ];
+    foreach ( pt in path )
+        feet[feet.size] = pt - ( 0, 0, 52 );
+    feet[feet.size] = g;
+    heads = t1_headings( feet, p.angles[1] );
+    plen = t1_length( path );
+    mover = spawn( "script_origin", feet[0] );
+    mover.angles = heads[1];
     p dontinterpolate();
     p setvelocity( ( 0, 0, 0 ) );
-    p setorigin( hold );
-    lab = getdvar( "gamelab" ) != "";
-    for ( e = 0; e < secs * 1000; e += 250 )
-    {
-        if ( !isdefined( p ) )
-            break;
-        if ( lab )
-            print( "[IWZ level] T1 RIDE_S ride=" + s.rides + " ms=" + e + " origin=" + p.origin + " zone=" + t1_zone_of( p.origin ) + " volume=" + t1_touching( p ) );
-        wait 0.25;
-    }
+    p playerlinkto( mover, undefined, 1, 0, 0, 0, 0, 0 );
+    // the others see the capsule (a stand-in model until the authored one), the rider sees through it
+    cmod = spawn( "script_model", feet[0] + ( 0, 0, 52 ) );
+    cmod setmodel( s.capsule_model );
+    cmod linkto( mover, "", ( 0, 0, 52 ), ( 0, 0, 0 ) );
+    cmod hidefromplayer( p );
+    t1_log( "PATH ride=" + ride + " points=" + path.size + " len=" + int( plen ) + " speed=" + int( plen / secs ) );
+    if ( getdvar( "gamelab" ) != "" )
+        level thread t1_ride_samples( ride, p, mover, secs );
+    t1_fly( mover, feet, heads, secs );
     s.riding--;
+    if ( isdefined( p ) )
+        p unlink();
+    mover delete();
+    cmod delete();
     if ( !isdefined( p ) )
     {
-        // the rider left mid-ride: the capsule completes empty and returns on its own time; nothing stays linked or frozen
-        t1_log( "RIDER_LEFT ride=" + s.rides + " from=" + from.iwz_id + " to=" + to.iwz_id );
+        // the rider left mid-ride: the capsule completed the path empty and returns on its own time; nothing stays linked or frozen
+        t1_log( "RIDER_LEFT ride=" + ride + " from=" + from.iwz_id + " to=" + to.iwz_id );
         level thread t1_blowback_out( bb, to );
         return;
     }
@@ -571,18 +680,19 @@ t1_ride( from, to, p, segs, price, cap )
         }
     }
     g = playerphysicstrace( to.iwz_out + ( 0, 0, 32 ), to.iwz_out - ( 0, 0, 64 ) );
+    p dontinterpolate();
     p setorigin( g );
     p setplayerangles( to.angles );
     p playershow();
     p freezecontrols( 0 );
     if ( !bon )
-        p enableweapons();      // the weapon comes up as it is drawn: no slow-down
-    p t1_black( 0 );
+        p enableweapons();      // the weapon is drawn on arrival; fire is held 1 s (t1_arm)
     p scripts\cp\utility::removedamagemodifier( "iwz_t1_ride", 0 );
     p.is_off_grid = undefined;
     p.ignoreme = p.iwz_t1_ignore;
     p.iwz_busy = undefined;
     p.iwz_t1_rest_until = gettime() + 45000;
+    p thread t1_arm( bon );
     t1_sound( to, "ftl_phase_in" );
     t1_fx( "iwz_rail_spark", to.origin );
     s.arrivals++;
@@ -596,8 +706,102 @@ t1_ride( from, to, p, segs, price, cap )
     s.last.price = price;
     s.last.segs = segs;
     s.last.blowback = bb.size;
+    s.last.len = plen;
     t1_log( "ARRIVE to=" + to.iwz_id + " by=" + p.name + " ms=" + s.last.ms + " origin=" + p.origin + " zone=" + s.last.zone + " volume=" + s.last.volume + " arrivals=" + s.arrivals );
     level thread t1_blowback_out( bb, to );
+}
+
+// arrival: the weapon comes up over 1 s (a Bon Voyages rider has it up already)
+t1_arm( bon )
+{
+    self endon( "disconnect" );
+    if ( !bon )
+        wait 1;
+    self allowfire( 1 );
+}
+
+t1_length( pts )
+{
+    n = 0;
+    for ( i = 1; i < pts.size; i++ )
+        n += distance( pts[i - 1], pts[i] );
+    return n;
+}
+
+// the capsule's angles on each leg i (index 0 unused): yaw along a horizontal leg, pitch 75 up or down on a shaft (the yaw is kept); the lead-in
+// leg from where the rider stood takes the next leg's heading, so he faces the hatch
+t1_headings( feet, yaw0 )
+{
+    h = [];
+    yaw = yaw0;
+    for ( i = 1; i < feet.size; i++ )
+    {
+        d = feet[i] - feet[i - 1];
+        pitch = 0;
+        if ( abs( d[0] ) < 0.5 && abs( d[1] ) < 0.5 )
+        {
+            if ( d[2] > 0 )
+                pitch = -75;
+            else
+                pitch = 75;
+        }
+        else if ( i > 1 )
+            yaw = vectortoyaw( ( d[0], d[1], 0 ) );
+        h[i] = ( pitch, yaw, 0 );
+    }
+    if ( feet.size > 2 )
+        h[1] = ( 0, vectortoyaw( ( feet[2][0] - feet[1][0], feet[2][1] - feet[1][1], 0 ) ), 0 );
+    return h;
+}
+
+// fly the feet points at a constant speed: every leg's time is the time left times its share of the length left, so the legs add up to `secs` to
+// within one server frame
+t1_fly( mover, feet, heads, secs )
+{
+    n = feet.size;
+    rem = [];
+    rem[n - 1] = 0;
+    for ( i = n - 2; i >= 0; i-- )
+        rem[i] = rem[i + 1] + distance( feet[i], feet[i + 1] );
+    t0 = gettime();
+    for ( i = 1; i < n; i++ )
+    {
+        left = secs - ( gettime() - t0 ) / 1000;
+        if ( left < 0.1 )
+            left = 0.1;
+        t = left * distance( feet[i - 1], feet[i] ) / rem[i - 1];
+        if ( t < 0.05 )
+            t = 0.05;
+        rt = t;
+        if ( rt > 0.3 )
+            rt = 0.3;
+        mover rotateto( heads[i], rt );
+        mover moveto( feet[i], t );
+        mover waittill( "movedone" );
+    }
+    level.iwz_t1.fly_ms = gettime() - t0;
+}
+
+// lab sessions: the rider's real position every 0.25 s (T1 RIDE_S)
+t1_ride_samples( ride, p, mover, secs )
+{
+    level endon( "game_ended" );
+    for ( e = 0; e < secs * 1000; e += 250 )
+    {
+        if ( !isdefined( mover ) )
+            return;
+        o = mover.origin;
+        z = "none";
+        v = "none";
+        if ( isdefined( p ) )
+        {
+            o = p.origin;
+            z = t1_zone_of( o );
+            v = t1_touching( p );
+        }
+        print( "[IWZ level] T1 RIDE_S ride=" + ride + " ms=" + e + " origin=" + o + " zone=" + z + " volume=" + v );
+        wait 0.25;
+    }
 }
 
 // blown-back zombies come out of the destination hatch 2 s after the rider
@@ -796,36 +1000,6 @@ t1_msg_fade( seconds )
     }
 }
 
-// the black-out of a version 1 ride (the visible ride is T2)
-t1_black( on )
-{
-    if ( on )
-    {
-        if ( !isdefined( self.iwz_t1_black ) )
-        {
-            b = newclienthudelem( self );
-            b.x = 0;
-            b.y = 0;
-            b setshader( "black", 640, 480 );
-            b.alignx = "left";
-            b.aligny = "top";
-            b.horzalign = "fullscreen";
-            b.vertalign = "fullscreen";
-            b.sort = 1;
-            b.foreground = 1;
-            b.alpha = 0;
-            self.iwz_t1_black = b;
-        }
-        self.iwz_t1_black fadeovertime( 0.3 );
-        self.iwz_t1_black.alpha = 1;
-    }
-    else if ( isdefined( self.iwz_t1_black ) )
-    {
-        self.iwz_t1_black fadeovertime( 0.4 );
-        self.iwz_t1_black.alpha = 0;
-    }
-}
-
 // a match that ends during a ride: the riders are let go first
 t1_end_cleanup()
 {
@@ -834,11 +1008,13 @@ t1_end_cleanup()
     {
         if ( isdefined( p ) && isdefined( p.iwz_busy ) && p.iwz_busy == "post" )
         {
+            p unlink();
             p playershow();
+            p freezecontrols( 0 );
             p enableweapons();
+            p allowfire( 1 );
             p.is_off_grid = undefined;
             p.iwz_busy = undefined;
-            p t1_black( 0 );
         }
     }
 }
