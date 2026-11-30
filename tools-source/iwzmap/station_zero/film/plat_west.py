@@ -157,7 +157,7 @@ def _floor_mask(path, scale=0.5):
     stroke([(-1900, 2340), (-1900, 2250)], 90, 170)                                                # in front of the perk machine
     stroke([(-1250, 2345), (-1250, 2200)], 110, 160)                                               # the wall buy
     blob(-768, 1950, 40, 140, 5)                                                                   # the fuse box
-    im = im.filter(ImageFilter.GaussianBlur(4.0 * scale + 1.0))
+    im = im.filter(ImageFilter.GaussianBlur(11.0))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     im.save(path)
     return path, (-2398.0, 1604.0, 2398.0, 2398.0)
