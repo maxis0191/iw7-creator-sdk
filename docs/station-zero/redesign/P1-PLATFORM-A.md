@@ -111,3 +111,21 @@ Named by all three: a huge empty floor, flat brown blurry floor, muddy low-contr
 a bare box with floating shelves, the train's end a flat white slab, a muddy car interior, `plat_clock` half empty ceiling.
 Round R2: the gala that stopped on the deck (carpet to car 1, stanchions, chairs, a podium, a buffet table, luggage: mid-size pieces), a grey
 floor and the platform's own grade, contrast, the train's steel toned down.
+
+## 8. Round R2 (30 Nov 2026, night) [m]
+
+Built: the gala that stopped on the deck (red carpet from the arch to car 1's door bay, 22 stock queue poles with ropes, chairs, two buffet
+tables, coat racks, crates, the luggage cart, two stock work-light towers aimed at the cab), drifts instead of sprinkled paper, an aged
+kiosk; a grey stained concrete floor (`*622n_89_91_282n`, wear on the stain layers only: R2's first floor painted the yellow layer),
+the platform's own grade (`zone_visions` row `plat`), stronger pools (20 live tube spots 1.1 / 21..47, pool share 15 %), dirtier walls;
+the train's steel toned down, maroon seats, the end door in steel.
+Measured: the runtime omnis inside a car turn the car's outer side black (isolation round, one variable per car: side luminance 0.093
+without them against 0.074 with; gloss and grime overlays made no difference): shipped without runtime inside light; why the engine does
+this is not known (open). Kiosk ceiling spawner: a ceiling-kind spawn drops the body about 128 below its origin; with the origin on the
+floor the zombie fell out of the map (D1); shipped as a floor grate. Studio: eb8710f puts our own kit dump roots in the live build key.
+Final run: check ok, reach 80 / 0, no ZOMBIE_STOPS; Forge 21 / 21 on the R2 usermap: acceptance 13, `p1_train`, and one plan per new
+spawner (`p1_ballast_w`, `p1_ballast_e` (player on the deck above well_w: the stock game removes a zombie that has not reached a player
+after about 45 s, and the stud is about 60 s of walking from the heaps), `p1_tunnel`, `p1_vent_w`, `p1_vent_e`, `p1_kiosk`, `p1_deck_pit`).
+Blind review 20 (40 frames, R1 anchors): platform R2 **6.22** (place 6.98, readability 7.29, density 5.33, lighting 5.62, materials 5.87;
+shipped 1 of 45), R1 anchor 5.79, Fare Hall F6 7.32, stock 7.58, cp_disco 7.57. Named: large empty dark floors (edge, across, arch,
+clock, tunnel), a repeating floor texture with no light variation, the kiosk too clean, the train end flat.
