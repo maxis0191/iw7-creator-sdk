@@ -508,13 +508,72 @@ def client(L):
             'steps': s + e}
 
 
+def cp3_frames(L):
+    """(CP3) a client plan of the Capsule Post as level geometry: each hatch from the front and from three quarters (lit, unsealed), the lever, one ride HALL to
+    OLD_STATION with frames at 10, 30, 50, 70, 90 % and after the arrival, and three frames from the hall floor while an EMPTY capsule passes overhead on the lane"""
+    import sz_post_tubes as T
+    a, b = RING[0], RING[1]
+
+    def stand(m, out, side):
+        o, yaw = m['origin'], math.radians(m.get('yaw') or 0)
+        f, r = (math.cos(yaw), math.sin(yaw)), (math.sin(yaw), -math.cos(yaw))
+        return [round(o[0] + f[0] * out + r[0] * side, 1), round(o[1] + f[1] * out + r[1] * side, 1), o[2]]
+
+    s = [{'do': 'waves', 'on': False}, {'do': 'doors'}, {'do': 'money', 'value': 50000},
+         {'do': 'call', 'fn': 'sz_power_direct', 'args': ['power', 20], 's': 1}, {'do': 'wait', 's': 12}]
+    for h in RING:
+        s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
+    s += [{'do': 'wait', 's': 3}, {'do': 'dvar', 'name': 'cg_draw2D', 'value': '0'}, {'do': 'dvar', 'name': 'cg_drawGun', 'value': '1'}]
+
+    def shot(name, at, look):
+        return [{'do': 'tp', 'at': at, 'snap': True}, {'do': 'wait', 's': 0.8}, {'do': 'lookat', 'at': look}, {'do': 'wait', 's': 1.2},
+                {'do': 'capture', 'name': name, 'pause': 0.3}]
+
+    for h in RING:
+        m = L.hatch[h]
+        o = m['origin']
+        mouth = [o[0], o[1], o[2] + 52]
+        s += shot('post_%s_front' % h.lower(), stand(m, 120, 0), mouth)
+        s += shot('post_%s_threeq' % h.lower(), stand(m, 90, 85), mouth)
+    lv = L.m['post_lever'][0]
+    s += shot('post_lever', stand(lv, 110, 0), [lv['origin'][0], lv['origin'][1], lv['origin'][2] + 40])
+    # the ride
+    m = L.hatch[a]
+    o = m['origin']
+    s += shot('ride_0_before', stand(m, 40, 0), [o[0], o[1], o[2] + 50])
+    s.append({'do': 'call', 'fn': 'szpost_start', 'args': [a, b], 's': 0})
+    for k, ms in enumerate((500, 1500, 2500, 3500, 4500), 1):
+        nm = 'ride_%d_t%02d' % (k, ms // 50)
+        s += [{'do': 'dvar', 'name': 'cg_drawGun', 'value': '0'}, {'do': 'call', 'fn': 'szpost_wait', 'args': [ms], 's': 0},
+              {'do': 'capture', 'name': nm, 'pause': 0}, {'do': 'call', 'fn': 'szpost_mark', 'args': [nm], 's': 0}]
+    s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [5700], 's': 0}, {'do': 'dvar', 'name': 'cg_drawGun', 'value': '1'},
+          {'do': 'capture', 'name': 'ride_6_arrived', 'pause': 0}, {'do': 'call', 'fn': 'szpost_mark', 'args': ['ride_6_arrived'], 's': 0}, {'do': 'wait', 's': 1}]
+    # the hall floor, the capsule overhead: where the empty capsule is on the lane at x = -300 (distance along the ride's path, constant speed)
+    pts = T.chain(a, 1)
+    tot, at_x, d = T.length(pts), None, 0.0
+    for p0, p1 in zip(pts, pts[1:]):
+        if abs(p0[1] - 4040) < 1 and abs(p1[1] - 4040) < 1 and p0[2] == p1[2] and min(p0[0], p1[0]) <= -300 <= max(p0[0], p1[0]):
+            at_x = d + abs(p0[0] + 300)
+            break
+        d += T.length([p0, p1])
+    t_pass = int(RIDE_S[1] * 1000 * (at_x / tot)) if at_x else 1700
+    s += [{'do': 'tp', 'at': [-300, 4040, 0], 'snap': True}, {'do': 'wait', 's': 1}, {'do': 'lookat', 'at': [-300, 4040, 275]}, {'do': 'wait', 's': 1.5},
+          {'do': 'call', 'fn': 'szpost_pass', 'args': [a, b], 's': 0}]
+    for k, ms in enumerate((t_pass - 350, t_pass, t_pass + 350), 1):
+        nm = 'pass_%d' % k
+        s += [{'do': 'call', 'fn': 'szpost_wait', 'args': [ms], 's': 0}, {'do': 'capture', 'name': nm, 'pause': 0}]
+    s.append({'do': 'wait', 's': 5})
+    return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_cp3_frames' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
+            'about': 'CP3 frames: hatch fronts and three quarters, the lever, one ride with frames at 10..90 %, and the hall floor with an empty capsule overhead.', 'steps': s}
+
+
 def post_plans(src):
     """the plans the layout supports: the Capsule Post plans always, the Q1 and travel plans when the layout has the quest markers
     (the nine-zone g27 line and the film base have a Capsule Post but no Q1 quest: the film base's quest_cab is the Terminus trip)"""
     L = Lay(src)
     if 'quest_lever' in L.m and L.pap is not None:
         return all_plans(src)
-    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L)]
+    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L), cp3_frames(L)]
 
 
 def all_plans(src):

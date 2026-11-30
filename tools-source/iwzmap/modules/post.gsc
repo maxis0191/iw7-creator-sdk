@@ -66,6 +66,7 @@ init()
     if ( ids.size == 4 && named < 4 )
         s.ring = ids;
     level.iwz_post_ride = ::t1_test_ride;
+    level.iwz_post_pass = ::t1_test_pass;
     level thread t1_main();
 }
 
@@ -887,6 +888,36 @@ t1_test_ride( p, from, to )
         p setorigin( h.iwz_out );
     }
     return t1_send( h, p, i );
+}
+
+// lab frames: an EMPTY capsule flies the tubes of the segments from `from` to `to`, the way a ride flies them (a camera standing in a room sees it pass overhead);
+// no rider, no price, no hatch state. 1 when it left
+t1_test_pass( from, to )
+{
+    s = level.iwz_t1;
+    i = t1_index( to );
+    if ( !isdefined( s.hatches[from] ) || i < 0 )
+        return 0;
+    segs = t1_segments( from, s.ring[i], s.dir );
+    path = t1_path( from, segs, s.dir );
+    if ( !isdefined( path ) )
+        return 0;
+    level thread t1_pass( s.hatches[from], path, s.ride_s[segs] );
+    return 1;
+}
+
+t1_pass( h, path, secs )
+{
+    level endon( "game_ended" );
+    s = level.iwz_t1;
+    heads = t1_headings( path, h.iwz_yaw );
+    cap = t1_take_capsule( path[0], heads[1] );
+    if ( !isdefined( cap ) )
+        return;
+    t1_door_cycle( h );
+    h thread t1_gauge();
+    t1_fly( cap, path, heads, secs, undefined, undefined );
+    t1_free_capsule( cap );
 }
 
 // ---------------------------------------------------------------------------------------------- the Bellows lever

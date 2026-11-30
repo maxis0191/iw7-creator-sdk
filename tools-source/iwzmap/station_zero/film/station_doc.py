@@ -60,6 +60,27 @@ def settings_report(m):
     return out
 
 
+def _post_kit(m, base):
+    """the Capsule Post models of a base emit that names a `post` dump root (sz_post_place.py overlay): listed as `post:<name>` kit models so the build links the
+    hatch bodies, tube pieces and the moving parts the module spawns"""
+    bp = os.path.join(base, 'build.json')
+    if not os.path.isfile(bp):
+        return 0
+    roots = (json.load(open(bp, encoding='utf-8')).get('kit') or {}).get('dumps', {}).get('post')
+    if not roots:
+        return 0
+    lay = json.load(open(os.path.join(base, 'layout.json'), encoding='utf-8'))
+    names = [n for n in lay.get('kit_models', []) if n.startswith('iwz_post_')]
+    b = dict(m.settings.get('build') or {})
+    kit = dict(b.get('kit') or {})
+    kit['dumps'] = dict(kit.get('dumps') or {}, post=list(roots))
+    kit['models'] = list(dict.fromkeys(list(kit.get('models') or []) + ['post:' + n for n in names]))
+    b['kit'] = kit
+    m.settings['build'] = b
+    m._rev += 1
+    return len(names)
+
+
 def build(base=BASE, name=NAME):
     m, done, missing = arcade_doc.build(name=name, base=base)      # the shell's recipe is the map's settings block
     if missing:
@@ -70,8 +91,9 @@ def build(base=BASE, name=NAME):
     fare = fare_hall.build(m, arcade_doc.SHELL)                      # F1: the Fare Hall (after l2_lights: its lights are its own)
     esc = esc_hall.build(m)                                          # E1: the Escalator Hall (after the Fare Hall)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
+    post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'zone_visions': zv}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'zone_visions': zv, 'post_kit': post}
 
 
 def main(argv=None):

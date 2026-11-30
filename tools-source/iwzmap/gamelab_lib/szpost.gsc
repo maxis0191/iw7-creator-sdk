@@ -172,3 +172,11 @@ szpost_mark( name )
     print( "[IWZ local] GL PROBE name=" + name + " ms=" + ( gettime() - level.szpost_t0 ) + " px=" + int( self.origin[0] ) + " py=" + int( self.origin[1] ) + " pz=" + int( self.origin[2] )
         + " ay=" + int( a[1] ) + " ap=" + int( a[0] ) + " arrivals=" + level.iwz_t1.arrivals + " riding=" + level.iwz_t1.riding );
 }
+
+// the frames plan: an empty capsule flies from `from` to `to` (the module's lab entry), its start time kept for szpost_wait
+szpost_pass( from, to )
+{
+    ok = [[ level.iwz_post_pass ]]( from, to );
+    level.szpost_t0 = gettime();
+    print( "[IWZ local] GL PROBE name=pass started=" + scripts\engine\utility::is_true( ok ) + " from=" + from + " to=" + to );
+}
