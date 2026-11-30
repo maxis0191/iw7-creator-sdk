@@ -1,0 +1,94 @@
+# P1: Platform A (bible zones 8 and 9) and the 23:47, plan (lead, 30 Nov 2026)
+
+Branch `claude/sz-platform` (SDK, from `claude/sz-film` 457d0b6 + SDK main e0e297f/95d01a9). Modules `film/plat_west.py` (shell, columns, light,
+gameplay), `film/plat_dress.py` (dressing), `film/plat_train.py` (the train), called by `station_doc.build` after `esc_hall.build`. Data
+`C:\studio-data\sz\film\station\plat` (its own `env.sh`, base, doc, usermap, plans: the Fare/Escalator folder `fare` and the Capsule Post
+folder `post\int2` stay untouched). **[m]** measured, **[b]** built, not proven, **[a]** decision.
+
+## 1. What the base has [m] (`plat\P0-INVENTORY.md`, `plat\p0_topdown.png`)
+
+One room x -2400..2400 (zone `platform_a`): deck z -320 from the edge y 1566 to the north wall y 2400; a walkable pit z -384 over
+y 1200..1600 (1,310 nav cells) with the track (centre y 1488); a flat painted ceiling at z 0 with 18 transverse I-beam ribs (x -2296 + 256k);
+8 identical charcoal columns 48 x 48 on y 2000 (x -1792, -1280, -768, -256 in the west half); stair wells into the pit `well_w`
+(x -2112..-1904, y 1600..1760) and `well_e`; 46 light rows, most of them dead; the west tunnel mouth (debris door `pf7_auto238`, 1000)
+and the east corridor door. Gameplay rows: perk `voyage` (-1900, 2382), rifle wall buy (-1250, 2384), the Third Rail fuse box on the
+column at (-768, 1975), 8 spawners, magic wheel (600, 2380), Tuff 'Nuff (1100, 2370). The train: three blue `iwz_t7e_subway_car_a`
+static models (x 197.5..1800.5), car 1 walkable through one door bay (aisle 32 wide), cab marker at (265.5, 1488).
+The deck, ceiling and long walls are each ONE quad over the whole length: a replace cut at x 0 tears them (P0 section 6).
+
+## 2. Decisions [a]
+
+1. **The whole room gets one construction.** Zones 8 and 9 share the deck, walls and ceiling; a seam at x 0 would show in every long
+   view and in every frame of the train. West (x < 0) carries the spec's places and the dense dressing; the east deck carries the train
+   side (cordons, luggage, Tuff 'Nuff, the wheel).
+2. **The Arcade's method, which scored 7.3 to 7.4:** the base's walls, floor and ceiling keep their collision; our faces are render-only
+   overlays 0.5 proud in stock layered materials (`hall_body.py`: `WALL_FIELD`, the foot grime paint, the course profiles), the stock column
+   of K1 2.4 (`shellparts.column_parts`) and stock girders (`shellparts.ibeam`). Stock models first; an authored mesh only where stock has
+   none (columns, girders, vault, kiosk body).
+3. **Columns: the eight identical become six in two tile schemes** at y 2000: x -1920 (A), -1280 (B), -768 (A, carries the fuse box:
+   the trap row stays where it is), 256 (B), 1024 (A), 1792 (B). Scheme A = the stock cp_disco column (white, blue band
+   `dt_tile_ceramic_blue_01` at +80..+91, black collar). Scheme B = the line's 1984 tile (charcoal `fac_tile_black_01` to +78, the orange
+   band of the Fare and Escalator Halls at +84..+100, white above). A longitudinal girder line on the columns (underside +240, top
+   +296, under the ribs), rust at its underside.
+4. **The strip is broken** by the newspaper kiosk on the column line (x -1660..-1540, y 1960..2040), the well_w landing with its rail and
+   gate, and the hanging double-faced clock over the brass **zero stud** at (-500, 1900): the clock is the first thing the arch shows.
+5. **Floor:** a stock layered floor over the deck (the cp_disco station platform's own blend if it is drawable, else hall_body's FLOOR)
+   with painted wear (paths from the arch to the edge, column feet, bench feet), a concrete lip and a painted yellow edge line,
+   and 40 to 60 real floor decals (Studio main RD1: `w/sov_scuff_marks_01`, `w/asphalt_flooring_stain_01`, `w/dirt_water_stain_01`,
+   feathered `wc/` twins drawn by Studio). Litter clustered at column feet, bench feet, the kiosk, the arch threshold and the edge.
+6. **Walls:** north wall and both ends: `WALL_FIELD` face with foot grime, skirting, the blue band course at the columns' band height,
+   cap rail; mosaic name tablets (the existing `sign_station_zero` art in a tile frame) every 768; the enamel network map
+   (`sign_network_map`) framed; advertising cases (`zmb_poster_now_playing_07` bodies with the existing gala art). The far wall across
+   the pit (y 1200): the same face above the pit's concrete, the station name, and **mural 1** on the pit wall (art: placeholder
+   marked until made).
+7. **Ceiling:** shallow jack arches between the existing ribs (rise 20, render-only plaster with stock water-stain paint), the ribs clad in
+   the rusted girder blend; dead and missing lamp housings as stock models.
+8. **Light, the rule of every section:** every light has a visible stock fixture; key lights are runtime with baked bounce and
+   `shadows=False` (no shadow-mapped spot under a thin slab: E7); fill is baked. Two rows of stock hanging tubes
+   (`me_lightfluohang_on` / `_onebulb` / `_damaged` / `me_lightfluohang`) on y 1852 and 2148 between the ribs, about one in three live
+   (stock: 14 tubes, 1 on; ours must also serve play after power), caged wall lamps on the north wall, the clock's own lamp. The train
+   is lit from inside and is the brightest object of the room. The base's platform light rows leave through a derived base
+   (`plat_base.py`, as `fare_base.py`): all of zone platform_a except the train's interior rows, the tunnel signal and the trash fire;
+   the `mp_dart_lightfluo` power fixtures of the zone leave `ents.txt` too. At least three baked lights stay in the zone (audio layout).
+9. **Spawners: 14 in platform_a** (spec): the base's 8 + 2 ballast (pit floor, x -1700 and -1100, y 1300), 1 in the west tunnel's dark
+   (pit, x -2360, y 1488), 2 wall vents on the north wall (x -2240, -1000, behind vent grilles), 1 on the kiosk roof (ceiling kind).
+10. **Not in this package, reported open:** the perk swap (the base places Bon Voyages at -1900 where the bible puts Racin' Stripes), quest
+    clock 2's mechanics, the Live Rail part and fuse box 1's swap, cars 5 and 6 and the cess (the track channel ends at x 2840 and the
+    throat at 3000: the tunnel mouth of 1,100 units is zone 9's next package), and walkable interiors beyond what section 4 proves.
+
+## 3. The train [m] T0 (`C:\studio-data\sz\film\station\plat_t0\T0-TRAIN.md`), [a] lead
+
+- [m] The car `iwz_t7e_subway_car_a` (dump root `train\port\banzai_v5`): 533 x 128 x 184, 50,970 triangles at lod 0 (lod 1 31,226: no cheap
+  far lod), 44 materials, one opaque techset family, colour in the images: the big shell is dark grey, three panel materials blue, one teal,
+  seats blue. Interior present (lining, seats, floor, emissive lamp strip), one open door bay of 88 on the platform side, the track side closed.
+  Collision is baked per car (about 2,740 wall segments each); the source box file is lost. Only car 1 has nav (aisle 32 wide, one door
+  region, sill plate on the 14-unit gap); cars 2 and 3 are solid blockers. Cars 4 to 6 do not exist; nothing exists east of x 2400.
+- [m] cp_disco's car is 180 wide: at the track centre it spans y 1398..1578 and crosses the platform edge (1566); scaled to fit, its doors
+  are 70 high. Rejected.
+- [a] **Silver = the T7 car with its own images re-coloured** (`look_variant.py`'s recolour path, dry run proven by T0; a stock stainless
+  material would put a tiling image on the car's atlas UVs): `iwz_t7e_subway_car_silver` in a new dump root `train\port\silver_v1`,
+  6 body materials to brushed steel, seats to dark vinyl. The three cars keep their positions (x 197.5..1800.5; the spec's 264 is 66
+  further east, a move of baked collision whose source is lost: not worth it). **Car 4** is added at x 2067.5 (1800.5..2334.5) with
+  car 2's blocker collision shifted: four cars stand at the platform as the spec says. Each car lit from inside (warm omnis, its own
+  lamp strip as the fixture): the train is the room's brightest object. The champagne bottle on car 1's west coupler; "RUN 047" and
+  "23:47" stay on car 1's west face.
+- **Not done in this package (engine work, measured):** walkable interiors of cars 2 to 4 (each needs nav cells, a door region and a sill
+  plate the base builds for the hero car only, `station_zero2.py` about 1957..1975, and its clip re-derived from `plan.json` col_walls),
+  and cars 5 and 6 (the tunnel mouth zone, track and nav east of x 2400 do not exist; 32 units from the tunnel wall they could only be
+  spawn cars). They belong to zone 9's gameplay package.
+
+## 5. Cameras (10 + the Escalator Hall's foot)
+
+`plat_arch` (from the Escalator foot through the arch), `plat_west_long`, `plat_east_long`, `plat_cab`, `plat_edge`, `plat_pit`,
+`plat_wall_n`, `plat_perk`, `plat_tunnel_w`, `plat_across`; re-shot each round: `esc_foot_up`, `esc_foot_lmg`, `esc_top` (they see the
+platform). Kiosk and clock cameras are added with the dressing.
+
+## 6. Gates (each round)
+
+`studio check` ok (the 6 `iwz_post_tube_window_256` unknown-model errors are the Capsule Post's, pre-existing), no `ZOMBIE_STOPS`, no new
+`WALKABLE_OFF_NAV`, reach not below the baseline, no new `DECAL_*` warning; camera clearance 10 of 10; the acceptance batch of 13
+(`plat\plans\batch_acc.json`) plus the section's plans: `p1_pit` (zombies from the ballast and tunnel spawners climb out by the wells
+to a player at the zero stud; zombies from the deck spawners reach a player in the pit), `p1_deck` (vents and kiosk roof to a player at
+the arch foot), `p1_train` (the train's walkable parts, section 4). Fresh runs only; a cached verdict is not evidence.
+Blind review: 3 reviewers, `film/blind_review.py`, the platform's frames with byte-identical anchors (Fare Hall F6 and stock from review 18,
+plus the cp_disco subway frames as a second stock origin). Bar: at or above the Fare Hall (about 6.6).
