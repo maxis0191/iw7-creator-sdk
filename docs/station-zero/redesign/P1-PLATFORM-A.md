@@ -124,8 +124,39 @@ without them against 0.074 with; gloss and grime overlays made no difference): s
 this is not known (open). Kiosk ceiling spawner: a ceiling-kind spawn drops the body about 128 below its origin; with the origin on the
 floor the zombie fell out of the map (D1); shipped as a floor grate. Studio: eb8710f puts our own kit dump roots in the live build key.
 Final run: check ok, reach 80 / 0, no ZOMBIE_STOPS; Forge 21 / 21 on the R2 usermap: acceptance 13, `p1_train`, and one plan per new
-spawner (`p1_ballast_w`, `p1_ballast_e` (player on the deck above well_w: the stock game removes a zombie that has not reached a player
-after about 45 s, and the stud is about 60 s of walking from the heaps), `p1_tunnel`, `p1_vent_w`, `p1_vent_e`, `p1_kiosk`, `p1_deck_pit`).
+spawner (`p1_ballast_w`, `p1_ballast_e` (player on the deck above well_w: plan-spawned zombies that had not reached the stud,
+about 60 s of walking from the heaps, died at 47 s; the killer is not identified, see section 9), `p1_tunnel`, `p1_vent_w`, `p1_vent_e`, `p1_kiosk`, `p1_deck_pit`).
 Blind review 20 (40 frames, R1 anchors): platform R2 **6.22** (place 6.98, readability 7.29, density 5.33, lighting 5.62, materials 5.87;
 shipped 1 of 45), R1 anchor 5.79, Fare Hall F6 7.32, stock 7.58, cp_disco 7.57. Named: large empty dark floors (edge, across, arch,
 clock, tunnel), a repeating floor texture with no light variation, the kiosk too clean, the train end flat.
+
+## 9. Rounds R3 and R4, the state merged (1 Dec 2026, night) [m]
+
+R3: story clusters on the empty floors (the band's gear at the arch, a pram, a mop bucket and wet-floor sign, coats and bags, an overturned
+queue line), well_w dressed as a stair to the track (hazard edge, posts, a work lamp), contact shadows under benches, the kiosk varied and
+grimed; the floor's puddle and water layers in patches, warm 3800 K tubes over the gala, three hero pools (clock and stud, arch threshold,
+car 1's door), vault uplight; the train's cab lamps lit (white headlamp, amber marker), the end door glass a soft glow. Blind review 21
+(harsh panel): R3 **5.55**, R2 anchor 5.51, Fare Hall 6.58, stock 7.93: no gain from dressing and intensities.
+Checked before the next round: the platform grade is in the game (Forge `p1_vision`: `cp_zmb_ghost_path` on Platform A, `cp_zmb_alien` in the
+Fare Hall, switching both ways).
+R4, two variables on different cameras: shadow maps on the three hero tubes and the warm gala tubes (no bands seen in `p1e` or the final
+frames), and the train lit from inside again (8 runtime omnis, `RUNTIME_INSIDE`). Final run: check ok, reach 80 / 0, no ZOMBIE_STOPS;
+Forge **22 / 22** on the R4 usermap (acceptance 13, `p1_train`, the seven spawner plans, `p1_vision`). Stock rounds (D2, `d2_rounds`:
+waves on, player at the zero stud, 3 rounds): 27 of 27 zombies reached the player, 5 of them from the new spawners, none vanished.
+Blind review 22 (45 frames): R4 **6.07** (place 6.53, readability 6.89, density 5.31, lighting 5.49, materials 6.11), R2 anchors 6.20,
+R3 anchors 5.79, Fare Hall F6 6.62, stock 7.43, cp_disco 7.41. The lit train moved `train_in` from about 5.5 to 6.5.
+
+**Score against the bar: NOT met.** In the same panel the platform stays under the Fare Hall: R2 -1.10 (review 20), R3 -1.03 (21),
+R4 -0.55 (22, R2 anchors -0.42). Panels vary by up to 0.7 for the same frames, so R2, R3 and R4 are within noise of each other: light
+levels and dressing are spent. What every panel names that is still there: the deck reads as a flat dark plane (the floor's material at
+eye level: one layered concrete, no tile or joint pattern, no specular break-up), the ceiling plain and dark, the train's end flat. The next
+lever is the floor's construction, not its lighting: stock platforms are a tiled or slab floor with joints and kerb stones as geometry,
+blend layers and dense decal debris (K1: 64 % blend, 32 % loose trash in the floor band); and cast shadows from props (no SSAO on our cells).
+
+Open (measured, not fixed): the runtime omni inside a car darkens the car's outer side (ledger `engine-runtime-light-blackens-static-model-
+faces`); script-spawned plan zombies on the west deck died mid-chase in multi-group plans, killer not identified (ledger
+`gamelab-plan-spawned-zombies-die-mid-chase`; stock rounds deliver); cars 2 to 4 not walkable, cars 5 and 6 and the cess absent (section 3);
+the perk swap and the platform's quest and Live Rail items (section 2.10); mural 1 not made; the blue-grey cast of the pit floor under the lip
+at grazing views (reduced, not gone).
+The section's plans and round scripts are versioned in `film/plans/plat/` (the data folder `C:\studio-data\szilm\station\plat`
+holds the runs, frames and the not-versioned `env.sh`).
