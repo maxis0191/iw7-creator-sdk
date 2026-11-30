@@ -1,17 +1,23 @@
-r"""plat_west: Platform A West (bible zone 4, x -2400..0, y 1200..2400, deck z -320, track pit z -384) and the train (worker P0, 30 Nov 2026).
+r"""plat_west: Platform A West (bible zone 4, x -2400..0, y 1200..2400, deck z -320, track pit z -384) and the train (workers P0, P1, 30 Nov 2026).
 
     called by station_doc.build after esc_hall.build:  plat_west.build(m)
 
-P0: the layer and the ten look cameras only (no geometry, no lights). Camera convention: yaw 0 = +x, 90 = +y, 180 = -x, 270 = -y; pitch positive looks DOWN;
-eye z = floor + 62 (deck -320 -> -258, track pit -384 -> -322).
+P0: the layer and the ten look cameras. P1: the shell (six columns, the girder line, the floor, the walls, the jack arches), the hanging tubes and the pit lamps.
+The stock base is ONE room x -2400..2400: the shell is built for its whole length (a seam at x 0 would show in every long view). Everything below is render-only
+except the six column clip boxes; the base's walls, deck and ceiling keep their collision and our faces stand 0.4 to 0.5 proud of them.
+Camera convention: yaw 0 = +x, 90 = +y, 180 = -x, 270 = -y; pitch positive looks DOWN; eye z = floor + 62 (deck -320 -> -258, track pit -384 -> -322).
 """
+import math
 import os
+import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 from studio import build as B  # noqa: E402
+import shellparts as P  # noqa: E402
+import hall_body as HB  # noqa: E402
 
 REPORT = {}
 CAMS = [('plat_arch', (-500.0, 2470.0, -258.0), 270.0, 6.0),          # from the Escalator Hall foot, through the widened arch, onto the platform
@@ -33,7 +39,303 @@ def cameras(m):
     REPORT['cameras'] = [c[0] for c in CAMS]
 
 
+# ================================================================================================ P1: the shell
+ART = r'C:\studio-data\sz\film\station\plat\art_p1'
+Z0, Z1 = -320.0, 0.0                       # deck, ceiling
+XW, XE = -2399.5, 2399.5                   # the room's faces (the overlays stand 0.5 proud of the base's walls)
+CY = 2000.0                                # the column line
+OLD_COLS = (-1792.0, -1280.0, -768.0, -256.0, 256.0, 768.0, 1280.0, 1792.0)
+NEW_COLS = ((-1920.0, 'A'), (-1280.0, 'B'), (-768.0, 'A'), (256.0, 'B'), (1024.0, 'A'), (1792.0, 'B'))
+RIB_E = [-2296.0 + 256.0 * k for k in range(19)]          # the east face of each rib; a rib is 16 wide (x -2312 + 256 k .. -2296 + 256 k), z -28..0
+PILASTERS = (-2240.0, -1920.0, -320.0, 320.0, 1280.0, 1600.0, 1920.0)          # 36 wide, front face y 2392
+WELLS = ((-2112.0, -1904.0), (1904.0, 2112.0))             # x spans of well_w and well_e, y 1600..1760
+ARCH = (-784.0, -216.0)
+GIRDER_Z = (-84.0, -28.0)
+WALL_TOP = -28.0
+BLUE = 'w/dt_tile_ceramic_blue_01'
+WHITE, WHITE_DMG = 'w/dt_tile_ceramic_white', 'w/dt_tile_ceramic_white_dmg'
+BLACK, ORANGE = 'w/fac_tile_black_01', 'w/ceramic_tile_01_orange'
+PAINT_DARK, BRICK = 'w/metal_painted_02_dark', 'w/brick_wall_14_white_painted'
+CONCRETE = 'w/concrete_wall_painted_01'
+PLATFORM = '*622n_89_91_282n'               # concrete_bare_patches_clean_03 + ceiling_waterstains1 + asphalt_flooring_stain_01 + water_puddle_footprints_02 (cp_disco: the station platform's own floor, z 286)
+PAINTED = '*622n_280n_91_282n'              # the same concrete with metal_painted_yellow_01_rvl as layer 1: the stock painted line
+HB.MSIZE[PLATFORM] = 64.0
+HB.MSIZE[PAINTED] = 32.0
+
+
+def up(tris, dz):
+    return [[[p[0], p[1], p[2] + dz] for p in t] for t in tris]
+
+
+def remove_old_columns(m):
+    """the eight identical base columns leave: render, collision, nav, props. The box is x +-29 so that the slabs' triangles (centres at x +-800) stay, z -318..-2 (padded 16 by Studio)"""
+    for i, x in enumerate(OLD_COLS):
+        B.replace(m, box=[x - 29.0, 1970.0, -318.0, x + 29.0, 2030.0, -2.0], what=['render', 'collision', 'nav', 'props'], id='plat_old_col_%d' % i)
+    REPORT['old_columns_removed'] = len(OLD_COLS)
+
+
+def columns(m):
+    """six columns of the stock cp_disco profile (K1 2.4), two tile schemes; scheme A is the stock column, B the charcoal / orange line"""
+    cols = {}
+    for k, (x, scheme) in enumerate(NEW_COLS):
+        parts = P.column_parts(x, CY)
+        parts['cap'] = P.loft([(151.5, P.rect_poly(x, CY, 32.0, 32.0, 3.0)), (236.0, P.rect_poly(x, CY, 32.0, 32.0, 3.0))], cap_bottom=False, cap_top=False)
+        for role, tris in parts.items():
+            if scheme == 'A':
+                key = {'base': 'a_base', 'shaft': 'a_shaft', 'band': 'a_band', 'upper': 'a_upper_dmg' if k == 2 else 'a_upper', 'collar': 'collar', 'cap': 'cap'}[role]
+            else:
+                key = {'base': 'a_base', 'shaft': 'b_shaft', 'band': 'b_band', 'upper': 'b_upper', 'collar': 'collar', 'cap': 'cap'}[role]
+            cols.setdefault(key, []).extend(up(tris, Z0))
+        B.clip(m, [x - 17.0, CY - 17.0, Z0, x + 17.0, CY + 17.0, Z1], layer='plat_shell', id='plat_col_%d_clip' % k)
+    n = 0
+    for key, mat, mid, kw in (('a_base', PAINT_DARK, 'plat_col_base', dict(size=32.0)),
+                              ('a_shaft', HB.WALL_FIELD, 'plat_col_shaft_a', dict(blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 44.0, 'layer': 1}], 'z0': Z0 + 12.0})),
+                              ('a_band', BLUE, 'plat_col_band_a', {}), ('a_upper', WHITE, 'plat_col_upper_a', {}), ('a_upper_dmg', WHITE_DMG, 'plat_col_upper_a_dmg', {}),
+                              ('b_shaft', BLACK, 'plat_col_shaft_b', dict(size=32.0)), ('b_band', ORANGE, 'plat_col_band_b', {}), ('b_upper', WHITE, 'plat_col_upper_b', {}),
+                              ('collar', BLACK, 'plat_col_collar', dict(size=32.0)), ('cap', BRICK, 'plat_col_cap', dict(size=128.0))):
+        HB.put(m, mat, cols[key], mid, 'plat_shell', **kw)
+        n += 1
+    REPORT['columns'] = {'new': len(NEW_COLS), 'scheme_A': [c[0] for c in NEW_COLS if c[1] == 'A'], 'scheme_B': [c[0] for c in NEW_COLS if c[1] == 'B'], 'clip_boxes': len(NEW_COLS)}
+    return n
+
+
+def girders(m):
+    """the girder line on the columns along y 2000 (underside -84, top -28, under the base's ribs) and the ribs' own cladding"""
+    gs = P.Soup()
+    z0, z1 = GIRDER_Z
+    p = P.ibeam((XW + 1.5, CY), (XE - 1.5, CY), z0, z1)
+    tris = p['flange'] + p['web']
+    for x, _ in NEW_COLS:                                                   # bearing plates 3 thick on both faces of the web at every column
+        for yy in (CY - 4.0 - 3.0, CY + 4.0):
+            gs.add('w/frag_metal_trim_gray', P.box(x - 17.0, yy, z0 + 3.0, x + 17.0, yy + 3.0, z1 - 3.0))
+    HB.put(m, HB.GIRDER, tris, 'plat_girder', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': z0})
+    n = 1 + HB.put_soup(m, gs, 'plat_girder_plate', 'plat_shell')
+    rib = []
+    for e in RIB_E:
+        rib += P.box(e - 16.5, 1200.5, -28.5, e + 0.5, 2399.5, Z1, skip=('z1', 'y0', 'y1'))
+    HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': -28.5})
+    REPORT['girder'] = {'x': [XW, XE], 'y': CY, 'z': list(GIRDER_Z), 'tris': len(tris), 'plates': len(NEW_COLS) * 2, 'ribs_clad': len(RIB_E)}
+    return n + 1
+
+
+def _mask_canvas(w, h, scale):
+    from PIL import Image, ImageDraw
+    im = Image.new('L', (int(w * scale), int(h * scale)), 0)
+    return im, ImageDraw.Draw(im)
+
+
+def _floor_mask(path, scale=0.5):
+    from PIL import ImageFilter
+    x0, y1 = -2398.0, 2398.0
+    im, d = _mask_canvas(4796.0, 794.0, scale)
+    rng = random.Random(2347)
+
+    def px(x, y):
+        return ((x - x0) * scale, (y1 - y) * scale)
+
+    def blob(x, y, r, v, n=7):
+        for _ in range(n):
+            ox, oy = rng.uniform(-r, r) * 0.6, rng.uniform(-r, r) * 0.6
+            rr = r * rng.uniform(0.45, 0.9)
+            cx, cy = px(x + ox, y + oy)
+            d.ellipse([cx - rr * scale, cy - rr * scale, cx + rr * scale, cy + rr * scale], fill=v)
+
+    def stroke(pts, w, v):
+        d.line([px(*p) for p in pts], fill=v, width=int(w * scale), joint='curve')
+        for p in pts:
+            blob(p[0], p[1], w * 0.55, v, 3)
+    for _ in range(70):                                  # broad drifts: a mopped area, a dried spill
+        blob(rng.uniform(-2300, 2300), rng.uniform(1620, 2380), rng.uniform(60, 150), rng.choice((40, 65, 90, 115)), 4)
+    stroke([(-500, 2398), (-480, 2200), (-420, 2000), (-360, 1800), (-330, 1640)], 170, 150)       # the arch to the edge
+    stroke([(-2398, 1642), (-1200, 1650), (0, 1640), (1200, 1648), (2398, 1642)], 80, 140)        # the walking line along the edge
+    for xs in (-2008.0, 2008.0):                                                                   # the wells' approach
+        stroke([(xs, 1780), (xs, 1900), (xs + 40, 2040)], 90, 150)
+    for x, _ in NEW_COLS:
+        blob(x, CY, 42, 125, 8)
+    for x in (-2048.0, -1024.0):                                                                   # bench feet at the north wall
+        blob(x, 2345, 50, 150, 6)
+    stroke([(-1900, 2340), (-1900, 2250)], 90, 170)                                                # in front of the perk machine
+    stroke([(-1250, 2345), (-1250, 2200)], 110, 160)                                               # the wall buy
+    blob(-768, 1950, 40, 140, 5)                                                                   # the fuse box
+    im = im.filter(ImageFilter.GaussianBlur(4.0 * scale + 1.0))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path)
+    return path, (-2398.0, 1604.0, 2398.0, 2398.0)
+
+
+def _water_mask(path, scale=0.5):
+    from PIL import ImageFilter
+    x0, y1 = -2398.0, 2398.0
+    im, d = _mask_canvas(4796.0, 794.0, scale)
+    rng = random.Random(61)
+    for cx, cy in ((-1900, 2300), (-400, 2300), (-1100, 1900), (700, 2100), (1500, 1750), (-2200, 1750), (2000, 2250)):      # under the leaks
+        for _ in range(6):
+            r = rng.uniform(40, 110) * scale
+            px_, py_ = (cx + rng.uniform(-60, 60) - x0) * scale, (y1 - (cy + rng.uniform(-60, 60))) * scale
+            d.ellipse([px_ - r, py_ - r, px_ + r, py_ + r], fill=rng.choice((110, 150, 190)))
+    im = im.filter(ImageFilter.GaussianBlur(6.0 * scale + 1.0))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path)
+    return path
+
+
+def floor(m):
+    """the deck's face: the stock platform blend over the base's tile (render-only, 0.4 proud), the lip with its bevelled nose, the worn yellow line"""
+    mask, rect = _floor_mask(os.path.join(ART, 'floor_wear.png'))
+    water = _water_mask(os.path.join(ART, 'floor_water.png'))
+    z = Z0 + 0.4
+    quads = []
+    for a, b in HB.spans(-2398.0, 2398.0, WELLS):
+        quads += P.quad((a, 1604.0, z), (b, 1604.0, z), (b, 2398.0, z), (a, 2398.0, z))
+    for w0, w1 in WELLS:                                                       # over a well only the part north of its landing
+        quads += P.quad((w0, 1760.0, z), (w1, 1760.0, z), (w1, 2398.0, z), (w0, 2398.0, z))
+    paint = [{'type': 'mask', 'image': mask, 'rect': list(rect), 'axis': 'z', 'grid': 32.0, 'layer': 2},
+             {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 32.0, 'layer': 1}]
+    HB.put(m, PLATFORM, quads, 'plat_floor', 'plat_shell', blend={'paint': paint, 'z0': z}, size=64.0)
+    # the lip y 1566..1590, nose bevelled; stock grey concrete
+    lip = P.strip((-2398.0, 1566.0), (2398.0, 1566.0), [(-0.6, -326.0), (-0.6, -321.2), (0.4, z), (24.0, z), (24.0, -326.0)])
+    HB.put(m, CONCRETE, lip, 'plat_lip', 'plat_shell', size=64.0)
+    # the yellow line: the painted concrete blend, layer 1 (the yellow paint) painted worn
+    from PIL import Image, ImageFilter
+    rng = random.Random(9)
+    W, H = int(4796 * 0.5), 8
+    im = Image.new('L', (W, H), 235)
+    px_ = im.load()
+    for _ in range(260):
+        cx, r = rng.randrange(W), rng.randint(2, 14)
+        v = rng.choice((60, 100, 150))
+        for xx in range(max(0, cx - r), min(W, cx + r)):
+            for yy in range(H):
+                if rng.random() < 0.8:
+                    px_[xx, yy] = min(px_[xx, yy], v)
+    im = im.filter(ImageFilter.GaussianBlur(1.0))
+    lp = os.path.join(ART, 'yellow_wear.png')
+    im.save(lp)
+    line = []
+    for a, b in HB.spans(-2398.0, 2398.0, WELLS):
+        line += P.quad((a, 1590.0, z + 0.05), (b, 1590.0, z + 0.05), (b, 1604.0, z + 0.05), (a, 1604.0, z + 0.05))
+    for w0, w1 in WELLS:
+        line += P.quad((w0, 1590.0, z + 0.05), (w1, 1590.0, z + 0.05), (w1, 1600.0, z + 0.05), (w0, 1600.0, z + 0.05))
+    HB.put(m, PAINTED, line, 'plat_yellow_line', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': lp, 'rect': [-2398.0, 1590.0, 2398.0, 1604.0], 'axis': 'z', 'grid': 16.0, 'layer': 1}], 'z0': z}, size=32.0)
+    REPORT['floor'] = {'blend': PLATFORM, 'source': 'cp_disco station platform, z 286', 'field_tris': len(quads), 'line_tris': len(line), 'wells_cut': 2, 'mask': mask}
+    return 3
+
+
+def walls(m):
+    """north wall, the west end wall's deck part, the far wall above the pit, the pilasters: WALL_FIELD overlays 0.5 proud, courses, pilaster cladding"""
+    chalk = (-1294.0, -1206.0, -276.0, -228.0)             # the base's chalk decal marking the wall buy sits 0.1 behind the face: left open
+    north = P.wall_face('x', 2399.5, XW, XE, Z0, WALL_TOP, -1, openings=[(ARCH[0], ARCH[1], Z0, -64.0), chalk])
+    west = P.wall_face('y', XW, 1600.0, 2399.5, Z0, WALL_TOP, +1)
+    far = P.wall_face('x', 1200.5, XW, XE, Z0, WALL_TOP, +1)
+    pil = []
+    for cx in PILASTERS:
+        pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
+        pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
+        pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
+    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': Z0})
+    n = 1
+    soup = P.Soup()
+    SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
+    BAND = [(0.2, -240.0), (0.6, -240.0), (1.1, -239.5), (1.1, -229.5), (0.6, -229.0), (0.2, -229.0)]
+    CAP = [(0.2, -36.0), (0.7, -36.0), (1.2, -35.5), (1.2, -28.5), (0.7, -28.0), (0.2, -28.0)]
+    runs = []                                                                       # (from, to, with skirting and band); the room is on the left of the run
+    for a, b in HB.spans(-2399.5, 2399.5, [(ARCH[0] - 2.0, ARCH[1] + 2.0)]):
+        runs.append(((b, 2400.0), (a, 2400.0), True))
+    runs.append(((ARCH[1] + 2.0, 2400.0), (ARCH[0] - 2.0, 2400.0), False))        # the cap rail runs on over the arch's lintel
+    for cx in PILASTERS:
+        runs.append(((cx + 18.5, 2392.0), (cx - 18.5, 2392.0), True))
+    runs.append(((-2400.0, 2399.5), (-2400.0, 1600.0), True))
+    runs.append(((-2399.5, 1200.0), (2399.5, 1200.0), True))
+    for a, b, low in runs:
+        if low:
+            soup.add(CONCRETE, P.strip(a, b, SKIRT))
+            soup.add(BLUE, P.strip(a, b, BAND))
+        soup.add(CONCRETE, P.strip(a, b, CAP))
+    n += HB.put_soup(m, soup, 'plat_courses', 'plat_shell')
+    REPORT['walls'] = {'north_tris': len(north), 'west_tris': len(west), 'far_tris': len(far), 'pilaster_tris': len(pil), 'pilasters': len(PILASTERS), 'chalk_opening': list(chalk), 'arch_open': list(ARCH),
+                       'course_tris': soup.count()}
+    return n
+
+
+def vaults(m):
+    """jack arches: one shallow barrel per bay between the base's ribs (springing z -28, crown z -8), axis along y; render-only plaster with the platform blend's water-stain layer"""
+    from PIL import ImageFilter
+    edges = [(XW, RIB_E[0] - 16.0)] + [(RIB_E[k], RIB_E[k + 1] - 16.0) for k in range(18)] + [(RIB_E[18], XE)]
+    tris = []
+    seg = 8
+    y0, y1 = 1200.5, 2399.5
+    for a, b in edges:
+        xc, half = (a + b) / 2.0, (b - a) / 2.0
+        pts = [(a + (b - a) * i / seg) for i in range(seg + 1)]
+        zs = [-8.0 - 20.0 * ((x - xc) / half) ** 2 for x in pts]
+        for i in range(seg):
+            q = [(pts[i], y0, zs[i]), (pts[i + 1], y0, zs[i + 1]), (pts[i + 1], y1, zs[i + 1]), (pts[i], y1, zs[i])]
+            tris += P._outward([[q[0], q[1], q[2]], [q[0], q[2], q[3]]], (xc, 1800.0, 200.0))
+    rng = random.Random(3)
+    im, d = _mask_canvas(4800.0, 1200.0, 0.5)
+    W, H = im.size
+    for _ in range(46):
+        cx, cy = rng.uniform(0, W), rng.choice((rng.uniform(0, 70), rng.uniform(H - 70, H), rng.uniform(0, H)))
+        r = rng.uniform(25, 90)
+        d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], fill=rng.choice((90, 140, 190)))
+    im = im.filter(ImageFilter.GaussianBlur(10))
+    mp = os.path.join(ART, 'ceiling_water.png')
+    os.makedirs(ART, exist_ok=True)
+    im.save(mp)
+    HB.put(m, PLATFORM, tris, 'plat_vaults', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': mp, 'rect': [-2400.0, 1200.0, 2400.0, 2400.0], 'axis': 'z', 'grid': 48.0, 'layer': 1}], 'z0': -28.0}, size=96.0)
+    REPORT['vaults'] = {'bays': len(edges), 'tris': len(tris), 'rise': 20.0, 'material': PLATFORM + ' (concrete, water-stain layer 1)'}
+    return 1
+
+
+# ================================================================================================ P1: light
+TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
+TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
+TUBE_I = float(os.environ.get('P1_TUBE_I', '0.34'))
+TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
+TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '28')), float(os.environ.get('P1_TUBE_OUT', '55')))
+TUBE_Z = -66.0
+PIT_I = float(os.environ.get('P1_PIT_I', '1.3'))
+PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
+
+
+def lights(m):
+    from studio import fixtures as F
+    m.use('plat_lights')
+    cool = F.kelvin_rgb(4500)
+    rods = P.Soup()
+    live = {'west': 0, 'east': 0}
+    kinds = {'L': 0, 'o': 0, 'd': 0, 'x': 0}
+    k_id = 0
+    for y, (west, east) in sorted(TUBES.items()):
+        for k, ch in enumerate(west + east):
+            x = -2176.0 + 256.0 * k
+            B.prop(m, TUBE_MODEL[ch], (x, y, TUBE_Z), yaw=90.0, layer='plat_lights', id='plat_tube_%d' % k_id)
+            kinds[ch] += 1
+            for dx in (-22.0, 22.0):                                           # two rods up to the crown of the jack arch
+                rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
+            if ch in 'Lo':
+                f = 1.0 if ch == 'L' else 0.3
+                B.light(m, (x, y, TUBE_Z - 7.0), color=cool, radius=TUBE_R, intensity=round(TUBE_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
+                        inner=TUBE_CONE[0], outer=TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
+                if ch == 'L':
+                    live['west' if x < 0 else 'east'] += 1
+            k_id += 1
+    HB.put_soup(m, rods, 'plat_rods', 'plat_shell')
+    bx = (-2200.0, -1450.0, -700.0, 500.0, 1300.0, 2000.0)
+    for i, x in enumerate(bx):
+        B.fixture(m, 'bulkhead', (x, 1200.5, -250.0), 90.0, kelvin=2800, intensity=PIT_I, radius=PIT_R, group='emergency', bake='baked', zone='platform_a', layer='plat_lights', id='plat_pit_lamp_%d' % i)
+    REPORT['lights'] = {'tubes': k_id, 'live': dict(live), 'one_bulb': kinds['o'], 'damaged': kinds['d'], 'off': kinds['x'], 'tube_intensity': TUBE_I, 'tube_radius': TUBE_R,
+                        'tube_cone': list(TUBE_CONE), 'tube_runtime_spots': live['west'] + live['east'] + kinds['o'], 'pit_lamps_baked': len(bx), 'pit_intensity': PIT_I, 'pit_radius_k': PIT_R}
+
+
 def build(m, A=None):
     m.add_layer('plat_cams')
     cameras(m)
-    return {'layers': ['plat_cams'], 'report': REPORT}
+    for lay in ('plat_shell', 'plat_lights'):
+        m.add_layer(lay)
+    m.use('plat_shell')
+    remove_old_columns(m)
+    n = columns(m) + girders(m) + floor(m) + walls(m) + vaults(m)
+    lights(m)
+    REPORT['authored_mesh_objects'] = n
+    return {'layers': ['plat_cams', 'plat_shell', 'plat_lights'], 'report': REPORT}
