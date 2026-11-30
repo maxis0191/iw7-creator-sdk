@@ -281,7 +281,7 @@ t1_main()
             g = m[3] + f * 44;
         h.iwz_out = g;
         h makeusable();
-        h sethintstring( "CAPSULE POST " + t1_label( m[1] ) + ": THE BELLOWS IS COLD (NO POWER)" );
+        h sethintstring( "No air pressure. Restore power first." );
         s.hatches[m[1]] = h;
         h thread t1_hatch_use();
         h thread t1_lamp_loop();
@@ -300,7 +300,7 @@ t1_main()
         s.lever.angles = ( 0, lm[4], t1_lever_roll( s.dir ) );
         s.lever.targetname = "iwz_t1_lever";
         s.lever makeusable();
-        s.lever sethintstring( "BELLOWS LEVER: COLD (NO POWER)" );
+        s.lever sethintstring( "Bellows offline. Restore power first." );
         s.lever thread t1_lever_use();
     }
     // script_model records of this module (CP4): 4 hatches x (door, needle, pointer, lamp, resting capsule) + the lever handle + the parked capsule, green and amber
@@ -413,12 +413,12 @@ t1_next_address( h )
     return -1;
 }
 
-// the name on an address plate (post_models / make_post_art COPY 'addr' carries the same four). PLACEHOLDER copy: Gemini Neon was not reachable on 30 Nov 2026
-// (Antigravity not running, ledger neon-no-antigravity-2026-11-30); replace these four and the hint lines below with Neon's when it answers
+// the name on an address plate (post_models / make_post_art COPY 'addr' carries the same four). All player-facing lines of this module are Gemini 4 Neon's,
+// verbatim, 30 Nov 2026 (C:/studio-data/sz/film/post/copy/post_copy_neon.json)
 t1_label( id )
 {
     if ( id == "HALL" )
-        return "FARE HALL";
+        return "TICKET HALL";
     if ( id == "OLD_STATION" )
         return "OLD PLATFORM";
     if ( id == "GENERATOR" )
@@ -436,11 +436,11 @@ t1_hints()
     if ( isdefined( s.lever ) )
     {
         if ( gettime() < s.changeover_until )
-            s.lever sethintstring( "BELLOWS: CHANGEOVER (all lamps amber)" );
+            s.lever sethintstring( "Bellows reversing airflow. Stand by." );
         else if ( gettime() < s.lever_ready_at )
-            s.lever sethintstring( "BELLOWS LEVER: " + s.dir + " (resetting)" );
+            s.lever sethintstring( "Bellows lever resetting. Wait." );
         else
-            s.lever sethintstring( "BELLOWS LEVER: " + s.dir + " - Use to throw" );
+            s.lever sethintstring( "Press Use to throw Bellows lever (Flow: " + s.dir + ")" );
     }
 }
 
@@ -451,29 +451,29 @@ t1_hint( h )
         return;
     if ( h.iwz_sealed )
     {
-        h sethintstring( "Hold Use: unseal the " + t1_label( h.iwz_id ) + " hatch (750)" );
+        h sethintstring( "Hold Use to unseal hatch (750)" );
         return;
     }
     if ( gettime() < h.iwz_insp_until )
     {
-        h sethintstring( t1_label( h.iwz_id ) + ": INSPECTION" );
+        h sethintstring( "Hatch sealed. Clear nearby threats." );
         return;
     }
     if ( gettime() < s.changeover_until )
     {
-        h sethintstring( t1_label( h.iwz_id ) + ": CHANGEOVER (all lamps amber)" );
+        h sethintstring( "Bellows changing over. Wait for clear signal." );
         return;
     }
     if ( h.iwz_dial < 0 || s.hatches[s.ring[h.iwz_dial]].iwz_sealed )
         h.iwz_dial = t1_next_address( h );
     if ( h.iwz_dial < 0 )
     {
-        h sethintstring( t1_label( h.iwz_id ) + ": NO OTHER HATCH UNSEALED (TUBE SEALED)" );
+        h sethintstring( "No destination open. Unseal another hatch first." );
         return;
     }
     to = s.ring[h.iwz_dial];
     segs = t1_segments( h.iwz_id, to, s.dir );
-    h sethintstring( "To " + t1_label( to ) + " " + t1_lamps( segs ) + " " + s.price[segs] + " - tap Use: next address, hold Use: send" );
+    h sethintstring( "To " + t1_label( to ) + " " + t1_lamps( segs ) + " (" + s.price[segs] + ") - Tap Use: Next, Hold Use: Send" );
 }
 
 // ---------------------------------------------------------------------------------------------- use
@@ -504,6 +504,9 @@ t1_hatch_use()
     for ( ;; )
     {
         self waittill( "trigger", p );
+        // every Use the server receives at a hatch, and whether it was dropped as a repeat (30 Nov 2026: real-key taps were missed in the lab under
+        // load, on old and new builds alike; this line tells a missed key from a dropped trigger)
+        t1_log( "TRIGGER hatch=" + self.iwz_id + " player=" + isplayer( p ) + " dropped=" + isdefined( p.iwz_t1_pressing ) + " held=" + ( isplayer( p ) && p usebuttonpressed() ) );
         if ( !isplayer( p ) || isdefined( p.iwz_t1_pressing ) )
             continue;
         level thread t1_press( self, p );
@@ -517,14 +520,14 @@ t1_press( h, p )
     p.iwz_t1_pressing = 1;
     if ( !scripts\engine\utility::flag( "power_on" ) )
     {
-        t1_refuse( p, h, "power", "THE BELLOWS IS COLD: NO POWER" );
+        t1_refuse( p, h, "power", "No air pressure. Restore power first." );
     }
     else if ( h.iwz_sealed )
     {
         if ( t1_hold( p, h, 1.5 ) )
             t1_unseal( h, p );
         else if ( isdefined( p ) )
-            t1_msg( p, "HOLD USE ON THE PRESSURE WHEEL TO UNSEAL", 1.5 );
+            t1_msg( p, "Hold Use on the pressure wheel to unseal.", 1.5 );
     }
     else
     {
@@ -548,7 +551,7 @@ t1_unseal( h, p )
         return;
     if ( !p scripts\cp\cp_persistence::player_has_enough_currency( 750 ) )
     {
-        t1_refuse( p, h, "points", "NOT ENOUGH POINTS (750)" );
+        t1_refuse( p, h, "points", "Not enough points (750 required)." );
         return;
     }
     p scripts\cp\cp_persistence::take_player_currency( 750, 1, "door" );
@@ -557,7 +560,7 @@ t1_unseal( h, p )
     t1_sound( h, "purchase_generic" );
     t1_fx( "iwz_rail_spark", h.origin );
     t1_log( "UNSEAL hatch=" + h.iwz_id + " by=" + p.name + " unsealed=" + s.unsealed );
-    t1_msg( p, t1_label( h.iwz_id ) + " HATCH UNSEALED", 2 );
+    t1_msg( p, t1_label( h.iwz_id ) + " hatch unsealed.", 2 );
     t1_hints();
 }
 
@@ -567,7 +570,7 @@ t1_dial( h, p )
     n = t1_next_address( h );
     if ( n < 0 )
     {
-        t1_refuse( p, h, "sealed", "TUBE SEALED: NO OTHER HATCH IS OPEN" );
+        t1_refuse( p, h, "sealed", "No other hatch is unsealed." );
         return;
     }
     if ( n == h.iwz_dial )
@@ -611,17 +614,17 @@ t1_send( h, p, to )
     if ( to < 0 )
         to = h.iwz_dial;
     if ( t1_downed( p ) )
-        return t1_refuse( p, h, "downed", "DOWNED RIDERS CANNOT BOARD" );
+        return t1_refuse( p, h, "downed", "Cannot board while downed." );
     if ( isdefined( p.iwz_busy ) )
-        return t1_refuse( p, h, "busy", "NOT NOW" );
+        return t1_refuse( p, h, "busy", "Cannot use hatch right now." );
     if ( gettime() < s.changeover_until )
-        return t1_refuse( p, h, "changeover", "CHANGEOVER: ALL LAMPS AMBER" );
+        return t1_refuse( p, h, "changeover", "Bellows reversing. All lamps amber." );
     if ( t1_inspected( h ) )
-        return t1_refuse( p, h, "inspection", "INSPECTION: THIS HATCH IS CLOSED" );
+        return t1_refuse( p, h, "inspection", "Hatch sealed. Clear nearby threats." );
     if ( h.iwz_sealed || to < 0 || !isdefined( s.hatches[s.ring[to]] ) || s.hatches[s.ring[to]].iwz_sealed || s.ring[to] == h.iwz_id )
-        return t1_refuse( p, h, "sealed", "TUBE SEALED" );
+        return t1_refuse( p, h, "sealed", "No other hatch is unsealed." );
     if ( isdefined( p.iwz_t1_rest_until ) && gettime() < p.iwz_t1_rest_until )
-        return t1_refuse( p, h, "rest", "REST: YOU HAVE JUST ARRIVED" );
+        return t1_refuse( p, h, "rest", "Pressure settling. Wait before boarding." );
     cap = -1;
     for ( k = 0; k < h.iwz_caps.size; k++ )
     {
@@ -632,14 +635,14 @@ t1_send( h, p, to )
         }
     }
     if ( cap < 0 )
-        return t1_refuse( p, h, "capsule", "NO CAPSULE: WAIT FOR ONE TO RETURN" );
+        return t1_refuse( p, h, "capsule", "No capsule in berth. Wait for return." );
     segs = t1_segments( h.iwz_id, s.ring[to], s.dir );
     path = t1_path( h.iwz_id, segs, s.dir );
     if ( !isdefined( path ) )
-        return t1_refuse( p, h, "sealed", "TUBE SEALED" );
+        return t1_refuse( p, h, "sealed", "No other hatch is unsealed." );
     price = t1_price( p, segs );
     if ( !p scripts\cp\cp_persistence::player_has_enough_currency( price ) )
-        return t1_refuse( p, h, "points", "NOT ENOUGH POINTS (" + price + ")" );
+        return t1_refuse( p, h, "points", "Not enough points (" + price + " required)." );
     // from here nothing waits: the first of two players on the last capsule wins it, the second is refused above
     h.iwz_caps[cap] = gettime() + 30000;
     p scripts\cp\cp_persistence::take_player_currency( price, 1, "trap" );
@@ -985,13 +988,13 @@ t1_lever_use()
         if ( !scripts\engine\utility::flag( "power_on" ) )
         {
             t1_local_sound( p, "purchase_deny" );
-            t1_msg( p, "THE BELLOWS IS COLD: NO POWER", 2 );
+            t1_msg( p, "Bellows offline. Restore power first.", 2 );
             continue;
         }
         if ( gettime() < s.changeover_until || gettime() < s.lever_ready_at )
         {
             t1_local_sound( p, "purchase_deny" );
-            t1_msg( p, "THE LEVER IS RESETTING", 2 );
+            t1_msg( p, "Bellows lever is resetting.", 2 );
             s.refusals++;
             continue;
         }
@@ -1010,7 +1013,7 @@ t1_changeover()
     level endon( "game_ended" );
     s = level.iwz_t1;
     foreach ( p in level.players )
-        t1_msg( p, "THE BELLOWS CHANGES OVER: ALL LAMPS AMBER", 3 );
+        t1_msg( p, "Bellows reversing. All lamps amber.", 3 );
     wait 12;
     if ( s.dir == "BLOW" )
         s.dir = "DRAW";
