@@ -52,6 +52,13 @@ def main(argv=None):
     lay = json.loads(raw)
     old = lay['lights']
     keep = [x for x in old if _keep_light(x)]
+    for x in keep:                                   # a kept row that stands outside the platform box takes the zone it is in (the audio layout places a loop per zone's lights and refuses one outside its zone)
+        if x.get('zone') == 'platform_a' and not _in(x['origin']):
+            for zn, zv in (lay.get('zones') or {}).items():
+                b = zv.get('box')
+                if zn != 'platform_a' and b and _in(x['origin'], b):
+                    x['zone'] = zn
+                    break
     lay['lights'] = keep
     g = {'emergency': 0, 'power': 0, 'flicker': 0}
     for x in keep:
@@ -59,7 +66,7 @@ def main(argv=None):
     lay['light_groups'] = g
     zone_after = [x for x in keep if x.get('zone') == 'platform_a']
     rep['lights'] = {'before': len(old), 'after': len(keep), 'platform_a_before': sum(1 for x in old if x.get('zone') == 'platform_a'), 'platform_a_after': len(zone_after),
-                     'platform_a_kept': [[x['origin'], x.get('cue') or x.get('train') or 'fire'] for x in zone_after], 'light_groups': g}
+                     'platform_a_kept': [[x['origin'], x.get('cue') or x.get('train') or 'fire'] for x in zone_after], 'relabelled': [[x['origin'], x['zone']] for x in keep if x.get('cue') and x.get('zone') != 'platform_a'], 'light_groups': g}
     pf0 = lay.get('power_fixtures') or []
     lay['power_fixtures'] = [x for x in pf0 if not (x.get('zone') == 'platform_a' and _in(x['origin']))]
     md0 = lay.get('models') or []
