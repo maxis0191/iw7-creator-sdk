@@ -112,6 +112,13 @@ def car4(m, c=CARS[3]):
     B.prop(m, NEW, (c, Y, RAIL_Z), yaw=0.0, layer='train_dress', id='train_car4')
     box = [c - HALF_X, Y - HALF_Y, -384.0, c + HALF_X, Y + HALF_Y - 0.0, -166.31]
     B.clip(m, box, layer='train_dress', id='train_car4_solid')
+    # car 4 is a solid (no nav, no interior collision): its platform-side door bay must not read open behind an invisible face. Its doors are shut:
+    # a steel lower leaf, a glass upper pane (the lit interior shows through) and a header, flush with the car face (y 1554.5) where the clip stands
+    dx0, dx1, fy = c + DOOR_BAY[0], c + DOOR_BAY[1], Y + HALF_Y
+    B.box(m, [dx0, fy - 1.2, -323.0, dx1, fy - 0.2, -262.0], 'w/metal_painted_grey_03', mode='render', layer='train_dress', id='train_car4_door_leaf')
+    B.box(m, [dx0, fy - 1.0, -262.0, dx1, fy - 0.4, -206.0], 'w/glass_clear_generic_01', mode='render', layer='train_dress', id='train_car4_door_glass')
+    B.box(m, [dx0, fy - 1.2, -206.0, dx1, fy - 0.2, -196.0], 'w/metal_painted_grey_03', mode='render', layer='train_dress', id='train_car4_door_header')
+    B.box(m, [(dx0 + dx1) / 2.0 - 0.6, fy - 1.4, -323.0, (dx0 + dx1) / 2.0 + 0.6, fy - 0.1, -196.0], 'w/metal_painted_01_black', mode='render', layer='train_dress', id='train_car4_door_seam')
     REPORT['car4'] = {'origin': [c, Y, RAIL_Z], 'span_x': [c - 267.0, c + 267.0], 'clip': box,
                       'source': 'plan.json blockers car 2 [731.5, 1421.5, 1267.5, 1554.5, -384, -322.41] + [.., -320.41, -166.31], +534 in x (one box -384..-166.31)',
                       'east_wall_gap': 2400.0 - (c + 267.0), 'corridor_door': 'd_platform_corridor x 2400, y 1704..1896: on the deck, y > 1554.5: clear'}
