@@ -29,7 +29,7 @@ BEHIND = 10.0           # a pocket pipe ends this far behind the wall face, insi
 
 # (id, zone, wall face point at floor level (x, y, z), yaw = the way the hatch looks, into the room). The marker is the body origin.
 HATCHES = [
-    ('HALL', 'ticket_hall', (984, 4430, 0), 180),                # Fare Hall, east wall, between the news stand and the palm (checked in frames)
+    ('HALL', 'fare_annex', (984, 4430, 0), 180),                  # Fare Hall, east wall, between the news stand and the palm (checked in frames)
     ('OLD_STATION', 'platform_b', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
     ('GENERATOR', 'generator_room', (2860, 2400, -320), 90),     # south wall, east of the ribbed pilaster, west of the corridor arch
     ('SIGNALS', 'control_room', (3320, 4000, -320), 270),        # north wall, east of the network map

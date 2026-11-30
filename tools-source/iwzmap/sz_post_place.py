@@ -96,7 +96,7 @@ def overlay(base, out, dump_root, module_src=None):
     # the module
     import sz_modules
     vols = lay.get('volumes', [])
-    sz_modules.emit(os.path.join(out, 'modules'), lay['markers'], vols, 'cp_iwz', only=['post'])
+    sz_modules.emit(os.path.join(out, 'modules'), lay['markers'], vols, 'cp_iwz', only=lay.get('modules') or ['post'])   # all of the base's modules: Studio rebuilds them with the document's markers only when the base's files are what sz_modules gives
     return {'static_rows': len(rows), 'models': lay['post_static']['models'], 'parked': PARKED}
 
 
