@@ -31,13 +31,17 @@ SEAT_RGB = (0.40, 0.07, 0.09)
 GLASS = 'mo_t7e_iwz_end_door_glass_packed_cs'
 GLASS_RGB = (0.30, 0.33, 0.36)               # a dim lit interior behind the end door window (the glass is opaque: one flat 16 x 16 colour)
 LINING = ['mo/t7e_mtl_p7_sin_bs_train_subway_insi_32df3046', 'mo/t7e_mtl_p7_zur_train_subway_01_interior_gray']
-LAMP = ['mo/t7e_iwz_car_emergency_lamp']                                  # dark maroon vinyl, before the material tint
+LAMP = ['mo/t7e_iwz_car_emergency_lamp']
+NEW2 = 'iwz_t7e_subway_car_silver_b'
 
 # the 6 body materials + the seats (the SDK spec of T0, keep list = everything else of the car)
 BODY = ['mo/t7e_mtl_p7_sin_bs_train_subway_meta_0902fc82', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_3119df12',
         'mo/t7e_mtl_p7_sin_bs_train_subway_meta_ed47bddf', 'mo/t7e_mtl_p7_zur_train_subway_01_exte_2bf565d9',
         'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_00711d64',
         'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door', 'mo/t7e_iwz_end_door_glass']
+
+
+SHELL_B = [m for m in BODY if 'insi_68bd0385' not in m and 'end_door_glass' not in m]      # R4: the shell set of the brighter car (the seats and the glass stay)
 
 
 def spec(keep):
@@ -143,6 +147,29 @@ def main(argv=None):
         rgba[..., 3] = int(gloss * 255)
         iw7image.write_iw7image(simg, head, sname, 98 if fmt in (98, 72, 75, 78, 81, 84, 99) else fmt, w, h, L.encode_bc7(rgba), embedded=True)
         Image.fromarray(rgba[..., :3], 'RGB').save(os.path.join(prev, sname + '.png'))
+    # R4: the second model, brighter side shell (ramp 0.50..0.85, tint 3.0), materials sw_*: variant E for the shell materials, then the R3 car's .xmb with their tokens renamed
+    keep_e = [m for m in all_materials() if m not in SHELL_B]
+    spe = spec(keep_e)
+    v = spe['variants'][0]
+    v.update({'name': 'iwz_t7e_silver_tmp_e', 'prefix': 'sw_', 'tint': [3.0, 3.0, 3.0, 1.0]})
+    v['slots']['colour']['ramp'] = [[0, [0.50, 0.50, 0.50]], [1, [0.85, 0.85, 0.85]]]
+    spe_p = os.path.join(a.scratch, 'spec_e.json')
+    json.dump(spe, open(spe_p, 'w'), indent=1)
+    packe = os.path.join(a.scratch, 'pack_e')
+    rc = L.main([packe, '--spec', spe_p, '--dump', 'train=' + BANZAI + ';' + TECHSETS, '--report', os.path.join(a.scratch, 'report_e.json'),
+                 '--preview-dir', os.path.join(a.scratch, 'preview_e')])
+    if rc:
+        print('look_variant (e) failed', rc)
+        return rc
+    ztx = os.path.join(packe, 'zonetool', 'mod')
+    for p in glob.glob(os.path.join(ztx, '**', 'sw_*'), recursive=True):
+        if os.path.isfile(p):
+            d = os.path.join(zt, os.path.relpath(p, ztx))
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copyfile(p, d)
+    data, _ = L.patch_xmb(open(os.path.join(zt, 'xmodel', NEW + '.xmb'), 'rb').read(), NEW, NEW2,
+                          {m.replace('mo/', 'mo/sv_', 1): m.replace('mo/', 'mo/sw_', 1) for m in SHELL_B})
+    open(os.path.join(zt, 'xmodel', NEW2 + '.xmb'), 'wb').write(data)
     # assemble the dump root: only the new files
     shutil.rmtree(a.root, ignore_errors=True)
     n = 0
@@ -153,9 +180,11 @@ def main(argv=None):
         shutil.copyfile(os.path.join(zt, *rel.split('/')), d)
         n += 1
     put('xmodel/%s.xmb' % NEW)
-    for p in glob.glob(os.path.join(zt, '**', 'sv_*'), recursive=True):
-        if os.path.isfile(p):
-            put(os.path.relpath(p, zt).replace(os.sep, '/'))
+    put('xmodel/%s.xmb' % NEW2)
+    for pat in ('sv_*', 'sw_*'):
+        for p in glob.glob(os.path.join(zt, '**', pat), recursive=True):
+            if os.path.isfile(p):
+                put(os.path.relpath(p, zt).replace(os.sep, '/'))
     print('silver_v1: %d files in %s' % (n, a.root))
     if not a.keep_pack:
         shutil.rmtree(pack, ignore_errors=True)

@@ -21,6 +21,8 @@ sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 from studio import build as B  # noqa: E402
 
 OLD, NEW = 'iwz_t7e_subway_car_a', 'iwz_t7e_subway_car_silver'
+NEW2 = 'iwz_t7e_subway_car_silver_b'              # R4: the brighter side shell (tint 3.0, ramp 0.50..0.85) on cars 1 and 2
+BRIGHT_X = (465.5, 999.5)
 SILVER_ROOT = '{runtime}/iwz-stage2/train/port/silver_v1'
 BANZAI_ROOT = '{runtime}/iwz-stage2/train/port/banzai_v5'
 RAIL_Z, Y = -356.31, 1488.0
@@ -30,6 +32,7 @@ DOOR_BAY = (-158.0, -70.0)                        # car-local x of the one open 
 REPORT = {}
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
 K3800 = (1.0, 0.86, 0.68)                         # about 3800 K
+K4500 = (1.0, 0.93, 0.84)                         # about 4500 K
 K4000 = (1.0, 0.88, 0.72)                         # about 4000 K, warm white
 BOTTLE = 'misc_bottle_wine_01'
 FLUO = 'iwz_fluo_subway_broken'
@@ -41,23 +44,29 @@ def base_rows(lay, smodels_lines, build_json):
     silver_v1 root right after banzai_v5 (the xmodel lives there, its surface files and the unchanged materials in banzai_v5). Inputs are not changed (deep copies)."""
     lay, lines, bj = copy.deepcopy(lay), list(smodels_lines), copy.deepcopy(build_json)
     rep = {'smodels': 0, 'decor': 0, 'train_spec': 0, 'kit_models': 0, 'dump_root_added': False}
+    def pick(x):
+        return NEW2 if any(abs(float(x) - bx) < 1.0 for bx in BRIGHT_X) else NEW
     for i, ln in enumerate(lines):
         w = ln.split()
-        if w and w[0] == OLD:
-            lines[i] = ln.replace(OLD, NEW, 1)
+        if w and w[0] in (OLD, NEW, NEW2):
+            lines[i] = ln.replace(w[0], pick(w[1]), 1)
             rep['smodels'] += 1
     for d in lay.get('decor') or []:
-        if d.get('model') == OLD:
-            d['model'] = NEW
+        if d.get('model') in (OLD, NEW, NEW2):
+            d['model'] = pick(d['origin'][0])
             rep['decor'] += 1
     for c in (lay.get('train_spec') or {}).get('cars') or []:
-        if c.get('model') == OLD:
-            c['model'] = NEW
+        if c.get('model') in (OLD, NEW, NEW2):
+            c['model'] = pick(c['origin'][0])
             rep['train_spec'] += 1
     km = lay.get('kit_models')
-    if isinstance(km, list) and OLD in km:
-        km[km.index(OLD)] = NEW
-        rep['kit_models'] += 1
+    if isinstance(km, list):
+        if OLD in km:
+            km[km.index(OLD)] = NEW
+            rep['kit_models'] += 1
+        if NEW in km and NEW2 not in km:
+            km.insert(km.index(NEW) + 1, NEW2)
+            rep['kit_models'] += 1
     dumps = bj.setdefault('kit', {}).setdefault('dumps', {})
     train = dumps.setdefault('train', [])
     if SILVER_ROOT not in train:
@@ -142,6 +151,11 @@ def lights(m):
         for tag, dx in (('rw', -130.0), ('re', 130.0)):
             B.light(m, (c + dx, Y, -240.0), color=K3800, radius=240.0, intensity=1.2, runtime=True, bake=False, shadows=False, layer='train_lights',
                     id='train_rt_c%d%s' % (ci + 1, tag))
+    # R4: the platform spill on cars 3 and 4 (the side is lit only by the grid): two baked cool-white omnis each, on the deck beside the door side, standing for the tube rows' light
+    for ci, c in ((2, CARS[2]), (3, CARS[3])):
+        for tag, dx in (('pw', -130.0), ('pe', 130.0)):
+            B.light(m, (c + dx, 1600.0, -230.0), color=K4500, radius=260.0, intensity=0.8, group='emergency', shadows=False, layer='train_lights',
+                    id='train_spill_c%d%s' % (ci + 1, tag))
     # the cab end has red and amber lamps on its face: a small warm omni at the coupler lights the bottle against them
     B.light(m, (184.0, Y, -318.0), color=(1.0, 0.72, 0.45), radius=60.0, intensity=0.2, group='emergency', shadows=False, layer='train_lights', id='train_light_bottle')
     REPORT['lights_added'] = added + [('bottle', 184.0)]
@@ -152,6 +166,7 @@ CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end
         ('train_side', (1000.0, 1700.0, -258.0), 260.0, 6.0),      # from the deck, the cars side on
         ('train_in', (650.0, 1488.0, -261.0), 180.0, 2.0),
         ('train_head', (20.0, 1488.0, -322.0), 0.0, -30.0),        # the headsign over the cab door
+        ('train_side4', (1534.0, 1700.0, -258.0), 260.0, 6.0),     # R4: the same view at car 3's door bay
         ('train_bottle_cam', (130.0, 1496.0, -322.0), 0.0, 4.0)]       # the bottle on the coupler, close         # inside car 1, down its aisle toward the cab
 
 
