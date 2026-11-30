@@ -2,6 +2,36 @@
 
 Branch `claude/sz-wonder-1`. The mechanic is measured in the game on a stand-in weapon; the weapon itself has not been in the game.
 
+## ⏸ PAUSED BY THE OWNER, 30 Nov 2026 about 05:40: unfinished, must be resumed
+
+The owner paused this session in the middle of the first-person hands work. Nothing below is done; resume from here.
+
+**Where it stands (offline renders and checks only; nothing of it has run in the game):**
+- Right hand: done and checked on all 7 hands models (stock FTL fingers, depth 0.05-0.08 in).
+- Left hand: a closed fist on a 5.25 × 1.1 in bar on the left face (posts at the box limits, rear -2.70 / front +2.55),
+  the hand placed on the bar as the stock NX-2 grip does, fingers solved by `vm_wrap.py` against the whole gun
+  (`vm_field.py`). Core clips (idle, fire, ads, raise, drop, melee) inside the stock wrist ranges in hold13f.
+- Model r27 (`C:\studio-data\sz\weapons\one-way\model\r27`): crank moved forward and up (`crank_offset`), the bar
+  post to post, the right grip's pocket smoothed. Baked clean (PROOF_OK), its look never reviewed.
+- hold13f clips (`anim\hold13f`) built; its 7-model full check was stopped half way by the pause.
+
+**Left to finish, in order:**
+1. Rerun the hold13f full check on the 7 hands models (2 at a time, `docs/VM-COMPOSE.md` runbook in xzte-vmanim), patch
+   the locators onto r27 (`patch_locators.py`), and render the sheet: the left hand at 2x for all 7, 3 raise and
+   3 melee frames, the bar alone and the grip alone. Judge it zoomed: index wrapped? bar not visible through the fist?
+   grip smooth? both posts joined to the box?
+2. Reload (step 3): the door, stack_in, wp_left and crank-end poses still put the left hand 0.45-0.58 in into the gun;
+   left wrist out of range at reload f59/f66, reload_empty f59/f69 and first_raise f57; the ticket stack has to sit
+   between the thumb and the fingers. Use the weapon field the same way.
+3. Zone build with r27 + the final clips, ONE batched joined Forge run (anim and fxprobe plans), crop the hands, an
+   independent review (hands and thumbs first), then show the owner.
+4. The pre-bake gate (`--check`) works but takes 170 s; target under 60 s (WIP commit 95a18f2).
+5. The older list below (sound levels, the shot heard by a second player, world model, sprint, inspect, impact, the
+   mechanic at 24 and about 55 alive, the review of the doors and tickets).
+
+**Branches, all pushed at the pause:** x64-zt-extensions `claude/vm-compose` (4cbd686) and `claude/sz-oneway-model`
+(95a18f2); this repository `claude/sz-wonder-1`.
+
 ## Measured in the running game (28 Nov 2026, Forge, headless server, one engine bot, compressed time, cp_zmb)
 
 The mechanic on a stock stand-in weapon (`iw7_fhr_zm`), by the two plans of `tools-source/iwzmap/weapons/one_way/plans`
