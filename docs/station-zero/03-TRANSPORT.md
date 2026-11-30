@@ -150,3 +150,19 @@ mouth, into the wall behind the hatch, up to z 480 (above every zone volume), ac
 hatch. The capsule is a script_origin (the stock method of Beast from Beyond, `cp_final_fast_travel.gsc`: playerlinkto, moveto, unlink) moved leg by leg, each leg a
 whole number of server frames (a moveto ends on a frame and waiting for its `movedone` costs another: legs timed that way ran 13.35 s for 13 s), so the ride takes 5.00,
 9.00 and 13.00 s. Measured, 24 routes: top speed 787 to 1,500 units a second. Zombies left in the source room (4 placed 290 units from the hatch, `quiet`, `t2_zones`): the control with the rider standing at the hatch for 7 s lost 0 of 4; in all four rides 4 of 4 were removed, the first when the rider was 801, 1570, 1866 and 2274 units away (1.5 to 3.0 s after launch): the stock far-from-players cleanup. Spawn volumes: the count stayed 2 before and after every ride and the destination's volume did not become active on arrival, but nothing in this lab activates a volume (a player teleported into the generator room for seconds did not either), so activation by arrival is NOT measured; in the game a hatch is unsealed on foot, so its zone is already visited.
+
+## 11. The tubes and hatches as level geometry (CP3, 30 Nov 2026)
+
+The ride of section 10 flew through void; now the tubes are objects of the map. `sz_post_tubes.py` holds the hatch table, the four paths and the rules; `sz_post_place.py` turns them
+into static models (4 hatch bodies, the lever plate, the pipe network: no entity, no collision) and lays them over an emitted base (`overlay`; the film base cannot be regenerated whole,
+its train props file and car box file are lost, so the Post is added to the emitted base and everything else is byte-identical).
+
+- Hatches (marker = the body origin = the wall face at floor level, yaw = the way it looks): HALL (984, 4430) east wall of the Fare Hall between the news stand and the palm; OLD_STATION (-2508, 2600) south wall between the
+  Rat-a-Tat bay and the pilaster; GENERATOR (2860, 2400) south wall east of the ribbed pilaster; SIGNALS (3320, 4000) north wall east of the network map; the Bellows lever (3110, 4000) on the same wall, straight ahead of the door.
+- Pipe 62 across (iwz_post_tube_256, window variant, elbow). Each hatch has a 324 deep pocket behind its wall (elbow, then one 256 piece to 10 behind the face); the tube rises behind the wall, enters its room
+  through a wall with its top 10 under the ceiling (Fare Hall 275, platform B -73, generator -9, control room -73 as centre line), hangs along it, leaves through another wall, crosses the void high (z 400 over the escalator hall) and goes down
+  behind the destination. Window pieces wherever a pipe's volume meets a room's air, plain pieces elsewhere. Two tubes meet at every hatch and share the pocket and the first part of their way (T junctions).
+- Rules checked at generation and by `tests/test_sz_q1t1.py`: axis aligned legs with elbows, pocket legs, no pipe in a stair or other room nobody hangs in, top at least 8 under a ceiling, bottom at least 200 over the floor,
+  overlapping pieces only out of sight, every 2 and 3 segment chain (both directions) axis aligned at its junctions (tail / head points, the marker yaw 1 / 2 of `post_tube`).
+- post.gsc: per hatch the door (the used entity, swings 0.5 s at launch and arrival), the gauge needle (rises in the inhale, falls after), the dial pointer, the lamp lens (green ready, amber changeover or no capsule, red sealed, no power, inspection);
+  the lever handle swings 0.5 s; the capsule (iwz_post_capsule) flies the centre line with the rider's eye on it. Records: 4 x 4 + 1 + 3 parked (capsule, green and amber lamp) = 20, plus up to 4 capsules in flight = 24.
