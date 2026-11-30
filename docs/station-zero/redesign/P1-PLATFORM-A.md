@@ -158,5 +158,5 @@ faces`); script-spawned plan zombies on the west deck died mid-chase in multi-gr
 `gamelab-plan-spawned-zombies-die-mid-chase`; stock rounds deliver); cars 2 to 4 not walkable, cars 5 and 6 and the cess absent (section 3);
 the perk swap and the platform's quest and Live Rail items (section 2.10); mural 1 not made; the blue-grey cast of the pit floor under the lip
 at grazing views (reduced, not gone).
-The section's plans and round scripts are versioned in `film/plans/plat/` (the data folder `C:\studio-data\szilm\station\plat`
+The section's plans and round scripts are versioned in `film/plans/plat/` (the data folder `C:\studio-data\sz\film\station\plat`
 holds the runs, frames and the not-versioned `env.sh`).
