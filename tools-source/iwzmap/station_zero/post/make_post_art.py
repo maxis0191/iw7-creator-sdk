@@ -132,7 +132,7 @@ def cast_iron(n, seed, soot=1.0, bright=1.0):
     streak = gaussian(noise(n, 1.6, seed + 4, aspect=(0.18, 1.0)), 1.0)  # vertical soot / rain streaks
     streak = smooth01(streak / (streak.std() + 1e-6), -0.6, 1.6)
     rust = smooth01(noise(n, 1.3, seed + 5) + 0.6 * pit * 3, 1.5, 2.6)
-    base = srgb((56, 54, 52)) * bright
+    base = srgb((74, 72, 69)) * bright
     col = np.broadcast_to(base, (n, n, 3)).copy()
     col = mix(col, srgb((28, 26, 25)), np.clip((1 - hs) * 0.8 * soot + streak * 0.35 * soot, 0, 1))
     col = mix(col, srgb((98, 94, 90)), smooth01(hs, 0.72, 1.0) * 0.55)           # burnished high grain
@@ -157,9 +157,9 @@ def brass(n, seed):
     spec = np.broadcast_to(gold_s, (n, n, 3)).copy()
     spec = mix(spec, srgb((146, 98, 46)), tar * 0.7)                      # tarnish
     spec = mix(spec, srgb((84, 120, 98)), ver_m * 0.95)                   # verdigris is dielectric-ish and pale
-    alb = np.broadcast_to(srgb((18, 12, 6)), (n, n, 3)).copy()
+    alb = np.broadcast_to(srgb((118, 86, 34)), (n, n, 3)).copy()        # a gold diffuse base so brass reads warm in a dim room too
     alb = mix(alb, srgb((78, 132, 112)), ver_m * 0.8)
-    alb = mix(alb, srgb((40, 22, 10)), tar * 0.5 * (1 - ver_m))
+    alb = mix(alb, srgb((52, 32, 12)), tar * 0.6 * (1 - ver_m))
     rough = np.clip(0.30 + 0.16 * brush * 0.3 + 0.4 * tar + 0.35 * ver_m, 0.12, 0.92)
     return alb, spec, rough, h
 
@@ -175,7 +175,8 @@ def copper(n, seed):
     spec = np.broadcast_to(srgb((236, 142, 112)), (n, n, 3)).copy()
     spec = mix(spec, srgb((120, 66, 46)), tar * 0.75)
     spec = mix(spec, srgb((96, 150, 126)), st * 0.9)
-    alb = np.broadcast_to(srgb((20, 8, 4)), (n, n, 3)).copy()
+    alb = np.broadcast_to(srgb((104, 48, 30)), (n, n, 3)).copy()
+    alb = mix(alb, srgb((46, 22, 14)), tar * 0.6)
     alb = mix(alb, srgb((88, 150, 128)), st * 0.75)
     rough = np.clip(0.26 + 0.35 * tar + 0.3 * st + 0.05 * fine, 0.12, 0.9)
     return alb, spec, rough, h
@@ -184,7 +185,7 @@ def copper(n, seed):
 def yellow_paint(n, seed):
     """Lodestar safety yellow over steel: chips exposing dark steel with rust, scuffs, grime run-off."""
     chip_field = noise(n, 1.0, seed + 1) + 0.5 * noise(n, 0.4, seed + 2)
-    chip = smooth01(chip_field, 1.9, 2.3)                                 # sparse bare patches
+    chip = smooth01(chip_field, 2.1, 2.5)                                 # sparse bare patches
     scuff = smooth01(noise(n, 0.6, seed + 3, aspect=(1.0, 0.3)), 1.2, 2.2) * 0.4
     grime = smooth01(gaussian(noise(n, 1.6, seed + 4, aspect=(0.2, 1.0)), 1.0) * 3.0, 0.3, 1.5)
     orange = noise(n, 2.0, seed + 5) * 0.5
@@ -193,7 +194,7 @@ def yellow_paint(n, seed):
     alb = alb * (1 + 0.05 * orange[..., None])
     alb = mix(alb, srgb((156, 108, 10)), grime * 0.6)
     alb = mix(alb, srgb((236, 206, 130)), scuff * 0.6)
-    steel = mix(np.broadcast_to(srgb((46, 42, 40)), (n, n, 3)).copy(), srgb((122, 58, 26)), smooth01(noise(n, 1.2, seed + 6), 0.4, 1.6))
+    steel = mix(np.broadcast_to(srgb((46, 42, 40)), (n, n, 3)).copy(), srgb((98, 64, 44)), smooth01(noise(n, 1.2, seed + 6), 0.9, 1.9) * 0.7)
     alb = mix(alb, steel, chip)
     spec = np.broadcast_to(np.array([0.045] * 3, np.float32), (n, n, 3)).copy()
     spec = mix(spec, srgb((110, 106, 100)) * 0.9, chip * (1 - 0.0))
@@ -275,10 +276,10 @@ def webbing(n, seed):
 
 def inside(n, seed):
     """Tube interior: oily iron, sooty brown, a faint ring of corrosion every few inches, never black."""
-    base_alb, spec, rough, h = cast_iron(n, seed + 31, soot=1.4, bright=1.35)
+    base_alb, spec, rough, h = cast_iron(n, seed + 31, soot=1.2, bright=1.0)
     y = np.mgrid[0:n, 0:n][0].astype(np.float32) / n
     ring = smooth01(np.abs(((y * 6) % 1.0) - 0.5), 0.46, 0.5)
-    alb = mix(base_alb * 1.15, srgb((86, 58, 36)), ring * 0.55)
+    alb = mix(base_alb, srgb((86, 58, 36)), ring * 0.3)
     return alb, spec * 0.6, np.clip(rough + 0.05, 0, 0.95), h + 0.6 * ring
 
 

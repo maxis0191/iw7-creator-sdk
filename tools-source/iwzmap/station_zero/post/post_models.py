@@ -316,8 +316,8 @@ def hatch_body(b):
     rev_x(b, 'iwz_post_iron', [(3.0, 8.0), (7.0, 8.0), (8.0, 7.2), (8.0, 0.0)], LY, LZ, 24, 48.0)
     rev_x(b, 'iwz_post_brass', [(6.5, 8.1), (9.0, 8.1), (10.2, 7.2), (10.2, 5.6), (8.0, 5.6)], LY, LZ, 24, 24.0)
     b.disc_x('iwz_post_lens_dark', 7.6, LY, LZ, 5.6, 20, None, 1, 0.4)
-    b.box('iwz_post_brass', 3.0, 4.2, LY - 10.5, LY + 10.5, 73.2, 79.0, bevel=0.2)
-    b.front('iwz_post_text', 'text.lamp', 4.25, LY - 10.0, LY + 10.0, 73.7, 78.5)
+    b.box('iwz_post_brass', 3.0, 4.2, LY + 0.5, LY + 17.5, 75.5, 81.5, bevel=0.2)
+    b.front('iwz_post_text', 'text.lamp', 4.25, LY + 1.0, LY + 17.0, 76.0, 81.0)
     # pipe from the rim to the gauge
     b.sweep('iwz_post_brass', [fz(74.5, 6.0, GY, 0.9), fz(81.0, 6.0, GY, 0.9)], 8, uvd=24.0)
     # address dial: a cast boss on the wall right of the plate (y 52), brass ring, three name plates, lamp dots

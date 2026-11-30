@@ -49,21 +49,21 @@ def build(folder, port, dark=False):
     # south wall: hatch (door closed) at x 160, a second hatch with its door swung open at x 330, lever at x 470
     hx = (160.0, 0.0, 0.0)
     B.prop(m, 'iwz_post_hatch_body', hx, yaw=90, id='hatch_a')
-    B.prop(m, 'iwz_post_hatch_door', at(hx, (8.8, -24.0, 52.0), 90), yaw=90, static=False, id='door_a')
-    B.prop(m, 'iwz_post_gauge_needle', at(hx, (9.2, -14.0, 91.0), 90), yaw=90, static=False, id='needle_a')
-    B.prop(m, 'iwz_post_dial_pointer', at(hx, (7.8, 52.0, 62.0), 90), yaw=90, static=False, id='pointer_a')
-    B.prop(m, 'iwz_post_lamp_green', at(hx, (7.6, 18.0, 91.0), 90), yaw=90, static=False, id='lamp_a')
+    B.prop(m, 'iwz_post_hatch_door', at(hx, (8.8, -24.0, 52.0), 90), yaw=90, id='door_a')
+    B.prop(m, 'iwz_post_gauge_needle', at(hx, (9.2, -14.0, 91.0), 90), yaw=90, id='needle_a')
+    B.prop(m, 'iwz_post_dial_pointer', at(hx, (7.8, 52.0, 62.0), 90), yaw=90, id='pointer_a')
+    B.prop(m, 'iwz_post_lamp_green', at(hx, (7.6, 18.0, 91.0), 90), yaw=90, id='lamp_a')
     hb = (330.0, 0.0, 0.0)
     B.prop(m, 'iwz_post_hatch_body', hb, yaw=90, id='hatch_b')
-    B.prop(m, 'iwz_post_hatch_door', at(hb, (8.8, -24.0, 52.0), 90), yaw=90 + 100, static=False, id='door_b')       # swung open
-    B.prop(m, 'iwz_post_gauge_needle', at(hb, (9.2, -14.0, 91.0), 90), angles=[0, 90, 120], static=False, id='needle_b')   # roll about the face axis
-    B.prop(m, 'iwz_post_lamp_amber', at(hb, (7.6, 18.0, 91.0), 90), yaw=90, static=False, id='lamp_b')
+    B.prop(m, 'iwz_post_hatch_door', at(hb, (8.8, -24.0, 52.0), 90), yaw=90 + 100, id='door_b')       # swung open
+    B.prop(m, 'iwz_post_gauge_needle', at(hb, (9.2, -14.0, 91.0), 90), angles=[0, 90, 120], id='needle_b')   # roll about the face axis
+    B.prop(m, 'iwz_post_lamp_amber', at(hb, (7.6, 18.0, 91.0), 90), yaw=90, id='lamp_b')
     lv = (480.0, 0.0, 0.0)
     B.prop(m, 'iwz_post_lever', lv, yaw=90, id='lever_a')
-    B.prop(m, 'iwz_post_lever_handle', at(lv, (9.0, 0.0, 34.0), 90), angles=[0, 90, 35], static=False, id='lever_handle_a')
+    B.prop(m, 'iwz_post_lever_handle', at(lv, (9.0, 0.0, 34.0), 90), angles=[0, 90, 35], id='lever_handle_a')
     # a low stand with the capsule (long axis along x), north side: tubes at 100 above the floor
     B.box(m, [520, 150, 0, 660, 250, 18], 'w/concrete_wall_12_lined_dirty', id='stand')
-    B.prop(m, 'iwz_post_capsule', (590.0, 200.0, 38.0), yaw=0, static=False, id='capsule_a')
+    B.prop(m, 'iwz_post_capsule', (590.0, 200.0, 38.0), yaw=0, id='capsule_a')
     B.prop(m, 'iwz_post_tube_256', (160.0, 350.0, 100.0), yaw=0, id='tube_a')
     B.prop(m, 'iwz_post_tube_window_256', (440.0, 350.0, 100.0), yaw=0, id='tube_win')
     B.prop(m, 'iwz_post_tube_elbow', (680.0, 350.0, 100.0), yaw=0, id='elbow_a')
