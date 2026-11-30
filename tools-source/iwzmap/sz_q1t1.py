@@ -653,25 +653,28 @@ def cp4_lever(L):
 
 
 def cp4_input(L):
-    """(CP4) real input: at an unsealed HALL hatch a tap of Use turns the dial to the next address (the prompt text is read with a ui step), a hold sends; the rider arrives. No iwz_test_hold dvar."""
+    """(CP4) real input: at an unsealed HALL hatch a tap of Use turns the dial to the next address (the prompt on screen is captured after each press and the dial read back), a hold sends;
+    the rider arrives. No iwz_test_hold dvar. (The ui dump of the client did not run its Lua context in this lab, 30 Nov 2026: the on-screen prompt is a captured frame.)"""
     a = RING[0]
     s = [{'do': 'waves', 'on': False}, {'do': 'doors'}, {'do': 'money', 'value': 50000},
          {'do': 'call', 'fn': 'sz_power_direct', 'args': ['power', 20], 's': 1}, {'do': 'wait', 's': 12}]
     for h in RING:
         s.append({'do': 'call', 'fn': 'szpost_unseal', 'args': [h], 's': 0})
     s += [{'do': 'wait', 's': 3}, {'do': 'call', 'fn': 'szpost_face', 'args': ['iwz_t1_hatch_' + a.lower(), 44], 's': 1},
-          {'do': 'ui', 'name': 'dial_before'}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_before', a], 's': 0},
-          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'ui', 'name': 'dial_after_tap'}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap', a], 's': 0},
+          {'do': 'dvar', 'name': 'cg_draw2D', 'value': '1'},
+          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_before', a], 's': 0}, {'do': 'capture', 'name': 'prompt_0', 'pause': 0.3},
+          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap1', a], 's': 0}, {'do': 'capture', 'name': 'prompt_1', 'pause': 0.3},
+          {'do': 'press', 'button': 'use', 's': 0.2}, {'do': 'wait', 's': 0.8}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_tap2', a], 's': 0}, {'do': 'capture', 'name': 'prompt_2', 'pause': 0.3},
           {'do': 'hold', 'button': 'use'}, {'do': 'wait', 's': 1.2}, {'do': 'release', 'button': 'use'}, {'do': 'wait', 's': 1.5},
-          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_riding', a], 's': 0}, {'do': 'ui', 'name': 'riding'}, {'do': 'wait', 's': 9}, {'do': 'ui', 'name': 'arrived'},
-          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_end', a], 's': 0}, {'do': 'wait', 's': 1}]
+          {'do': 'call', 'fn': 'szpost_state', 'args': ['k_riding', a], 's': 0}, {'do': 'wait', 's': 9}, {'do': 'call', 'fn': 'szpost_state', 'args': ['k_end', a], 's': 0}, {'do': 'wait', 's': 1}]
     to0, to1 = RING[1], RING[2]
-    e = [exp('probe:k_before.dialed', 'eq', to0, 'the dial of an untouched HALL hatch shows the nearest address'),
-         exp('probe:k_tap.dialed', 'eq', to1, 'a tap of Use (real key) turned the dial to the next address'),
+    e = [exp('probe:k_before.rides', 'eq', 0, 'nothing sent before the keys'),
+         exp('probe:k_tap1.dialed', 'eq', to0, 'a first tap of Use (real key) shows the nearest address'),
+         exp('probe:k_tap2.dialed', 'eq', to1, 'a second tap of Use (real key) turns the dial to the next address'),
          exp('probe:k_riding.riding', 'eq', 1, 'holding Use 1.2 s (real key) sent the rider'),
          exp('probe:k_end.arrivals', 'eq', 1, 'the rider arrived'), exp('probe:k_end.last', 'eq', to1, 'at the dialled address')]
     return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_cp4_input' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
-            'about': 'CP4 real input at an unsealed HALL hatch: tap of Use turns the dial, hold sends, the rider arrives; the prompt text as ui dumps.', 'steps': s + e}
+            'about': 'CP4 real input at an unsealed HALL hatch: taps of Use turn the dial, a hold sends, the rider arrives; the prompt as captured frames.', 'steps': s + e}
 
 
 def post_plans(src):

@@ -213,7 +213,10 @@ szpost_state( name, id )
     last = "none";
     if ( isdefined( s.last ) )
         last = s.last.to;
-    print( "[IWZ local] GL PROBE name=" + name + " dial=" + h.iwz_dial + " dialed=" + s.ring[h.iwz_dial] + " arrivals=" + s.arrivals + " rides=" + s.rides + " last=" + last + " riding=" + s.riding + " records=" + s.records );
+    dd = "none";
+    if ( h.iwz_dial >= 0 )
+        dd = s.ring[h.iwz_dial];
+    print( "[IWZ local] GL PROBE name=" + name + " dial=" + h.iwz_dial + " dialed=" + dd + " arrivals=" + s.arrivals + " rides=" + s.rides + " last=" + last + " riding=" + s.riding + " records=" + s.records );
 }
 
 // the record budget (CP4: 24 script_models) and the resting capsules shown
