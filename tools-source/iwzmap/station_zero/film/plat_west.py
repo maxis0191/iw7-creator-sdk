@@ -216,7 +216,7 @@ def floor(m):
         for w0, w1 in WELLS:                                                       # over a well only the part north of its landing
             if x0 <= w0 and w1 <= x1:
                 quads += P.quad((w0, 1760.0, z), (w1, 1760.0, z), (w1, 2398.0, z), (w0, 2398.0, z))
-        HB.put(m, mat, quads, 'plat_floor_%s' % tag, 'plat_shell', blend={'paint': paint, 'z0': z}, size=size)
+        HB.put(m, mat, quads, 'plat_floor_%s' % tag, 'plat_shell', blend={'paint': paint if mat == PLATFORM else [p for p in paint if p['layer'] != 1], 'z0': z}, size=size)      # layer 1 of the painted blend is the yellow paint
         nq += len(quads)
     # the lip y 1566..1590, nose bevelled; stock grey concrete
     lip = P.strip((-2398.0, 1566.0), (2398.0, 1566.0), [(-0.6, -326.0), (-0.6, -321.2), (0.4, z), (24.0, z), (24.0, -326.0)])
@@ -256,7 +256,7 @@ def pit_floor(m):
     quads = []
     for y0, y1 in ((1201.0, 1424.0), (1552.0, 1599.0)):
         quads += P.quad((-2398.0, y0, z), (2398.0, y0, z), (2398.0, y1, z), (-2398.0, y1, z))
-    HB.put(m, PLATFORM, quads, 'plat_pit_floor', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': st, 'rect': rect, 'axis': 'z', 'grid': 24.0, 'layer': 2}], 'z0': z}, size=64.0)
+    HB.put(m, 'w/concrete_tiles_01', quads, 'plat_pit_floor', 'plat_shell', size=96.0)      # a matte stock concrete: the blue strip appeared only at the grazing view of plat_edge (a reflection), not in plat_pit
     REPORT['pit_floor'] = {'strips': [[1201.0, 1424.0], [1552.0, 1599.0]], 'material': PLATFORM}
     return 1
 
@@ -330,12 +330,12 @@ def vaults(m):
 # ================================================================================================ P1: light
 TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
-TUBE_I = float(os.environ.get('P1_TUBE_I', '1.3'))
+TUBE_I = float(os.environ.get('P1_TUBE_I', '1.15'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
 TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '20')), float(os.environ.get('P1_TUBE_OUT', '46')))
 TUBE_Z = -66.0
 PIT_I = float(os.environ.get('P1_PIT_I', '0.9'))
-UP_I = float(os.environ.get('P1_UP_I', '0.25'))
+UP_I = float(os.environ.get('P1_UP_I', '0.08'))
 VARY = (1.0, 0.75, 1.1, 0.9, 1.0, 0.8, 1.15, 0.7, 1.0)
 PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
 
@@ -343,7 +343,7 @@ PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
 def lights(m):
     from studio import fixtures as F
     m.use('plat_lights')
-    cool = F.kelvin_rgb(4500)
+    cool = F.kelvin_rgb(5600)
     rods = P.Soup()
     live = {'west': 0, 'east': 0}
     kinds = {'L': 0, 'o': 0, 'd': 0, 'x': 0}
