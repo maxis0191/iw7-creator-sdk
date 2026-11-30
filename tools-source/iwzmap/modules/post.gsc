@@ -504,6 +504,9 @@ t1_hatch_use()
     for ( ;; )
     {
         self waittill( "trigger", p );
+        // every Use the server receives at a hatch, and whether it was dropped as a repeat (30 Nov 2026: real-key taps were missed in the lab under
+        // load, on old and new builds alike; this line tells a missed key from a dropped trigger)
+        t1_log( "TRIGGER hatch=" + self.iwz_id + " player=" + isplayer( p ) + " dropped=" + isdefined( p.iwz_t1_pressing ) + " held=" + ( isplayer( p ) && p usebuttonpressed() ) );
         if ( !isplayer( p ) || isdefined( p.iwz_t1_pressing ) )
             continue;
         level thread t1_press( self, p );
