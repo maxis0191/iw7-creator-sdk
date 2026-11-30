@@ -37,13 +37,16 @@ any zombie, at walking speed).
 ## T1 as built
 
 Ring order on BLOW: PLAZA (Cordon), EXCHANGE, BARN (Car Barn), PARLOUR. One segment 250 points, two 400, three 550;
-version 1 ride (black-out) 2.5, 4.5, 6.5 s. Unsealing 750 once per hatch (hold Use 1.5 s). A tap of Use turns the
+the ride 5, 9, 13 s (T2: a real flight, see below). Unsealing 750 once per hatch (hold Use 1.5 s). A tap of Use turns the
 hatch's dial to the next unsealed address (the prompt shows "To BARN ** 400 - tap Use: next address, hold Use:
 send"), holding Use 0.8 s sends. Two capsules per hatch, each back 30 s after it leaves; 45 s rest per rider; the
 Bellows lever: 12 s changeover (no launch, prompts "CHANGEOVER"), then 45 s before it can be thrown again. Blowback:
 up to three zombies within 48 units of the hatch's mouth are hidden and held at launch and come out of the destination
-hatch 2 s after the rider, standing still 1 s. The rider is placed at the destination hatch at launch, hidden, frozen,
-protected and ignored, behind a black screen, so the spawn system counts him in the destination zone for the whole
+hatch 2 s after the rider, standing still 1 s. The rider is linked to a capsule that flies the tube path of the ring
+segments (`sz_post_tubes.py`, markers `post_tube`) at a constant speed for exactly 5, 9 or 13 s, from the hatch mouth into
+the wall behind it, up to 480 above every room, across, down behind the destination's wall and out of its hatch; hidden to
+the others (who see a stand-in capsule model), frozen, unarmed, protected and ignored. The spawn system sees him where he
+is (measured numbers: `docs/station-zero/03-TRANSPORT.md` section 10).
 ride. A player standing on the destination hatch is moved 64 units aside. Refusals take nothing and say why (no power,
 not enough points, sealed, no capsule, changeover, inspection, rest, downed, busy) with the deny sound.
 

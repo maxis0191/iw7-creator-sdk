@@ -140,4 +140,13 @@ Solo: identical. With eight players two capsules per hatch are deliberately too 
 | The view through the glass | everything is always drawn, so the path may pass anywhere; the path is a list of axis-aligned points with elbows | path data in the map source so that `iwz_emitcheck.py at` verifies no point is inside a wall |
 | Blowback | the stock spawner calls place a zombie at a point; the old one is removed without reward and a new one given the same health | script |
 | The rider's zone during a ride | unknown how the stock zone tracking treats a linked player passing through walls | T1 reads zone and spawner activity during rides; the rule in section 6 is the fix if needed |
-| Version 1 | a 2.5 s black-out with the full sound sequence and a camera shake (scaled 2.5, 4.5, 6.5 s by distance), same rules | rules first, the visible ride second (package T2) |
+| Version 1 | (replaced by T2, 30 Nov 2026) a 2.5 s black-out | the rules first, the visible ride second: done, section 10 |
+
+## 10. The ride as built (T2, 30 Nov 2026)
+
+Paths: `tools-source/iwzmap/sz_post_tubes.py` (`TUBES`, emitted as `post_tube` markers; checked at generation and by `tests/test_sz_q1t1.py`). Each ring segment is
+mouth, into the wall behind the hatch, up to z 480 (above every zone volume), across, down behind the destination's wall, mouth. Lengths on BLOW: HALL to OLD_STATION
+5048, OLD_STATION to GENERATOR 7168, GENERATOR to SIGNALS 3800, SIGNALS to HALL 5648 units; a 2 or 3 segment ride turns at the cruise point above the intermediate
+hatch. The capsule is a script_origin (the stock method of Beast from Beyond, `cp_final_fast_travel.gsc`: playerlinkto, moveto, unlink) moved leg by leg, each leg a
+whole number of server frames (a moveto ends on a frame and waiting for its `movedone` costs another: legs timed that way ran 13.35 s for 13 s), so the ride takes 5.00,
+9.00 and 13.00 s. Measured, 24 routes: top speed 787 to 1,500 units a second. Zombies left in the source room (4 placed 290 units from the hatch, `quiet`, `t2_zones`): the control with the rider standing at the hatch for 7 s lost 0 of 4; in all four rides 4 of 4 were removed, the first when the rider was 801, 1570, 1866 and 2274 units away (1.5 to 3.0 s after launch): the stock far-from-players cleanup. Spawn volumes: the count stayed 2 before and after every ride and the destination's volume did not become active on arrival, but nothing in this lab activates a volume (a player teleported into the generator room for seconds did not either), so activation by arrival is NOT measured; in the game a hatch is unsealed on foot, so its zone is already visited.
