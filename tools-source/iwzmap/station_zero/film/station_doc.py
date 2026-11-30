@@ -30,6 +30,9 @@ import light_rules  # noqa: E402
 import terminus  # noqa: E402
 import fare_hall  # noqa: E402
 import esc_hall  # noqa: E402
+import plat_west  # noqa: E402
+import plat_train  # noqa: E402
+import plat_dress  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -112,10 +115,13 @@ def build(base=BASE, name=NAME):
     zv = zone_visions.apply(m)                                      # F5: the section visions (one table), switched per player by modules/visions.gsc
     fare = fare_hall.build(m, arcade_doc.SHELL)                      # F1: the Fare Hall (after l2_lights: its lights are its own)
     esc = esc_hall.build(m)                                          # E1: the Escalator Hall (after the Fare Hall)
+    plat = plat_west.build(m)                                       # P1: Platform A (shell, columns, light, cameras)
+    train = plat_train.build(m)                                     # T1: the 23:47 (car 4, inside light, the bottle, train cameras)
+    dress = plat_dress.build(m)                                     # P2: Platform A's places, litter, decals and six spawners
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'zone_visions': zv, 'post_kit': post}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'zone_visions': zv, 'post_kit': post}
 
 
 def main(argv=None):

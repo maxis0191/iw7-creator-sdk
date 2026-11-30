@@ -1,0 +1,137 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "sz8_doors",
+   "plan": "sz8_doors.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "sz8_power_perks",
+   "plan": "sz8_power_perks.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "sz8_rounds",
+   "plan": "sz8_rounds.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "t1_buy",
+   "plan": "t1_buy.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "t1_trip",
+   "plan": "t1_trip.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "i1_arcade",
+   "plan": "i1_arcade.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "i1_fare_a",
+   "plan": "i1_fare_a.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "i1_fare_b",
+   "plan": "i1_fare_b.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "f2_d3_shutter",
+   "plan": "f2_d3_shutter.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "f5_vision",
+   "plan": "f5_vision.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "e1_stairs_a",
+   "plan": "e1_stairs_a.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "e1_stairs_b",
+   "plan": "e1_stairs_b.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "e2_lmg",
+   "plan": "e2_lmg.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_train",
+   "plan": "p1_train.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_ballast_w",
+   "plan": "p1_ballast_w.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_ballast_e",
+   "plan": "p1_ballast_e.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_tunnel",
+   "plan": "p1_tunnel.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_vent_w",
+   "plan": "p1_vent_w.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_vent_e",
+   "plan": "p1_vent_e.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_deck_pit",
+   "plan": "p1_deck_pit.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_kiosk",
+   "plan": "p1_kiosk.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_vision",
+   "plan": "p1_vision.json",
+   "usermap": "C:/studio-data/sz/film/station/plat/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  }
+ ]
+}

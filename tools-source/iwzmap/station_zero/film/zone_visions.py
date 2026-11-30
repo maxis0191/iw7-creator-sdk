@@ -21,6 +21,10 @@ SECTIONS = [
     {'name': 'fare', 'stock': 'cp_zmb_alien',
      'keys': {'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'fogColorIntensity': '0.2', 'tonemapAutoExposureAdjust': '-1.35'},      # F4's i3
      'zones': [('ticket_hall', (-100.0, 3880.0, 1.0)), ('fare_annex', (700.0, 3900.0, 1.0)), ('stair_a', (-600.0, 3100.0, 1.0)), ('esc_east', (-300.0, 3100.0, 1.0))]},
+    # R2 (30 Nov): Platform A: cp_disco's green-teal cast in the shadows (fog colour), less fog so the blacks come down (stock p5 0.07 against our 0.12), exposure a little lower
+    {'name': 'plat', 'stock': 'cp_zmb_ghost_path',
+     'keys': {'fogColor': '0.45 0.68 0.66', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.4', 'tonemapAutoExposureAdjust': '-1.45'},
+     'zones': [('platform_a', (-500.0, 1900.0, -300.0))]},
 ]
 
 

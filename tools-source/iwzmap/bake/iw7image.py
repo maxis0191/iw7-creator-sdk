@@ -16,8 +16,9 @@ TEXCONV = os.environ.get('IWZ_TEXCONV') or os.path.join(
     os.path.expanduser('~'), 'Documents', 'IW7-Tools', 'texconv-may2026', 'texconv.exe')
 
 DXGI = {'R32G32B32A32_FLOAT': 2, 'R16G16B16A16_FLOAT': 10, 'R8G8_UNORM': 49, 'R8_UNORM': 61,
-        'BC4_UNORM': 80, 'BC6H_UF16': 95}
-BLOCK_BYTES = {80: 8, 95: 16}          # 4x4 block formats
+        'BC4_UNORM': 80, 'BC6H_UF16': 95,
+        'BC1_UNORM': 71, 'BC1_UNORM_SRGB': 72, 'BC7_UNORM': 98, 'BC7_UNORM_SRGB': 99}
+BLOCK_BYTES = {71: 8, 72: 8, 80: 8, 95: 16, 98: 16, 99: 16}          # 4x4 block formats
 PIXEL_BYTES = {2: 16, 10: 8, 49: 2, 61: 1}
 
 
@@ -48,9 +49,20 @@ def read_iw7image(path):
     return {'name': name, 'header': head, 'format': fmt, 'width': w, 'height': h, 'data': data}
 
 
-def write_iw7image(path, template_header, name, fmt, w, h, data):
-    """Write an iw7Image with the template header (flags, semantic, category) and a new format/size/payload."""
+EMBED_PTR = 0x08ed86e070      # the pixel-pointer marker of the embedded (non-streamed) images of the stock dumps
+
+
+def write_iw7image(path, template_header, name, fmt, w, h, data, embedded=False):
+    """Write an iw7Image with the template header (flags, semantic, category) and a new format/size/payload.
+    embedded=True turns a header of a STREAMED image into an embedded one: pixel pointer marker set, the four streamed
+    mip size pairs cleared, the 0x2000 flag (set on every streamed image, never on embedded ones of the dumps) and the
+    word at 0x24 cleared."""
     head = bytearray(template_header)
+    if embedded:
+        struct.pack_into('<Q', head, 0x40, EMBED_PTR)
+        head[0x48:0x68] = bytes(0x20)
+        struct.pack_into('<I', head, 0x24, 0)
+        struct.pack_into('<I', head, 0x1C, struct.unpack_from('<I', head, 0x1C)[0] & ~0x2000)
     if len(data) != surface_size(fmt, w, h):
         raise ValueError('payload %d bytes, expected %d' % (len(data), surface_size(fmt, w, h)))
     struct.pack_into('<I', head, 0x18, fmt)
