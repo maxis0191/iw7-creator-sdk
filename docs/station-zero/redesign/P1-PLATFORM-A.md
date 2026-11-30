@@ -92,3 +92,22 @@ to a player at the zero stud; zombies from the deck spawners reach a player in t
 the arch foot), `p1_train` (the train's walkable parts, section 4). Fresh runs only; a cached verdict is not evidence.
 Blind review: 3 reviewers, `film/blind_review.py`, the platform's frames with byte-identical anchors (Fare Hall F6 and stock from review 18,
 plus the cp_disco subway frames as a second stock origin). Bar: at or above the Fare Hall (about 6.6).
+
+## 7. Round R1 (30 Nov 2026, evening) [m]
+
+Built: P1 shell and light (six columns in two schemes, girder line, jack arches, layered floor with wear, wall faces and courses, 36 stock
+hanging tubes of which 20 live as runtime spots 1.1 / 21..47 without shadow maps, 6 baked caged pit lamps), P2 dressing (kiosk, hanging
+stopped clock over the brass zero stud, 6 more benches, framed network map, 4 ad cases, litter drifts, 61 real decals, a visible brick seal
+of the pit pocket behind car 4, 6 spawners: 14 in platform_a), T1 the silver 23:47 (`iwz_t7e_subway_car_silver`, own images re-coloured,
+dump root `train\port\silver_v1`), car 4 with its solid and cordon, warm inside light, the bottle on car 1's coupler.
+Tools fixed on the way (Studio main): 34d152b `studio check` stopped at validation on the Capsule Post's own kit model since CP4 (no
+reach, no game routes for every Station Zero build); 4cd750a the live build died on WinError 206 (the key's argument list over the
+Windows command line) for a 201-model document.
+Final run (20 min): `studio check` ok, reach 80 / 0, no ZOMBIE_STOPS; acceptance 13 / 13 plus `p1_train` (car 1 still walkable after the
+silver swap); `p1_pit` and `p1_deck` FAIL: west-deck zombies die mid-chase and one fell through the floor at (-1600, 2090) (investigator D1).
+Blind review 19 (3 reviewers, 34 frames, anchors byte-identical from review 18 plus six cp_disco subway frames): platform **5.37**
+(place 5.9, readability 6.55, density 4.40, lighting 4.69, materials 5.29; shipped 0 of 42), Fare Hall F6 6.72, stock 7.53, cp_disco 7.58.
+Named by all three: a huge empty floor, flat brown blurry floor, muddy low-contrast light, paper that reads as copied decals, the kiosk
+a bare box with floating shelves, the train's end a flat white slab, a muddy car interior, `plat_clock` half empty ceiling.
+Round R2: the gala that stopped on the deck (carpet to car 1, stanchions, chairs, a podium, a buffet table, luggage: mid-size pieces), a grey
+floor and the platform's own grade, contrast, the train's steel toned down.
