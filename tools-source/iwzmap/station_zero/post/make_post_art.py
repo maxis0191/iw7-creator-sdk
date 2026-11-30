@@ -143,43 +143,23 @@ def cast_iron(n, seed, soot=1.0, bright=1.0):
     return col, spec, rough, h
 
 
-def brass(n, seed):
-    """Brass: brushed lengthwise, honey-gold, tarnish bloom and verdigris crusted in the low places."""
-    brush = noise(n, 0.5, seed + 1, aspect=(0.04, 1.0))                  # scratches along x
-    brush = gaussian(brush, 0.6)
+def clean_metal(n, seed, alb_rgb, spec_rgb, rough0, brush_amp=0.05):
+    """Plain polished metal for the parts the stock materials cannot cover (stock brass and copper read black in a room without
+    reflection probes): one colour, a faint lengthwise brushing, no patina, no blotches."""
+    brush = gaussian(noise(n, 0.5, seed + 1, aspect=(0.04, 1.0)), 0.6)
     brush /= brush.std() + 1e-6
-    low = noise(n, 2.0, seed + 2)
-    ver_m = smooth01(low + 0.35 * noise(n, 0.7, seed + 3) - 0.4, 1.1, 2.1) * 0.7     # verdigris patches
-    tar = smooth01(noise(n, 2.0, seed + 4), 0.0, 2.2) * 0.8
-    dent = noise(n, 2.6, seed + 5)
-    h = 0.12 * brush + 0.4 * dent - 0.6 * ver_m
-    gold_s = srgb((236, 188, 96))
-    spec = np.broadcast_to(gold_s, (n, n, 3)).copy()
-    spec = mix(spec, srgb((146, 98, 46)), tar * 0.7)                      # tarnish
-    spec = mix(spec, srgb((120, 140, 120)), ver_m * 0.8)                   # verdigris is dielectric-ish and pale
-    alb = np.broadcast_to(srgb((118, 86, 34)), (n, n, 3)).copy()        # a gold diffuse base so brass reads warm in a dim room too
-    alb = mix(alb, srgb((78, 132, 112)), ver_m * 0.8)
-    alb = mix(alb, srgb((52, 32, 12)), tar * 0.6 * (1 - ver_m))
-    rough = np.clip(0.30 + 0.16 * brush * 0.3 + 0.4 * tar + 0.35 * ver_m, 0.12, 0.92)
-    return alb, spec, rough, h
+    alb = np.broadcast_to(srgb(alb_rgb), (n, n, 3)).copy() * (1 + brush_amp * brush[..., None])
+    spec = np.broadcast_to(srgb(spec_rgb), (n, n, 3)).copy() * (1 + brush_amp * brush[..., None])
+    rough = np.clip(rough0 + 0.04 * brush, 0.1, 0.9)
+    return np.clip(alb, 0, 1), np.clip(spec, 0, 1), rough, 0.05 * brush
+
+
+def brass(n, seed):
+    return clean_metal(n, seed, (150, 112, 44), (236, 188, 96), 0.32)
 
 
 def copper(n, seed):
-    """Copper hull: warm red-gold with dark tarnish dapple, green oxide running down in streaks, soft dents."""
-    dent = noise(n, 2.4, seed + 1)
-    fine = noise(n, 0.5, seed + 2)
-    tar = smooth01(noise(n, 1.4, seed + 3), 0.0, 1.6)
-    st = gaussian(noise(n, 1.5, seed + 4, aspect=(0.12, 1.0)), 1.2)
-    st = smooth01(st / (st.std() + 1e-6) + 0.35 * noise(n, 1.2, seed + 6), 1.2, 2.4)     # oxide streaks, vertical
-    h = 0.45 * dent + 0.1 * fine - 0.35 * st
-    spec = np.broadcast_to(srgb((236, 142, 112)), (n, n, 3)).copy()
-    spec = mix(spec, srgb((120, 66, 46)), tar * 0.75)
-    spec = mix(spec, srgb((96, 150, 126)), st * 0.9)
-    alb = np.broadcast_to(srgb((104, 48, 30)), (n, n, 3)).copy()
-    alb = mix(alb, srgb((46, 22, 14)), tar * 0.6)
-    alb = mix(alb, srgb((88, 150, 128)), st * 0.75)
-    rough = np.clip(0.26 + 0.35 * tar + 0.3 * st + 0.05 * fine, 0.12, 0.9)
-    return alb, spec, rough, h
+    return clean_metal(n, seed, (132, 64, 40), (236, 142, 112), 0.3)
 
 
 def yellow_paint(n, seed):
@@ -210,11 +190,11 @@ def chevron(n, seed):
     ph = ((x + y) % period) / period
     stripe = smooth01(np.abs(ph - 0.5), 0.245, 0.255) * 0 + (ph < 0.5).astype(np.float32)
     stripe = gaussian(stripe, 0.6)
-    alb, spec, rough, h, chip = yellow_paint(n, seed)
-    blk = mix(np.broadcast_to(srgb((22, 21, 20)), (n, n, 3)).copy(), srgb((70, 66, 62)), smooth01(noise(n, 0.7, seed + 9), 1.2, 2.4))
-    out = mix(blk, alb, stripe)
-    sp = mix(np.full((n, n, 3), 0.04, np.float32), spec, stripe)
-    return out, sp, np.where(stripe > 0.5, rough, np.clip(rough + 0.1, 0, 1)), h * stripe
+    yel = np.broadcast_to(srgb((232, 176, 18)), (n, n, 3)).copy()                   # clean graphic: no wear overlay
+    blk = np.broadcast_to(srgb((24, 23, 22)), (n, n, 3)).copy()
+    out = mix(blk, yel, stripe)
+    sp = np.full((n, n, 3), 0.04, np.float32)
+    return out, sp, np.full((n, n), 0.5, np.float32), np.zeros((n, n), np.float32)
 
 
 def enamel_cream(n, seed):
@@ -410,14 +390,12 @@ def make_text_atlas(out, copy, seed):
     d.rectangle(rects['blank_brass'], fill=(150, 112, 50))
     arr = np.asarray(im).astype(np.float32) / 255.0
     # worn print: dirt, scratches and chips from the noise field, per region type
-    dirt = smooth01(nz, 0.2, 2.0)[..., None]
-    arr = arr * (1 - 0.22 * dirt) + 0.0
-    chipm = smooth01(noise(S, 0.9, seed + 8) + 0.5 * noise(S, 0.4, seed + 9), 2.0, 2.4)
-    arr = mix(arr, arr * 0.35 + np.array([0.05, 0.04, 0.035], np.float32), chipm * 0.8)
+    dirt = np.zeros((S, S, 1), np.float32)                                          # clean, crisp graphics: no noise overlay
+    chipm = np.zeros((S, S), np.float32)
     arr = np.clip(arr, 0, 1)
     # roughness: enamel regions smooth, plates a little rougher, chips rough
     r = np.full((S, S), 0.35, np.float32) + 0.35 * chipm + 0.15 * dirt[..., 0]
-    h = -0.5 * chipm + 0.05 * noise(S, 0.5, seed + 10)
+    h = np.zeros((S, S), np.float32)
     # engraved text: a little relief on the plates (letters raised by luminance)
     lum = arr.mean(-1)
     h = h + 0.25 * gaussian(lum, 0.8)
@@ -448,9 +426,9 @@ def make_addr_atlas(out, copy, seed):
         d.text(((W - (bb[2] - bb[0])) / 2 - bb[0], y0 + (160 - (bb[3] - bb[1])) / 2 - bb[1]), name, font=ff, fill=(22, 20, 18))
     arr = np.asarray(im).astype(np.float32) / 255.0
     n = noise(W, 0.9, seed + 3)[:H, :]
-    yel = smooth01(noise(W, 1.8, seed + 4)[:H, :], -0.3, 1.6)[..., None]
+    yel = np.zeros((H, W, 1), np.float32)                                            # clean graphic: no stains or crazing
     arr = arr * (1 - 0.18 * yel) + np.array([0.04, 0.02, 0.0], np.float32) * yel
-    cr = cracks(W, seed + 5, cells=30, width=0.008)[:H, :]
+    cr = np.zeros((H, W), np.float32)
     arr = arr * (1 - 0.3 * cr[..., None])
     png(os.path.join(out, 'post_addr_c.png'), np.clip(arr, 0, 1))
     png(os.path.join(out, 'post_addr_r.png'), np.clip(0.26 + 0.2 * yel[..., 0], 0, 1))

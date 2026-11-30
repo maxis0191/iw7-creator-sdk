@@ -13,6 +13,7 @@ import math
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
@@ -22,26 +23,33 @@ TAU = 2 * math.pi
 
 # kind: metal (dark albedo + specular colour map), paint (albedo, dielectric), atlas (printed art), plain (a colour), glow, glass
 MATS = {
-    'iwz_post_iron': dict(kind='metal', map='post_iron', uv=48.0),
-    'iwz_post_inside': dict(kind='metal', map='post_inside', uv=32.0),
-    'iwz_post_brass': dict(kind='metal', map='post_brass', uv=24.0),
-    'iwz_post_copper': dict(kind='metal', map='post_copper', uv=48.0),
-    'iwz_post_yellow': dict(kind='metal', map='post_yellow', uv=32.0),
-    'iwz_post_chevron': dict(kind='metal', map='post_chevron', uv=24.0),
-    'iwz_post_enamel': dict(kind='paint', map='post_enamel', uv=16.0),
-    'iwz_post_leather': dict(kind='paint', map='post_leather', uv=24.0),
-    'iwz_post_belt': dict(kind='paint', map='post_belt', uv=8.0),
+    # stand-ins: the port bakes a plain colour, swap_stock.py then points them at STOCK materials (stock_materials.py)
+    'iwz_post_iron': dict(kind='plain', tint=[0.05, 0.05, 0.05], rough=0.6, uv=64.0),
+    'iwz_post_inside': dict(kind='plain', tint=[0.06, 0.05, 0.045], rough=0.7, uv=64.0),
+    'iwz_post_lever_metal': dict(kind='plain', tint=[0.3, 0.3, 0.3], rough=0.4, uv=64.0),
+    'iwz_post_brass': dict(kind='metal', map='post_brass', uv=24.0),      # own, clean: stock brass reads black here
+    'iwz_post_copper': dict(kind='metal', map='post_copper', uv=48.0),    # own, clean: stock copper reads black here
+    'iwz_post_yellow': dict(kind='plain', tint=[0.7, 0.45, 0.02], rough=0.45, uv=64.0),
+    'iwz_post_leather': dict(kind='plain', tint=[0.2, 0.02, 0.02], rough=0.5, uv=32.0),
+    # our own graphics (kept clean): hazard chevrons, printed plates, gauge face, address plates
+    'iwz_post_chevron': dict(kind='paint', map='post_chevron', uv=24.0),
     'iwz_post_text': dict(kind='paint', map='post_text', uv=0, atlas='text'),
     'iwz_post_addr': dict(kind='paint', map='post_addr', uv=0, atlas='addr'),
+    'iwz_post_belt': dict(kind='plain', tint=[0.55, 0.16, 0.02], rough=0.8, uv=8.0),
     'iwz_post_needle': dict(kind='plain', tint=[0.012, 0.011, 0.01], rough=0.35),
     'iwz_post_needle_red': dict(kind='plain', tint=[0.5, 0.03, 0.02], rough=0.4),
     'iwz_post_lens_dark': dict(kind='plain', tint=[0.12, 0.05, 0.02], rough=0.12),
     'iwz_post_rubber': dict(kind='plain', tint=[0.02, 0.019, 0.018], rough=0.75),
+    'iwz_post_sw_red': dict(kind='plain', tint=[0.35, 0.02, 0.02], rough=0.5, uv=32.0),
     'iwz_post_lamp_amber': dict(kind='glow', map='post_lamp_amber'),
     'iwz_post_lamp_green': dict(kind='glow', map='post_lamp_green'),
     'iwz_post_lamp_red': dict(kind='glow', map='post_lamp_red'),
     'iwz_post_zz_glass': dict(kind='glass', rough=0.05),
 }
+from stock_materials import CANDIDATES  # noqa: E402
+for _role, _names in CANDIDATES.items():            # one stand-in per swatch (swatch_doc.py)
+    for _k in range(len(_names)):
+        MATS['iwz_post_sw_%s%d' % (_role, _k)] = dict(kind='glass' if _role == 'glass' else 'plain', tint=[0.3, 0.3, 0.3], rough=0.4, uv=64.0)
 
 
 class Builder:
@@ -436,63 +444,46 @@ def lamp_lens(b, colour):
 
 # ---------------------------------------------------------------- 4. capsule
 def capsule(b):
-    """Origin at the centre, long axis +X, 84 long and 36 across. Lower shell and the rear lid are copper, the front half of
-    the upper side is a glass canopy. Inside: a buttoned red leather pad, a bolster and a 1984 lap belt. The rider lies on
-    the pad; rider_eye (anchors.json) is inside the canopy."""
-    R, T, N = 18.0, 0.9, 28                                     # radius, wall, segments in a full circle
-    prof = [(-42.0, 0.0), (-41.5, 7.0), (-40.0, 12.0), (-37.0, 15.8), (-32.0, 17.6), (-26.0, R)]
-    prof += [(26.0, R)] + [(-x, r) for (x, r) in reversed(prof[:-1])][:-0] if False else []
+    """Origin at the centre, long axis +X, 84 long and 36 across. A smooth copper hull (lower shell and the rear lid), a long
+    glass canopy over the upper side from x -22 forward that reaches 25 degrees below the equator so the pad shows from the
+    side, two brass end bands, a red buttoned leather pad with a bolster, a 1984 lap belt. rider_eye is inside the canopy."""
+    R, T, N = 18.0, 0.9, 28
     xs = [(-42.0, 0.0), (-41.4, 7.0), (-39.8, 12.0), (-36.8, 15.6), (-32.0, 17.5), (-26.0, R), (26.0, R), (32.0, 17.5), (36.8, 15.6), (39.8, 12.0), (41.4, 7.0), (42.0, 0.0)]
-    inner = [(x * (1 - 0.0) + (T if x < 0 else -T if x > 0 else 0), max(r - T, 0.0)) for (x, r) in xs]
+    inner = [(x + (T if x < 0 else -T if x > 0 else 0), max(r - T, 0.0)) for (x, r) in xs]
     half = N // 2
-    # lower half (theta from 180 to 360 degrees in the (Y, Z) ring: z < 0) over the whole length, outer and inner
-    lo0, lo1 = math.pi, TAU
-    ro = rev_x(b, 'iwz_post_copper', xs, 0, 0, half, 48.0, True, lo0, lo1)
-    ri = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(inner)], half, lo0, lo1, True, 48.0, flip=False)
+    ext = math.radians(25.0)
+    lo0, lo1 = math.pi + ext, TAU - ext                    # copper lower shell
+    ro = rev_x(b, 'iwz_post_copper', xs, 0, 0, half, 96.0, True, lo0, lo1)
+    ri = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(inner)], half, lo0, lo1, True, 96.0)
     b.shell_edges('iwz_post_copper', ro, ri[::-1])
-    # rear lid, upper half over x -42 .. 0 (the rear half of the profile)
-    rear = [p for p in xs if p[0] <= 0.0] + [(0.0, R)]
+    up0, up1 = -ext, math.pi + ext                         # the upper side: lid at the rear, glass from x -22 forward
+    rear = [p for p in xs if p[0] <= -22.0 + 1e-9] + [(-22.0, R)]
     rear_in = [(x + (T if x < 0 else 0), max(r - T, 0.0)) for (x, r) in rear]
-    up0, up1 = 0.0, math.pi
-    ro2 = rev_x(b, 'iwz_post_copper', rear, 0, 0, half, 48.0, True, up0, up1)
-    ri2 = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(rear_in)], half, up0, up1, True, 48.0)
+    ro2 = rev_x(b, 'iwz_post_copper', rear, 0, 0, half + 2, 96.0, True, up0, up1)
+    ri2 = b.sweep('iwz_post_copper', [fx(x, 0, 0, r) for x, r in reversed(rear_in)], half + 2, up0, up1, True, 96.0)
     b.shell_edges('iwz_post_copper', ro2, ri2[::-1])
-    # glass canopy over the front half of the upper side
-    front = [(0.0, R + 0.15)] + [p for p in xs if p[0] >= 26.0 - 1e-9 or False]
-    fr = [(0.0, R + 0.15), (26.0, R + 0.15), (32.0, 17.65), (36.8, 15.75), (39.8, 12.15), (41.4, 7.1), (42.0, 0.0)]
-    b.sweep('iwz_post_zz_glass', [fx(x, 0, 0, r) for x, r in fr], half, up0, up1, True)
-    # canopy ribs: copper hoops at x 0 and x 26 and a ridge, brass hoops on the lid, riveted seam at the joint
-    for x0, wid in ((-0.8, 1.6), (25.2, 1.6)):
-        b.sweep('iwz_post_copper', [fx(x0, 0, 0, R - 0.4), fx(x0, 0, 0, R + 0.9), fx(x0 + wid, 0, 0, R + 0.9), fx(x0 + wid, 0, 0, R - 0.4)], N, uvd=48.0)
-    for x0 in (-30.0, -14.0, 14.0):
-        b.sweep('iwz_post_brass', [fx(x0 - 1.1, 0, 0, R), fx(x0 - 1.1, 0, 0, R + 0.7), fx(x0 + 1.1, 0, 0, R + 0.7), fx(x0 + 1.1, 0, 0, R)], N, uvd=24.0)
-    for k in range(N):
-        t = TAU * (k + 0.5) / N
-        b.rivet('iwz_post_brass', (0.0, (R + 0.9) * math.cos(t), (R + 0.9) * math.sin(t)), (0, math.cos(t), math.sin(t)), 0.7, 6)
-        b.rivet('iwz_post_brass', (25.2 + 0.8, (R + 0.9) * math.cos(t), (R + 0.9) * math.sin(t)), (0, math.cos(t), math.sin(t)), 0.7, 6)
-    # brass parcel-label holder on the lid (top, x -29..-11) with the address card (placeholder, own texture)
-    b.box('iwz_post_brass', -30.0, -10.0, -3.4, 3.4, R - 0.2, R + 0.9, bevel=0.3)
-    b.box('iwz_post_iron', -29.0, -11.0, -2.6, 2.6, R + 0.9, R + 1.05)
-    b.quad('iwz_post_addr', [(-11.5, 2.4, R + 1.1), (-28.5, 2.4, R + 1.1), (-28.5, -2.4, R + 1.1), (-11.5, -2.4, R + 1.1)][::-1] if False else
-           [(-28.5, -2.4, R + 1.1), (-11.5, -2.4, R + 1.1), (-11.5, 2.4, R + 1.1), (-28.5, 2.4, R + 1.1)], 'addr.addr0')
-    # maker plate on the +Y side of the lid
-    b.box('iwz_post_brass', -33.0, -17.0, R - 0.2 - 0.0 + 0.0, R + 0.5, 3.0, 5.0) if False else None
-    b.box('iwz_post_brass', -33.0, -15.0, R - 0.1, R + 0.45, 3.0, 5.6, bevel=0.15)
-    b.quad('iwz_post_text', [(-15.5, R + 0.5, 3.4), (-32.5, R + 0.5, 3.4), (-32.5, R + 0.5, 5.2), (-15.5, R + 0.5, 5.2)], 'text.capsule')
-    # interior: pad (buttoned leather), head bolster, lap belt with a brass buckle, two anchor bolts
-    PZ = -11.2
-    b.box('iwz_post_leather', -35.0, 33.0, -10.0, 10.0, -14.0, PZ, bevel=1.3)
-    b.sweep('iwz_post_leather', [(Vector((-33.0, 0, -6.6)), Vector((0, 1, 0)), Vector((0, 0, 1)), 0.0, -33.0)] + [fx(-33.0, 0, -6.6, 0.0)], 4) if False else None
-    b.sweep('iwz_post_leather', [fx(-37.0, 0, -7.4, 3.6), fx(-31.0, 0, -7.4, 3.6)], 16, uvd=24.0) if False else None
-    rev_x(b, 'iwz_post_leather', [(-37.5, 0.0), (-37.0, 3.0), (-35.5, 3.9), (-31.5, 3.9), (-30.0, 3.0), (-29.5, 0.0)], 0, -7.2, 16, 24.0)
-    b.box('iwz_post_belt', 4.0, 8.4, -10.2, 10.2, PZ - 0.05, PZ + 0.25)
-    b.box('iwz_post_belt', 4.0, 8.4, -12.6, -12.0, PZ - 4.0, PZ + 0.25) if False else None
-    b.box('iwz_post_brass', 5.0, 7.4, -2.8, 2.8, PZ + 0.2, PZ + 0.9, bevel=0.2)             # buckle
-    b.box('iwz_post_iron', 5.4, 7.0, -1.8, 1.8, PZ + 0.9, PZ + 1.1)
-    for y in (-9.4, 9.4):
-        b.hexbolt('iwz_post_brass', (6.2, y, PZ + 0.25), (0, 0, 1), 1.0, 0.7)
-    # inner lining ring at the rear for the loading hatch seam
-    return {'rider_eye': [10.0, 0.0, -2.0]}
+    fr = [(-22.0, R + 0.1), (26.0, R + 0.1), (32.0, 17.6), (36.8, 15.7), (39.8, 12.1), (41.4, 7.1), (42.0, 0.0)]
+    b.sweep('iwz_post_zz_glass', [fx(x, 0, 0, r) for x, r in fr], half + 2, up0, up1, True)
+    for x0 in (-33.0, 33.0):                                # the two end bands (brass)
+        r0 = 17.4
+        b.sweep('iwz_post_brass', [fx(x0 - 1.4, 0, 0, r0), fx(x0 - 1.4, 0, 0, r0 + 0.8), fx(x0 + 1.4, 0, 0, r0 + 0.8), fx(x0 + 1.4, 0, 0, r0)], N, uvd=48.0)
+    # label holder on the lid (x -37 .. -25) with the address card, maker plate on the +Y side
+    b.box('iwz_post_brass', -37.0, -25.0, -2.6, 2.6, R - 0.3, R + 0.8, bevel=0.3)
+    b.quad('iwz_post_addr', [(-35.5, -1.2, R + 0.9), (-26.5, -1.2, R + 0.9), (-26.5, 1.2, R + 0.9), (-35.5, 1.2, R + 0.9)], 'addr.addr0')
+    b.box('iwz_post_brass', -36.0, -24.0, R - 0.1, R + 0.4, 3.0, 5.2, bevel=0.15)
+    b.quad('iwz_post_text', [(-24.6, R + 0.45, 3.4), (-35.4, R + 0.45, 3.4), (-35.4, R + 0.45, 4.8), (-24.6, R + 0.45, 4.8)], 'text.capsule')
+    # interior: the pad shows through the glass; brass buttons in a diamond lattice, bolster, belt
+    PZ = -7.0
+    b.box('iwz_post_leather', -35.0, 33.0, -10.0, 10.0, -14.0, PZ, bevel=1.5)
+    for ix in range(-30, 30, 8):
+        for jy, yy in enumerate((-6.0, 0.0, 6.0)):
+            xx = ix + (4.0 if jy % 2 else 0.0)
+            b.rivet('iwz_post_brass', (xx, yy, PZ), (0, 0, 1), 0.9, 6)
+    rev_x(b, 'iwz_post_leather', [(-37.5, 0.0), (-37.0, 3.0), (-35.5, 3.9), (-31.5, 3.9), (-30.0, 3.0), (-29.5, 0.0)], 0, PZ + 2.8, 16, 32.0)
+    b.box('iwz_post_belt', 4.0, 8.4, -10.2, 10.2, PZ - 0.05, PZ + 0.3)
+    b.box('iwz_post_brass', 5.0, 7.4, -2.8, 2.8, PZ + 0.25, PZ + 0.95, bevel=0.2)             # buckle
+    b.box('iwz_post_iron', 5.4, 7.0, -1.8, 1.8, PZ + 0.95, PZ + 1.15)
+    return {'rider_eye': [10.0, 0.0, 0.0]}
 
 
 # ---------------------------------------------------------------- 5. tubes
@@ -653,10 +644,10 @@ def lever_base(b):
     """Origin on the wall face (x 0), y 0, z 0 = floor. A cast-iron mounting plate, a notched quadrant (BLOW | DRAW), a
     pivot boss at (x 9, y 0, z 34) and an engraved plate. The handle (iwz_post_lever_handle) has its origin on the pivot."""
     PZ = 34.0
-    b.box('iwz_post_iron', 0.0, 2.4, -14.0, 14.0, 14.0, 60.0, bevel=0.5)
+    b.box('iwz_post_lever_metal', 0.0, 2.4, -14.0, 14.0, 14.0, 60.0, bevel=0.5)
     for y in (-10.0, 10.0):
         for z in (18.0, 56.0):
-            b.hexbolt('iwz_post_iron', (2.4, y, z), (1, 0, 0), 1.5, 1.1)
+            b.hexbolt('iwz_post_lever_metal', (2.4, y, z), (1, 0, 0), 1.5, 1.1)
     poly = [(0.0, PZ)]
     arc = [math.radians(a) for a in range(-60, 61, 6)]
     for a in arc:
@@ -666,11 +657,11 @@ def lever_base(b):
     area = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))
     if area < 0:
         poly = poly[::-1]
-    prism(b, 'iwz_post_iron', poly, 2.4, 5.4)
+    prism(b, 'iwz_post_lever_metal', poly, 2.4, 5.4)
     for a_deg in (-45, 0, 45):                                     # detent notches: iron lugs on the arc
         a = math.radians(a_deg)
         b.rivet('iwz_post_brass', (5.4, 20.0 * math.sin(a), PZ + 20.0 * math.cos(a)), (1, 0, 0), 1.0, 6)
-    rev_x(b, 'iwz_post_iron', [(5.4, 0.0), (5.4, 4.2), (9.0, 4.2), (9.0, 0.0)], 0, PZ, 20, 48.0)
+    rev_x(b, 'iwz_post_lever_metal', [(5.4, 0.0), (5.4, 4.2), (9.0, 4.2), (9.0, 0.0)], 0, PZ, 20, 48.0)
     rev_x(b, 'iwz_post_brass', [(9.0, 0.0), (9.0, 3.0), (9.9, 2.6), (10.2, 0.0)], 0, PZ, 16, 24.0)
     b.box('iwz_post_brass', 2.4, 3.4, -12.0, 12.0, 20.0, 25.0, bevel=0.2)
     b.front('iwz_post_text', 'text.lever', 3.45, -11.4, 11.4, 20.6, 24.4)
@@ -680,13 +671,35 @@ def lever_base(b):
 def lever_handle(b):
     """Origin on the pivot, rotates about X (the quadrant swings y -+ 45 degrees). 40 long above the pivot, iron arm, a brass
     cap grip from 27 to 40."""
-    rev_x(b, 'iwz_post_iron', [(-2.5, 0.0), (-2.5, 3.4), (2.5, 3.4), (2.5, 0.0)], 0, 0, 20, 48.0)
-    b.sweep('iwz_post_iron', [fz(0.0, 0, 0, 2.3), fz(26.0, 0, 0, 1.5), fz(27.0, 0, 0, 2.6), fz(27.0, 0, 0, 0.0)], 16, uvd=48.0)
+    rev_x(b, 'iwz_post_lever_metal', [(-2.5, 0.0), (-2.5, 3.4), (2.5, 3.4), (2.5, 0.0)], 0, 0, 20, 48.0)
+    b.sweep('iwz_post_lever_metal', [fz(0.0, 0, 0, 2.3), fz(26.0, 0, 0, 1.5), fz(27.0, 0, 0, 2.6), fz(27.0, 0, 0, 0.0)], 16, uvd=48.0)
     b.sweep('iwz_post_brass', [fz(26.6, 0, 0, 2.6), fz(27.2, 0, 0, 2.4), fz(36.0, 0, 0, 2.0), fz(39.0, 0, 0, 1.8), fz(40.0, 0, 0, 1.0), fz(40.4, 0, 0, 0.0)], 18, uvd=24.0)
     for z in (30.0, 34.0):
         b.sweep('iwz_post_brass', [fz(z - 0.5, 0, 0, 2.15), fz(z - 0.5, 0, 0, 2.45), fz(z + 0.5, 0, 0, 2.45), fz(z + 0.5, 0, 0, 2.15)], 18, uvd=24.0)
-    b.hexbolt('iwz_post_iron', (2.5, 0.0, 0.0), (1, 0, 0), 1.6, 1.0)
+    b.hexbolt('iwz_post_lever_metal', (2.5, 0.0, 0.0), (1, 0, 0), 1.6, 1.0)
     return {}
+
+
+def swatch(b, name, glass=False):
+    """A sample shape for the material A/B: a 24 cube with a 9 radius, 20 high cylinder on top (box and cylinder UVs as on the models).
+    Glass: a half-cylinder dome over a red block."""
+    if glass:
+        b.box('iwz_post_sw_red', -10.0, 10.0, -10.0, 10.0, 0.0, 14.0, bevel=0.5)
+        b.sweep(name, [fx(-12.0, 0, 14.0, 14.0), fx(12.0, 0, 14.0, 14.0)], 16, 0.0, math.pi, True)
+        b.sweep(name, [fx(-12.0, 0, 14.0, 0.0), fx(-12.0, 0, 14.0, 14.0)], 16, 0.0, math.pi, True)
+        b.sweep(name, [fx(12.0, 0, 14.0, 14.0), fx(12.0, 0, 14.0, 0.0)], 16, 0.0, math.pi, True)
+        return
+    b.box(name, -12.0, 12.0, -12.0, 12.0, 0.0, 24.0, bevel=1.0)
+    b.sweep(name, [fz(24.0, 0, 0, 9.0), fz(44.0, 0, 0, 9.0), fz(44.0, 0, 0, 0.0)], 24, uvd=64.0)
+
+
+def swatch_models():
+    out = {}
+    for role, names in CANDIDATES.items():
+        for k in range(len(names)):
+            nm = 'iwz_post_sw_%s%d' % (role, k)
+            out[nm] = (lambda n=nm, g=(role == 'glass'): (lambda b: swatch(b, n, g)))()
+    return out
 
 
 MODELS = {
@@ -833,12 +846,13 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--renders')
     ap.add_argument('--only')
+    ap.add_argument('--swatches', action='store_true')
     a = ap.parse_args(argv)
     atlas = json.load(open(os.path.join(a.art, 'atlas.json')))['atlas']
     os.makedirs(a.out, exist_ok=True)
     only = set(a.only.split(',')) if a.only else None
     stats, anchors = {}, {}
-    for name, fn in MODELS.items():
+    for name, fn in (swatch_models() if a.swatches else MODELS).items():
         if only and name not in only:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)

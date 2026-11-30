@@ -16,6 +16,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 HOME = os.path.expanduser('~')
 BLENDER = os.environ.get('IWZ_BLENDER') or os.path.join(HOME, 'Documents', 'IW7-Tools', 'blender-4.5.15', 'blender-4.5.15-windows-x64', 'blender.exe')
 ENV_MODEL = os.environ.get('IWZ_ENV_MODEL') or os.path.join(HOME, 'Documents', 'IW7-Products', 'x64-zt-extensions', 'tools-source', 'asset-bridge', 'env-model')
@@ -44,9 +45,12 @@ def main(argv=None):
     ap.add_argument('--copy')
     ap.add_argument('--renders', action='store_true')
     ap.add_argument('--only')
+    ap.add_argument('--swatches', action='store_true', help='build the material A/B swatch models (stock candidates) into <out_root>/swatch')
+    ap.add_argument('--stock-map', help='json {stand-in: stock material} overriding stock_materials.FINAL')
     a = ap.parse_args(argv)
     root = os.path.abspath(a.out_root)
-    art, auth, port = os.path.join(root, 'art'), os.path.join(root, 'authored'), os.path.join(root, 'port')
+    sub = 'swatch_' if a.swatches else ''
+    art, auth, port = os.path.join(root, 'art'), os.path.join(root, sub + 'authored'), os.path.join(root, sub + 'port')
     for p in (BLENDER, TEXCONV, TEMPLATES, ENV_MODEL):
         if not os.path.exists(p):
             raise SystemExit('missing: %s (set IWZ_BLENDER / IWZ_TEXCONV / IWZ_TEMPLATES / IWZ_ENV_MODEL)' % p)
@@ -56,16 +60,28 @@ def main(argv=None):
         cmd += ['--renders', os.path.join(root, 'renders')]
     if a.only:
         cmd += ['--only', a.only]
+    if a.swatches:
+        cmd += ['--swatches']
     run(cmd, stdout=subprocess.DEVNULL)
-    names = [n for n in MODELS if os.path.exists(os.path.join(auth, n + '.glb'))]
+    sw = [os.path.splitext(f)[0] for f in sorted(os.listdir(auth)) if f.startswith('iwz_post_sw_') and f.endswith('.glb')] if a.swatches else []
+    names = sw if a.swatches else [n for n in MODELS if os.path.exists(os.path.join(auth, n + '.glb'))]
     os.makedirs(os.path.join(port, 'gw', 'models'), exist_ok=True)           # an empty export_dir: every part is an authored glb
     manifest = {'export_dir': os.path.join(port, 'gw'), 'templates': TEMPLATES, 'texconv': TEXCONV, 'prefix': 'mo/t7e_', 'texture_size': 1024,
                 'models': [dict(name=n, parts=[{'glb': os.path.join(auth, n + '.glb')}],
-                                **({'collision': {'voxel': MODELS[n], 'exclude': ['glass']}} if MODELS[n] else {})) for n in names]}
+                                **({'collision': {'voxel': MODELS[n], 'exclude': ['glass']}} if MODELS.get(n) else {})) for n in names]}
     mpath = os.path.join(root, 'port.json')
     json.dump(manifest, open(mpath, 'w'), indent=1)
     run([sys.executable, '-B', os.path.join(ENV_MODEL, 't7_env_port.py'), '--manifest', mpath, '--out', port])
-    run([sys.executable, '-B', os.path.join(HERE, 'swap_glass.py'), port, '--env-model', ENV_MODEL])
+    from stock_materials import CANDIDATES, FINAL
+    if a.swatches:
+        mapping = {'iwz_post_sw_%s%d' % (r, k): n for r, ns in CANDIDATES.items() for k, n in enumerate(ns)}
+    else:
+        mapping = dict(FINAL)
+        if a.stock_map:
+            mapping.update(json.load(open(a.stock_map)))
+    mp = os.path.join(root, sub + 'stock_map.json')
+    json.dump(mapping, open(mp, 'w'), indent=1)
+    run([sys.executable, '-B', os.path.join(HERE, 'swap_stock.py'), port, mp, '--env-model', ENV_MODEL])
     rep = json.load(open(os.path.join(port, 'port_report.json')))
     print('%-28s %6s %s' % ('model', 'tris', 'materials'))
     for m in rep['models']:
