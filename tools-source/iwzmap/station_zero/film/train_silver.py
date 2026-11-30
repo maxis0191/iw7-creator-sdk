@@ -27,22 +27,26 @@ TECHSETS = os.path.join(RT, 'iwz-stage2', 'kitimport', 'ztwork', 'dump', 'techse
 DEFAULT_ROOT = os.path.join(RT, 'iwz-stage2', 'train', 'port', 'silver_v1')
 NEW = 'iwz_t7e_subway_car_silver'
 SEAT = 'mo_t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385_packed_cs'
-SEAT_RGB = (0.26, 0.06, 0.07)                                  # dark maroon vinyl, before the material tint
+SEAT_RGB = (0.40, 0.07, 0.09)
+GLASS = 'mo_t7e_iwz_end_door_glass_packed_cs'
+GLASS_RGB = (0.20, 0.22, 0.26)               # a dim lit interior behind the end door window (the glass is opaque: one flat 16 x 16 colour)
+LINING = ['mo/t7e_mtl_p7_sin_bs_train_subway_insi_32df3046', 'mo/t7e_mtl_p7_zur_train_subway_01_interior_gray']
+LAMP = ['mo/t7e_iwz_car_emergency_lamp']                                  # dark maroon vinyl, before the material tint
 
 # the 6 body materials + the seats (the SDK spec of T0, keep list = everything else of the car)
 BODY = ['mo/t7e_mtl_p7_sin_bs_train_subway_meta_0902fc82', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_3119df12',
         'mo/t7e_mtl_p7_sin_bs_train_subway_meta_ed47bddf', 'mo/t7e_mtl_p7_zur_train_subway_01_exte_2bf565d9',
         'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_00711d64',
-        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door']
+        'mo/t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385', 'mo/t7e_iwz_end_door', 'mo/t7e_iwz_end_door_glass']
 
 
 def spec(keep):
     return {'variants': [{
         'name': NEW, 'zone': 'train', 'model': 'iwz_t7e_subway_car_a',
         'donor': {'zone': 'train', 'material': 'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc'}, 'prefix': 'sv_',
-        'keep': keep, 'tint': [2.5, 2.5, 2.5, 1.0], 'tintConstant': 'colorTint',
-        'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.55, 0.55, 0.55]], [1, [0.95, 0.95, 0.95]]],
-                             'contrast': 1.6, 'edge': 0.3, 'size': 512, 'alpha': 0.3},
+        'keep': keep, 'tint': [1.8, 1.8, 1.8, 1.0], 'tintConstant': 'colorTint',
+        'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.40, 0.40, 0.40]], [1, [0.78, 0.78, 0.78]]],
+                             'contrast': 2.2, 'edge': 0.6, 'size': 512, 'alpha': 0.5},
                   'normal': 'source'}}]}
 
 
@@ -94,36 +98,51 @@ def main(argv=None):
         print('look_variant failed', rc)
         return rc
     zt = os.path.join(pack, 'zonetool', 'mod')
-    # the grime overlays: variant B in its own pack, its files copied into pack A, the car's .xmb tokens renamed
-    keep_b = [m for m in all_materials() if m not in GRIME]
-    spb = os.path.join(a.scratch, 'spec_b.json')
-    json.dump(spec_grime(keep_b), open(spb, 'w'), indent=1)
-    packb = os.path.join(a.scratch, 'pack_b')
-    rc = L.main([packb, '--spec', spb, '--dump', 'train=' + BANZAI + ';' + TECHSETS, '--report', os.path.join(a.scratch, 'report_b.json'),
-                 '--preview-dir', os.path.join(a.scratch, 'preview_b')])
-    if rc:
-        print('look_variant (grime) failed', rc)
-        return rc
-    ztb = os.path.join(packb, 'zonetool', 'mod')
-    for p in glob.glob(os.path.join(ztb, '**', 'sv_*'), recursive=True):
-        if os.path.isfile(p):
-            d = os.path.join(zt, os.path.relpath(p, ztb))
-            os.makedirs(os.path.dirname(d), exist_ok=True)
-            shutil.copyfile(p, d)
-    xp = os.path.join(zt, 'xmodel', NEW + '.xmb')
-    data, _ = L.patch_xmb(open(xp, 'rb').read(), NEW, NEW, {g: g.replace('mo/', 'mo/sv_', 1) for g in GRIME})
-    open(xp, 'wb').write(data)
-    # the seats: a flat dark maroon (the 16 x 16 source is one colour; a luminance ramp cannot make blue into red)
-    sname = 'sv_' + SEAT + '_colour'
-    simg = os.path.join(zt, 'images', sname + '.iw7Image')
-    src = os.path.join(BANZAI, 'images', SEAT + '.iw7Image')
-    head = bytearray(L.source_header(src))
-    w, h, fmt = L.source_dims(src)
-    rgba = np.zeros((h, w, 4), np.uint8)
-    rgba[..., :3] = [int(round(c * 255)) for c in SEAT_RGB]
-    rgba[..., 3] = int(0.9 * 255)
-    iw7image.write_iw7image(simg, head, sname, 98 if fmt in (98, 72, 75, 78, 81, 84, 99) else fmt, w, h, L.encode_bc7(rgba), embedded=True)
-    Image.fromarray(rgba[..., :3], 'RGB').save(os.path.join(prev, sname + '.png'))
+    # the extra variants (each its own scratch pack, its files copied into pack A, the car's .xmb tokens renamed)
+    def donors(ms):
+        return {g: {'zone': 'train', 'material': g} for g in ms}
+    extras = [
+        ('b', GRIME, spec_grime),
+        ('c', LINING, lambda keep: {'variants': [{
+            'name': 'iwz_t7e_silver_tmp_c', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': LINING[0]},
+            'donors': donors(LINING), 'prefix': 'sv_', 'keep': keep, 'tint': [1.5, 1.5, 1.5, 1.0], 'tintConstant': 'colorTint',
+            # round R2: the lining and the ceiling panels a lighter warm grey (they read muddy), their own alpha kept
+            'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.50, 0.47, 0.42]], [1, [0.86, 0.83, 0.77]]], 'contrast': 1.4, 'edge': 0.5, 'size': 512}}}]}),
+        ('d', LAMP, lambda keep: {'variants': [{
+            'name': 'iwz_t7e_silver_tmp_d', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': LAMP[0]},
+            'donors': donors(LAMP), 'prefix': 'sv_', 'keep': keep, 'constants': {'emissivePara': [6.0, 0.0, 0.0, 0.0]}, 'slots': {}}]}),
+    ]
+    for tag, mats, fn in extras:
+        keep_x = [m for m in all_materials() if m not in mats]
+        spx = os.path.join(a.scratch, 'spec_%s.json' % tag)
+        json.dump(fn(keep_x), open(spx, 'w'), indent=1)
+        packx = os.path.join(a.scratch, 'pack_' + tag)
+        rc = L.main([packx, '--spec', spx, '--dump', 'train=' + BANZAI + ';' + TECHSETS, '--report', os.path.join(a.scratch, 'report_%s.json' % tag),
+                     '--preview-dir', os.path.join(a.scratch, 'preview_' + tag)])
+        if rc:
+            print('look_variant (%s) failed' % tag, rc)
+            return rc
+        ztx = os.path.join(packx, 'zonetool', 'mod')
+        for p in glob.glob(os.path.join(ztx, '**', 'sv_*'), recursive=True):
+            if os.path.isfile(p):
+                d = os.path.join(zt, os.path.relpath(p, ztx))
+                os.makedirs(os.path.dirname(d), exist_ok=True)
+                shutil.copyfile(p, d)
+        xp = os.path.join(zt, 'xmodel', NEW + '.xmb')
+        data, _ = L.patch_xmb(open(xp, 'rb').read(), NEW, NEW, {g: g.replace('mo/', 'mo/sv_', 1) for g in mats})
+        open(xp, 'wb').write(data)
+    # flat one-colour images: the seats (a luminance ramp cannot make blue into red) and the end door glass (opaque: a dim lit interior colour)
+    for src_img, rgb, gloss in ((SEAT, SEAT_RGB, 0.6), (GLASS, GLASS_RGB, 0.9)):
+        sname = 'sv_' + src_img + '_colour'
+        simg = os.path.join(zt, 'images', sname + '.iw7Image')
+        src = os.path.join(BANZAI, 'images', src_img + '.iw7Image')
+        head = bytearray(L.source_header(src))
+        w, h, fmt = L.source_dims(src)
+        rgba = np.zeros((h, w, 4), np.uint8)
+        rgba[..., :3] = [int(round(c * 255)) for c in rgb]
+        rgba[..., 3] = int(gloss * 255)
+        iw7image.write_iw7image(simg, head, sname, 98 if fmt in (98, 72, 75, 78, 81, 84, 99) else fmt, w, h, L.encode_bc7(rgba), embedded=True)
+        Image.fromarray(rgba[..., :3], 'RGB').save(os.path.join(prev, sname + '.png'))
     # assemble the dump root: only the new files
     shutil.rmtree(a.root, ignore_errors=True)
     n = 0
