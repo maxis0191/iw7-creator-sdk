@@ -198,7 +198,7 @@ def build(E, m):
     ids = B.fixture(m, 'ceiling_tube', (-500.0, 3152.0, 300.0), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
     rt_key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
     ids = B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube_blue'))
-    rt_key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
+    FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
     B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 190.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
     dressing(E, m, place)
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]
