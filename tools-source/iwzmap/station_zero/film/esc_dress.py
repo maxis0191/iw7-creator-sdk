@@ -191,25 +191,17 @@ def build(E, m):
             y = E.Y_F0 + 80.0 * (k - 1) + 40.0
             if (lane, k) in live:
                 ids = B.fixture(m, 'ceiling_tube', (xl, y, zs[k]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
-                rt_key(m, ids, 0.30 * inten[(lane, k)], radius=340.0, inner=22.0, outer=52.0)
+                FD.key(m, ids, 0.30 * inten[(lane, k)], radius=340.0, inner=22.0, outer=52.0)
             else:
                 B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[nd % 3], (xl, y, zs[k] + 0.5), yaw=0.0 if nd % 2 else 90.0, layer='esc_lights', id=nid('e_deadtube'))
                 nd += 1
     ids = B.fixture(m, 'ceiling_tube', (-500.0, 3152.0, 300.0), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube'))
-    rt_key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
+    FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
     ids = B.fixture(m, 'ceiling_tube_blue', (-500.0, 2430.0, zs[0]), 0.0, bake='baked', group='emergency', layer='esc_lights', id=nid('e_tube_blue'))
     FD.key(m, ids, 0.30, radius=340.0, inner=22.0, outer=52.0)
-    for k, (px, py) in enumerate(((-740.0, 3168.0), (-452.0, 3168.0))):         # E6 test scaffolding: the audio layout wants three baked lights in stair_a; two near-zero omnis (no visible light) stand in for the tubes that are runtime-only in this test
-        B.light(m, (px, py, 120.0), color=(1.0, 0.9, 0.8), radius=40.0, intensity=0.002, group='emergency', type='omni', layer='esc_lights', id=nid('e_audio_stub'))
     B.fixture(m, 'wall_sconce', (E.XE, 2432.0, E.Z_FOOT + 190.0), 180.0, bake='baked', group='emergency', intensity=0.5, radius=0.8, layer='esc_lights', id=nid('e_lmg_sconce'))      # over the wall weapon
     dressing(E, m, place)
     E.REPORT['vents'] = [(s, round(y), round(z, 1)) for s, y, z in vents]
-
-
-def rt_key(m, ids, intensity, radius=340.0, inner=22.0, outer=52.0):
-    """E6 test: the tube's spot as a pure runtime light (engine only, no baked direct and no baked bounce), same cone as FD.key"""
-    for lid in ids[1:]:
-        m.update(lid, type='spot', dir=[0.0, 0.0, -1.0], inner=inner, outer=outer, radius=radius, intensity=round(intensity, 3), runtime=True, bake=False, shadows=True)
 
 
 def dressing(E, m, place):
