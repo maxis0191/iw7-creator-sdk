@@ -27,7 +27,7 @@ TECHSETS = os.path.join(RT, 'iwz-stage2', 'kitimport', 'ztwork', 'dump', 'techse
 DEFAULT_ROOT = os.path.join(RT, 'iwz-stage2', 'train', 'port', 'silver_v1')
 NEW = 'iwz_t7e_subway_car_silver'
 SEAT = 'mo_t7e_mtl_p7_sin_bs_train_subway_insi_68bd0385_packed_cs'
-SEAT_RGB = (0.26, 0.075, 0.085)                                  # dark maroon vinyl, before the material tint
+SEAT_RGB = (0.26, 0.06, 0.07)                                  # dark maroon vinyl, before the material tint
 
 # the 6 body materials + the seats (the SDK spec of T0, keep list = everything else of the car)
 BODY = ['mo/t7e_mtl_p7_sin_bs_train_subway_meta_0902fc82', 'mo/t7e_mtl_p7_sin_bs_train_subway_meta_3119df12',
@@ -40,10 +40,22 @@ def spec(keep):
     return {'variants': [{
         'name': NEW, 'zone': 'train', 'model': 'iwz_t7e_subway_car_a',
         'donor': {'zone': 'train', 'material': 'mo/t7e_mtl_p7_sin_bs_train_subway_outs_f0cfb0dc'}, 'prefix': 'sv_',
-        'keep': keep, 'tint': [1.6, 1.6, 1.6, 1.0], 'tintConstant': 'colorTint',
-        'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.30, 0.305, 0.31]], [1, [0.80, 0.81, 0.82]]],
-                             'contrast': 1.6, 'edge': 0.3, 'size': 512, 'alpha': 0.9},
+        'keep': keep, 'tint': [2.5, 2.5, 2.5, 1.0], 'tintConstant': 'colorTint',
+        'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.55, 0.55, 0.55]], [1, [0.95, 0.95, 0.95]]],
+                             'contrast': 1.6, 'edge': 0.3, 'size': 512, 'alpha': 0.3},
                   'normal': 'source'}}]}
+
+
+GRIME = ['mo/t7e_mtl_p7_sin_bs_train_decal_grunge_rust_04', 'mo/t7e_mtl_p7_sin_bs_train_subway_chip_bd686104']     # the rust-brown side overlay and the paint chips
+
+
+def spec_grime(keep):
+    """round 2: the two overlays of the side that carry the brown / black cast: re-coloured to a neutral grey with THEIR OWN alpha (the cut-out / blend shape), their own
+    techset (donor = itself), no tint. Made as a second variant (a scratch model name) and merged into the car's .xmb below"""
+    return {'variants': [{
+        'name': 'iwz_t7e_silver_tmp', 'zone': 'train', 'model': 'iwz_t7e_subway_car_a', 'donor': {'zone': 'train', 'material': GRIME[0]},
+        'donors': {g: {'zone': 'train', 'material': g} for g in GRIME}, 'prefix': 'sv_', 'keep': keep,
+        'slots': {'colour': {'recolour': 'source', 'ramp': [[0, [0.18, 0.18, 0.18]], [1, [0.8, 0.8, 0.8]]], 'contrast': 1.0, 'edge': 0.0, 'size': 512}}}]}
 
 
 def all_materials():
@@ -82,6 +94,25 @@ def main(argv=None):
         print('look_variant failed', rc)
         return rc
     zt = os.path.join(pack, 'zonetool', 'mod')
+    # the grime overlays: variant B in its own pack, its files copied into pack A, the car's .xmb tokens renamed
+    keep_b = [m for m in all_materials() if m not in GRIME]
+    spb = os.path.join(a.scratch, 'spec_b.json')
+    json.dump(spec_grime(keep_b), open(spb, 'w'), indent=1)
+    packb = os.path.join(a.scratch, 'pack_b')
+    rc = L.main([packb, '--spec', spb, '--dump', 'train=' + BANZAI + ';' + TECHSETS, '--report', os.path.join(a.scratch, 'report_b.json'),
+                 '--preview-dir', os.path.join(a.scratch, 'preview_b')])
+    if rc:
+        print('look_variant (grime) failed', rc)
+        return rc
+    ztb = os.path.join(packb, 'zonetool', 'mod')
+    for p in glob.glob(os.path.join(ztb, '**', 'sv_*'), recursive=True):
+        if os.path.isfile(p):
+            d = os.path.join(zt, os.path.relpath(p, ztb))
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copyfile(p, d)
+    xp = os.path.join(zt, 'xmodel', NEW + '.xmb')
+    data, _ = L.patch_xmb(open(xp, 'rb').read(), NEW, NEW, {g: g.replace('mo/', 'mo/sv_', 1) for g in GRIME})
+    open(xp, 'wb').write(data)
     # the seats: a flat dark maroon (the 16 x 16 source is one colour; a luminance ramp cannot make blue into red)
     sname = 'sv_' + SEAT + '_colour'
     simg = os.path.join(zt, 'images', sname + '.iw7Image')

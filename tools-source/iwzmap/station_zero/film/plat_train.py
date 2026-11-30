@@ -29,7 +29,7 @@ HALF_X, HALF_Y = 268.0, 66.5
 DOOR_BAY = (-158.0, -70.0)                        # car-local x of the one open bay on the +y side
 REPORT = {}
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
-WARM = (1.0, 0.84, 0.66)                          # about 3500 K
+K4000 = (1.0, 0.88, 0.72)                         # about 4000 K, warm white
 BOTTLE = 'misc_bottle_wine_01'
 FLUO = 'iwz_fluo_subway_broken'
 
@@ -119,30 +119,32 @@ def car4(m, c=CARS[3]):
 def bottle(m):
     m.use('train_dress')
     # the champagne bottle on the cab's west coupler (car 1's west end face is x 197.5; the coupler stands about x 190): hung on its neck, unbroken
-    B.prop(m, BOTTLE, (190.5, Y, -329.0), yaw=0.0, layer='train_dress', id='train_bottle')
+    B.prop(m, BOTTLE, (190.5, Y, -329.0), yaw=0.0, scale=1.3, layer='train_dress', id='train_bottle')
     REPORT['bottle'] = {'model': BOTTLE, 'origin': [190.5, Y, -329.0], 'ribbon': 'none (the stock ribbons are cp_town fan flags: a second kit zone for 15 units of cloth)'}
 
 
 def lights(m):
-    """each car lit from inside, warm white about 3500 K: the base keeps its rows (car 1: three, cars 2 and 3: one each, all `emergency` baked omni at z about -235);
-    this adds what is missing so each car has a light at its centre and at both thirds (a row within 70 units of a spot counts as that spot)"""
+    """each car lit from inside (round 2): three warm-white (4000 K) omnis per car, at the centre and both thirds, z -235, radius 300, intensity 1.0, shadows=False.
+    BAKED, group `emergency` (no runtime slot): a stock model (the car) is lit by the light grid, which the bake fills from baked lights, and a baked light also
+    lights the platform through the windows; an engine runtime light would light the model per pixel but costs a slot per light (18 of them) and leaves no bounce.
+    The base's own rows (car 1: three, cars 2 and 3: one each, 0.22..0.3) stay."""
     m.use('train_lights')
-    have = [(345.5, -225.01), (525.5, -235.01), (425.5, -245.01), (999.5, -235.01), (1533.5, -235.01)]
     added = []
     for ci, c in enumerate(CARS):
-        for tag, dx, r, i in (('w', -178.0, 220.0, 0.3), ('c', 0.0, 260.0, 0.4), ('e', 178.0, 220.0, 0.3)):
-            x = c + dx
-            if any(abs(hx - x) <= 70.0 for hx, _ in have):
-                continue
-            B.light(m, (x, Y, -235.0), color=WARM, radius=r, intensity=i, group='emergency', shadows=False, layer='train_lights',
+        for tag, dx in (('w', -170.0), ('c', 0.0), ('e', 170.0)):
+            B.light(m, (c + dx, Y, -235.0), color=K4000, radius=300.0, intensity=1.0, group='emergency', shadows=False, layer='train_lights',
                     id='train_light_c%d%s' % (ci + 1, tag))
-            added.append((ci + 1, tag, x))
-    REPORT['lights_added'] = added
+            added.append((ci + 1, tag, c + dx))
+    # the cab end has red and amber lamps on its face: a small warm omni at the coupler lights the bottle against them
+    B.light(m, (184.0, Y, -318.0), color=(1.0, 0.72, 0.45), radius=60.0, intensity=0.2, group='emergency', shadows=False, layer='train_lights', id='train_light_bottle')
+    REPORT['lights_added'] = added + [('bottle', 184.0)]
 
 
 CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end from the pit
         ('train_side', (1000.0, 1700.0, -258.0), 260.0, 6.0),      # from the deck, the cars side on
-        ('train_in', (650.0, 1488.0, -261.0), 180.0, 2.0)]         # inside car 1, down its aisle toward the cab
+        ('train_in', (650.0, 1488.0, -261.0), 180.0, 2.0),
+        ('train_head', (20.0, 1488.0, -322.0), 0.0, -30.0),        # the headsign over the cab door
+        ('train_bottle_cam', (130.0, 1496.0, -322.0), 0.0, 4.0)]       # the bottle on the coupler, close         # inside car 1, down its aisle toward the cab
 
 
 def cameras(m):
