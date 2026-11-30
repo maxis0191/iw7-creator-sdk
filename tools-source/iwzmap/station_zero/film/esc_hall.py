@@ -25,8 +25,8 @@ Y_F1 = Y_F0 + RUN * STEPS        # 3040: the top tread, the top landing starts
 LANES = {'esc_w': (-784.0, -656.0), 'stair': (-656.0, -344.0), 'esc_e': (-344.0, -216.0)}
 DIVS = {'div_w': (-662.0, -650.0), 'div_e': (-350.0, -338.0)}      # balustrades standing ON the treads between the lanes (the steps are contiguous)
 REPORT = {}
-MAT = {'tile': 'w/dt_tile_ceramic_white', 'tile_dmg': 'w/dt_tile_ceramic_white_dmg', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/rubber_floor_ribbed_03',
-       'stair': 'w/rubber_floor_ribbed_01', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03',
+MAT = {'tile': 'w/dt_tile_ceramic_white', 'tile_dmg': 'w/dt_tile_ceramic_white_dmg', 'floor': 'w/stone_marble_tile_checker_01', 'slab': 'w/plaster_wall_04_grey_dark_02', 'esc': 'w/metal_trim_ribbed_01',
+       'stair': 'w/concrete_trim_stairs_01_light', 'steel': 'w/metal_painted_grey_03', 'dark': 'w/fac_tile_black_01', 'chrome': 'w/metal_chrome_trim_03',
        'orange': 'w/ceramic_tile_01_orange', 'brass': 'w/metal_chrome_trim_03', 'hazard': 'w/metal_painted_scratched_yellow', 'ceil': 'w/sz_arcade_ceiling',
        'black': 'w/metal_painted_01_black'}
 SOUP = None
@@ -174,7 +174,7 @@ def soffit(m):
 
 def gameplay(m):
     m.use('esc_gameplay')
-    B.zone(m, 'esc_east', [-400.0, 2400.0, -336.0, -200.0, 3200.0, 304.0])
+    B.zone(m, 'esc_east', [-400.0, 2400.0, -336.0, -200.0, 3200.0, 304.0], probe=[0.712, 0.700, 0.575, 0.60])      # E5: the west half's room colour (stair_a); the default (0.9, 0.9, 0.95) is a cool white
     B.link(m, 'stair_a', 'esc_east')
 
 
