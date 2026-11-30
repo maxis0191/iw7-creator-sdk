@@ -346,7 +346,7 @@ def vaults(m):
 
 
 # ================================================================================================ P1: light
-TUBES = {1852.0: ('LdxLdLLLL', 'xLdxodxdL'), 2148.0: ('LxLdxoLLd', 'LxdxLdoxL')}
+TUBES = {1852.0: ('LdLLdLLLL', 'xLdxodxdL'), 2148.0: ('LxLdxoLLd', 'LxdxLdoxL')}
 HERO = {(1852.0, 7), (2148.0, 6), (1852.0, 10)}      # R3: a working tube with a stronger, narrower spot: the clock and the zero stud, the arch threshold, car 1's door
 WARM_K = range(5, 9)                               # the gala area (x -896..-128) is lit warm (3800 K), the rest cool (5600 K)      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
@@ -381,7 +381,7 @@ def lights(m):
                 hero = (y, k) in HERO and ch == 'L'
                 col = warm if k in WARM_K else cool
                 B.light(m, (x, y, TUBE_Z - 7.0), color=col, radius=TUBE_R * (1.15 if hero else 1.0), intensity=round(TUBE_I * f * (1.7 if hero else VARY[k % 9]), 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
-                        inner=17.0 if hero else TUBE_CONE[0], outer=36.0 if hero else TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
+                        inner=17.0 if hero else TUBE_CONE[0], outer=36.0 if hero else TUBE_CONE[1], runtime=True, bake='bounce', shadows=True if (hero or (k in WARM_K and ch == 'L')) else None, zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)      # R4: the heroes and the warm gala tubes cast shadows (they hang ~40 below the ribs)
                 B.light(m, (x, y, TUBE_Z + 1.0), color=col, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
                         inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)      # the tube's own glow on the vault (baked, no runtime slot)
                 if ch == 'L':
