@@ -29,7 +29,8 @@ CAMS = [('plat_arch', (-500.0, 2470.0, -258.0), 270.0, 6.0),          # from the
         ('plat_wall_n', (-1400.0, 1800.0, -258.0), 80.0, 0.0),        # the north wall (wall buy at (-1250, 2384))
         ('plat_perk', (-1900.0, 2120.0, -258.0), 90.0, 2.0),          # the perk machine at (-1900, 2382)
         ('plat_tunnel_w', (-1700.0, 1700.0, -258.0), 190.0, 4.0),     # the west end and the tunnel mouth
-        ('plat_across', (-1000.0, 2300.0, -258.0), 270.0, 4.0)]       # across the pit to the far wall (y 1200)
+        ('plat_across', (-1000.0, 2300.0, -258.0), 270.0, 4.0),       # across the pit to the far wall (y 1200)
+        ('plat_fuse', (-768.0, 1930.0, -262.0), 90.0, 5.0)]           # P1b: the Third Rail fuse box on the column at x -768 (closeup)
 
 
 def cameras(m):
@@ -114,6 +115,9 @@ def girders(m):
     for e in RIB_E:
         rib += P.box(e - 16.5, 1200.5, -28.5, e + 0.5, 2399.5, Z1, skip=('z1', 'y0', 'y1'))
     HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': -28.5})
+    # P1b: the Third Rail fuse box (36 wide in the base's kit clip) hangs on a 32 shaft: a steel mounting plate on the shaft's south face (y 1984) carries it, 44 x 2 x 84
+    HB.put(m, 'w/metal_painted_01_black', P.box(-768.0 - 22.0, 1982.0, -312.0, -768.0 + 22.0, 1984.0, -228.0), 'plat_fuse_plate', 'plat_shell', size=32.0)
+    n += 1
     REPORT['girder'] = {'x': [XW, XE], 'y': CY, 'z': list(GIRDER_Z), 'tris': len(tris), 'plates': len(NEW_COLS) * 2, 'ribs_clad': len(RIB_E)}
     return n + 1
 
@@ -290,9 +294,9 @@ def vaults(m):
 # ================================================================================================ P1: light
 TUBES = {1852.0: ('LdLLLxLoL', 'xLdoLLxdL'), 2148.0: ('LLxLLoLLd', 'LdxLLodxL')}      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
-TUBE_I = float(os.environ.get('P1_TUBE_I', '0.34'))
+TUBE_I = float(os.environ.get('P1_TUBE_I', '1.1'))
 TUBE_R = float(os.environ.get('P1_TUBE_R', '420'))
-TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '28')), float(os.environ.get('P1_TUBE_OUT', '55')))
+TUBE_CONE = (float(os.environ.get('P1_TUBE_IN', '21')), float(os.environ.get('P1_TUBE_OUT', '47')))
 TUBE_Z = -66.0
 PIT_I = float(os.environ.get('P1_PIT_I', '1.3'))
 PIT_R = float(os.environ.get('P1_PIT_R', '2.4'))
@@ -314,7 +318,7 @@ def lights(m):
             for dx in (-22.0, 22.0):                                           # two rods up to the crown of the jack arch
                 rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
             if ch in 'Lo':
-                f = 1.0 if ch == 'L' else 0.3
+                f = 1.0 if ch == 'L' else 0.35
                 B.light(m, (x, y, TUBE_Z - 7.0), color=cool, radius=TUBE_R, intensity=round(TUBE_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
                         inner=TUBE_CONE[0], outer=TUBE_CONE[1], runtime=True, bake='bounce', zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
                 if ch == 'L':

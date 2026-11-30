@@ -11,11 +11,14 @@ Same reason as fare_base.py: a layer cannot remove base light rows. Edits (layou
 A JSON report is printed. Pure and re-runnable (the output folder is rebuilt from the source).
 """
 import argparse
+import sys
 import json
 import os
 import re
 import shutil
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:/studio'))
 DATA = r'C:\studio-data\sz\film\station\plat'
 BOX = (-2400.0, 1200.0, -400.0, 2400.0, 2400.0, 16.0)
 CAR = (197.5, 1800.5, 1421.0, 1555.0)
@@ -85,6 +88,19 @@ def main(argv=None):
             fb['model_to'] = x['origin']
     rep['power_fixtures_dropped'] = {'rows': len(pf0) - len(lay['power_fixtures']), 'models': len(gone), 'origins': [x['origin'] for x in gone]}
     rep['fuse_box'] = fb
+    # P1b: the three cars become the silver model (plat_train.base_rows): layout rows, smodels.txt lines, build.json's train dump roots
+    import plat_train
+    sp = os.path.join(a.out, 'smodels.txt')
+    sraw = open(sp, encoding='utf-8', newline='').read()
+    nl = chr(13) + chr(10) if chr(13) in sraw else chr(10)
+    bp = os.path.join(a.out, 'build.json')
+    braw = open(bp, encoding='utf-8', newline='').read()
+    lay, slines, bj, trep = plat_train.base_rows(lay, sraw.split(nl), json.loads(braw))
+    with open(sp, 'w', encoding='utf-8', newline='') as f:
+        f.write(nl.join(slines))
+    with open(bp, 'w', encoding='utf-8', newline='') as f:
+        json.dump(bj, f, indent=1 if braw.startswith('{' + chr(10) + ' ') else None, separators=None if braw.startswith('{' + chr(10) + ' ') else (',', ':'))
+    rep['train_base_rows'] = trep
     pretty = raw.startswith('{' + chr(10) + ' ')
     with open(p, 'w', encoding='utf-8', newline='') as f:
         json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
