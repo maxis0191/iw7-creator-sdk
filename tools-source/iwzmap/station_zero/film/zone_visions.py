@@ -20,7 +20,7 @@ from studio import build as B  # noqa: E402
 SECTIONS = [
     {'name': 'fare', 'stock': 'cp_zmb_alien',
      'keys': {'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'fogColorIntensity': '0.2', 'tonemapAutoExposureAdjust': '-1.35'},      # F4's i3
-     'zones': [('ticket_hall', (-100.0, 3880.0, 1.0)), ('fare_annex', (700.0, 3900.0, 1.0))]},
+     'zones': [('ticket_hall', (-100.0, 3880.0, 1.0)), ('fare_annex', (700.0, 3900.0, 1.0)), ('stair_a', (-600.0, 3100.0, 1.0)), ('esc_east', (-300.0, 3100.0, 1.0))]},
 ]
 
 
