@@ -67,6 +67,21 @@ def main(argv=None):
     for x in keep:
         g[x.get('group', 'power')] = g.get(x.get('group', 'power'), 0) + 1
     lay['light_groups'] = g
+    # the platform's ambient room colour: the generator's cool blue (0.80, 0.98, 1.10) tinted every surface that only the ambient reaches (the pit floor under the
+    # deck's lip read as a blue strip in plat_edge, with no cool lamp reaching it: P1b's light survey); a near-neutral grey with a trace of the station's green
+    amb = [0.86, 0.90, 0.88]
+    zp = (lay.get('zones') or {}).get('platform_a')
+    if zp and zp.get('probe'):
+        zp['probe'] = amb + list(zp['probe'][3:])
+    lp = os.path.join(a.out, 'lighting.txt')
+    if os.path.isfile(lp):
+        rows = open(lp, encoding='utf-8', newline='').read().split('\n')
+        for i, r in enumerate(rows):
+            w = r.split()
+            if len(w) == 11 and w[0] == 'room' and [float(v) for v in w[1:7]] == [-2464.0, 1136.0, -464.0, 2464.0, 2464.0, 80.0]:
+                rows[i] = ' '.join(w[:7] + ['%.3f' % v for v in amb] + w[10:])
+                rep['ambient_room'] = rows[i]
+        open(lp, 'w', encoding='utf-8', newline='').write('\n'.join(rows))
     zone_after = [x for x in keep if x.get('zone') == 'platform_a']
     rep['lights'] = {'before': len(old), 'after': len(keep), 'platform_a_before': sum(1 for x in old if x.get('zone') == 'platform_a'), 'platform_a_after': len(zone_after),
                      'platform_a_kept': [[x['origin'], x.get('cue') or x.get('train') or 'fire'] for x in zone_after], 'relabelled': [[x['origin'], x['zone']] for x in keep if x.get('cue') and x.get('zone') != 'platform_a'], 'light_groups': g}
