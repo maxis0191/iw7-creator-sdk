@@ -408,9 +408,32 @@ def oct_decode(rg):
     return norm(np.stack([x, y, z], -1))
 
 
-def dilate(img, valid):
+def nearest_valid(valid, rects=None):
+    """Index of the nearest valid texel of every texel. With rects (x, y, w, h of every chart's atlas rectangle) a texel of a
+    chart only takes its value from a valid texel of its own rectangle: with the tight one-texel gutters of small charts the
+    nearest valid texel of the global search can lie in the neighbouring chart."""
     from scipy import ndimage
     _, (iy, ix) = ndimage.distance_transform_edt(~valid, return_indices=True)
+    if rects is None or len(rects) == 0:
+        return iy, ix
+    H, W = valid.shape
+    rid = np.full((H, W), -1, np.int32)
+    for ci, (x, y, w, h) in enumerate(rects):
+        rid[y:y + h, x:x + w] = ci
+    bad = (rid != rid[iy, ix]) & (rid >= 0)
+    for ci in np.unique(rid[bad]):
+        x, y, w, h = rects[ci]
+        m = rid[y:y + h, x:x + w] == ci
+        v = valid[y:y + h, x:x + w] & m
+        if not v.any():
+            continue
+        _, (ly, lx) = ndimage.distance_transform_edt(~v, return_indices=True)
+        iy[y:y + h, x:x + w][m] = (ly + y)[m]; ix[y:y + h, x:x + w][m] = (lx + x)[m]
+    return iy, ix
+
+
+def dilate(img, valid, rects=None):
+    iy, ix = nearest_valid(valid, rects)
     return img[iy, ix]
 
 
@@ -622,7 +645,9 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
     y, x = tx['y'], tx['x']
     imgA[y, x] = A; imgB[y, x] = B; imgD[y, x] = rg; imgS[y, x] = S; valid[y, x] = True
     imgD[~valid] = oct_encode(np.array([0.0, 0.0, 1.0]))
-    imgA, imgB, imgD, imgS = dilate(imgA, valid), dilate(imgB, valid), dilate(imgD, valid), dilate(imgS, valid)
+    rects = [(c['x'], c['y'], c['w'], c['h']) for c in charts]
+    iy, ix = nearest_valid(valid, rects)
+    imgA, imgB, imgD, imgS = imgA[iy, ix], imgB[iy, ix], imgD[iy, ix], imgS[iy, ix]
 
     os.makedirs(out, exist_ok=True)
     # the baked source is the whole source: files and folders (modules/ holds the game-script modules the level

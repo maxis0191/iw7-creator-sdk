@@ -74,5 +74,17 @@ class Pack(unittest.TestCase):
             lmbake.pack(charts_of([(5000, 4)]))
 
 
+class Dilate(unittest.TestCase):
+    def test_gutter_takes_its_own_charts_texel(self):
+        valid = np.zeros((4, 8), bool)
+        valid[1, 0] = True            # chart 0 (x 0..3): its texel sits on its left edge
+        valid[1, 4] = True            # chart 1 (x 4..7): its texel sits on its left edge, right next to chart 0
+        rects = [(0, 0, 4, 4), (4, 0, 4, 4)]
+        iy, ix = lmbake.nearest_valid(valid, rects)
+        self.assertTrue((ix[:, :4] == 0).all() and (ix[:, 4:] == 4).all() and (iy == 1).all())
+        gy, gx = lmbake.nearest_valid(valid)
+        self.assertFalse((gx[:, :4] == 0).all(), 'the global search crosses the chart border (what the rectangles fix)')
+
+
 if __name__ == '__main__':
     unittest.main()
