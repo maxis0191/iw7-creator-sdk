@@ -37,6 +37,7 @@ OPEN_END = {1: 'e', 2: 'we', 3: 'we', 4: 'we', 5: 'we', 6: 'w'}      # WORLD end
 CARS = CARS_ALL[:6] if TUNNEL_CARS else CARS_ALL[:4]            # origins; a car spans c -267 .. c +267 (the clip c -268 .. c +268), 534 apart
 HALF_X, HALF_Y = 268.0, 66.5
 DOOR_BAY = (-158.0, -70.0)
+TUNNEL_X0 = 2400.0                                # the platform_a / tunnel_e volume boundary (the tunnel mouth)
 HOLE_Y, HOLE_Z0, HOLE_Z1 = (1462.0, 1514.0), -320.3, -205.0      # the gangway doorway: the aisle's width, from the floor up to a lintel
 SLOT_Y = (1548.0, 1566.0)                          # the sill plate on the platform side (the car's collision ends 1550.3, the deck edge 1566)
 TEMPLATE = os.path.join(HERE, 'plat_car_boxes.json')                        # car-local x of the one open bay on the +y side
@@ -262,9 +263,13 @@ def base_nav(plan):
         hi = c + (288.0 if east_open else 216.0)
         an, dn = 'car_aisle_%d' % (n - 1), 'car_door_%d' % (n - 1)
         rows = []
+        # a region holds cells of ONE zone volume (the zone build's volume check fails a region whose cells lie in another volume): an aisle that crosses the
+        # platform's end (x 2400, the tunnel_e volume beyond) is two regions, the west piece `<name>w` in platform_a
+        split = lo < TUNNEL_X0 < hi
+        aw = an + 'w' if split else an
         for i in range(int(lo // 32) - 1, int(hi // 32) + 2):
             if lo <= (i + 0.5) * 32 <= hi and (i, 46) not in have:
-                rows.append([i, 46, -320.41, an])
+                rows.append([i, 46, -320.41, aw if (i + 0.5) * 32 < TUNNEL_X0 else an])
         bx0, bx1 = (c + DOOR_BAY[0], c + DOOR_BAY[1]) if yaw == 0.0 else (c - DOOR_BAY[1], c - DOOR_BAY[0])
         js = (47, 48) if yaw == 0.0 else (45, 44)
         for i in range(int(bx0 // 32) - 1, int(bx1 // 32) + 2):
@@ -276,9 +281,15 @@ def base_nav(plan):
             have.add((r[0], r[1]))
         plan['cells'] += rows
         if an not in names:
-            plan['regions'].append({'name': an, 'zone': 'platform_a', 'rect': [lo, 1472, hi, 1504]})
-            plan['regions'].append({'name': dn, 'zone': 'platform_a', 'rect': [bx0, 1504, bx1, 1566] if yaw == 0.0 else [bx0, 1408, bx1, 1472]})
-        for pair in ((an, dn),) + (((dn, 'deck_mid'),) if yaw == 0.0 else ()) + (((prev, an),) if prev else ()):
+            zone = 'tunnel_e' if c >= TUNNEL_X0 else 'platform_a'
+            if split:
+                plan['regions'].append({'name': aw, 'zone': 'platform_a', 'rect': [lo, 1472, TUNNEL_X0, 1504]})
+                plan['regions'].append({'name': an, 'zone': 'tunnel_e', 'rect': [TUNNEL_X0, 1472, hi, 1504]})
+            else:
+                plan['regions'].append({'name': an, 'zone': zone, 'rect': [lo, 1472, hi, 1504]})
+            plan['regions'].append({'name': dn, 'zone': 'tunnel_e' if bx0 >= TUNNEL_X0 else 'platform_a',
+                                    'rect': [bx0, 1504, bx1, 1566] if yaw == 0.0 else [bx0, 1408, bx1, 1472]})
+        for pair in ((an, dn),) + (((aw, an),) if split else ()) + (((dn, 'deck_mid'),) if yaw == 0.0 else ()) + (((prev, aw),) if prev else ()):
             if tuple(pair) not in adj and pair[::-1] not in adj:
                 adj.add(tuple(pair))
                 plan['adj'].append(list(pair))
