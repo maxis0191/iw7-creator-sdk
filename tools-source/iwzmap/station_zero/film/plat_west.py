@@ -53,9 +53,6 @@ WELLS = ((-2112.0, -1904.0), (1904.0, 2112.0))             # x spans of well_w a
 ARCH = (-784.0, -216.0)
 GIRDER_Z = (-84.0, -28.0)
 WALL_TOP = -28.0
-SHADE = (100.0, 1550.0)       # B-floor, plat_clock: the far wall (y 1200) behind the train. `studio light --at 300,1200.5,-250` on the baseline names train_light_c1w, train_rt_c1rw (+ c1c, c1e) of plat_train.py:
-                              # the engine ignores the car's body for the baked omnis (radius 750 at x3) and the runtime omni has no shadow: 0.94 on the wall against 0.03 elsewhere. The lights are not this file's:
-                              # the wall's albedo behind the cars is lowered here (dirtier tile); the lever is plat_train.lights (lead).
 BLUE = 'w/dt_tile_ceramic_blue_01'
 WHITE, WHITE_DMG = 'w/dt_tile_ceramic_white', 'w/dt_tile_ceramic_white_dmg'
 BLACK, ORANGE = 'w/fac_tile_black_01', 'w/ceramic_tile_01_orange'
@@ -405,16 +402,14 @@ def walls(m):
     chalk = (-1294.0, -1206.0, -276.0, -228.0)             # the base's chalk decal marking the wall buy sits 0.1 behind the face: left open
     north = P.wall_face('x', 2399.5, XW, XE, Z0, WALL_TOP, -1, openings=[(ARCH[0], ARCH[1], Z0, -64.0), chalk])
     west = P.wall_face('y', XW, 1600.0, 2399.5, Z0, WALL_TOP, +1)
-    far = P.wall_face('x', 1200.5, XW, SHADE[0], Z0, WALL_TOP, +1) + P.wall_face('x', 1200.5, SHADE[1], XE, Z0, WALL_TOP, +1)
-    far_dark = P.wall_face('x', 1200.5, SHADE[0], SHADE[1], Z0, WALL_TOP, +1)           # B-floor: the stretch behind car 1 and 2 (see SHADE)
+    far = P.wall_face('x', 1200.5, XW, XE, Z0, WALL_TOP, +1)
     pil = []
     for cx in PILASTERS:
         pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
     HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
-    HB.put(m, HB.WALL_FIELD, far_dark, 'plat_walls_far_dark', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 60.0, 'falloff': 200.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -150.0, 'to': -28.0, 'w0': 80.0, 'w1': 255.0, 'layer': 1}], 'base': [0.9, 0.0, 0.0], 'z0': Z0})
-    n = 2
+    n = 1
     soup = P.Soup()
     SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
     BAND = [(0.2, -240.0), (0.6, -240.0), (1.1, -239.5), (1.1, -229.5), (0.6, -229.0), (0.2, -229.0)]
