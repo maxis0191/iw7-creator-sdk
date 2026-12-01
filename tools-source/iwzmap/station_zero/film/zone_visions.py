@@ -59,3 +59,15 @@ def apply(m):
             B.marker(m, 'zone_vision', at, name=sec['stock'], id='zone_vision_%s_%s' % (sec['name'], zone))
         done.append(sec['name'])
     return done
+
+
+def look_copy(m, name):
+    """a copy of the document for one section's own frames: the camera of `live shot` is no rider (the visions module switches the grade per player), so the lit
+    vision itself takes the section's keys, as the Fare Hall's frames were shot (F1 `on_fare`) and the Terminus's (terminus.look_copy). Comparing a section's frames
+    with another's needs both under their own grade"""
+    sec = [x for x in SECTIONS if x['name'] == name]
+    if not sec:
+        raise SystemExit('zone_visions.look_copy: no section %r (have %s)' % (name, ', '.join(x['name'] for x in SECTIONS)))
+    a = _dark_args(m)
+    a[a.index('--lit') + 1] = variant_keys(sec[0])
+    m.name = m.name + '_' + name
