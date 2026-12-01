@@ -293,23 +293,60 @@ def split_shared_vertices(w, charts):
     return {'added': added, 'surfaces_split': split}
 
 
+def _a4(x):
+    return (x + 3) & ~3
+
+
+def chart_pad(n):
+    """Gutter (texels, each side) of a chart axis of n texels. The chart is stored in whole 4 x 4 blocks (BC-compressed
+    lightmaps: two charts never share a block), so a gutter of 2 costs nothing when it does not change the aligned size;
+    when it does (tiny charts: 1 to 2 texels, 5 to 6) the gutter is 1, which still keeps one texel of bilinear border."""
+    return PAD if _a4(n + 2 * PAD) == _a4(n + 2) else 1
+
+
+def skyline_pack(ws, hs, W, Hmax):
+    """Bottom-left skyline packing of rectangles whose sizes are multiples of 4, onto an atlas W wide and at most Hmax
+    high. Returns (x, y, used height) arrays, or None when the rectangles do not fit."""
+    ws = np.asarray(ws, np.int64); hs = np.asarray(hs, np.int64)
+    n = len(ws)
+    if n == 0:
+        return np.zeros(0, np.int64), np.zeros(0, np.int64), 0
+    if int(ws.max()) > W:
+        return None
+    order = np.lexsort((-ws, -hs))                 # tallest first, then widest
+    W4, H4 = W // 4, Hmax // 4
+    col = np.zeros(W4, np.int64)
+    xs = np.zeros(n, np.int64); ys = np.zeros(n, np.int64)
+    wv = np.lib.stride_tricks.sliding_window_view
+    for i in order:
+        w = int(ws[i]) // 4; h = int(hs[i]) // 4
+        m = wv(col, w).max(axis=1) if w > 1 else col
+        x = int(m.argmin()); y = int(m[x])         # lowest, then leftmost
+        if y + h > H4:
+            return None
+        col[x:x + w] = y + h
+        xs[i] = x * 4; ys[i] = y * 4
+    return xs, ys, int(col.max()) * 4
+
+
 def pack(charts):
-    def a4(x): return (x + 3) & ~3
+    """Gives every chart its gutters (c['px'], c['py']), its size in whole 4 x 4 blocks (c['w'], c['h']) and its place
+    (c['x'], c['y']); returns the atlas size (W, H), both powers of two, H <= W."""
     for c in charts:
-        c['w'] = a4(c['ns'] + 2 * PAD); c['h'] = a4(c['nr'] + 2 * PAD)
-    order = sorted(range(len(charts)), key=lambda i: (-charts[i]['h'], -charts[i]['w']))
+        c['px'] = chart_pad(c['ns']); c['py'] = chart_pad(c['nr'])
+        c['w'] = _a4(c['ns'] + 2 * c['px']); c['h'] = _a4(c['nr'] + 2 * c['py'])
+    ws = np.array([c['w'] for c in charts], np.int64); hs = np.array([c['h'] for c in charts], np.int64)
     for W in (256, 512, 1024, 2048, 4096):
-        x = y = shelf = 0; ok = True
-        for i in order:
-            c = charts[i]
-            if c['w'] > W: ok = False; break
-            if x + c['w'] > W: x = 0; y += shelf; shelf = 0
-            c['x'], c['y'] = x, y
-            x += c['w']; shelf = max(shelf, c['h'])
-        used = y + shelf
+        r = skyline_pack(ws, hs, W, W)
+        if r is None:
+            continue
+        xs, ys, used = r
         H = 4
-        while H < used: H *= 2
-        if ok and H <= W:
+        while H < used:
+            H *= 2
+        if H <= W:
+            for c, x, y in zip(charts, xs.tolist(), ys.tolist()):
+                c['x'], c['y'] = x, y
             return W, H
     raise SystemExit('atlas does not fit 4096 x 4096 (increase --texel)')
 
@@ -334,12 +371,12 @@ def chart_texels(charts, w, W, H):
             u = (qx * v1[1] - qy * v1[0]) / d; v = (v0[0] * qy - v0[1] * qx) / d
             e = 0.5 * c['ts'] / max(np.linalg.norm(v0), 1e-6)
             inside |= (u >= -e) & (v >= -e) & (u + v <= 1 + e)
-        rows.append({'chart': np.full(len(s), ci), 'x': c['x'] + PAD + ii.ravel(), 'y': c['y'] + PAD + jj.ravel(), 'pos': p,
+        rows.append({'chart': np.full(len(s), ci), 'x': c['x'] + c['px'] + ii.ravel(), 'y': c['y'] + c['py'] + jj.ravel(), 'pos': p,
                      'inside': inside})
         for v in c['verts']:
             pv = pos[v]
-            verts['lm'][v, 0] = (c['x'] + PAD + (pv @ c['t'] - c['s0']) / c['ts']) / W
-            verts['lm'][v, 1] = (c['y'] + PAD + (pv @ c['b'] - c['r0']) / c['tr']) / H
+            verts['lm'][v, 0] = (c['x'] + c['px'] + (pv @ c['t'] - c['s0']) / c['ts']) / W
+            verts['lm'][v, 1] = (c['y'] + c['py'] + (pv @ c['b'] - c['r0']) / c['tr']) / H
     cat = lambda k: np.concatenate([r[k] for r in rows])
     tx = {k: cat(k) for k in ('chart', 'x', 'y', 'pos', 'inside')}
     keep = tx['inside']
