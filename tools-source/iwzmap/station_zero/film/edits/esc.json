@@ -1,0 +1,53 @@
+{
+ "section": "esc",
+ "ops": [
+  {
+   "verb": "remove_box",
+   "table": "lights",
+   "where": {
+    "zone": "stair_a"
+   },
+   "keep": [
+    {
+     "has": "cue"
+    }
+   ],
+   "note": "E1: the old stair_a zone's baked lights, except the hint glow of the Fare Hall's debris cue"
+  },
+  {
+   "verb": "set",
+   "table": "lights",
+   "where": {
+    "zone": "stair_a"
+   },
+   "fields": {
+    "zone": "ticket_hall"
+   },
+   "note": "the kept hint glow stands on the Fare Hall side (y 3262)"
+  },
+  {
+   "verb": "set",
+   "table": "stairs",
+   "where": {
+    "zone": "stair_a"
+   },
+   "fields": {
+    "span": [
+     2416,
+     3150
+    ],
+    "c": [
+     -656,
+     -344
+    ],
+    "ramp_from": [
+     2480.0,
+     -320
+    ],
+    "steps": 40
+   },
+   "expect": 1,
+   "note": "the record of the flight that studio check measures the stair against"
+  }
+ ]
+}
