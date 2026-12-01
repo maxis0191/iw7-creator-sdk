@@ -32,6 +32,8 @@ SILVER = os.path.join(PORT, 'silver_v1')
 DEFAULT_ROOT = os.path.join(PORT, 'silver_v2')
 SRC_MODEL = 'iwz_t7e_subway_car_silver'
 SRC_SURF = 'iwz_t7e_subway_car_a_lod%d'
+STUD_MATERIAL = 'mo/t7e_iwz_end_lamp_bezel'      # its handle stud (y -19..-17, z 84..92) floats in the opening once the leaf is gone: dropped too
+STUD_Y = (-22.0, -14.0)                          # at the +x end; the -x end is the same car turned 180 degrees: y +14..+22
 DOOR_MATERIALS = ('mo/t7e_iwz_end_door', 'mo/t7e_iwz_end_door_glass')
 VARIANTS = {'iwz_t7e_subway_car_silver_open': ('x>0', 'x<0'),
             'iwz_t7e_subway_car_silver_open_e': ('x>0',),
@@ -52,11 +54,22 @@ def material_names():
     return out
 
 
-def door_surfaces(nsurf):
+def door_surfaces(nsurf, *only):
     mats = material_names()
     if len(mats) != nsurf:
         raise L.Refused('the .xmb names %d materials, the surface file holds %d surfaces' % (len(mats), nsurf))
-    return [mats.index(m) for m in DOOR_MATERIALS]
+    return [mats.index(m) for m in (only or DOOR_MATERIALS)]
+
+
+def stud_triangles(surf, where):
+    """live triangles of the bezel surface at the end `where` whose centroid is in the door rectangle and y in STUD_Y"""
+    sign = 1 if where == 'x>0' else -1
+    out = []
+    for ti in X.select(surf, where):
+        c = X.centroid(surf, surf['tris'][ti])
+        if 258.6 <= sign * c[0] <= 270.0 and STUD_Y[0] < sign * c[1] < STUD_Y[1] and 37.0 < c[2] < 160.0:
+            out.append(ti)
+    return out
 
 
 def build_xsb(data, new_name, old_name, wheres):
@@ -67,6 +80,8 @@ def build_xsb(data, new_name, old_name, wheres):
         for w in wheres:
             t += X.select(surfs[si], w)
         picks[si] = sorted(set(t))
+    bz = door_surfaces(len(surfs), STUD_MATERIAL)[0]
+    picks[bz] = sorted(set(ti for w in wheres for ti in stud_triangles(surfs[bz], w)))
     out = X.drop_triangles(data, picks)
     tok = b'\x06\x01' + old_name.encode() + b'\x00'
     if out.count(tok) != 1:
@@ -153,6 +168,7 @@ def check(root):
         src = X.surfaces(src_path)
         srcb = open(src_path, 'rb').read()
         doors = door_surfaces(len(src))
+        bz = door_surfaces(len(src), STUD_MATERIAL)[0]
         for model, wheres in VARIANTS.items():
             p = os.path.join(root, 'xsurface', surf_name(model, lod) + '.xsb')
             new = X.surfaces(p)
@@ -167,6 +183,14 @@ def check(root):
                         if left != want:
                             ok = False
                             print('FAIL lod%d %s surface %d (%s) end %s: %d live, expected %d' % (lod, model, si, mats[si], w, left, want))
+                elif si == bz:
+                    gone = set(ti for w in wheres for ti in stud_triangles(a, w))
+                    same = all((b['tris'][ti][0] == b['tris'][ti][1] == b['tris'][ti][2]) if ti in gone else b['tris'][ti] == a['tris'][ti]
+                               for ti in range(len(a['tris'])))
+                    row['stud'] = (X.live_triangles(a), X.live_triangles(b))
+                    if not same or a['verts'] != b['verts'] or not gone:
+                        ok = False
+                        print('FAIL lod%d %s: bezel surface %d is not the source minus the stud (%d dropped)' % (lod, model, si, len(gone)))
                 elif a['tris'] != b['tris'] or a['verts'] != b['verts']:
                     ok = False
                     print('FAIL lod%d %s: surface %d differs from the source' % (lod, model, si))
