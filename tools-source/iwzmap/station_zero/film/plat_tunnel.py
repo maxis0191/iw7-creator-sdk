@@ -37,6 +37,8 @@ STEP_X0, STEPS, RISE, RUN = 2464.0, 4, 16.0, 32.0      # treads 32 wide on the l
 CESS_X0 = STEP_X0 + STEPS * RUN          # 2592
 STEP_W = 160.0                           # the flight is 160 wide (y 1216..1376): at the full 191 the north side wall left one navigation link crossing collision (LINK_BLOCKED at x 2432..2464, y 1376..1408)
 DOOR_X = 3500.0
+BARN = False                             # True: the Car Barn stands behind x 3500 (barn_hall): the end wall is open at D13's doorway, the shutter is not drawn (it is the door's moving part), no solid slab behind it
+DOOR_OP = (1240.0, 1560.0, -150.0)       # D13's doorway: y from, y to, lintel (the sill is the cess/landing top, -320)
 RAIL_Y = 1488.0
 LAND_X0 = 3392.0                         # the landing in front of the roller door: x 3392..3500 (a lattice edge: 3392 = 106 x 32; car 6 ends at 3403.5, its end is over the slab), y 1407..1584, top -320
 BRICK, ROOF, STEEL, STEEL_D = 'w/frag_brick_worn', 'w/clk_concrete_bunker_dark', 'w/metal_painted_grey_03', 'w/metal_painted_02_dark'
@@ -161,13 +163,16 @@ def lining(m):
                 ends += _face(P.quad((xx, p0[0], p0[1]), (xx, p1[0], p1[1]), (xx, q1[0], q1[1]), (xx, q0[0], q0[1])), (dx, 0.0, 0.0))
         S.add(STEEL_D, t + ends)
     # the end wall at the door: brick below, the roof's section above, a fan from the centre of the (convex) section
-    end = []
-    c = (DOOR_X - 0.5, YC, -256.0)
-    full = _section()
-    for a, b in zip(full, full[1:]):
-        end.append([c, (DOOR_X - 0.5, a[0], a[1]), (DOOR_X - 0.5, b[0], b[1])])
-    end.append([c, (DOOR_X - 0.5, full[-1][0], full[-1][1]), (DOOR_X - 0.5, full[0][0], full[0][1])])
-    S.add(BRICK, _face(end, (-1.0, 0.0, 0.0)))
+    if BARN:                                  # the end wall with D13's doorway cut out: the rectangle to the crown (the corners above the round are behind the lining)
+        S.add(BRICK, P.wall_face('y', DOOR_X - 0.5, Y0, Y1, FZ, CROWN, -1, openings=[(DOOR_OP[0], DOOR_OP[1], CESS_Z, DOOR_OP[2])]))
+    else:
+        end = []
+        c = (DOOR_X - 0.5, YC, -256.0)
+        full = _section()
+        for a, b in zip(full, full[1:]):
+            end.append([c, (DOOR_X - 0.5, a[0], a[1]), (DOOR_X - 0.5, b[0], b[1])])
+        end.append([c, (DOOR_X - 0.5, full[-1][0], full[-1][1]), (DOOR_X - 0.5, full[0][0], full[0][1])])
+        S.add(BRICK, _face(end, (-1.0, 0.0, 0.0)))
     n = HB.put_soup(m, S, 'tun_lining', 'plat_tunnel')
     REPORT['lining'] = {'ribs': len(ribs), 'mesh_objects': n, 'tris': S.count(), 'section_points': len(ring)}
 
@@ -185,7 +190,8 @@ def floor_and_solids(m):
     B.clip(m, [X0 + 4.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 8.0, Y0, -100.0], layer='plat_tunnel', id='tun_wall_s_clip')
     B.clip(m, [X0 + 4.0, Y1, FZ - 8.0, DOOR_X + 8.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_wall_n_clip')
     B.clip(m, [X0 + 4.0, Y0, CROWN, DOOR_X + 8.0, Y1, -100.0], layer='plat_tunnel', id='tun_roof_clip')
-    B.clip(m, [DOOR_X - 2.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 12.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_door_back_clip')
+    if not BARN:
+        B.clip(m, [DOOR_X - 2.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 12.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_door_back_clip')
     for k, x in enumerate(TRACK_X):
         B.prop(m, TRACK, (x, RAIL_Y, -368.0), yaw=0.0, layer='plat_tunnel', id='tun_track_%d' % k)
     REPORT['floor'] = {'x': [X0, X1], 'track_tiles': list(TRACK_X), 'ballast': [1424.0, 1552.0], 'material': [FLOOR_MAT, GRAVEL]}
@@ -255,29 +261,30 @@ def cess(m):
 def door(m):
     S = P.Soup()
     dx = DOOR_X
-    op0, op1, top = 1240.0, 1560.0, -150.0
+    op0, op1, top = DOOR_OP
     # the surround: concrete jambs and a lintel
     S.add(CONC, P.box(dx - 16.0, Y0, FZ, dx, op0, -128.0, skip=('x1',)))
     S.add(CONC, P.box(dx - 16.0, op1, FZ, dx, Y1, -128.0, skip=('x1',)))
     S.add(CONC, P.box(dx - 16.0, op0, top, dx, op1, -128.0, skip=('x1',)))
-    # the shutter, in its guides: the panel, slats every 8, the bottom bar, the hood
-    S.add(SHUTTER, P.box(dx - 7.0, op0, FZ, dx - 4.0, op1, top, skip=('x1', 'z0', 'z1', 'y0', 'y1')))
-    z = FZ + 14.0
-    while z < top - 4.0:
-        S.add(STEEL_D, P.box(dx - 7.6, op0 + 1.0, z, dx - 7.0, op1 - 1.0, z + 1.4, skip=('x1', 'y0', 'y1')))
-        z += 8.0
-    S.add(YELLOW, P.box(dx - 8.5, op0, FZ, dx - 4.0, op1, FZ + 7.0, skip=('x1', 'z0', 'y0', 'y1')))
+    if not BARN:
+        # the shutter, in its guides: the panel, slats every 8, the bottom bar, the hood
+        S.add(SHUTTER, P.box(dx - 7.0, op0, FZ, dx - 4.0, op1, top, skip=('x1', 'z0', 'z1', 'y0', 'y1')))
+        z = FZ + 14.0
+        while z < top - 4.0:
+            S.add(STEEL_D, P.box(dx - 7.6, op0 + 1.0, z, dx - 7.0, op1 - 1.0, z + 1.4, skip=('x1', 'y0', 'y1')))
+            z += 8.0
+        S.add(YELLOW, P.box(dx - 8.5, op0, FZ, dx - 4.0, op1, FZ + 7.0, skip=('x1', 'z0', 'y0', 'y1')))
+        S.add(BLACK, P.box(dx - 8.0, 1396.0, -296.0, dx - 7.0, 1404.0, -288.0, skip=('x1',)))                    # a padlock hasp on the bar
     S.add(STEEL, P.box(dx - 14.0, op0 - 9.0, FZ, dx - 7.0, op0, top, skip=('x1', 'z0')))
     S.add(STEEL, P.box(dx - 14.0, op1, FZ, dx - 7.0, op1 + 9.0, top, skip=('x1', 'z0')))
     S.add(STEEL_D, P.bevel_box(dx - 19.0, op0 - 9.0, top - 1.0, dx - 5.0, op1 + 9.0, top + 21.0, c=1.0, top=1.0))
-    S.add(BLACK, P.box(dx - 8.0, 1396.0, -296.0, dx - 7.0, 1404.0, -288.0, skip=('x1',)))                    # a padlock hasp on the bar
     # the signal head on the north wall: a post plate, the head, a hood over the lens
     S.add(STEEL_D, P.box(3468.0, 1558.0, -270.0, 3492.0, Y1, -206.0, skip=('y1',)))
     S.add(BLACK, P.box(3463.0, 1560.0, -262.0, 3468.0, 1582.0, -214.0, skip=('x0',)))
     S.add(BLACK, P.box(3458.0, 1558.0, -216.0, 3468.0, 1584.0, -212.0))
     HB.put_soup(m, S, 'tun_door', 'plat_tunnel')
     B.fixture(m, 'emergency_wall', (3463.0, 1571.0, -238.0), 180.0, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_signal_red')
-    REPORT['door'] = {'x': dx, 'opening': [op0, op1, FZ, top], 'material': SHUTTER, 'back': 'a solid slab behind it (the depot is not built)',
+    REPORT['door'] = {'x': dx, 'opening': [op0, op1, FZ, top], 'material': SHUTTER, 'back': 'the Car Barn (D13, barn_hall)' if BARN else 'a solid slab behind it (the depot is not built)',
                       'signal': {'origin': [3463.0, 1571.0, -238.0], 'lens': 'clk_emergency_light_solo_on (red) + its baked light'}}
 
 
@@ -419,7 +426,7 @@ def density(m):
                 r = 0.4 * max(p['maxs'][0] - p['mins'][0], p['maxs'][1] - p['mins'][1])
                 if not (LAND_X0 + 10.0 <= px <= DOOR_X - 24.0 and 1222.0 <= py <= Y1 - 6.0):
                     continue
-                if (px - 3455.0) ** 2 + (py - 1500.0) ** 2 < 115.0 ** 2 or (px - 3440.0) ** 2 + (py - 1290.0) ** 2 < 90.0 ** 2 or (1262.0 < py < 1320.0 and px > 3400.0):
+                if (px - 3455.0) ** 2 + (py - 1500.0) ** 2 < 115.0 ** 2 or (px - 3440.0) ** 2 + (py - 1290.0) ** 2 < 90.0 ** 2 or (1262.0 < py < 1320.0 and px > 3400.0) or (BARN and 1230.0 < py < 1570.0 and px > 3390.0):
                     continue
                 if free(px, py, r * 0.8):
                     at(mdl, px, py, clip=p['maxs'][2] > 14.0)
@@ -434,15 +441,22 @@ def spawners(m):
     S = P.Soup()
     ids = []
     # the cess spawn: rubble and cut cable at the door's foot, the dark of the depot behind it
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3472.0, 1262.0, CESS_Z + 7.6 * 1.6), yaw=70.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_0')
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3480.0, 1318.0, CESS_Z + 7.6 * 1.3), yaw=190.0, scale=1.3, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_1')
-    B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1290.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess_wires')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'debris_concrete_rubble_sm_11', (3472.0, 1262.0, CESS_Z + 7.6 * 1.6), yaw=70.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_0')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'debris_concrete_rubble_sm_11', (3480.0, 1318.0, CESS_Z + 7.6 * 1.3), yaw=190.0, scale=1.3, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_1')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1290.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess_wires')
     ids.append(B.spawner(m, (3440.0, 1290.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess'))
     # the track-bed spawn: ballast heaps and a torn bag against the door
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3476.0, 1452.0, CESS_Z + 7.6 * 1.8), yaw=20.0, scale=1.8, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_0')
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3478.0, 1524.0, CESS_Z + 7.6 * 1.6), yaw=250.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_1')
-    B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, CESS_Z), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
-    B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1488.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_wires')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'debris_concrete_rubble_sm_11', (3476.0, 1452.0, CESS_Z + 7.6 * 1.8), yaw=20.0, scale=1.8, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_0')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'debris_concrete_rubble_sm_11', (3478.0, 1524.0, CESS_Z + 7.6 * 1.6), yaw=250.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_1')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, CESS_Z), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
+    if not BARN:      # in the doorway of D13 once the Barn stands behind it
+        B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1488.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_wires')
     ids.append(B.spawner(m, (3455.0, 1500.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
     # the wall vent on the cess wall at x 2900: a black frame, the stock vent grille, two bars; the floor point 48 out on the cess
     x, zb, zt = 2900.0, CESS_Z + 6.0, CESS_Z + 46.0

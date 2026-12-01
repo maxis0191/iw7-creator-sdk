@@ -1,0 +1,2481 @@
+{
+"barrier_pedestrian_01": {
+"maxs": [
+66.528,
+13.608,
+44.0
+],
+"mins": [
+-67.169,
+-13.608,
+-0.013
+],
+"size": [
+133.697,
+27.216,
+44.013
+],
+"tris": 1028,
+"zones": [
+"cp_frontend",
+"mp_metropolis",
+"mp_carnage2",
+"mp_rally"
+]
+},
+"beacon_hose_straight_128_gray": {
+"maxs": [
+64.0,
+4.767,
+4.767
+],
+"mins": [
+-64.0,
+-4.767,
+-4.767
+],
+"size": [
+128.0,
+9.534,
+9.534
+],
+"tris": 60,
+"zones": [
+"cp_frontend",
+"cp_town",
+"cp_disco",
+"cp_rave"
+]
+},
+"cable_carriage_01": {
+"maxs": [
+9.897,
+282.448,
+-0.0
+],
+"mins": [
+-9.816,
+-0.0,
+-83.842
+],
+"size": [
+19.713,
+282.448,
+83.842
+],
+"tris": 3860,
+"zones": [
+"cp_final"
+]
+},
+"cable_tray_wires_90_2": {
+"maxs": [
+16.068,
+0.0,
+20.446
+],
+"mins": [
+-16.068,
+-23.008,
+-3.5
+],
+"size": [
+32.136,
+23.008,
+23.946
+],
+"tris": 284,
+"zones": [
+"mp_breakneck",
+"mp_divide",
+"mp_frontier",
+"cp_final"
+]
+},
+"cable_tray_wires_straight": {
+"maxs": [
+16.0,
+0.0,
+3.5
+],
+"mins": [
+-16.0,
+-80.0,
+-3.5
+],
+"size": [
+32.0,
+80.0,
+7.0
+],
+"tris": 136,
+"zones": [
+"mp_breakneck",
+"mp_divide",
+"mp_quarry",
+"mp_frontier"
+]
+},
+"chains_horizontal_01_yellow": {
+"maxs": [
+1.877,
+1.738,
+0.24
+],
+"mins": [
+-1.441,
+-101.79,
+-22.104
+],
+"size": [
+3.318,
+103.528,
+22.344
+],
+"tris": 1176,
+"zones": [
+"patch_cp_town",
+"mp_prime",
+"mp_depot",
+"cp_town"
+]
+},
+"chair_folding": {
+"maxs": [
+11.767,
+10.477,
+37.022
+],
+"mins": [
+-11.494,
+-10.477,
+-0.001
+],
+"size": [
+23.261,
+20.954,
+37.023
+],
+"tris": 4324,
+"zones": [
+"mp_prime",
+"mp_fallen",
+"mp_parkour",
+"mp_depot"
+]
+},
+"clt_ladder_construction_01": {
+"maxs": [
+13.5,
+2.304,
+140.415
+],
+"mins": [
+-13.5,
+-2.696,
+0.5
+],
+"size": [
+27.0,
+5.0,
+139.915
+],
+"tris": 568,
+"zones": [
+"cp_town"
+]
+},
+"com_barrel_black_dirt_havok": {
+"maxs": [
+14.517,
+14.519,
+44.014
+],
+"mins": [
+-14.517,
+-14.519,
+0.048
+],
+"size": [
+29.034,
+29.038,
+43.966
+],
+"tris": 3936,
+"zones": [
+"cp_disco",
+"cp_final"
+]
+},
+"com_barrel_fire": {
+"maxs": [
+16.917,
+14.392,
+53.35
+],
+"mins": [
+-14.505,
+-14.558,
+0.0
+],
+"size": [
+31.422,
+28.95,
+53.35
+],
+"tris": 628,
+"zones": [
+"mp_prime",
+"cp_rave"
+]
+},
+"com_electrical_transformer": {
+"maxs": [
+26.889,
+22.973,
+73.125
+],
+"mins": [
+-26.547,
+-23.586,
+-0.265
+],
+"size": [
+53.436,
+46.559,
+73.39
+],
+"tris": 1436,
+"zones": [
+"mp_metropolis",
+"mp_nova",
+"cp_town"
+]
+},
+"com_filecabinetblackclosed": {
+"maxs": [
+13.989,
+7.969,
+49.973
+],
+"mins": [
+-13.989,
+-7.969,
+-0.018
+],
+"size": [
+27.978,
+15.938,
+49.991
+],
+"tris": 174,
+"zones": [
+"patch_mp_mansion",
+"patch_cp_disco",
+"mp_carnage2",
+"mp_rally"
+]
+},
+"com_folding_table": {
+"maxs": [
+19.251,
+41.124,
+33.938
+],
+"mins": [
+-19.251,
+-41.124,
+-0.004
+],
+"size": [
+38.502,
+82.248,
+33.942
+],
+"tris": 568,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_rave"
+]
+},
+"com_gas_pipes02": {
+"maxs": [
+10.498,
+16.707,
+37.718
+],
+"mins": [
+-0.012,
+-16.707,
+0.0
+],
+"size": [
+10.51,
+33.414,
+37.718
+],
+"tris": 1416,
+"zones": [
+"mp_metropolis",
+"mp_prime",
+"mp_riot",
+"mp_quarry"
+]
+},
+"com_pallet_stack": {
+"maxs": [
+34.243,
+29.92,
+32.972
+],
+"mins": [
+-34.231,
+-30.637,
+-0.053
+],
+"size": [
+68.474,
+60.557,
+33.025
+],
+"tris": 3696,
+"zones": [
+"mp_hawkwar",
+"mp_carnage2",
+"mp_rally",
+"mp_fallen"
+]
+},
+"com_restaurantstainlessteelshelf_01": {
+"maxs": [
+18.895,
+21.454,
+70.998
+],
+"mins": [
+-0.0,
+-21.454,
+0.0
+],
+"size": [
+18.895,
+42.908,
+70.998
+],
+"tris": 392,
+"zones": [
+"mp_prime",
+"cp_town",
+"cp_disco",
+"cp_rave"
+]
+},
+"com_stepladder_large": {
+"maxs": [
+14.349,
+27.295,
+88.719
+],
+"mins": [
+-14.349,
+-23.08,
+0.018
+],
+"size": [
+28.698,
+50.375,
+88.701
+],
+"tris": 620,
+"zones": [
+"mp_permafrost2",
+"mp_overflow",
+"mp_mansion",
+"cp_disco"
+]
+},
+"com_wheelbarrow": {
+"maxs": [
+40.528,
+16.992,
+26.633
+],
+"mins": [
+-40.498,
+-16.992,
+0.056
+],
+"size": [
+81.026,
+33.984,
+26.577
+],
+"tris": 876,
+"zones": [
+"cp_disco"
+]
+},
+"container_plastic_holding_tank_01": {
+"maxs": [
+21.506,
+21.5,
+48.67
+],
+"mins": [
+-21.506,
+-21.5,
+0.0
+],
+"size": [
+43.012,
+43.0,
+48.67
+],
+"tris": 4072,
+"zones": [
+"mp_divide",
+"mp_frontier",
+"mp_depot",
+"mp_afghan"
+]
+},
+"cp_disco_2nd_subway_gate_bars_01": {
+"maxs": [
+3.0,
+92.0,
+120.0
+],
+"mins": [
+-3.0,
+-166.0,
+0.0
+],
+"size": [
+6.0,
+258.0,
+120.0
+],
+"tris": 408,
+"zones": [
+"cp_disco"
+]
+},
+"cp_disco_street_barricade": {
+"maxs": [
+26.0,
+9.53,
+76.174
+],
+"mins": [
+-30.0,
+-88.47,
+0.0
+],
+"size": [
+56.0,
+98.0,
+76.174
+],
+"tris": 1024,
+"zones": [
+"mp_hawkwar",
+"mp_carnage2",
+"mp_rally",
+"mp_permafrost2"
+]
+},
+"cp_disco_subway_construction_barrier_01": {
+"maxs": [
+7.0,
+70.0,
+168.0
+],
+"mins": [
+-7.0,
+-70.0,
+0.0
+],
+"size": [
+14.0,
+140.0,
+168.0
+],
+"tris": 284,
+"zones": [
+"cp_disco"
+]
+},
+"cp_disco_subway_station_power_door": {
+"maxs": [
+1.0,
+1.473,
+91.596
+],
+"mins": [
+-64.0,
+-1.5,
+3.4
+],
+"size": [
+65.0,
+2.973,
+88.196
+],
+"tris": 762,
+"zones": [
+"mp_paris",
+"cp_disco"
+]
+},
+"cp_disco_subway_traffic_light_red": {
+"maxs": [
+6.0,
+6.0,
+13.0
+],
+"mins": [
+-6.0,
+-6.0,
+-13.0
+],
+"size": [
+12.0,
+12.0,
+26.0
+],
+"tris": 220,
+"zones": [
+"cp_disco"
+]
+},
+"cp_town_gas_pump": {
+"maxs": [
+10.201,
+37.971,
+99.999
+],
+"mins": [
+-9.997,
+0.027,
+0.0
+],
+"size": [
+20.198,
+37.944,
+99.999
+],
+"tris": 3966,
+"zones": [
+"cp_town"
+]
+},
+"crate_wood_closed_iw6": {
+"maxs": [
+12.535,
+7.927,
+16.06
+],
+"mins": [
+-12.535,
+-7.927,
+-0.022
+],
+"size": [
+25.07,
+15.854,
+16.082
+],
+"tris": 1240,
+"zones": [
+"patch_cp_rave",
+"patch_cp_disco",
+"mp_paris",
+"cp_disco"
+]
+},
+"decor_wall_clock_02": {
+"maxs": [
+6.095,
+8.564,
+8.564
+],
+"mins": [
+0.0,
+-8.564,
+-8.564
+],
+"size": [
+6.095,
+17.128,
+17.128
+],
+"tris": 2290,
+"zones": [
+"mp_dome_iw",
+"mp_hawkwar",
+"mp_fallen",
+"mp_parkour"
+]
+},
+"duct_metal_rectangle_straight_128": {
+"maxs": [
+0.0,
+24.787,
+8.787
+],
+"mins": [
+-128.0,
+-24.787,
+-8.787
+],
+"size": [
+128.0,
+49.574,
+17.574
+],
+"tris": 1836,
+"zones": [
+"mp_metropolis",
+"mp_prime",
+"mp_divide",
+"mp_quarry"
+]
+},
+"electrical_control_panel_01": {
+"maxs": [
+21.129,
+26.514,
+82.0
+],
+"mins": [
+0.383,
+-16.66,
+0.0
+],
+"size": [
+20.746,
+43.174,
+82.0
+],
+"tris": 4638,
+"zones": [
+"mp_breakneck",
+"mp_parkour",
+"mp_rivet",
+"mp_divide"
+]
+},
+"equipment_industrial_c12_support_chain": {
+"maxs": [
+4.648,
+5.6,
+4.612
+],
+"mins": [
+-4.648,
+-6.228,
+-73.014
+],
+"size": [
+9.296,
+11.828,
+77.626
+],
+"tris": 1244,
+"zones": [
+"mp_hawkwar",
+"mp_permafrost2",
+"mp_overflow",
+"mp_fallen"
+]
+},
+"equipment_industrial_cable_guard_01": {
+"maxs": [
+64.0,
+12.0,
+3.0
+],
+"mins": [
+-0.0,
+-12.0,
+0.006
+],
+"size": [
+64.0,
+24.0,
+2.994
+],
+"tris": 472,
+"zones": [
+"mp_parkour",
+"mp_divide",
+"mp_quarry",
+"mp_frontier"
+]
+},
+"equipment_industrial_power_drill_01_zerog": {
+"maxs": [
+5.468,
+5.345,
+3.234
+],
+"mins": [
+-5.468,
+-5.345,
+-0.207
+],
+"size": [
+10.936,
+10.69,
+3.441
+],
+"tris": 2464,
+"zones": [
+"cp_rave"
+]
+},
+"equipment_industrial_toolbox_01": {
+"maxs": [
+5.065,
+12.985,
+11.94
+],
+"mins": [
+-5.014,
+-12.998,
+-0.003
+],
+"size": [
+10.079,
+25.983,
+11.943
+],
+"tris": 856,
+"zones": [
+"mp_flip",
+"mp_junk",
+"mp_desert",
+"mp_permafrost2"
+]
+},
+"equipment_oil_barrel_military_01_blue_dustable": {
+"maxs": [
+14.139,
+14.139,
+43.964
+],
+"mins": [
+-14.139,
+-14.139,
+-0.003
+],
+"size": [
+28.278,
+28.278,
+43.967
+],
+"tris": 4790,
+"zones": [
+"mp_parkour",
+"mp_proto",
+"cp_final"
+]
+},
+"equipment_wall_mounted_phone_01_yellow": {
+"maxs": [
+4.91,
+3.944,
+17.032
+],
+"mins": [
+0.0,
+-6.685,
+0.0
+],
+"size": [
+4.91,
+10.629,
+17.032
+],
+"tris": 3406,
+"zones": [
+"mp_desert",
+"mp_breakneck",
+"mp_parkour",
+"mp_rivet"
+]
+},
+"fac_sort_machine_fuse_box_set_01": {
+"maxs": [
+18.175,
+12.901,
+72.833
+],
+"mins": [
+-17.767,
+-0.14,
+-0.143
+],
+"size": [
+35.942,
+13.041,
+72.976
+],
+"tris": 1438,
+"zones": [
+"mp_desert",
+"mp_quarry",
+"mp_pixel",
+"cp_zmb"
+]
+},
+"floor_grate_catwalk_metal": {
+"maxs": [
+32.0,
+64.0,
+0.0
+],
+"mins": [
+-32.0,
+-64.0,
+-8.0
+],
+"size": [
+64.0,
+128.0,
+8.0
+],
+"tris": 860,
+"zones": [
+"cp_final"
+]
+},
+"furniture_filing_cabinet": {
+"maxs": [
+16.771,
+7.498,
+33.041
+],
+"mins": [
+-16.581,
+-7.498,
+-0.0
+],
+"size": [
+33.352,
+14.996,
+33.041
+],
+"tris": 1510,
+"zones": [
+"cp_frontend",
+"mp_mansion",
+"cp_town",
+"cp_disco"
+]
+},
+"fxanim_gp_chain_med_hook_mod": {
+"maxs": [
+1.243,
+3.103,
+3.052
+],
+"mins": [
+-5.179,
+-4.869,
+-77.588
+],
+"size": [
+6.422,
+7.972,
+80.64
+],
+"tris": 932,
+"zones": [
+"mp_depot",
+"mp_nova",
+"cp_disco",
+"cp_rave"
+]
+},
+"grate_catwalk_metal_02": {
+"maxs": [
+32.0,
+64.0,
+0.0
+],
+"mins": [
+-32.0,
+-64.0,
+-8.0
+],
+"size": [
+64.0,
+128.0,
+8.0
+],
+"tris": 476,
+"zones": [
+"mp_breakneck",
+"mp_divide",
+"mp_proto",
+"cp_disco"
+]
+},
+"greece_pipes_02": {
+"maxs": [
+2.517,
+6.868,
+289.503
+],
+"mins": [
+-10.811,
+-10.689,
+0.0
+],
+"size": [
+13.328,
+17.557,
+289.503
+],
+"tris": 7198,
+"zones": [
+"mp_metropolis",
+"mp_prime",
+"mp_riot",
+"mp_rivet"
+]
+},
+"hanging_wires_01_multicolored": {
+"maxs": [
+3.532,
+18.191,
+0.004
+],
+"mins": [
+-6.19,
+-5.915,
+-58.362
+],
+"size": [
+9.722,
+24.106,
+58.366
+],
+"tris": 1562,
+"zones": [
+"mp_flip",
+"mp_junk",
+"mp_metropolis",
+"mp_prime"
+]
+},
+"ind_light_led_worklight_on": {
+"maxs": [
+8.804,
+1.877,
+15.418
+],
+"mins": [
+-8.804,
+-3.229,
+0.0
+],
+"size": [
+17.608,
+5.106,
+15.418
+],
+"tris": 4014,
+"zones": [
+"mp_metropolis",
+"mp_desert",
+"mp_proto",
+"cp_final"
+]
+},
+"ind_pipe_metal_hp_12_valve_01": {
+"maxs": [
+9.0,
+9.812,
+32.0
+],
+"mins": [
+-27.497,
+-9.879,
+0.0
+],
+"size": [
+36.497,
+19.691,
+32.0
+],
+"tris": 3744,
+"zones": [
+"cp_disco"
+]
+},
+"ind_railing_01_128": {
+"maxs": [
+3.094,
+63.999,
+43.729
+],
+"mins": [
+-2.555,
+-63.999,
+-8.964
+],
+"size": [
+5.649,
+127.998,
+52.693
+],
+"tris": 1824,
+"zones": [
+"mp_metropolis",
+"mp_breakneck",
+"mp_parkour",
+"mp_rivet"
+]
+},
+"ind_railing_01_64": {
+"maxs": [
+3.094,
+31.999,
+43.729
+],
+"mins": [
+-2.555,
+-31.999,
+-8.964
+],
+"size": [
+5.649,
+63.998,
+52.693
+],
+"tris": 1256,
+"zones": [
+"mp_junk",
+"mp_breakneck",
+"mp_parkour",
+"mp_rivet"
+]
+},
+"industrial_conduit_metal_1_straight_128": {
+"maxs": [
+0.5,
+0.5,
+128.0
+],
+"mins": [
+-0.5,
+-0.5,
+0.0
+],
+"size": [
+1.0,
+1.0,
+128.0
+],
+"tris": 64,
+"zones": [
+"cp_frontend",
+"mp_hawkwar",
+"mp_carnage2",
+"mp_rally"
+]
+},
+"industrial_conduit_metal_1_straight_64": {
+"maxs": [
+0.5,
+0.5,
+64.0
+],
+"mins": [
+-0.5,
+-0.5,
+0.0
+],
+"size": [
+1.0,
+1.0,
+64.0
+],
+"tris": 64,
+"zones": [
+"mp_hawkwar",
+"mp_prime",
+"mp_carnage2",
+"mp_rally"
+]
+},
+"iw7_foliage_flower_bouquet_jar_01": {
+"maxs": [
+9.047,
+9.808,
+23.572
+],
+"mins": [
+-9.953,
+-9.34,
+-4.578
+],
+"size": [
+19.0,
+19.148,
+28.15
+],
+"tris": 5260,
+"zones": [
+"patch_mp_frontier",
+"patch_mp_skyway",
+"patch_mp_fallen",
+"mp_geneva"
+]
+},
+"lab_desk_02": {
+"maxs": [
+16.01,
+47.796,
+35.0
+],
+"mins": [
+-16.0,
+-47.821,
+-0.017
+],
+"size": [
+32.01,
+95.617,
+35.017
+],
+"tris": 628,
+"zones": [
+"mp_parkour",
+"mp_proto",
+"cp_town",
+"cp_disco"
+]
+},
+"ladder_metal_leaning": {
+"maxs": [
+16.8,
+0.004,
+152.05
+],
+"mins": [
+-16.8,
+-11.731,
+-2.884
+],
+"size": [
+33.6,
+11.735,
+154.934
+],
+"tris": 3832,
+"zones": [
+"cp_disco"
+]
+},
+"light_interior_ceiling_industrial_lamp_01_mounted_on": {
+"maxs": [
+48.767,
+8.997,
+-0.279
+],
+"mins": [
+-48.767,
+-9.141,
+-6.572
+],
+"size": [
+97.534,
+18.138,
+6.293
+],
+"tris": 4312,
+"zones": [
+"mp_hawkwar",
+"mp_prime",
+"mp_riot",
+"mp_breakneck"
+]
+},
+"light_interior_hanging_ceiling_lamp_01_on": {
+"maxs": [
+12.001,
+12.001,
+0.011
+],
+"mins": [
+-12.001,
+-12.001,
+-40.979
+],
+"size": [
+24.002,
+24.002,
+40.99
+],
+"tris": null,
+"zones": [
+"mp_metropolis",
+"mp_riot",
+"mp_fallen",
+"cp_disco"
+]
+},
+"ls_biohazard_sheet_01": {
+"maxs": [
+28.062,
+27.09,
+9.066
+],
+"mins": [
+-24.391,
+-24.208,
+-0.066
+],
+"size": [
+52.453,
+51.298,
+9.132
+],
+"tris": 2064,
+"zones": [
+"mp_desert",
+"mp_permafrost2",
+"mp_overflow",
+"mp_rivet"
+]
+},
+"machinery_generator_portable_01": {
+"maxs": [
+14.213,
+11.015,
+23.0
+],
+"mins": [
+-16.0,
+-11.022,
+0.0
+],
+"size": [
+30.213,
+22.037,
+23.0
+],
+"tris": 7540,
+"zones": [
+"patch_mp_parkour",
+"mp_dome_iw",
+"mp_parkour",
+"mp_paris"
+]
+},
+"machinery_oxygen_generator_pipe_64_bare": {
+"maxs": [
+64.0,
+4.0,
+4.0
+],
+"mins": [
+0.0,
+-4.0,
+-4.0
+],
+"size": [
+64.0,
+8.0,
+8.0
+],
+"tris": 2528,
+"zones": [
+"mp_junk",
+"mp_carnage2",
+"mp_rally",
+"mp_desert"
+]
+},
+"machinery_oxygen_generator_pipe_elbow_01_bare": {
+"maxs": [
+12.0,
+4.0,
+4.0
+],
+"mins": [
+0.0,
+-4.0,
+-8.0
+],
+"size": [
+12.0,
+8.0,
+12.0
+],
+"tris": 2816,
+"zones": [
+"mp_junk",
+"mp_carnage2",
+"mp_rally",
+"mp_desert"
+]
+},
+"machinery_oxygen_generator_pipe_valve_01": {
+"maxs": [
+16.0,
+4.0,
+13.336
+],
+"mins": [
+-0.0,
+-4.0,
+-4.001
+],
+"size": [
+16.0,
+8.0,
+17.337
+],
+"tris": 4390,
+"zones": [
+"mp_breakneck",
+"mp_parkour",
+"mp_rivet",
+"mp_divide"
+]
+},
+"machinery_oxygen_generator_pipe_valve_02_bare": {
+"maxs": [
+29.253,
+4.0,
+15.122
+],
+"mins": [
+0.0,
+-4.0,
+-4.0
+],
+"size": [
+29.253,
+8.0,
+19.122
+],
+"tris": 4206,
+"zones": [
+"mp_prime",
+"mp_rivet",
+"mp_quarry",
+"mp_depot"
+]
+},
+"machinery_reciever_tank_pipe_topper_01": {
+"maxs": [
+10.023,
+10.0,
+73.0
+],
+"mins": [
+-10.023,
+-10.0,
+0.0
+],
+"size": [
+20.046,
+20.0,
+73.0
+],
+"tris": 506,
+"zones": [
+"mp_divide",
+"cp_zmb"
+]
+},
+"machinery_wall_mounted_gauge_01": {
+"maxs": [
+3.304,
+2.516,
+8.063
+],
+"mins": [
+-3.118,
+-2.516,
+-0.003
+],
+"size": [
+6.422,
+5.032,
+8.066
+],
+"tris": 486,
+"zones": [
+"mp_breakneck",
+"mp_divide"
+]
+},
+"me_rooftop_tank_01": {
+"maxs": [
+39.699,
+65.672,
+93.902
+],
+"mins": [
+-39.699,
+-61.672,
+0.135
+],
+"size": [
+79.398,
+127.344,
+93.767
+],
+"tris": 644,
+"zones": [
+"mp_prime",
+"cp_disco"
+]
+},
+"metal_grating_panels_damage_02": {
+"maxs": [
+0.16,
+38.15,
+6.264
+],
+"mins": [
+-44.517,
+-50.926,
+-3.096
+],
+"size": [
+44.677,
+89.076,
+9.36
+],
+"tris": 2248,
+"zones": [
+"mp_permafrost2",
+"mp_overflow",
+"cp_final"
+]
+},
+"milk_crate_red_iw6": {
+"maxs": [
+7.936,
+7.929,
+13.006
+],
+"mins": [
+-7.936,
+-7.929,
+0.0
+],
+"size": [
+15.872,
+15.858,
+13.006
+],
+"tris": 4824,
+"zones": [
+"mp_prime",
+"mp_parkour",
+"cp_disco",
+"cp_final"
+]
+},
+"misc_industrial_scaffolding_01": {
+"maxs": [
+64.79,
+8.854,
+388.271
+],
+"mins": [
+-63.753,
+-10.047,
+-387.831
+],
+"size": [
+128.543,
+18.901,
+776.102
+],
+"tris": 1252,
+"zones": [
+"mp_rivet",
+"mp_proto",
+"cp_final",
+"cp_zmb"
+]
+},
+"misc_paint_brush_01": {
+"maxs": [
+7.458,
+2.318,
+1.287
+],
+"mins": [
+-7.5,
+-2.318,
+0.017
+],
+"size": [
+14.958,
+4.636,
+1.27
+],
+"tris": 196,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_rave",
+"cp_zmb"
+]
+},
+"mp_dart_workbench_01": {
+"maxs": [
+16.0,
+44.006,
+44.0
+],
+"mins": [
+-16.0,
+-44.006,
+0.0
+],
+"size": [
+32.0,
+88.012,
+44.0
+],
+"tris": 650,
+"zones": [
+"cp_town",
+"cp_rave",
+"cp_zmb"
+]
+},
+"p7_barrel_vintage_wood": {
+"maxs": [
+12.514,
+12.516,
+32.764
+],
+"mins": [
+-12.518,
+-12.516,
+0.147
+],
+"size": [
+25.032,
+25.032,
+32.617
+],
+"tris": 4744,
+"zones": [
+"patch_cp_rave",
+"mp_paris",
+"mp_pixel",
+"cp_rave"
+]
+},
+"p7_cai_work_table_metal_01_white": {
+"maxs": [
+20.941,
+40.528,
+36.292
+],
+"mins": [
+-20.795,
+-40.584,
+0.01
+],
+"size": [
+41.736,
+81.112,
+36.282
+],
+"tris": 6714,
+"zones": [
+"mp_depot",
+"mp_nova",
+"mp_afghan",
+"cp_town"
+]
+},
+"p7_cai_work_table_metal_03_red": {
+"maxs": [
+10.58,
+40.528,
+36.024
+],
+"mins": [
+-10.634,
+-40.609,
+0.01
+],
+"size": [
+21.214,
+81.137,
+36.014
+],
+"tris": 6666,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_rave"
+]
+},
+"p7_caution_metal_sign_rusty": {
+"maxs": [
+2.252,
+15.002,
+15.0
+],
+"mins": [
+-0.041,
+-15.002,
+-15.004
+],
+"size": [
+2.293,
+30.004,
+30.004
+],
+"tris": 784,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"mp_permafrost2",
+"mp_overflow"
+]
+},
+"p7_chain_metal_str_64_hook": {
+"maxs": [
+2.964,
+0.907,
+0.593
+],
+"mins": [
+-2.382,
+-0.907,
+-6.798
+],
+"size": [
+5.346,
+1.814,
+7.391
+],
+"tris": 1030,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_rave"
+]
+},
+"p7_crate_wood_01_short": {
+"maxs": [
+15.437,
+15.044,
+31.18
+],
+"mins": [
+-15.437,
+-15.044,
+0.15
+],
+"size": [
+30.874,
+30.088,
+31.03
+],
+"tris": 384,
+"zones": [
+"mp_geneva",
+"mp_renaissance2",
+"mp_riot",
+"mp_pixel"
+]
+},
+"p7_crate_wood_01_tall": {
+"maxs": [
+15.551,
+15.672,
+61.899
+],
+"mins": [
+-15.82,
+-15.679,
+-0.282
+],
+"size": [
+31.371,
+31.351,
+62.181
+],
+"tris": 480,
+"zones": [
+"mp_geneva",
+"mp_renaissance2",
+"mp_nova",
+"cp_disco"
+]
+},
+"p7_ladder_metal_secured_128": {
+"maxs": [
+0.0,
+16.001,
+128.0
+],
+"mins": [
+-8.5,
+-16.001,
+0.0
+],
+"size": [
+8.5,
+32.002,
+128.0
+],
+"tris": 992,
+"zones": [
+"mp_prime",
+"mp_permafrost2",
+"mp_overflow",
+"mp_breakneck"
+]
+},
+"p7_light_hurricane_lamp": {
+"maxs": [
+5.751,
+6.63,
+26.533
+],
+"mins": [
+-5.751,
+-6.623,
+0.0
+],
+"size": [
+11.502,
+13.253,
+26.533
+],
+"tris": 8444,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_disco",
+"cp_rave"
+]
+},
+"p7_machine_welding_small": {
+"maxs": [
+5.007,
+11.852,
+16.506
+],
+"mins": [
+-5.077,
+-11.563,
+0.023
+],
+"size": [
+10.084,
+23.415,
+16.483
+],
+"tris": 2762,
+"zones": [
+"mp_breakneck",
+"cp_town"
+]
+},
+"p7_picture_frame_large_01": {
+"maxs": [
+2.0,
+0.007,
+33.003
+],
+"mins": [
+-0.624,
+-45.996,
+0.0
+],
+"size": [
+2.624,
+46.003,
+33.003
+],
+"tris": 124,
+"zones": [
+"mp_flip",
+"mp_permafrost2",
+"mp_overflow",
+"cp_town"
+]
+},
+"p7_scaffold_metal_01_128x128a_blue": {
+"maxs": [
+1.754,
+64.555,
+129.5
+],
+"mins": [
+-1.754,
+-64.555,
+0.0
+],
+"size": [
+3.508,
+129.11,
+129.5
+],
+"tris": 2164,
+"zones": [
+"mp_prime",
+"mp_riot",
+"mp_nova",
+"cp_town"
+]
+},
+"p7_scaffold_metal_01_64x128a_blue": {
+"maxs": [
+1.754,
+32.54,
+129.5
+],
+"mins": [
+-1.754,
+-32.538,
+0.0
+],
+"size": [
+3.508,
+65.078,
+129.5
+],
+"tris": 1492,
+"zones": [
+"mp_prime",
+"mp_nova",
+"cp_town"
+]
+},
+"p7_scaffold_metal_01_crossbeam_128x128a": {
+"maxs": [
+3.707,
+66.779,
+113.43
+],
+"mins": [
+-2.271,
+-66.801,
+29.484
+],
+"size": [
+5.978,
+133.58,
+83.946
+],
+"tris": 478,
+"zones": [
+"mp_metropolis",
+"mp_prime",
+"mp_riot",
+"mp_nova"
+]
+},
+"p7_shelf_industrial_gray_48": {
+"maxs": [
+16.921,
+24.772,
+85.698
+],
+"mins": [
+-17.061,
+-24.772,
+-0.015
+],
+"size": [
+33.982,
+49.544,
+85.713
+],
+"tris": 8458,
+"zones": [
+"mp_permafrost2",
+"mp_overflow",
+"cp_town"
+]
+},
+"p7_sink_kitchen_stainless_modern_01_clean": {
+"maxs": [
+25.4,
+22.321,
+-0.775
+],
+"mins": [
+-0.771,
+-22.321,
+-11.746
+],
+"size": [
+26.171,
+44.642,
+10.971
+],
+"tris": 256,
+"zones": [
+"mp_fallen",
+"cp_town"
+]
+},
+"panel_metal_02_32x176_vent": {
+"maxs": [
+176.128,
+16.0,
+31.928
+],
+"mins": [
+0.0,
+-0.018,
+0.0
+],
+"size": [
+176.128,
+16.018,
+31.928
+],
+"tris": 596,
+"zones": [
+"mp_fallen",
+"mp_parkour",
+"mp_divide",
+"mp_proto"
+]
+},
+"pipe_set_pmars_valve": {
+"maxs": [
+9.0,
+8.205,
+23.269
+],
+"mins": [
+-9.0,
+-8.205,
+-6.966
+],
+"size": [
+18.0,
+16.41,
+30.235
+],
+"tris": 4792,
+"zones": [
+"mp_permafrost2",
+"mp_overflow",
+"cp_town",
+"cp_disco"
+]
+},
+"processing_facility_tank_02": {
+"maxs": [
+66.48,
+31.987,
+50.0
+],
+"mins": [
+-0.045,
+-31.987,
+-0.0
+],
+"size": [
+66.525,
+63.974,
+50.0
+],
+"tris": 3534,
+"zones": [
+"mp_metropolis",
+"mp_divide",
+"cp_final"
+]
+},
+"propane_tank_rusty_iw6": {
+"maxs": [
+7.605,
+7.605,
+20.189
+],
+"mins": [
+-7.605,
+-7.605,
+0.003
+],
+"size": [
+15.21,
+15.21,
+20.186
+],
+"tris": 2576,
+"zones": [
+"cp_town",
+"cp_rave"
+]
+},
+"rope_hanging": {
+"maxs": [
+7.718,
+0.294,
+3.473
+],
+"mins": [
+-7.374,
+-3.224,
+-50.434
+],
+"size": [
+15.092,
+3.518,
+53.907
+],
+"tris": 5120,
+"zones": [
+"mp_fallen",
+"mp_paris",
+"cp_rave",
+"cp_zmb"
+]
+},
+"rope_pile_iw6": {
+"maxs": [
+25.222,
+21.243,
+10.382
+],
+"mins": [
+-19.128,
+-27.181,
+-0.379
+],
+"size": [
+44.35,
+48.424,
+10.761
+],
+"tris": 6696,
+"zones": [
+"mp_geneva",
+"mp_renaissance2",
+"mp_prime",
+"mp_carnage2"
+]
+},
+"sdf_cable_wire_bundle_128_red_01": {
+"maxs": [
+40.366,
+3.331,
+127.08
+],
+"mins": [
+5.62,
+-9.965,
+-0.921
+],
+"size": [
+34.746,
+13.296,
+128.001
+],
+"tris": 1024,
+"zones": [
+"cp_final"
+]
+},
+"sdf_interior_ladder_01_144": {
+"maxs": [
+1.989,
+14.476,
+144.0
+],
+"mins": [
+-4.011,
+-14.476,
+0.0
+],
+"size": [
+6.0,
+28.952,
+144.0
+],
+"tris": 9760,
+"zones": [
+"cp_final"
+]
+},
+"sdf_interior_ladder_01_96": {
+"maxs": [
+1.989,
+14.475,
+96.0
+],
+"mins": [
+-4.011,
+-14.476,
+0.0
+],
+"size": [
+6.0,
+28.951,
+96.0
+],
+"tris": 6496,
+"zones": [
+"cp_final"
+]
+},
+"ship_interior_floor_grating_01_64_half": {
+"maxs": [
+14.094,
+59.991,
+2.906
+],
+"mins": [
+-0.0,
+0.068,
+-0.001
+],
+"size": [
+14.094,
+59.923,
+2.907
+],
+"tris": 130,
+"zones": [
+"cp_final"
+]
+},
+"sign_clock_04": {
+"maxs": [
+9.24,
+0.0,
+9.24
+],
+"mins": [
+-9.24,
+-3.024,
+-9.24
+],
+"size": [
+18.48,
+3.024,
+18.48
+],
+"tris": 480,
+"zones": [
+"mp_geneva",
+"mp_renaissance2",
+"mp_neon",
+"mp_hawkwar"
+]
+},
+"sign_wet_floor": {
+"maxs": [
+6.562,
+6.537,
+33.366
+],
+"mins": [
+-7.158,
+-6.537,
+0.0
+],
+"size": [
+13.72,
+13.074,
+33.366
+],
+"tris": 180,
+"zones": [
+"mp_geneva",
+"mp_renaissance2",
+"mp_metropolis",
+"mp_skyway"
+]
+},
+"sov_electrical_pipes_01": {
+"maxs": [
+0.283,
+66.766,
+152.872
+],
+"mins": [
+-5.933,
+-58.278,
+-1.983
+],
+"size": [
+6.216,
+125.044,
+154.855
+],
+"tris": 6312,
+"zones": [
+"mp_metropolis",
+"mp_carnage2",
+"mp_rally",
+"mp_permafrost2"
+]
+},
+"street_telephone_booth_old_iw6": {
+"maxs": [
+13.872,
+9.455,
+84.667
+],
+"mins": [
+-13.872,
+-15.344,
+-0.197
+],
+"size": [
+27.744,
+24.799,
+84.864
+],
+"tris": 2516,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_town",
+"cp_disco"
+]
+},
+"tank_nitrogen_01_white": {
+"maxs": [
+8.779,
+8.779,
+50.626
+],
+"mins": [
+-8.779,
+-8.779,
+-0.002
+],
+"size": [
+17.558,
+17.558,
+50.628
+],
+"tris": 3106,
+"zones": [
+"mp_breakneck",
+"mp_quarry",
+"mp_depot",
+"mp_afghan"
+]
+},
+"tool_cabinet_02_iw6": {
+"maxs": [
+29.974,
+0.01,
+41.872
+],
+"mins": [
+-30.051,
+-30.378,
+-0.004
+],
+"size": [
+60.025,
+30.388,
+41.876
+],
+"tris": 4902,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_disco"
+]
+},
+"utility_transformer_small01": {
+"maxs": [
+10.0,
+13.578,
+51.0
+],
+"mins": [
+-6.0,
+-13.578,
+14.215
+],
+"size": [
+16.0,
+27.156,
+36.785
+],
+"tris": 312,
+"zones": [
+"mp_metropolis",
+"cp_town"
+]
+},
+"veh_parts_large_toolbox": {
+"maxs": [
+5.472,
+6.134,
+13.839
+],
+"mins": [
+-5.899,
+-6.134,
+0.0
+],
+"size": [
+11.371,
+12.268,
+13.839
+],
+"tris": 844,
+"zones": [
+"mp_proto",
+"cp_rave"
+]
+},
+"wine_barrel_fn_01": {
+"maxs": [
+22.892,
+22.892,
+56.0
+],
+"mins": [
+-22.892,
+-24.611,
+0.0
+],
+"size": [
+45.784,
+47.503,
+56.0
+],
+"tris": 3096,
+"zones": [
+"patch_mp_geneva",
+"patch_mp_fallen",
+"mp_geneva",
+"mp_renaissance2"
+]
+},
+"zmb_mining_cart": {
+"maxs": [
+51.65,
+31.754,
+52.606
+],
+"mins": [
+-51.65,
+-31.754,
+-0.853
+],
+"size": [
+103.3,
+63.508,
+53.459
+],
+"tris": 3688,
+"zones": [
+"mp_paris",
+"cp_rave"
+]
+},
+"zmb_scaffolding_frame_01": {
+"maxs": [
+6.0,
+5.249,
+0.0
+],
+"mins": [
+-8.0,
+-191.249,
+-122.0
+],
+"size": [
+14.0,
+196.498,
+122.0
+],
+"tris": 452,
+"zones": [
+"mp_carnage2",
+"mp_rally",
+"cp_rave"
+]
+},
+"zmb_scaffolding_frame_02": {
+"maxs": [
+6.0,
+3.372,
+0.0
+],
+"mins": [
+-8.0,
+-94.0,
+-122.0
+],
+"size": [
+14.0,
+97.372,
+122.0
+],
+"tris": 316,
+"zones": [
+"cp_disco",
+"cp_rave"
+]
+},
+"zmb_scaffolding_frame_03": {
+"maxs": [
+6.0,
+3.0,
+0.0
+],
+"mins": [
+-8.0,
+-49.0,
+-122.0
+],
+"size": [
+14.0,
+52.0,
+122.0
+],
+"tris": 316,
+"zones": [
+"cp_rave"
+]
+},
+"zmb_scaffolding_frame_04": {
+"maxs": [
+6.0,
+3.372,
+0.0
+],
+"mins": [
+-8.0,
+-94.0,
+-78.0
+],
+"size": [
+14.0,
+97.372,
+78.0
+],
+"tris": 264,
+"zones": [
+"cp_rave"
+]
+}
+}

@@ -1,0 +1,254 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "barn_d13",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "BARN: D13 (tunnel landing to the Car Barn, debris_1250): closed blocks the hull and zombies, bought opens, four Barn spawners reach the player",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3430,
+    1400,
+    -319
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "state",
+   "name": "start"
+  },
+  {
+   "do": "trace",
+   "name": "closed",
+   "hull": true,
+   "points": [
+    [
+     3470,
+     1300,
+     -300,
+     3560,
+     1300,
+     -300
+    ],
+    [
+     3470,
+     1400,
+     -300,
+     3560,
+     1400,
+     -300
+    ],
+    [
+     3470,
+     1500,
+     -300,
+     3560,
+     1500,
+     -300
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_0.hit",
+   "why": "closed D13 stops the hull (y 1300)",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_1.hit",
+   "why": "y 1400",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_2.hit",
+   "why": "y 1500",
+   "eq": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "shut",
+   "at": [
+    3700,
+    1400,
+    -319
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "shut",
+   "s": 20,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:shut.reached",
+   "why": "zombies placed in the Barn do not pass the closed door",
+   "eq": 0
+  },
+  {
+   "do": "kill",
+   "tag": "shut"
+  },
+  {
+   "do": "use",
+   "name": "door",
+   "kind": "debris_1250",
+   "near": [
+    3478,
+    1400,
+    -296
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:door.found",
+   "why": "D13's purchase struct is a stock interaction",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "use:door.spent",
+   "why": "D13 costs 1250",
+   "eq": 1250
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "open",
+   "hull": true,
+   "points": [
+    [
+     3470,
+     1300,
+     -300,
+     3560,
+     1300,
+     -300
+    ],
+    [
+     3470,
+     1400,
+     -300,
+     3560,
+     1400,
+     -300
+    ],
+    [
+     3470,
+     1500,
+     -300,
+     3560,
+     1500,
+     -300
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_0.hit",
+   "why": "bought D13 lets the hull through (y 1300)",
+   "eq": 0
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_1.hit",
+   "why": "y 1400",
+   "eq": 0
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_2.hit",
+   "why": "y 1500",
+   "eq": 0
+  },
+  {
+   "do": "tp",
+   "at": [
+    3800,
+    1400,
+    -319
+   ],
+   "yaw": 180,
+   "snap": true
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    5230,
+    900,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    5240,
+    2060,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    5000,
+    1600,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    4560,
+    1500,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "in",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:in.reached",
+   "why": "zombies of four Barn floor and walk-in spawners reach the player at the road",
+   "eq": 8
+  }
+ ]
+}
