@@ -66,8 +66,8 @@ def apply(m, BH):
             return False
         BH.place(m, model, x, y, z=z, yaw=rng.uniform(0, 360) if yaw is None else yaw, clip=True if (big and p['maxs'][2] - p['mins'][2] > 14.0) else None, id=BH.nid('barn_dn'))
         placed.append((x, y, r))
-        if p['maxs'][2] - p['mins'][2] > 10.0:       # the nav cells that form on a prop's own collision float above the floor (NAV_FLOATING): none over a prop
-            B.nav_exclude(m, [x - r, y - r, FZ + 6.0, x + r, y + r, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
+        if p['maxs'][2] - p['mins'][2] > 3.0:       # the nav cells that form on a prop's own collision float above the floor (NAV_FLOATING): none over a prop
+            B.nav_exclude(m, [x - r * 1.35 - 8.0, y - r * 1.35 - 8.0, FZ + 3.0, x + r * 1.35 + 8.0, y + r * 1.35 + 8.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
         n[0 if big else 1] += 1
         return True
 
