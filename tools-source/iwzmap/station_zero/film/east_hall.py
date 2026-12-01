@@ -209,9 +209,9 @@ def dressing(m):
     for x in [3244.0 + 8.0 * k for k in range(107)]:
         K.rbox([x, 2471.0, ZD + 1.4, x + 3.0, 2499.0, ZD + 2.0], MAT['steel2'], c=0.1)
     # cable drums, transformers on the north wall, a work bench, ladders, barrels, a trash bin: the plant's living objects
-    for nm, x, y, yaw in (('cable_spool_pmars_01', 3660.0, 2310.0, 0.0), ('cable_spool_pmars_01', 3715.0, 2330.0, 40.0), ('com_electrical_transformer', 3610.0, 2952.0, 90.0),
-                          ('com_electrical_transformer', 3690.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('mp_dart_workbench_01', 3262.0, 2330.0, 0.0),
-                          ('ladder01_large_closed', 3225.0, 2975.0, 90.0), ('com_barrel_tan_rust', 4120.0, 2360.0, 0.0), ('com_barrel_black_dirt_havok', 4140.0, 2380.0, 0.0),
+    for nm, x, y, yaw in (('cable_spool_pmars_01', 3660.0, 2310.0, 0.0), ('cable_spool_pmars_01', 3715.0, 2330.0, 40.0), ('com_electrical_transformer', 3680.0, 2952.0, 90.0),
+                          ('com_electrical_transformer', 3760.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('mp_dart_workbench_01', 3262.0, 2330.0, 0.0),
+                          ('ladder01_large_closed', 3225.0, 2975.0, 90.0), ('com_barrel_tan_rust', 3060.0, 2900.0, 0.0), ('com_barrel_black_dirt_havok', 3085.0, 2930.0, 0.0),
                           ('fac_trash_bin', 3040.0, 2960.0, 0.0), ('equipment_oxygen_tank_01', 3780.0, 2310.0, 0.0), ('ammo_crate_01_dust', 3820.0, 2970.0, 0.0), ('p7_box_cardboard_c_closed', 3050.0, 2740.0, 20.0)):
         if nm in EC.PARTS:
             K.place(m, nm, x, y, yaw=yaw, z=ZD, id=K.nid('conv_' + nm[:10]), clip=True)
