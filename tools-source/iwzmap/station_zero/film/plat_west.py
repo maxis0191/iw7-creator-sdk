@@ -56,6 +56,7 @@ WALL_TOP = -28.0
 BLUE = 'w/dt_tile_ceramic_blue_01'
 WHITE, WHITE_DMG = 'w/dt_tile_ceramic_white', 'w/dt_tile_ceramic_white_dmg'
 BLACK, ORANGE = 'w/fac_tile_black_01', 'w/ceramic_tile_01_orange'
+VAULT_MAT = 'w/plaster_wall_04_grey'
 PAINT_DARK, BRICK = 'w/metal_painted_02_dark', 'w/brick_wall_14_white_painted'
 CONCRETE = 'w/concrete_wall_painted_01'
 PLATFORM = '*622n_89_91_282n'               # concrete_bare_patches_clean_03 + ceiling_waterstains1 + asphalt_flooring_stain_01 + water_puddle_footprints_02 (cp_disco: the station platform's own floor, z 286)
@@ -114,7 +115,7 @@ def girders(m):
     rib = []
     for e in RIB_E:
         rib += P.box(e - 16.5, 1200.5, -28.5, e + 0.5, 2399.5, Z1, skip=('z1', 'y0', 'y1'))
-    HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': -28.5})
+    HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 40.0, 'falloff': 90.0, 'layer': 1}], 'z0': -28.5})      # M2: rust at the rib undersides
     # P1b: the Third Rail fuse box (36 wide in the base's kit clip) hangs on a 32 shaft: a steel mounting plate on the shaft's south face (y 1984) carries it, 44 x 2 x 84
     HB.put(m, 'w/metal_painted_01_black', P.box(-768.0 - 22.0, 1982.0, -312.0, -768.0 + 22.0, 1984.0, -228.0), 'plat_fuse_plate', 'plat_shell', size=32.0)
     n += 1
@@ -219,10 +220,11 @@ def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None, b
 # B-floor: the deck is a constructed floor. Stock (cp_disco, frames of review 22 and the platform box): poured concrete, light and mottled, with saw-cut joints; ours was one dark
 # brown plane (the stain layer covered half the deck). Slabs 191.84 x 198.5 with 2.0 joints over a dark backing, a tone per slab, coping stones with joints, a grating drain at the north wall.
 SLAB_NX, SLAB_NY = 25, 4
-SLAB_GAP = 2.0
+SLAB_GAP = 3.0                      # M2: stock saw cuts read by contrast: 3 wide, near-black grout
 DECK_X0, DECK_X1, DECK_Y0, DECK_Y1 = -2398.0, 2398.0, 1604.0, 2398.0
-JOINT_BACK = 'w/fac_tile_black_01'
-COPING = ('w/concrete_wall_painted_01', 'w/concrete_curb_dry_01')
+JOINT_BACK = 'w/metal_painted_01_black'
+COPING = ('w/concrete_wall_painted_01',)                   # M2: one uniform pale concrete, joints only
+DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'strips')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
 DRAIN = 'w/metal_grate_expanded_panel'
 # keepouts of the north wall's foot for the drain: (x0, x1): the arch, the perk machine, the wall buy, the base's bin, the two ground spawners
 DRAIN_GAPS = ((-800.0, -200.0), (-1966.0, -1834.0), (-1346.0, -1154.0), (-1776.0, -1724.0), (-1664.0, -1536.0), (1536.0, 1664.0))
@@ -294,7 +296,7 @@ def coping(m, z):
     for k in range(n):
         a = DECK_X0 + k * L
         b = a + L - gap
-        mat = COPING[0] if rng.random() < 0.55 else COPING[1]
+        mat = COPING[0]
         soup.add(mat, P.strip((a, 1566.0), (b, 1566.0), prof))
         soup.add(JOINT_BACK, P.box(b, 1565.4, -326.0, b + gap, 1590.0, z - 0.8))
     nn = HB.put_soup(m, soup, 'plat_coping', 'plat_shell')
@@ -324,6 +326,37 @@ def drain(m, z):
     return nn + 1
 
 
+def _deck_variants(stain, water, pud):
+    """M2 candidates over the same masks: A the pale concrete alone (no stain, no water, no puddle), B light stain (x0.5, mean about 0.13) + the water and puddles, C the M1 mix.
+    DECK_MODE 'strips': A for x < -1600, B for -1600..-800, C elsewhere; 'A' 'B' 'C': the whole deck"""
+    import numpy as np
+    from PIL import Image
+    if DECK_MODE == 'C':
+        return stain, water, pud
+    out = []
+    for path in (stain, water, pud):
+        a = np.asarray(Image.open(path), dtype=np.float64)
+        c = np.arange(a.shape[1])
+        x = DECK_X0 + c / 0.5 / 1.0 * 1.0
+        x = -2398.0 + c / 0.5
+        if path == stain:
+            fa, fb = 0.0, 0.5
+        elif path == water:
+            fa, fb = 0.0, 1.0
+        else:
+            fa, fb = 0.0, 1.0
+        if DECK_MODE == 'A':
+            f = np.full(a.shape[1], fa)
+        elif DECK_MODE == 'B':
+            f = np.full(a.shape[1], fb)
+        else:
+            f = np.where(x < -1600.0, fa, np.where(x < -800.0, fb, 1.0))
+        o = os.path.splitext(path)[0] + '_' + DECK_MODE + '.png'
+        Image.fromarray(np.clip(a * f[None, :], 0, 255).astype('uint8')).save(o)
+        out.append(o)
+    return tuple(out)
+
+
 def floor(m):
     """the deck's face as a constructed floor: slabs with joints over a dark backing (render-only, 0.4 proud; the base keeps collision and nav), the coping with joints, the worn yellow line, the drain"""
     mask, rect = _floor_mask(os.path.join(ART, 'floor_wear.png'))
@@ -339,6 +372,7 @@ def floor(m):
     stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.46, 0.80, 0.9, paths=mask, blobs=feet + lipdamp + wallfoot, slabs=slabs)      # layer 2: dirt (B-floor: pulled back from a mean of 0.51, a tone per slab)
     water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.52, 0.72, 0.9, blobs=leaks + low, slabs=slabs)                      # layer 1: the damp / water stains
     pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.66, 0.84, 0.8, blobs=[(x, y, rx * 0.5, ry * 0.5, 0.95) for (x, y, rx, ry, v) in leaks + low])    # layer 3: the wet, reflective spots inside the damp areas
+    stain, water, pud = _deck_variants(stain, water, pud)
     z = Z0 + 0.4
     paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 2},
              {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 1},
@@ -458,7 +492,7 @@ def vaults(m):
     mp = os.path.join(ART, 'ceiling_water.png')
     os.makedirs(ART, exist_ok=True)
     im.save(mp)
-    HB.put(m, PLATFORM, tris, 'plat_vaults', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': mp, 'rect': [-2400.0, 1200.0, 2400.0, 2400.0], 'axis': 'z', 'grid': 48.0, 'layer': 1}], 'z0': -28.0}, size=96.0)
+    HB.put(m, VAULT_MAT, tris, 'plat_vaults', 'plat_shell')                  # M2: lighter plaster between the ribs (the stain blend read as a dark slab)
     n = 1
     # B-floor: the vault reads as built. A plaster springer moulding on both sides of every bay (it drops 5 under the rib's underside), a keystone band on the crown, a conduit run
     # above each tube row with clamps at the ribs and a cable drop to every tube
