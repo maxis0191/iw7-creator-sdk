@@ -134,257 +134,51 @@
    ]
   },
   {
-   "verb": "move",
-   "table": "interactions",
-   "moves": [
+   "verb": "move_machine",
+   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500",
+   "machines": [
     {
-     "where": {
-      "kind": "perk_machine_run"
-     },
-     "near": {
-      "at": [
-       2630.0,
-       2900.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
+     "kind": "perk_machine_run",
+     "from": [
+      2630.0,
+      2900.0,
+      -320.0
+     ],
      "to": [
       -1900.0,
       2382.0,
       -320.0
      ],
-     "yaw": 270.0,
-     "expect": 1
+     "yaw": 270.0
     },
     {
-     "where": {
-      "kind": "perk_machine_voyage"
-     },
-     "near": {
-      "at": [
-       -1900.0,
-       2382.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
+     "kind": "perk_machine_voyage",
+     "from": [
+      -1900.0,
+      2382.0,
+      -320.0
+     ],
      "to": [
       2630.0,
       2900.0,
       -320.0
      ],
      "yaw": 0.0,
-     "expect": 1,
      "zone": "generator_room"
     },
     {
-     "where": {
-      "kind": "perk_machine_tough"
-     },
-     "near": {
-      "at": [
-       1100.0,
-       2370.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
+     "kind": "perk_machine_tough",
+     "from": [
+      1100.0,
+      2370.0,
+      -320.0
+     ],
      "to": [
       1500.0,
       2370.0,
       -320.0
      ],
-     "yaw": 270.0,
-     "expect": 1
-    }
-   ],
-   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500"
-  },
-  {
-   "verb": "move",
-   "table": "lights",
-   "moves": [
-    {
-     "where": {
-      "cue": "perk_machine_run"
-     },
-     "near": {
-      "at": [
-       2630.0,
-       2900.0,
-       null
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      -1900.0,
-      2382.0,
-      null
-     ],
-     "expect": 1
-    },
-    {
-     "where": {
-      "cue": "perk_machine_voyage"
-     },
-     "near": {
-      "at": [
-       -1900.0,
-       2382.0,
-       null
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      2630.0,
-      2900.0,
-      null
-     ],
-     "expect": 1,
-     "zone": "generator_room"
-    },
-    {
-     "where": {
-      "cue": "perk_machine_tough"
-     },
-     "near": {
-      "at": [
-       1100.0,
-       2370.0,
-       null
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      1500.0,
-      2370.0,
-      null
-     ],
-     "expect": 1
-    }
-   ]
-  },
-  {
-   "verb": "move",
-   "table": "models",
-   "moves": [
-    {
-     "where": {
-      "targetname": "iwz_perk_body",
-      "model": "iwz_perk_machine_run"
-     },
-     "near": {
-      "at": [
-       2630.0,
-       2900.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      -1900.0,
-      2382.0,
-      -320.0
-     ],
-     "yaw": 270.0,
-     "expect": 0
-    },
-    {
-     "where": {
-      "targetname": "iwz_perk_body",
-      "model": "iwz_perk_machine_voyage"
-     },
-     "near": {
-      "at": [
-       -1900.0,
-       2382.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      2630.0,
-      2900.0,
-      -320.0
-     ],
-     "yaw": 0.0,
-     "expect": 1
-    },
-    {
-     "where": {
-      "targetname": "iwz_perk_body",
-      "model": "iwz_perk_machine_tough"
-     },
-     "near": {
-      "at": [
-       1100.0,
-       2370.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      1500.0,
-      2370.0,
-      -320.0
-     ],
-     "yaw": 270.0,
-     "expect": 0
-    }
-   ]
-  },
-  {
-   "verb": "move",
-   "target": "views",
-   "moves": [
-    {
-     "from": [
-      2740,
-      2900,
-      -320,
-      180.0,
-      28.6
-     ],
-     "to": [
-      -1900,
-      2272,
-      -320,
-      90.0,
-      28.6
-     ]
-    },
-    {
-     "from": [
-      -1900,
-      2272,
-      -320,
-      90.0,
-      28.6
-     ],
-     "to": [
-      2740,
-      2900,
-      -320,
-      180.0,
-      28.6
-     ]
-    },
-    {
-     "from": [
-      1100,
-      2260,
-      -320,
-      90,
-      28.6
-     ],
-     "to": [
-      1500,
-      2260,
-      -320,
-      90,
-      28.6
-     ]
+     "yaw": 270.0
     }
    ]
   },
@@ -456,103 +250,6 @@
       8.0,
       0
      ]
-    }
-   ]
-  },
-  {
-   "verb": "move",
-   "target": "ents",
-   "moves": [
-    {
-     "where": {
-      "name": "perk_machine_run"
-     },
-     "near": {
-      "at": [
-       2630.0,
-       2900.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      -1900.0,
-      2382.0,
-      -320.0
-     ],
-     "yaw": 270.0
-    },
-    {
-     "where": {
-      "name": "perk_machine_voyage"
-     },
-     "near": {
-      "at": [
-       -1900.0,
-       2382.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      2630.0,
-      2900.0,
-      -320.0
-     ],
-     "yaw": 0.0
-    },
-    {
-     "where": {
-      "name": "perk_machine_tough"
-     },
-     "near": {
-      "at": [
-       1100.0,
-       2370.0,
-       -320.0
-      ],
-      "tol": 1.0
-     },
-     "to": [
-      1500.0,
-      2370.0,
-      -320.0
-     ],
-     "yaw": 270.0
-    }
-   ]
-  },
-  {
-   "verb": "move",
-   "target": "scriptables",
-   "moves": [
-    {
-     "name": "perk_machine_racin_stripes_sign",
-     "near": [
-      2630.0,
-      2900.0,
-      -320.0
-     ],
-     "to": [
-      -1900.0,
-      2382.0,
-      -320.0
-     ],
-     "yaw": 270.0
-    },
-    {
-     "name": "perk_machine_tuff_nuff_sign",
-     "near": [
-      1100.0,
-      2370.0,
-      -320.0
-     ],
-     "to": [
-      1500.0,
-      2370.0,
-      -320.0
-     ],
-     "yaw": 270.0
     }
    ]
   },

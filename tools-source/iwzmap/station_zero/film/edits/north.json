@@ -1,16 +1,90 @@
 {
  "section": "north",
- "about": "Base rows the Transit Police Post and the Cordon need and a layer cannot add or move (BASED.md: rows are only appended). Written for the base composer T0 (verbs move {kind, id, to, yaw}, set, add_module, remove_box; ids are the `kind` of the layout.json interactions row, which has no other id). Applied when T0 lands; until then the section's document builds on plat\base with these rows where the base has them (Up 'N Atoms still in the Fare Hall at (370, 3460), Bang Bangs in the Boneyard's old room at (-3570, 2800)).",
- "edits": [
-  {"verb": "move", "kind": "perk_machine_revive", "id": "perk_machine_revive", "from": [370, 3460, 0], "to": [900, 4638, 192], "yaw": 90,
-   "why": "Up 'N Atoms stands in the Cordon's perk bay on the facade (x 900, y 4638 = 38 in front of the wall y 4600, front facing +y; the bay's two barrier slabs, floodlight and generator are the section's props). The base places it in the Fare Hall at x 370 (bible 02-WORLD section 5: Up 'N Atoms is the Cordon's)."},
-  {"verb": "set", "kind": "perk_machine_revive", "id": "perk_machine_revive", "set": {"parameters": ""},
-   "why": "Up 'N Atoms is powered at match start on its own generator struct (bible zone 1): drop `requires_power` from the interaction row; the machine's own generator is the work-light tower beside it."},
-  {"verb": "move", "kind": "perk_machine_rat_a_tat", "id": "perk_machine_rat_a_tat", "from": [-3570, 2800, -384], "to": [2020, 3654, 0], "yaw": 90,
-   "why": "Bang Bangs stands in the Transit Police Post on the south wall east of the armoury cage (x 2020, y 3654 = 38 in front of the wall y 3616, front facing +y); the section keeps x 1990..2050, y 3616..3700 clear."},
-  {"verb": "move", "kind": "default_player_start", "id": "starts", "from": [[-700, 3880, 0], [-560, 3880, 0], [-420, 3880, 0], [-280, 3880, 0]], "to": [[-240, 5200, 192], [-120, 5200, 192], [0, 5200, 192], [120, 5200, 192]], "yaw": 270,
-   "proposal": true,
-   "why": "NOT dictated by the brief; the bible puts the match's start in the Cordon (02-WORLD section 3: shortest way to power is D1, D3, D11, D12 = 4000 points, D1 first). The four starts stand in the Fare Hall today. Needs the initial zone (`//@INITIAL@` of cp_iwz.gsc) set to `cordon` as well. The lead decides; the section works with either."}
+ "about": "Base rows the Transit Police Post and the Cordon need and a layer cannot add or move (BASED.md: rows are only appended). Written in the T0b verbs: move_machine (every row of a perk machine) and move_starts (the player starts and the initial zone).",
+ "ops": [
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_revive",
+   "from": [
+    370.0,
+    3460.0,
+    0.0
+   ],
+   "to": [
+    900.0,
+    4638.0,
+    192.0
+   ],
+   "yaw": 90.0,
+   "parameters": "",
+   "why": "Up 'N Atoms stands in the Cordon's perk bay on the facade (x 900, y 4638 = 38 in front of the wall y 4600, front facing +y). It is powered at match start on its own generator struct (bible zone 1): requires_power is dropped. The base places it in the Fare Hall at x 370 (bible 02-WORLD section 5: Up 'N Atoms is the Cordon's)."
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_rat_a_tat",
+   "from": [
+    -3570.0,
+    2800.0,
+    -384.0
+   ],
+   "to": [
+    2020.0,
+    3654.0,
+    0.0
+   ],
+   "yaw": 90.0,
+   "why": "Bang Bangs stands in the Transit Police Post on the south wall east of the armoury cage (x 2020, y 3654 = 38 in front of the wall y 3616, front facing +y); the section keeps x 1990..2050, y 3616..3700 clear."
+  },
+  {
+   "verb": "move_starts",
+   "from": [
+    [
+     -700,
+     3880,
+     0
+    ],
+    [
+     -560,
+     3880,
+     0
+    ],
+    [
+     -420,
+     3880,
+     0
+    ],
+    [
+     -280,
+     3880,
+     0
+    ]
+   ],
+   "to": [
+    [
+     -240,
+     5200,
+     192
+    ],
+    [
+     -120,
+     5200,
+     192
+    ],
+    [
+     0,
+     5200,
+     192
+    ],
+    [
+     120,
+     5200,
+     192
+    ]
+   ],
+   "yaw": 270,
+   "initial_zone": "cordon",
+   "why": "Lead decision (1 Dec 2026): the match starts in the Cordon (bible 02-WORLD section 3: shortest way to power is D1, D3, D11, D12 = 4000 points, D1 first); the initial zone is cordon too."
+  }
  ],
  "static_stand_ins": [
   "Decon Foam trap: the second tent's corridor is built (clip walls, nozzle pipe, control box with its sign, foam drifts); there is no trap script and no purchase struct.",
