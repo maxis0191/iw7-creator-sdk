@@ -28,6 +28,7 @@ F, C = -384.0, 64.0
 WT = 16.0
 D10 = (2654.0, 2846.0, F, F + 240.0)         # west wall y range, z range
 MOUTH = (3040.0, 3380.0, F, -96.0)           # east wall y range, z range (the Breach)
+D9 = (-3640.0, -3528.0, F, F + 112.0)        # S-Y: the Zero Kings' hole in the south wall (x range, z range): D9 to the Boneyard (boneyard_yard.py)
 HATCH_X = -2508.0
 PIL_S = [-3720.0, -3480.0, -3090.0, -2730.0, -2350.0, -2150.0]
 PIL_N = [-3720.0, -3330.0, -3150.0, -2950.0, -2750.0, -2550.0, -2330.0, -2160.0]
@@ -40,7 +41,8 @@ def shell(m):
     K.layer(m, 'shell')
     B.floor(m, [X0, Y0, X1, Y1], F, MAT['parquet'], id='pa_floor')
     B.ceiling(m, [X0, Y0, X1, Y1], C, MAT['beige'], id='pa_ceiling')
-    B.wall(m, [X0 - WT, Y0 - WT, F - 16.0, X1 + WT, Y0, C + 8.0], MAT['tile'], axis='x', mode='collision', id='pa_wall_s')
+    B.wall(m, [X0 - WT, Y0 - WT, F - 16.0, X1 + WT, Y0, C + 8.0], MAT['tile'], axis='x', openings=[(D9[0], D9[1], D9[2], D9[3])], mode='collision', id='pa_wall_s')
+    B.floor(m, [D9[0], Y0 - WT, D9[1], Y0], F, MAT['parquet'], id='pa_floor_d9')
     B.wall(m, [X0 - WT, Y1, F - 16.0, X1 + WT, Y1 + WT, C + 8.0], MAT['tile'], axis='x', mode='collision', id='pa_wall_n')
     B.wall(m, [X0 - WT, Y0, F - 16.0, X0, Y1, C + 8.0], MAT['tile'], axis='y', openings=[(D10[0], D10[1], D10[2], D10[3])], mode='collision', id='pa_wall_w')
     B.wall(m, [X1, Y0, F - 16.0, X1 + WT, Y1, C + 8.0], MAT['tile'], axis='y', openings=[(MOUTH[0], MOUTH[1], MOUTH[2], MOUTH[3])], mode='collision', id='pa_wall_e')
@@ -56,7 +58,7 @@ def shell(m):
     west = P.wall_face('y', X0 + 0.5, Y0, Y1, F, top, +1, openings=[(D10[0], D10[1], D10[2], D10[3])])
     east = P.wall_face('y', X1 - 0.5, Y0, Y1, F, top, -1, openings=[(MOUTH[0], MOUTH[1], MOUTH[2], MOUTH[3])])
     # dado (green) and glazed brick (white) as separate runs: the face is cut at DADO_TOP by the rects; draw twice with z limits
-    for axis, plane, a0, a1, facing, ops in (('x', Y0 + 0.5, X0, X1, +1, []), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, [D10]), ('y', X1 - 0.5, Y0, Y1, -1, [MOUTH])):
+    for axis, plane, a0, a1, facing, ops in (('x', Y0 + 0.5, X0, X1, +1, [D9]), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, [D10]), ('y', X1 - 0.5, Y0, Y1, -1, [MOUTH])):
         K.soup.add(MAT['green'], P.wall_face(axis, plane, a0, a1, F, DADO_TOP, facing, openings=[(o[0], o[1], o[2], o[3]) for o in ops]))
         K.soup.add(MAT['gbrick'], P.wall_face(axis, plane, a0, a1, DADO_TOP + 6.0, top, facing, openings=[(o[0], o[1], o[2], o[3]) for o in ops]))
     # the 6 high wall strip between the dado and the tile: a walnut rail with a brass cap, a skirting, the cornice
@@ -70,8 +72,9 @@ def shell(m):
         K.soup.add(MAT['walnut'], P.strip(a, b, [(d, zz + DADO_TOP) for d, zz in RAIL]))
         K.soup.add(MAT['brass'], P.strip(a, b, [(d, zz + DADO_TOP) for d, zz in CAP]))
         K.soup.add(MAT['walnut2'], P.strip(a, b, [(d, zz + top) for d, zz in COR]))
-    for a, b in HB.spans(X0, X1, []):
+    for a, b in HB.spans(X0, X1, [(D9[0] - 6.0, D9[1] + 6.0)]):
         run((a, Y0), (b, Y0), F)
+    for a, b in HB.spans(X0, X1, []):
         run((b, Y1), (a, Y1), F)
     for a, b in HB.spans(Y0, Y1, [(D10[0] - 8.0, D10[1] + 8.0)]):
         run((X0, b), (X0, a), F)
@@ -304,7 +307,7 @@ def dressing(m):
     K.place(m, 'dub_flower_vase_set_02', -3560.0, 2760.0, z=F + 22.0, id='pa_vase', layer='pa_dress')
     K.place(m, 'couch_modern_ottoman', -3560.0, 3260.0, yaw=0.0, z=F, id='pa_ottoman_a', clip=True)
     K.place(m, 'couch_modern_ottoman', -2330.0, 2780.0, yaw=90.0, z=F, id='pa_ottoman_b', clip=True)
-    for k, (x, y, yw) in enumerate(((-3600.0, 2640.0, 10.0), (-3570.0, 2660.0, 80.0), (-2118.0, 2640.0, 0.0), (-3000.0, 3350.0, 20.0))):
+    for k, (x, y, yw) in enumerate(((-3700.0, 2640.0, 10.0), (-3690.0, 2662.0, 80.0), (-2118.0, 2640.0, 0.0), (-3000.0, 3350.0, 20.0))):
         K.place(m, 'misc_luxury_bag_0%d' % (1 + k % 3), x, y, yaw=yw, z=F, id='pa_trunk_%d' % k, clip=True)
     K.place(m, 'crate_wood_closed_iw6', -2140.0, 2690.0, yaw=20.0, z=F, id='pa_crate_a', clip=True)
     K.place(m, 'plant_potted_palm_01_s0p8', -3770.0, 3380.0, z=F, id='pa_palm_nw', clip=True)

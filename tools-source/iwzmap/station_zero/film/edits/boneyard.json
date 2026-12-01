@@ -1,0 +1,30 @@
+{
+ "section": "boneyard",
+ "about": "S-Y: the Boneyard replaces the base room service_tunnel; Sour Grudges moves here from the Converter Hall (bible zone 18). Shelter 7 is new space (no base rows).",
+ "ops": [
+  {
+   "verb": "remove_room",
+   "zone": "service_tunnel",
+   "doors": [
+    "d_platform_tunnel"
+   ]
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_grudge",
+   "from": [
+    3350.0,
+    3182.0,
+    -320.0
+   ],
+   "to": [
+    -3040.0,
+    2200.0,
+    -384.0
+   ],
+   "yaw": 180.0,
+   "zone": "boneyard",
+   "why": "Sour Grudges: bible zone 18 (the Boneyard), the camp's east wall (x -3000), facing west. The base has it at (3350, 3182, -320) in the Converter Hall; sz-east's edits/east.json parks it at (4160, 2900, -320) 'for now': when east is merged the lead drops that one op (both move the same row: a Conflict). The move comes AFTER remove_room: the new place lies inside the removed room's box, so the other order takes the machine with the room."
+  }
+ ]
+}

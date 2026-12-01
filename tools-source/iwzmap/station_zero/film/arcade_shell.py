@@ -706,15 +706,16 @@ def west_end(m):
     """the Shelter 7 blast door, closed: a steel frame in the west wall, the leaf, the hand wheel (zone 5 comes later)"""
     m.use('south')
     y0, y1, zt = 3852.0, 3948.0, 112.0
-    bx(m, 'blast_leaf', [X0, y0, 0.0, XW - 6.0, y1, zt], MAT['steel'])
+    lift = 112.0                       # S-Y (D7): the leaf is wound up into the wall's head (a stock priced door stands in the opening, boneyard_shelter.py); the hand wheel sits on the wall beside the door
+    bx(m, 'blast_leaf', [X0, y0, lift, XW - 6.0, y1, zt + lift], MAT['steel'])
     for nm, b in (('jamb_s', [XW - 8.0, y0 - 16.0, 0.0, XW + 6.0, y0, zt + 16.0]), ('jamb_n', [XW - 8.0, y1, 0.0, XW + 6.0, y1 + 16.0, zt + 16.0]),
                   ('head', [XW - 8.0, y0, zt, XW + 6.0, y1, zt + 16.0]), ('sill', [XW - 8.0, y0, 0.0, XW + 4.0, y1, 2.0])):
         bx(m, 'blast_%s' % nm, b, MAT['steel_frame'])
     for k, z in enumerate((18.0, 56.0, 94.0)):
-        rbox(m, 'blast_rib_%d' % k, [XW - 6.0, y0 + 6.0, z, XW - 3.0, y1 - 6.0, z + 4.0], MAT['steel_frame'])
+        rbox(m, 'blast_rib_%d' % k, [XW - 6.0, y0 + 6.0, z + lift, XW - 3.0, y1 - 6.0, z + lift + 4.0], MAT['steel_frame'])
     for k, z in enumerate((30.0, 82.0)):
-        rbox(m, 'blast_dog_%d' % k, [XW - 6.0, y1 - 4.0, z, XW + 2.0, y1 + 10.0, z + 8.0], MAT['steel_frame'])
-    c = (XW - 1.0, (y0 + y1) / 2, 60.0)
+        rbox(m, 'blast_dog_%d' % k, [XW - 6.0, y1 - 4.0, z + lift, XW + 2.0, y1 + 10.0, z + lift + 8.0], MAT['steel_frame'])
+    c = (XW - 1.0, y1 + 34.0, 60.0)
     wheel = G.merge(G.torus(c, (1, 0, 0), 15.0, 1.4, 24, 6), G.cylinder((XW - 6.0, c[1], c[2]), (XW + 1.0, c[1], c[2]), 3.0, 12))
     for a in (0, 60, 120):
         r = math.radians(a)

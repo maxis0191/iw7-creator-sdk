@@ -1,0 +1,126 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "by_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "S-Y: the camp shotgun sells at 1000, the heavy shotgun of Shelter 7 at 1500 (stand-in class: the stock shotgun), and the Sour Grudges machine is an interaction of the camp.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3054.0,
+    1800.0,
+    -383.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "shotgun",
+   "kind": "iw7_sonic_zmr",
+   "near": [
+    -3006.0,
+    1800.0,
+    -320.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.found",
+   "eq": 1,
+   "why": "the shotgun wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.spent",
+   "eq": 1000,
+   "why": "the shotgun sells at 1000"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3746.0,
+    3830.0,
+    -95.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "heavy_shotgun",
+   "kind": "iw7_sonic_zmr",
+   "near": [
+    -3794.0,
+    3830.0,
+    -32.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:heavy_shotgun.found",
+   "eq": 1,
+   "why": "the heavy_shotgun wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:heavy_shotgun.spent",
+   "eq": 1500,
+   "why": "the heavy_shotgun sells at 1500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3100.0,
+    2200.0,
+    -383.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "grudges",
+   "kind": "perk_machine_grudge",
+   "near": [
+    -3040.0,
+    2200.0,
+    -344.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:grudges.found",
+   "eq": 1,
+   "why": "Sour Grudges stands in the Boneyard camp (the machine moved from the Converter Hall)"
+  }
+ ]
+}

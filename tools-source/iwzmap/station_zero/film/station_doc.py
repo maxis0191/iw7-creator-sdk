@@ -40,6 +40,8 @@ import north_cordon  # noqa: E402
 import west_breach  # noqa: E402
 import west_parlour  # noqa: E402
 import west_vault  # noqa: E402
+import boneyard_yard  # noqa: E402
+import boneyard_shelter  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -151,6 +153,8 @@ def build(base=BASE, name=NAME):
     wbr = west_breach.build(m)                                       # S-W: the Breach (D6), the ramp from the Fare Hall's west wall
     wpa = west_parlour.build(m)                                      # S-W: the Parlour (D10), the Capsule Post's OLD_STATION hatch
     wbv = west_vault.build(m)                                        # S-W: the Bellows Vault (the lever)
+    byd = boneyard_yard.build(m)                                    # S-Y: the Boneyard (D8, D9), replaces the base room service_tunnel
+    shl = boneyard_shelter.build(m)                                 # S-Y: Shelter 7 (D7), west of the Arcade
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
@@ -162,7 +166,7 @@ def build(base=BASE, name=NAME):
         m.settings['build'] = b
         m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'boneyard': byd, 'shelter7': shl, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):
