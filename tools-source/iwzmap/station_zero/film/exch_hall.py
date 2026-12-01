@@ -119,11 +119,11 @@ def rack(S, cx, cy, sg, state, R, core=False):
     def bx(a, b, y0, y1, z0, z1, mat, c=0.2):
         xa, xb = sorted((xr(a), xr(b)))
         K.rbox([xa, cy + y0, F + z0, xb, cy + y1, F + z1], MAT[mat], c=c)
-    bx(d0, d1, -15.0, 15.0, 0.0, 4.0, 'girder')                    # plinth
-    bx(d0, d1, -15.0, -13.2, 4.0, RACK_H, 'girder', 0.15)          # uprights
-    bx(d0, d1, 13.2, 15.0, 4.0, RACK_H, 'girder', 0.15)
-    bx(d0, d1, -15.0, 15.0, RACK_H - 2.0, RACK_H, 'girder', 0.15)  # head
-    bx(d0, d0 + 1.2, -13.2, 13.2, 4.0, RACK_H - 2.0, 'black', 0.1)   # back plate
+    bx(d0, d1, -15.0, 15.0, 0.0, 4.0, 'steel2')                    # plinth (w/metal_painted_04: the dark painted metal of the first pass, w/metal_painted_02_dark, read purple under the cool lights)
+    bx(d0, d1, -15.0, -13.2, 4.0, RACK_H, 'steel2', 0.15)          # uprights
+    bx(d0, d1, 13.2, 15.0, 4.0, RACK_H, 'steel2', 0.15)
+    bx(d0, d1, -15.0, 15.0, RACK_H - 2.0, RACK_H, 'steel2', 0.15)  # head
+    bx(d0, d0 + 1.2, -13.2, 13.2, 4.0, RACK_H - 2.0, 'steel', 0.1)   # back plate
     nb = 6
     pitch = (RACK_H - 12.0) / nb
     xf = xr(d1)
@@ -521,16 +521,16 @@ def lights(m):
     for k, x in enumerate(AISLE_X):
         for j, y in enumerate((3420.0, 3620.0, 3820.0)):
             if (k + j) % 2 == 0:
-                B.fixture(m, 'caged_bar', (x, y, C), 90.0, kelvin=4200, intensity=0.9, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_%d_%d' % (k, j))
+                B.fixture(m, 'caged_bar', (x, y, C), 90.0, kelvin=3300, intensity=0.9, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_%d_%d' % (k, j))
     for k, (x, y) in enumerate(((3100.0, 3300.0), (3180.0, 3560.0), (3120.0, 3790.0), (3240.0, 3860.0))):
-        B.fixture(m, 'ceiling_tube', (x, y, C), 0.0, kelvin=3800, intensity=0.9, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_lobby_%d' % k)
+        B.fixture(m, 'ceiling_tube', (x, y, C), 0.0, kelvin=3300, intensity=0.9, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_lobby_%d' % k)
     B.fixture(m, 'ceiling_dome', (4040.0, 3320.0, C), 0.0, kelvin=3000, intensity=1.0, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_dome_office')
     B.fixture(m, 'desk_lamp', (4050.0, 3330.0, F + 35.0), 0.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_lamp_office')
     B.fixture(m, 'ceiling_tube_blue', (4040.0, 3560.0, C), 0.0, intensity=0.9, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_tape_a')
     B.fixture(m, 'ceiling_tube_blue', (3990.0, 3700.0, C), 90.0, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_tape_b')
     B.fixture(m, 'industrial_strip', (4040.0, 3880.0, C), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_strip_print')
-    B.fixture(m, 'caged_bar', (3885.0, 3500.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_a')
-    B.fixture(m, 'caged_bar', (3885.0, 3740.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_b')
+    B.fixture(m, 'caged_bar', (3885.0, 3500.0, C), 90.0, kelvin=3300, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_a')
+    B.fixture(m, 'caged_bar', (3885.0, 3740.0, C), 90.0, kelvin=3300, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_b')
     # emergency (always on): red lamps over the doors and two amber beacons at the aisles' ends
     B.fixture(m, 'emergency_wall', (3222.0, Y0 + 1.0, F + 190.0), 90.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_d16')
     B.fixture(m, 'emergency_wall', (X1 - 1.0, 3800.0, F + 150.0), 180.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_east')
@@ -553,7 +553,7 @@ def gameplay(m):
     for tx, ty in ((3515.0, 3720.0), (3785.0, 3440.0)):
         K.rbox([tx - 20.0, ty - 20.0, C - 1.2, tx + 20.0, ty + 20.0, C - 0.2], MAT['black'], c=0.05)
     # the wall spawners' openings: the east wall of the tape room (a ventilation louvre) 
-    K.rbox([X1 - 1.4, 3670.0, F + 4.0, X1 - 0.3, 3695.0, F + 50.0], MAT['black'], c=0.3)
+    K.rbox([X1 - 1.4, 3670.0, F + 4.0, X1 - 0.3, 3730.0, F + 50.0], MAT['black'], c=0.3)
     REPORT['spawners'] = [s[0] for s in sp]
     REPORT['doors'] = {'D16': 'east_hall (1250, zones converter_hall/exchange)', 'D17': 'exch_stair (1500, zones staff_stair/exchange)'}
 
@@ -561,9 +561,9 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     cams = [('ex_d16', (3090.0, 3226.0, F + 62.0), 50.0, 3.0), ('ex_lobby', (3250.0, 3270.0, F + 62.0), 118.0, 4.0), ('ex_aisle_a', (3335.0, 3224.0, F + 62.0), 90.0, 2.0),
-            ('ex_aisle_d', (3605.0, 3972.0, F + 62.0), 270.0, 2.0), ('ex_cross', (3885.0, 3520.0, F + 62.0), 180.0, 2.0), ('ex_hatch', (3470.0, 3930.0, F + 62.0), 168.0, 5.0),
-            ('ex_super', (3896.0, 3336.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3900.0, 3695.0, F + 62.0), 0.0, 4.0), ('ex_print', (3900.0, 3876.0, F + 62.0), 358.0, 8.0),
-            ('ex_perk', (3300.0, 3450.0, F + 62.0), 270.0, 2.0)]
+            ('ex_aisle_d', (3605.0, 3972.0, F + 62.0), 270.0, 2.0), ('ex_cross', (3700.0, 3330.0, F + 62.0), 100.0, 4.0), ('ex_hatch', (3470.0, 3930.0, F + 62.0), 168.0, 5.0),
+            ('ex_super', (3896.0, 3336.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3975.0, 3625.0, F + 62.0), 0.0, 4.0), ('ex_print', (3900.0, 3876.0, F + 62.0), 358.0, 8.0),
+            ('ex_perk', (3300.0, 3322.0, F + 62.0), 270.0, 6.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]

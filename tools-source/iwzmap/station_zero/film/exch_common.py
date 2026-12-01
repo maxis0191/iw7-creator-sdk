@@ -16,7 +16,7 @@ for _f in sorted(glob.glob(os.path.join(HERE, 'parts_*.json'))):
 
 MAT = dict(W.MAT)
 MAT.update({'stair': 'w/concrete_trim_stairs_01_light', 'dado': 'w/plaster_wall_04_green_light', 'cream': 'w/metal_panel_painted_01_white', 'tile_f': 'w/concrete_tiles_01',
-            'paper': 'w/plaster_wall_04_white', 'greenbar': 'w/plaster_wall_04_green_light', 'glass': 'w/glass_clear_generic_01', 'relay': 'w/metal_painted_01_black',
+            'paper': 'w/metal_panel_painted_01_white', 'greenbar': 'w/iw7_drywall_painted_green_01', 'glass': 'w/glass_clear_generic_01', 'relay': 'w/metal_painted_01_black',
             'bakelite': 'w/rubber_trim_black', 'wire': 'w/sdf_cable_wires_01'})
 
 _COPY = None
