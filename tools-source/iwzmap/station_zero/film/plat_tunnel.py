@@ -431,7 +431,7 @@ def density(m):
                 if free(px, py, r * 0.8):
                     at(mdl, px, py, clip=p['maxs'][2] > 14.0)
                     break
-    drop(PD.PAPER + PD.CUP, 3440.0, 1560.0, 30.0, 4, box=(3400.0, 1540.0, 3486.0, 1580.0))
+    drop(PD.PAPER + PD.CUP, 3440.0, 1560.0, 30.0, 4, box=(3400.0, 1562.0 if BARN else 1540.0, 3486.0, 1580.0))
     REPORT['density'] = {'props': n[0], 'lamp': 'tun_lantern_2 (baked) + zmb_lantern at (2812, 1262)'}
 
 
@@ -482,7 +482,7 @@ def build(m, A=None):
     m.use('plat_tunnel')
     remove_old(m)
     close_well_e(m)
-    B.zone(m, 'tunnel_e', [X0, 1200.0, -400.0, X1, 1600.0, -80.0], probe=[0.34, 0.36, 0.35, 0.6], layer='plat_tunnel', id='zone_tunnel_e')
+    B.zone(m, 'tunnel_e', [X0, 1200.0, -400.0, X1 + (20.0 if BARN else 0.0), 1600.0, -80.0], probe=[0.34, 0.36, 0.35, 0.6], layer='plat_tunnel', id='zone_tunnel_e')
     B.link(m, 'platform_a', 'tunnel_e', layer='plat_tunnel', id='link_platform_a_tunnel_e')
     B.marker(m, 'zone_vision', (3000.0, 1300.0, -380.0), name='cp_zmb_ghost_path', layer='plat_tunnel', id='zone_vision_plat_tunnel_e')       # the `plat` section vision (zone_visions.SECTIONS)
     lining(m)

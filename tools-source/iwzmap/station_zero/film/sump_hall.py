@@ -23,7 +23,7 @@ import barn_hall as BH  # noqa: E402
 REPORT = {}
 X0, X1, Y0, Y1 = 3500.0, 4700.0, -400.0, 800.0
 IX0, IX1, IY0, IY1 = 3516.0, 4684.0, -384.0, 800.0
-CAT, FLOOR, WATER, LAND = -384.0, -448.0, -440.0, -320.0
+CAT, FLOOR, WATER, LAND = -384.0, -416.0, -408.0, -320.0      # FLOOR: the bible says -448; the navigation generator drops every cell below the base's lowest floor (-424): see report
 W = 96.0
 POOL = (IX0 + W, IY0 + W, IX1 - W, IY1 - W)          # 3612 -288 4588 704
 LAYERS = ('sump_shell', 'sump_dress', 'sump_lights', 'sump_gameplay', 'sump_cams')
@@ -44,7 +44,7 @@ def nid(p):
 
 def shell(m):
     m.use('sump_shell')
-    B.zone(m, 'sump', [X0, Y0, -470.0, X1, Y1, -40.0], probe=[0.3, 0.36, 0.38, 0.6], layer='sump_shell', id='zone_sump')
+    B.zone(m, 'sump', [X0 + 20.0, Y0 - 16.0, -440.0, X1 + 4.0, Y1, -40.0], probe=[0.3, 0.36, 0.38, 0.6], layer='sump_shell', id='zone_sump')
     # walls: west, east, south (the north is the Barn's wall); the vault's ends close the room above
     B.wall(m, [X0, Y0, -472.0, X0 + 16.0, Y1 + 16.0, -40.0], MAT['brick'], axis='y', id='sump_wall_w')
     B.wall(m, [X1 - 16.0, Y0, -472.0, X1, Y1 + 16.0, -40.0], MAT['brick'], axis='y', id='sump_wall_e')
@@ -65,8 +65,8 @@ def shell(m):
     # pool edge: a 64 high steel-capped brick lip round the pool with a gap at each flight
     for (a, b) in (((POOL[0], POOL[1]), (POOL[2], POOL[1])),):
         pass
-    gap_w = (-80.0, 16.0)     # west flight at y -80..16 (96 wide)
-    gap_e = (352.0, 448.0)    # east flight
+    gap_w = (-96.0, 32.0)     # west flight at y -80..16 (96 wide)
+    gap_e = (320.0, 448.0)    # east flight
     B.box(m, [POOL[0] - 8.0, POOL[1] - 8.0, FLOOR - 8.0, POOL[2] + 8.0, POOL[1], CAT], MAT['brick'], id='sump_lip_s')
     B.box(m, [POOL[0] + 120.0 - 8.0, POOL[3], FLOOR - 8.0, POOL[2] + 8.0, POOL[3] + 8.0, CAT], MAT['brick'], id='sump_lip_n')
     for (x0, x1_, a, b, t) in ((POOL[0] - 8.0, POOL[0], POOL[1], gap_w[0], 'w1'), (POOL[0] - 8.0, POOL[0], gap_w[1], POOL[3], 'w2'),
@@ -74,8 +74,8 @@ def shell(m):
         B.box(m, [x0, a, FLOOR - 8.0, x1_, b, CAT], MAT['brick'], id='sump_lip_' + t)
     B.box(m, [POOL[0] - 8.0, POOL[3], FLOOR - 8.0, POOL[0] + 120.0, POOL[3] + 8.0, CAT], MAT['brick'], id='sump_lip_n_w')
     # flights: the pool floor up to the catwalk (west: climbs toward -x; east: toward +x)
-    B.stair(m, (POOL[0] + 4 * 24.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 4, 16.0, 24.0, MAT['conc'], width=96.0, name='sump_flight_w', id='sump_flight_w')
-    B.stair(m, (POOL[2] - 4 * 24.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 4, 16.0, 24.0, MAT['conc'], width=96.0, name='sump_flight_e', id='sump_flight_e')
+    B.stair(m, (POOL[0] + 2 * 32.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_w', id='sump_flight_w')
+    B.stair(m, (POOL[2] - 2 * 32.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_e', id='sump_flight_e')
     # the landing's flight: from the north catwalk (-384) up to the landing (-320), climbing toward -x
     B.stair(m, (3636.0 + 4 * 24.0, 752.0, CAT), 180.0, 4, 16.0, 24.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
     REPORT['shell'] = {'pool': list(POOL), 'catwalk': CAT, 'floor': FLOOR, 'water': WATER}
@@ -104,7 +104,7 @@ def brick_and_tide(m):
     for x in [IX0 + 72.0 + 144.0 * k for k in range(8)]:
         # a brick rib: wall pilaster to the springing, then a stepped arch course
         for y0, y1, tag in ((IY0, IY0 + 12.0, 's'), (IY1 - 12.0, IY1, 'n')):
-            if tag == 'n' and (3524.0 < x < 3640.0 or 4090.0 < x < 4232.0):
+            if tag == 'n' and (3524.0 < x < 3640.0 or 4080.0 < x < 4240.0):
                 continue
             B.box(m, [x - 14.0, y0, CAT, x + 14.0, y1, SPRING], MAT['brick'], id=nid('sump_rib_' + tag))
             S.add(MAT['plinth'], P.bevel_box(x - 18.0, y0 if tag == 's' else y1 - 16.0, SPRING - 8.0, x + 18.0, (y0 + 16.0) if tag == 's' else y1, SPRING, c=0.6, top=0.8))
@@ -136,7 +136,7 @@ def rails_and_decks(m):
     for xa in [x0 + 120.0 + 128.0 * k for k in range(int((x1 - x0 - 120.0) // 128))]:
         BH.place(m, 'ind_railing_01_128', xa + 64.0, y1 + 3.0, z=CAT, yaw=0.0, layer='sump_dress', id=nid('sump_rail_n'))
     for ya in [y0 + 128.0 * k for k in range(int((y1 - y0) // 128))]:
-        if not (-80.0 <= ya + 64.0 <= 16.0 + 64.0) and not (352.0 <= ya + 64.0 <= 448.0 + 64.0):
+        if not (-96.0 <= ya + 64.0 <= 32.0 + 64.0) and not (320.0 <= ya + 64.0 <= 448.0 + 64.0):
             BH.place(m, 'ind_railing_01_128', x0 - 3.0, ya + 64.0, z=CAT, yaw=90.0, layer='sump_dress', id=nid('sump_rail_w'))
             BH.place(m, 'ind_railing_01_128', x1 + 3.0, ya + 64.0, z=CAT, yaw=90.0, layer='sump_dress', id=nid('sump_rail_e'))
     # girders under the decks, visible from the pool: I-beams across the ring

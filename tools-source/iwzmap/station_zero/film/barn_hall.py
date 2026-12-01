@@ -31,15 +31,15 @@ FZ, PZ, CZ, TOP = -320.0, -384.0, 128.0, 160.0
 LAYERS = ('barn_shell', 'barn_pits', 'barn_dress', 'barn_lights', 'barn_gameplay', 'barn_cams')
 D13 = (1240.0, 1560.0, -150.0)                       # y from, y to, lintel
 D15_CAT = (3524.0, 3636.0, -190.0)                   # the catwalk door at floor level: x from, x to, lintel
-D15_GRATE = (4100.0, 4220.0, -264.0)                 # the drain culvert: x from, x to, lintel (sill -384)
+D15_GRATE = (4096.0, 4224.0, -264.0)                 # the drain culvert: x from, x to, lintel (sill -384)
 D15_PRICE, D15_PRICE_BIBLE = 1250, 1500           # STAND-IN: the base's level script hooks no debris_1500 (check: door refused); edits/barn.json asks T0 for the hook, then this is 1500
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
        'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
-PIT = {'S': (3940.0, 884.0, 4700.0, 980.0), 'N': (3940.0, 1880.0, 4700.0, 1976.0)}   # x0 y0 x1 y1, floor PZ
+PIT = {'S': (3936.0, 864.0, 4704.0, 992.0), 'N': (3936.0, 1856.0, 4704.0, 1984.0)}   # x0 y0 x1 y1, floor PZ
 PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 32.0, 4, 16.0
-CHANNEL = (4100.0, Y0 + WT, 4220.0, PIT['S'][1])     # the pit's drain to D15's grate
-CAR = {'origin': (4300.0, 932.0, -258.0), 'yaw': 0.0, 'x': (4033.0, 4567.0), 'y': (865.5, 998.5)}     # the spare car on its four jacks (model origin = rail top)
+CHANNEL = (4096.0, Y0 + WT, 4224.0, PIT['S'][1])     # the pit's drain to D15's grate
+CAR = {'origin': (4300.0, 928.0, -258.0), 'yaw': 0.0, 'x': (4033.0, 4567.0), 'y': (861.5, 994.5)}     # the spare car on its four jacks (model origin = rail top)
 COLS_X = [3804.0 + 288.0 * k for k in range(5)]
 COLS_Y = (1092.0, 1790.0)
 CRANE_X = 4800.0
@@ -98,14 +98,18 @@ def place(m, model, x, y, z=FZ, yaw=0.0, scale=1.0, clip=None, layer='barn_dress
 # ------------------------------------------------------------------------------------------------ shell
 def shell(m):
     m.use('barn_shell')
-    B.zone(m, 'car_barn', [X0, Y0, -400.0, X1, Y1, TOP], probe=[0.5, 0.48, 0.44, 0.6], layer='barn_shell', id='zone_car_barn')
+    B.zone(m, 'car_barn', [X0 + 20.0, Y0, -400.0, X1, Y1, TOP], probe=[0.5, 0.48, 0.44, 0.6], layer='barn_shell', id='zone_car_barn')
     # the floor: a slab with the pits and the drain cut out
+    # whatever of the base stands in the room's footprint or the doorway (probe: the doorway cell column x 3488..3520 had no navigation with the base's geometry)
+    B.replace(m, box=[3470.0, 1200.0, -420.0, 3540.0, 1600.0, -90.0], what=['render', 'collision', 'nav', 'props'], clip=True, id='barn_d13_base_clear')
     holes = [PIT['S'], PIT['N'], CHANNEL]
     B.floor(m, [IX0, IY0, IX1, IY1], FZ, MAT['floor'], thick=8.0, holes=holes, id='barn_floor')
     # walls: collision + render faces; D13 / D15 / D14 in them
-    B.wall(m, [X0, Y0, -408.0, X0 + WT, Y1, TOP], MAT['brick'], axis='y', openings=[(D13[0], D13[1], FZ, D13[2])], id='barn_wall_w')
+    B.wall(m, [X0, Y0, -408.0, X0 + WT, Y1, TOP], MAT['brick'], axis='y', openings=[(D13[0], D13[1], -408.0, D13[2])], id='barn_wall_w')
+    B.box(m, [X0, D13[0], -408.0, X0 + WT, D13[1], FZ], MAT['conc'], id='barn_sill_d13')
     B.wall(m, [X1 - WT, Y0, -408.0, X1, Y1, TOP], MAT['brick'], axis='y', id='barn_wall_e')
-    B.wall(m, [X0, Y0, -408.0, X1, Y0 + WT, TOP], MAT['brick'], axis='x', openings=[(D15_CAT[0], D15_CAT[1], FZ, D15_CAT[2]), (D15_GRATE[0], D15_GRATE[1], PZ, D15_GRATE[2])], id='barn_wall_s')
+    B.wall(m, [X0, Y0, -408.0, X1, Y0 + WT, TOP], MAT['brick'], axis='x', openings=[(D15_CAT[0], D15_CAT[1], -408.0, D15_CAT[2]), (D15_GRATE[0], D15_GRATE[1], -408.0, D15_GRATE[2])], id='barn_wall_s')
+    B.box(m, [D15_CAT[0], Y0, -408.0, D15_CAT[1], Y0 + WT, FZ], MAT['conc'], id='barn_sill_cat')
     B.wall(m, [X0, Y1 - WT, -408.0, X1, Y1, TOP], MAT['brick'], axis='x', id='barn_wall_n')           # D14 is closed: the wall stands whole behind its dressing
     # the roof deck over the room (collision at the ceiling, render underside); a stub over the walls
     B.ceiling(m, [IX0, IY0, IX1, IY1], CZ, MAT['roof'], thick=8.0, id='barn_roof')
@@ -247,15 +251,23 @@ def car_and_jacks(m):
     # the car is a solid above its wheels: a clip box (the underside stays open over the pit)
     B.clip(m, [CAR['x'][0], CAR['y'][0], c[2] - 4.0, CAR['x'][1], CAR['y'][1], c[2] + 190.0], layer='barn_dress', id='barn_spare_car_clip')
     # four jack stands: base plate, screw column, saddle under the underframe, at the body's corners, standing on the floor beside the pit
-    for k, (jx, jy) in enumerate(((4070.0, 856.0), (4530.0, 856.0), (4070.0, 1008.0), (4530.0, 1008.0))):
+    for k, (jx, jy) in enumerate(((4070.0, 852.0), (4530.0, 852.0), (4070.0, 1004.0), (4530.0, 1004.0))):
         top = c[2] + 30.0
         S.add(MAT['black'], P.bevel_box(jx - 18.0, jy - 14.0, FZ, jx + 18.0, jy + 14.0, FZ + 4.0, c=2.0, top=1.0))
         S.add(MAT['yellow'], P.bevel_box(jx - 7.0, jy - 7.0, FZ + 4.0, jx + 7.0, jy + 7.0, top - 12.0, c=2.0, top=1.0))
         S.add(MAT['steel_d'], P.bevel_box(jx - 5.0, jy - 5.0, top - 14.0, jx + 5.0, jy + 5.0, top - 2.0, c=1.0, top=0.5))
         S.add(MAT['black'], P.bevel_box(jx - 14.0, jy - 8.0, top - 2.0, jx + 14.0, jy + 8.0, top + 4.0, c=1.5, top=1.0))
         B.box(m, [jx - 8.0, jy - 8.0, FZ, jx + 8.0, jy + 8.0, FZ + 60.0], MAT['yellow'], mode='collision', id='barn_jack_clip_%d' % k)
-    # the gala being fitted to the spare car: bunting, a banner on the side, scaffolding trestles at the door side, a ladder
-    B.decal(m, material='w/dirt_stain_water_drips_01', at=(4300.0, 864.9, -220.0), normal=(0, -1, 0), size=(120.0, 60.0), id='barn_car_stain_a')
+    # the gala being fitted to the spare car: bunting along both sides on wires, balloons tied to a jack, a scaffold frame and trestle at the door side, a ladder, paint cans
+    for k, x in enumerate((4130.0, 4400.0)):
+        place(m, 'decor_ph_street_banner_flags_01_plain', x, 1022.0, z=-140.0, yaw=0.0, id='barn_bunting_%d' % k)
+    for k, (mdl, x, y) in enumerate((('decor_balloon_a_red', 4040.0, 850.0), ('decor_balloon_a_yellow', 4048.0, 858.0), ('decor_balloon_a_cyan', 4034.0, 862.0))):
+        place(m, mdl, x, y, z=-200.0 + 10.0 * k, id='barn_balloon_%d' % k)
+    place(m, 'p7_cai_work_table_wood_01_bare', 4300.0, 1060.0, yaw=0.0, id='barn_trestle_a', clip=True)
+    place(m, 'p7_cai_work_table_wood_01_bare', 4400.0, 1060.0, yaw=0.0, id='barn_trestle_b', clip=True)
+    place(m, 'zmb_bucket_01_rusty', 4350.0, 1062.0, z=FZ + 36.0, id='barn_paintcan_a')
+    place(m, 'ladder_metal_leaning' if 'ladder_metal_leaning' in PARTS else 'com_stepladder_large', 4220.0, 1030.0, yaw=90.0, id='barn_car_ladder')
+    B.decal(m, material='w/dirt_stain_water_drips_01', at=(4300.0, 877.4, -220.0), normal=(0, -1, 0), size=(120.0, 60.0), id='barn_car_stain_a')
     REPORT['car'] = {'origin': list(c), 'clip': [CAR['x'][0], CAR['y'][0], CAR['x'][1], CAR['y'][1]], 'note': 'bogies stay on the model (no bogie model exists)'}
 
 
@@ -315,7 +327,7 @@ def wheel_bay(m):
         S.add(MAT['steel'], ax)
         S.add(MAT['black'], P.box(x - 30.0, y - 46.0, FZ, x + 30.0, y - 42.0, FZ + 3.0))
     # the lathe: a long bed on legs over the north pit's west end, two headstocks, a carriage and a tool post
-    lx0, lx1, ly = 3560.0, 3900.0, 1930.0
+    lx0, lx1, ly = 3560.0, 3900.0, 1920.0
     S.add(MAT['steel_d'], P.bevel_box(lx0, ly - 34.0, FZ + 30.0, lx1, ly + 34.0, FZ + 44.0, c=2.0, top=2.0))
     for x in (lx0 + 16.0, (lx0 + lx1) / 2.0, lx1 - 16.0):
         S.add(MAT['black'], P.box(x - 14.0, ly - 28.0, FZ, x + 14.0, ly + 28.0, FZ + 30.0))
@@ -353,12 +365,12 @@ def east_end(m):
     B.ceiling(m, [px0, IY0, IX1, py1], CZ - 90.0, MAT['roof'], thick=6.0, id='barn_paint_roof')
     for k, (x, y) in enumerate(((5110.0, 840.0), (5140.0, 836.0), (5200.0, 842.0), (5250.0, 850.0), (5120.0, 900.0), (5250.0, 920.0))):
         place(m, ('com_barrel_green_dirt', 'com_barrel_tan_rust', 'com_barrel_black')[k % 3], x, y, id='barn_paint_drum_%d' % k, clip=True)
-    place(m, 'p7_cai_work_table_wood_01_bare', 5170.0, 960.0, yaw=90.0, id='barn_paint_trestle')
-    place(m, 'zmb_bucket_01_rusty', 5180.0, 955.0, z=FZ + 36.0, id='barn_paint_bucket')
-    place(m, 'misc_paint_brush_01', 5170.0, 970.0, z=FZ + 36.0, yaw=40.0, id='barn_paint_brush')
+    place(m, 'p7_cai_work_table_wood_01_bare', 5140.0, 880.0, yaw=90.0, id='barn_paint_trestle')
+    place(m, 'zmb_bucket_01_rusty', 5140.0, 880.0, z=FZ + 36.0, id='barn_paint_bucket')
+    place(m, 'misc_paint_brush_01', 5140.0, 890.0, z=FZ + 36.0, yaw=40.0, id='barn_paint_brush')
     B.fixture(m, 'caged_bar', (5170.0, 880.0, CZ - 92.0), 0.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_paint_light')
     # parts racks along the north wall: stock shelving of crates and boxes, x 4230..4900 (clear of D14's x and Quickies' place)
-    for k in range(6):
+    for k in range(5):
         x = 4260.0 + 112.0 * k
         place(m, 'p7_shelf_industrial_gray_48' if k % 2 == 0 else 'cp_town_store_shelves_96_01', x, IY1 - 34.0, yaw=90.0, id='barn_rack_%d' % k, clip=True)
     # the tool wall on the south wall east of the pits: shadow boards (render boxes with outlines are the shadow board), cabinets, a bench with a vise
@@ -382,7 +394,7 @@ def east_end(m):
 def rails(m):
     m.use('barn_dress')
     rng = random.Random(4)
-    for yc in (932.0, 1930.0, 1400.0):
+    for yc in (928.0, 1920.0, 1400.0):
         for ya in (yc - 28.0, yc + 28.0):
             xs = [(IX0, 3940.0), (4700.0, 4960.0)] if yc != 1400.0 else [(IX0, 4960.0)]
             for xa, xb in xs:
@@ -418,7 +430,7 @@ def signs(m):
     sign(m, 'KEEP_CLEAR', (4800.0, 1220.0, FZ + 0.4), (0.0, 0.0, 1.0), (200.0, 14.0), YEL, rot=0.0)
     sign(m, 'CABLE_WAY', (3796.0, IY1 - 5.2, -236.0), (0.0, -1.0, 0.0), (150.0, 16.0), RED_)
     sign(m, 'SUMP_ENTRY', (3580.0, IY0 + 0.2, -166.0), (0.0, 1.0, 0.0), (112.0, 11.0))
-    sign(m, 'JACKS', (4070.0, 856.0 - 14.2, FZ + 30.0), (0.0, -1.0, 0.0), (36.0, 5.0))
+    sign(m, 'JACKS', (4070.0, 852.0 - 14.2, FZ + 30.0), (0.0, -1.0, 0.0), (36.0, 5.0))
 
 
 # ------------------------------------------------------------------------------------------------ lights
@@ -437,7 +449,7 @@ def lights(m):
     for t, (x0, y0, x1, y1) in PIT.items():
         for k, x in enumerate((x0 + 190.0, x0 + 380.0, x0 + 570.0)):
             B.fixture(m, 'bulkhead', (x, y1 + 0.5, PZ + 58.0), 270.0, kelvin=2700, intensity=0.5, radius=1.4, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_pitlamp_%s_%d' % (t.lower(), k))
-    B.fixture(m, 'lantern', (4160.0, 944.0, PZ + 1.0), 0.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_lantern_drain')
+    B.fixture(m, 'lantern', (4160.0, 930.0, PZ + 1.0), 0.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_lantern_drain')
     # rolling stock lamps: red and amber markers at the car's ends, the signal at D13
     B.fixture(m, 'beacon_wall', (IX0 + 0.5, 1600.0, -180.0), 0.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_beacon_w')
     B.fixture(m, 'beacon_wall', (IX1 - 0.5, 1700.0, -180.0), 180.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_beacon_e')
@@ -451,15 +463,15 @@ def gameplay(m):
     B.wallbuy(m, (IX1 - 4.0, 1300.0, FZ), 'lmg', 2000, 180.0, layer='barn_gameplay', id='barn_buy_lmg')
     B.wallbuy(m, (4560.0, IY1 - 4.0, FZ), 'rifle', 1500, 270.0, layer='barn_gameplay', id='barn_buy_rifle')
     ids = []
-    ids.append(B.spawner(m, (4400.0, 932.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # in the spare car's pit, under its underframe
-    ids.append(B.spawner(m, (4400.0, 1928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))
-    ids.append(B.spawner(m, (4160.0, 850.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                  # out of the drain culvert's mouth
-    ids.append(B.spawner(m, (5230.0, 900.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_paint'))                  # the paint store's dark
+    ids.append(B.spawner(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # in the spare car's pit, under its underframe
+    ids.append(B.spawner(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))
+    ids.append(B.spawner(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                  # out of the drain culvert's mouth
+    ids.append(B.spawner(m, (5240.0, 960.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_paint'))                  # the paint store's dark
     ids.append(B.spawner(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
     ids.append(B.spawner(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
     ids.append(B.spawner(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))
     # wall vents (kind wall): east wall and north wall, a louvre frame each
-    for k, (x, y, yaw, fx, fy) in enumerate(((IX1 - 1.0, 1620.0, 180.0, IX1 - 48.0, 1620.0), (4880.0, IY1 - 1.0, 270.0, 4880.0, IY1 - 48.0), (4040.0, IY0 + 1.0, 90.0, 4040.0, IY0 + 48.0))):
+    for k, (x, y, yaw, fx, fy) in enumerate(((IX1 - 1.0, 1620.0, 180.0, IX1 - 48.0, 1620.0), (4880.0, IY1 - 1.0, 270.0, 4880.0, IY1 - 48.0), (3800.0, IY0 + 1.0, 90.0, 3800.0, IY0 + 48.0))):
         zb, zt = FZ + 10.0, FZ + 62.0
         if yaw == 180.0:
             S.add(MAT['black'], P.bevel_box(x - 4.0, y - 36.0, zb - 3.0, x, y + 36.0, zt + 3.0, c=0.4, top=0.4))

@@ -1,0 +1,41 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "barn_d13",
+   "plan": "barn_d13.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_d15",
+   "plan": "barn_d15.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_pits",
+   "plan": "barn_pits.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_buys",
+   "plan": "barn_buys.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_tunnel_e",
+   "plan": "../plat/p1_tunnel_e.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "p1_cess_loop",
+   "plan": "../plat/p1_cess_loop.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  }
+ ]
+}
