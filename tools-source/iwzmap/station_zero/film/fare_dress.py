@@ -281,7 +281,7 @@ def midsize(F, m):
 def furniture(F, m):
     n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
     P = F.place
-    for i, x in enumerate((-1150.0, -1118.0, -1086.0, -1054.0)):                              # the pay phones, south-west corner
+    for i, x in enumerate((-1086.0, -1054.0, -1022.0, -990.0)):                              # the pay phones, south-west corner (moved 64 east, west section 1 Dec: the first two stood in D6's mouth)
         P(m, 'street_telephone_booth_old_iw6', x, F.YS + 15.0, yaw=0.0, clip=True, id='fd_phone_%d' % i, layer='fare_joinery')
     for i, x in enumerate((-250.0, -200.0, -150.0, -100.0)):
         P(m, 'cp_disco_subway_lockers_02', x, F.YS + 15.0, yaw=90.0, clip=True, id='fd_locker_%d' % i, layer='fare_joinery')

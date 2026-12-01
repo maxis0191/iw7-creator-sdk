@@ -135,7 +135,7 @@
   },
   {
    "verb": "move_machine",
-   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500",
+   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500 (west section, 1 Dec: Bon Voyages goes straight to the Parlour's north wall bay, not back to the generator room)",
    "machines": [
     {
      "kind": "perk_machine_run",
@@ -159,12 +159,12 @@
       -320.0
      ],
      "to": [
-      2630.0,
-      2900.0,
-      -320.0
+      -2250.0,
+      3362.0,
+      -384.0
      ],
-     "yaw": 0.0,
-     "zone": "generator_room"
+     "yaw": 270.0,
+     "zone": "parlour"
     },
     {
      "kind": "perk_machine_tough",

@@ -1,0 +1,59 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "w1_doors",
+   "plan": "w1_doors.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_ramp",
+   "plan": "w1_ramp.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_breach",
+   "plan": "w1_breach.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_parlour_a",
+   "plan": "w1_parlour_a.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_parlour_b",
+   "plan": "w1_parlour_b.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_parlour_c",
+   "plan": "w1_parlour_c.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_vault_a",
+   "plan": "w1_vault_a.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_vault_b",
+   "plan": "w1_vault_b.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "w1_buys",
+   "plan": "w1_buys.json",
+   "usermap": "C:/studio-data/sz/film/station/west/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  }
+ ]
+}
