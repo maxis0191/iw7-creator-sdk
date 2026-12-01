@@ -23,6 +23,7 @@ from studio import build as B  # noqa: E402
 import shellparts as P  # noqa: E402
 import shellgeo as G  # noqa: E402
 import hall_body as HB  # noqa: E402
+import hall_dress as HD  # noqa: E402
 import fare_hall as F  # noqa: E402
 
 REPORT = {}
@@ -804,6 +805,105 @@ def keepouts():
     keep(-420.0, 2356.0, -380.0, 2400.0)
 
 
+FLOORART = os.environ.get('PLAT_FLOOR_ART', r'C:\studio-data\sz\film\station\plat_b\floor\art')
+
+
+def _blob_png(path, size=128):
+    """a soft contact shadow: black, alpha 0.62 at the middle falling to 0 at the border (a squared cosine), shared by every contact decal"""
+    from PIL import Image
+    im = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    px = im.load()
+    c = (size - 1) / 2.0
+    for y in range(size):
+        for x in range(size):
+            r = math.hypot(x - c, y - c) / c
+            a = 0.0 if r >= 1.0 else (0.5 * (1.0 + math.cos(math.pi * r))) ** 1.4
+            px[x, y] = (0, 0, 0, int(255 * 0.62 * a))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    im.save(path)
+    return path
+
+
+def contact(m):
+    """B-floor: every prop that stands on the deck gets a soft dark contact decal under its footprint (the footprint from PARTS, rotated by its yaw), one shared picture.
+    Skips what sits on something (z above the deck + 25), what hangs, what is flat (under 6 high) or tiny (under 9 across), the pit and the carpet's own wear."""
+    img = _blob_png(os.path.join(FLOORART, 'contact_blob.png'))
+    n = 0
+    skipped = {'unknown_model': 0, 'not_on_deck': 0, 'small_or_flat': 0}
+    done = set()
+    for o in list(m.objects()):
+        if o.get('kind') != 'prop':
+            continue
+        model = o.get('model')
+        p = F.PARTS.get(model)
+        if not p:
+            skipped['unknown_model'] += 1
+            continue
+        ox, oy, oz = o['origin']
+        if not (Z0 - 3.0 <= oz <= FZ + 8.0) or not (1604.0 <= oy <= 2398.0 and -2398.0 <= ox <= 2398.0):
+            skipped['not_on_deck'] += 1
+            continue
+        sc = o.get('scale') or 1.0
+        mins, maxs = [v * sc for v in p['mins']], [v * sc for v in p['maxs']]
+        yaw = (o.get('angles') or [0.0, 0.0, 0.0])[1]
+        dx0, dx1, dy0, dy1 = HD._rot(mins, maxs, yaw)
+        w, d = dx1 - dx0, dy1 - dy0
+        if maxs[2] - mins[2] < 6.0 or max(w, d) < 9.0 or max(w, d) > 400.0:
+            skipped['small_or_flat'] += 1
+            continue
+        cx, cy = ox + (dx0 + dx1) / 2.0, oy + (dy0 + dy1) / 2.0
+        key = (round(cx / 3.0), round(cy / 3.0), round(w / 3.0))
+        if key in done:
+            continue
+        done.add(key)
+        sw, sd = w * 1.45 + 8.0, d * 1.45 + 8.0
+        while max(sw, sd) > 14.0 and not inside_deck(cx, cy, max(sw, sd) * 0.71):      # the blob must stay on the deck's face (DECAL_OVERHANG): shrink it, else drop it
+            sw, sd = sw * 0.85, sd * 0.85
+        if max(sw, sd) <= 14.0 and not inside_deck(cx, cy, max(sw, sd) * 0.71):
+            skipped['not_on_deck'] += 1
+            continue
+        B.decal(m, image=img, at=(cx, cy, FZ), normal=(0, 0, 1), size=(sw, sd), layer='plat_dress', id=nid('pd_cs'), feather=0)
+        n += 1
+    REPORT['contact_shadows'] = {'decals': n, 'picture': 'contact_blob.png (shared)', 'skipped': skipped}
+    return n
+
+
+def floor_life(m):
+    """B-floor: the floor band as stock has it (K1: 64 % blend, 32 % loose trash): grit and stain spots of 6 to 24 units, dense at the walls, the column feet, the coping and where
+    people walk, plus small litter clusters in the same places. Decals carry the bulk (the platform's prop budget is 620; it stood at 487)."""
+    rng = random.Random(8821)
+    n = 0
+    mats = ('w/asphalt_flooring_stain_01', 'w/asphalt_flooring_stain_01', 'w/dirt_water_stain_01', 'w/sov_scuff_marks_01')
+
+    def spot(x, y, lo=7.0, hi=24.0, tag='grit'):
+        nonlocal n
+        s = rng.uniform(lo, hi)
+        if not inside_deck(x, y, s / 2.0) or not free(x, y, 4.0):
+            return
+        B.decal(m, material=rng.choice(mats), at=(x, y, FZ), normal=(0, 0, 1), size=(s, s * rng.uniform(0.6, 1.0)), rot=rng.uniform(0, 360), layer='plat_dress', id=nid('pd_dec_' + tag))
+        n += 1
+    for _ in range(90):                                                         # the coping's dirt line: grit along y 1606..1650
+        spot(rng.uniform(-2380, 2380), rng.uniform(1608.0, 1650.0), tag='kerbgrit')
+    for _ in range(80):                                                         # the north wall's foot
+        spot(rng.uniform(-2380, 2380), rng.uniform(2330.0, 2392.0), 8.0, 30.0, 'wallgrit')
+    for x in (-1920.0, -1280.0, -768.0, 256.0, 1024.0, 1792.0):                 # the column feet
+        for _ in range(9):
+            spot(x + rng.gauss(0, 34), CY + rng.gauss(0, 34), 8.0, 26.0, 'colgrit')
+    for _ in range(110):                                                        # the open floor: a speckle, thicker along the walking lines
+        if rng.random() < 0.5:
+            spot(rng.uniform(-2380, 2380), rng.uniform(1700.0, 2330.0), 6.0, 16.0, 'speck')
+        else:
+            t = rng.random()
+            spot(-500.0 + 170.0 * t + rng.gauss(0, 60), 2380.0 - 700.0 * t + rng.gauss(0, 30), 6.0, 18.0, 'speck')
+    k = 0
+    for cx, cy, sp in ((-2300.0, 1700.0, 40.0), (-1500.0, 1650.0, 30.0), (-300.0, 1640.0, 30.0), (600.0, 1650.0, 40.0), (1500.0, 1640.0, 40.0), (2300.0, 1700.0, 40.0),
+                       (-2300.0, 2300.0, 30.0), (-900.0, 2370.0, 30.0), (400.0, 2370.0, 30.0), (1200.0, 2370.0, 40.0), (2300.0, 2250.0, 30.0), (-1100.0, 1800.0, 40.0), (900.0, 1800.0, 40.0),
+                       (1800.0, 1950.0, 30.0), (-1700.0, 2150.0, 40.0), (0.0, 2050.0, 40.0)):
+        k += scatter(cx, cy, 4, sp, MIX + DIRTY, rng, 'floorlitter', r_free=6.0)
+    REPORT['floor_life'] = {'grit_decals': n, 'litter_props': k}
+    return n + k
+
+
 def build(m):
     global m_
     m_ = m
@@ -826,6 +926,8 @@ def build(m):
     nl = litter(m)
     npit = pit(m)
     nd = decals(m)
+    floor_life(m)
+    contact(m)
     kinds = {}
     for o in m.objects():
         if str(o.get('id', '')).startswith(('plat_kiosk', 'plat_clock', 'plat_zero', 'plat_bench', 'plat_map', 'plat_adcase', 'plat_loud', 'plat_emerg', 'plat_wellgate', 'plat_bin',

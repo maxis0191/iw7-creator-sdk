@@ -41,7 +41,7 @@ def cameras(m):
 
 
 # ================================================================================================ P1: the shell
-ART = r'C:\studio-data\sz\film\station\plat\art_p1'
+ART = os.environ.get('PLAT_FLOOR_ART', r'C:\studio-data\sz\film\station\plat_b\floor\art')      # B-floor: new art only here (the baseline document's masks stay in art_p1)
 Z0, Z1 = -320.0, 0.0                       # deck, ceiling
 XW, XE = -2399.5, 2399.5                   # the room's faces (the overlays stand 0.5 proud of the base's walls)
 CY = 2000.0                                # the column line
@@ -56,6 +56,7 @@ WALL_TOP = -28.0
 BLUE = 'w/dt_tile_ceramic_blue_01'
 WHITE, WHITE_DMG = 'w/dt_tile_ceramic_white', 'w/dt_tile_ceramic_white_dmg'
 BLACK, ORANGE = 'w/fac_tile_black_01', 'w/ceramic_tile_01_orange'
+VAULT_MAT = 'w/plaster_wall_04_grey_dark_02'      # M3: darker (value range between facets small); 16 facets per bay
 PAINT_DARK, BRICK = 'w/metal_painted_02_dark', 'w/brick_wall_14_white_painted'
 CONCRETE = 'w/concrete_wall_painted_01'
 PLATFORM = '*622n_89_91_282n'               # concrete_bare_patches_clean_03 + ceiling_waterstains1 + asphalt_flooring_stain_01 + water_puddle_footprints_02 (cp_disco: the station platform's own floor, z 286)
@@ -114,7 +115,7 @@ def girders(m):
     rib = []
     for e in RIB_E:
         rib += P.box(e - 16.5, 1200.5, -28.5, e + 0.5, 2399.5, Z1, skip=('z1', 'y0', 'y1'))
-    HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 14.0, 'falloff': 46.0, 'layer': 1}], 'z0': -28.5})
+    HB.put(m, HB.GIRDER, rib, 'plat_ribs', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 40.0, 'falloff': 90.0, 'layer': 1}], 'z0': -28.5})      # M2: rust at the rib undersides
     # P1b: the Third Rail fuse box (36 wide in the base's kit clip) hangs on a 32 shaft: a steel mounting plate on the shaft's south face (y 1984) carries it, 44 x 2 x 84
     HB.put(m, 'w/metal_painted_01_black', P.box(-768.0 - 22.0, 1982.0, -312.0, -768.0 + 22.0, 1984.0, -228.0), 'plat_fuse_plate', 'plat_shell', size=32.0)
     n += 1
@@ -167,7 +168,7 @@ def _floor_mask(path, scale=0.5):
     return path, (-2398.0, 1604.0, 2398.0, 2398.0)
 
 
-def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None, blobs=()):
+def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None, blobs=(), slabs=()):
     """a blotchy weight map over the deck field (4796 x 794 units): fractal value noise (octaves of 600, 300, 150, 75 units) pushed through a soft threshold between lo and hi,
     plus an optional `paths` mask (0..255 gray). Deterministic"""
     import numpy as np
@@ -201,46 +202,217 @@ def _noise_mask(path, seed, lo, hi, gain=1.0, scale=0.5, base=0.0, paths=None, b
                 d.ellipse([ex - ax, ey - ay, ex + ax, ey + ay], fill=int(255 * v))
         bm = bm.filter(ImageFilter.GaussianBlur(9.0))
         t = np.maximum(t, np.asarray(bm, dtype=np.float64) / 255.0)
+    if slabs:                                      # B-floor: tile-to-tile value variation: each slab (x0, y0, x1, y1, k, o) takes t * k + o (a cleaner or a dirtier slab)
+        K = np.ones((H, W), dtype=np.float64)
+        O = np.zeros((H, W), dtype=np.float64)
+        for (x0, y0, x1, y1, k, o) in slabs:
+            c0, c1 = int(round((x0 + 2398.0) * scale)), int(round((x1 + 2398.0) * scale))
+            r0, r1 = int(round((2398.0 - y1) * scale)), int(round((2398.0 - y0) * scale))
+            K[max(0, r0):max(0, r1), max(0, c0):max(0, c1)] = k
+            O[max(0, r0):max(0, r1), max(0, c0):max(0, c1)] = o
+        t = t * K + O
     out = Image.fromarray((np.clip(t, 0.0, 1.0) * 255).astype('uint8'))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out.save(path)
     return path
 
 
-# the deck's three candidate floors, laid in bands along x so that ONE shoot compares them (R2): the winner replaces the others in the next round
-FLOOR_BANDS = ((-2398.0, 2398.0, PLATFORM, 48.0, 'A'),)      # R2c: candidate A over the whole deck (B and C dropped)
+# B-floor: the deck is a constructed floor. Stock (cp_disco, frames of review 22 and the platform box): poured concrete, light and mottled, with saw-cut joints; ours was one dark
+# brown plane (the stain layer covered half the deck). Slabs 191.84 x 198.5 with 2.0 joints over a dark backing, a tone per slab, coping stones with joints, a grating drain at the north wall.
+SLAB_NX, SLAB_NY = 25, 4
+SLAB_GAP = 3.0                      # M2: stock saw cuts read by contrast: 3 wide, near-black grout
+DECK_X0, DECK_X1, DECK_Y0, DECK_Y1 = -2398.0, 2398.0, 1604.0, 2398.0
+JOINT_BACK = 'w/metal_painted_01_black'
+COPING = ('w/concrete_wall_painted_01',)                   # M2: one uniform pale concrete, joints only
+DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'G')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
+DRAIN = 'w/metal_grate_expanded_panel'
+# keepouts of the north wall's foot for the drain: (x0, x1): the arch, the perk machine, the wall buy, the base's bin, the two ground spawners
+DRAIN_GAPS = ((-800.0, -200.0), (-1966.0, -1834.0), (-1346.0, -1154.0), (-1776.0, -1724.0), (-1664.0, -1536.0), (1536.0, 1664.0))
+REPORT_FLOOR = {}
+
+
+def _cut(rect, holes):
+    """rect minus the holes (axis aligned rectangles) -> list of rects"""
+    out = [rect]
+    for h in holes:
+        nxt = []
+        for (a0, b0, a1, b1) in out:
+            if h[2] <= a0 or h[0] >= a1 or h[3] <= b0 or h[1] >= b1:
+                nxt.append((a0, b0, a1, b1))
+                continue
+            if h[1] > b0:
+                nxt.append((a0, b0, a1, h[1]))
+            if h[3] < b1:
+                nxt.append((a0, h[3], a1, b1))
+            m0, m1 = max(a0, h[0]), min(a1, h[2])
+            yy0, yy1 = max(b0, h[1]), min(b1, h[3])
+            if m0 > a0:
+                nxt.append((a0, yy0, m0, yy1))
+            if m1 < a1:
+                nxt.append((m1, yy0, a1, yy1))
+        out = [r for r in nxt if r[2] - r[0] > 0.5 and r[3] - r[1] > 0.5]
+    return out
+
+
+def slab_rects():
+    """the deck's slabs: (x0, y0, x1, y1) inset by half a joint, wells cut out (over a well only the part north of its landing at y 1760)"""
+    sx = (DECK_X1 - DECK_X0) / SLAB_NX
+    sy = (DECK_Y1 - DECK_Y0) / SLAB_NY
+    holes = [(w0, 1600.0, w1, 1760.0) for w0, w1 in WELLS]
+    g = SLAB_GAP / 2.0
+    out = []
+    for i in range(SLAB_NX):
+        for j in range(SLAB_NY):
+            r = (DECK_X0 + i * sx + g, DECK_Y0 + j * sy + g, DECK_X0 + (i + 1) * sx - g, DECK_Y0 + (j + 1) * sy - g)
+            out += _cut(r, holes)
+    return out
+
+
+def _slab_tones(rects, seed=71):
+    """per slab (k, o): about a third cleaner (the base concrete shows), a quarter dirtier, the rest as the noise has it"""
+    rng = random.Random(seed)
+    tones = []
+    for r in rects:
+        u = rng.random()
+        if u < 0.34:
+            tones.append((0.35, 0.0))
+        elif u < 0.74:
+            tones.append((0.8, 0.0))
+        elif u < 0.92:
+            tones.append((1.0, 0.18))
+        else:
+            tones.append((1.0, 0.34))
+    return tones
+
+
+def coping(m, z):
+    """the platform edge: coping stones y 1566..1590 as geometry, 100 segments with 1.6 joints over a dark filler, the nose bevelled, two stock concretes in turn"""
+    soup = P.Soup()
+    n = 100
+    L = (DECK_X1 - DECK_X0) / n
+    gap = 1.6
+    rng = random.Random(5)
+    prof = [(-0.6, -326.0), (-0.6, -321.6), (0.9, z), (23.0, z), (24.0, z - 1.0), (24.0, -326.0)]
+    for k in range(n):
+        a = DECK_X0 + k * L
+        b = a + L - gap
+        mat = COPING[0]
+        soup.add(mat, P.strip((a, 1566.0), (b, 1566.0), prof))
+        soup.add(JOINT_BACK, P.box(b, 1565.4, -326.0, b + gap, 1590.0, z - 0.8))
+    nn = HB.put_soup(m, soup, 'plat_coping', 'plat_shell')
+    REPORT_FLOOR['coping'] = {'segments': n, 'length': round(L, 2), 'joint': gap, 'materials': list(COPING)}
+    return nn
+
+
+def drain(m, z):
+    """a grating channel along the north wall's foot (y 2377..2389), in 48-long panels, gaps where something stands"""
+    soup = P.Soup()
+    xs = DECK_X0
+    k = 0
+    step = 48.0
+    while xs + step <= DECK_X1 + 0.1:
+        a, b = xs + 1.0, xs + step - 1.0
+        xs += step
+        if any(not (b <= g0 or a >= g1) for g0, g1 in DRAIN_GAPS):
+            continue
+        soup.add(DRAIN, P.quad((a, 2377.0, z + 0.1), (b, 2377.0, z + 0.1), (b, 2389.0, z + 0.1), (a, 2389.0, z + 0.1)))
+        k += 1
+    nn = HB.put_soup(m, soup, 'plat_drain', 'plat_shell')
+    bq = []                                                     # the channel's dark floor under the grating (the gaps between panels show a dark slot, not the deck)
+    for a, b in HB.spans(DECK_X0, DECK_X1, DRAIN_GAPS):
+        bq += P.quad((a, 2377.0, z + 0.02), (b, 2377.0, z + 0.02), (b, 2389.0, z + 0.02), (a, 2389.0, z + 0.02))
+    HB.put(m, JOINT_BACK, bq, 'plat_drain_back', 'plat_shell')
+    REPORT_FLOOR['drain'] = {'panels': k, 'y': [2377.0, 2389.0], 'gaps': [list(g) for g in DRAIN_GAPS]}
+    return nn + 1
+
+
+GRIME_MEAN = 0.12
+
+
+def _grime_masks(rects, slabs, mask, blobs, leaks, low):
+    """M3: a station dead since 1984 is not clean: stain layer at a mean of about 0.12, concentrated at the wall foot, column feet, the edge, bench feet and the wear paths (the paths mask at
+    half strength), a high noise window (few broad drifts), the per-slab tone kept; the damp layer only under the leaks and low spots"""
+    import numpy as np
+    from PIL import Image
+    st = _noise_mask(os.path.join(ART, 'floor_stain_g.png'), 11, 0.66, 0.92, 0.5, paths=mask, blobs=blobs, slabs=slabs)
+    a = np.asarray(Image.open(st), dtype=np.float64)
+    f = min(1.0, GRIME_MEAN * 255.0 / max(a.mean(), 1e-6))
+    Image.fromarray(np.clip(a * f, 0, 255).astype('uint8')).save(st)
+    REPORT_FLOOR['stain_mean'] = round(float((a * f).mean() / 255.0), 3)
+    wa = _noise_mask(os.path.join(ART, 'floor_water_g.png'), 23, 0.9, 0.95, 0.5, blobs=leaks + low, slabs=slabs)
+    return st, wa
+
+
+def _deck_variants(stain, water, pud):
+    """M2 candidates over the same masks: A the pale concrete alone (no stain, no water, no puddle), B light stain (x0.5, mean about 0.13) + the water and puddles, C the M1 mix.
+    DECK_MODE 'strips': A for x < -1600, B for -1600..-800, C elsewhere; 'A' 'B' 'C': the whole deck"""
+    import numpy as np
+    from PIL import Image
+    if DECK_MODE == 'C':
+        return stain, water, pud
+    out = []
+    for path in (stain, water, pud):
+        a = np.asarray(Image.open(path), dtype=np.float64)
+        c = np.arange(a.shape[1])
+        x = DECK_X0 + c / 0.5 / 1.0 * 1.0
+        x = -2398.0 + c / 0.5
+        if path == stain:
+            fa, fb = 0.0, 0.5
+        elif path == water:
+            fa, fb = 0.0, 1.0
+        else:
+            fa, fb = 0.0, 1.0
+        if DECK_MODE == 'A':
+            f = np.full(a.shape[1], fa)
+        elif DECK_MODE == 'B':
+            f = np.full(a.shape[1], fb)
+        else:
+            f = np.where(x < -1600.0, fa, np.where(x < -800.0, fb, 1.0))
+        o = os.path.splitext(path)[0] + '_' + DECK_MODE + '.png'
+        Image.fromarray(np.clip(a * f[None, :], 0, 255).astype('uint8')).save(o)
+        out.append(o)
+    return tuple(out)
 
 
 def floor(m):
-    """the deck's face: the stock platform blend over the base's tile (render-only, 0.4 proud), the lip with its bevelled nose, the worn yellow line"""
+    """the deck's face as a constructed floor: slabs with joints over a dark backing (render-only, 0.4 proud; the base keeps collision and nav), the coping with joints, the worn yellow line, the drain"""
     mask, rect = _floor_mask(os.path.join(ART, 'floor_wear.png'))
-    # R3: patches where water and dirt gather, at the scale of metres: under the north wall's leaks (x -1900, -400, 1500), along the lip (damp edge), at the column feet, low spots
+    # patches where water and dirt gather, at the scale of metres: under the north wall's leaks (x -1900, -400, 1500), along the lip (damp edge), at the column feet, low spots
     leaks = [(-1900.0, 2330.0, 150.0, 90.0, 0.9), (-400.0, 2330.0, 170.0, 90.0, 0.9), (1500.0, 2330.0, 150.0, 90.0, 0.8), (-800.0, 2250.0, 90.0, 60.0, 0.6)]
     lipdamp = [(x, 1640.0, 160.0, 36.0, 0.7) for x in range(-2200, 2300, 420)]
     feet = [(x, 2000.0, 70.0, 70.0, 0.8) for x in (-1920.0, -1280.0, -768.0, 256.0, 1024.0, 1792.0)]
     low = [(-1300.0, 1850.0, 220.0, 120.0, 0.8), (150.0, 1750.0, 200.0, 110.0, 0.7), (1250.0, 2100.0, 240.0, 120.0, 0.8), (-2100.0, 2050.0, 160.0, 120.0, 0.6)]
-    stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.30, 0.72, 1.0, paths=mask, blobs=feet + lipdamp)      # layer 2: dirt, a broad tone drift (600 unit octave) plus the paths
-    water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.52, 0.72, 0.9, blobs=leaks + low)                      # layer 1: the damp / water stains
+    wallfoot = [(x, 2372.0, 150.0, 30.0, 0.75) for x in range(-2300, 2400, 300)]
+    benchfeet = [(x, 2335.0, 110.0, 40.0, 0.6) for x in (-2048.0, -1024.0, 64.0, 1300.0)] + [(x, y, 40.0, 60.0, 0.5) for x in (-1100.0, 640.0) for y in (1940.0, 2060.0)]
+    rects = slab_rects()
+    tones = _slab_tones(rects)
+    slabs = [(r[0], r[1], r[2], r[3], k, o) for r, (k, o) in zip(rects, tones)]
+    stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.46, 0.80, 0.9, paths=mask, blobs=feet + lipdamp + wallfoot, slabs=slabs)      # layer 2: dirt (B-floor: pulled back from a mean of 0.51, a tone per slab)
+    water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.52, 0.72, 0.9, blobs=leaks + low, slabs=slabs)                      # layer 1: the damp / water stains
     pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.66, 0.84, 0.8, blobs=[(x, y, rx * 0.5, ry * 0.5, 0.95) for (x, y, rx, ry, v) in leaks + low])    # layer 3: the wet, reflective spots inside the damp areas
+    if DECK_MODE == 'G':
+        stain, water = _grime_masks(rects, slabs, mask, feet + lipdamp + wallfoot + benchfeet, leaks, low)
+    else:
+        stain, water, pud = _deck_variants(stain, water, pud)
     z = Z0 + 0.4
-    paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 2},
-             {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 1},
-             {'type': 'mask', 'image': pud, 'rect': list(rect), 'axis': 'z', 'grid': 24.0, 'layer': 3}]
-    nq = 0
-    for x0, x1, mat, size, tag in FLOOR_BANDS:
-        quads = []
-        for a, b in HB.spans(x0, x1, WELLS):
-            quads += P.quad((a, 1604.0, z), (b, 1604.0, z), (b, 2398.0, z), (a, 2398.0, z))
-        for w0, w1 in WELLS:                                                       # over a well only the part north of its landing
-            if x0 <= w0 and w1 <= x1:
-                quads += P.quad((w0, 1760.0, z), (w1, 1760.0, z), (w1, 2398.0, z), (w0, 2398.0, z))
-        HB.put(m, mat, quads, 'plat_floor_%s' % tag, 'plat_shell', blend={'paint': paint if mat == PLATFORM else [p for p in paint if p['layer'] != 1], 'z0': z}, size=size)      # layer 1 of the painted blend is the yellow paint
-        nq += len(quads)
-    # the lip y 1566..1590, nose bevelled; stock grey concrete
-    lip = P.strip((-2398.0, 1566.0), (2398.0, 1566.0), [(-0.6, -326.0), (-0.6, -321.2), (0.4, z), (24.0, z), (24.0, -326.0)])
-    HB.put(m, CONCRETE, lip, 'plat_lip', 'plat_shell', size=64.0)
-    # the yellow line: the painted concrete blend, layer 1 (the yellow paint) painted worn
-    from PIL import Image, ImageFilter
+    paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 2},
+             {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 1},
+             {'type': 'mask', 'image': pud, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 3}]
+    back = []                                                   # the joint backing: one dark face under the slabs (0.25 below their top), the wells cut as before
+    for a, b in HB.spans(DECK_X0, DECK_X1, WELLS):
+        back += P.quad((a, DECK_Y0, Z0 + 0.15), (b, DECK_Y0, Z0 + 0.15), (b, DECK_Y1, Z0 + 0.15), (a, DECK_Y1, Z0 + 0.15))
+    for w0, w1 in WELLS:
+        back += P.quad((w0, 1760.0, Z0 + 0.15), (w1, 1760.0, Z0 + 0.15), (w1, DECK_Y1, Z0 + 0.15), (w0, DECK_Y1, Z0 + 0.15))
+    HB.put(m, JOINT_BACK, back, 'plat_joint_back', 'plat_shell')
+    quads = []
+    for (a0, b0, a1, b1) in rects:
+        quads += P.quad((a0, b0, z), (a1, b0, z), (a1, b1, z), (a0, b1, z))
+    HB.put(m, PLATFORM, quads, 'plat_floor_slabs', 'plat_shell', blend={'paint': paint, 'z0': z}, size=48.0)
+    nq = len(quads)
+    n = 2
+    n += coping(m, z)
+    n += drain(m, z)
+    from PIL import Image, ImageFilter                           # the yellow line: the painted concrete blend, layer 1 (the yellow paint) painted worn, beside the coping
     rng = random.Random(9)
     W, H = int(4796 * 0.5), 8
     im = Image.new('L', (W, H), 235)
@@ -261,8 +433,9 @@ def floor(m):
     for w0, w1 in WELLS:
         line += P.quad((w0, 1590.0, z + 0.05), (w1, 1590.0, z + 0.05), (w1, 1600.0, z + 0.05), (w0, 1600.0, z + 0.05))
     HB.put(m, PAINTED, line, 'plat_yellow_line', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': lp, 'rect': [-2398.0, 1590.0, 2398.0, 1604.0], 'axis': 'z', 'grid': 16.0, 'layer': 1}], 'z0': z}, size=32.0)
-    REPORT['floor'] = {'bands': [[b[0], b[1], b[2], b[3], b[4]] for b in FLOOR_BANDS], 'source': 'cp_disco station platform, z 286', 'field_tris': nq, 'line_tris': len(line), 'wells_cut': 2}
-    return len(FLOOR_BANDS) + 2
+    REPORT['floor'] = {'slabs': len(rects), 'slab_size': [round((DECK_X1 - DECK_X0) / SLAB_NX, 2), round((DECK_Y1 - DECK_Y0) / SLAB_NY, 2)], 'joint': SLAB_GAP, 'source': 'cp_disco station platform, z 286',
+                       'field_tris': nq, 'line_tris': len(line), 'wells_cut': 2, 'edge_and_drain': dict(REPORT_FLOOR)}
+    return n + 1
 
 
 def pit_floor(m):
@@ -290,7 +463,7 @@ def walls(m):
         pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
-    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
+    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.5, 0.0, 0.0], 'z0': Z0})
     n = 1
     soup = P.Soup()
     SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
@@ -320,7 +493,7 @@ def vaults(m):
     from PIL import ImageFilter
     edges = [(XW, RIB_E[0] - 16.0)] + [(RIB_E[k], RIB_E[k + 1] - 16.0) for k in range(18)] + [(RIB_E[18], XE)]
     tris = []
-    seg = 8
+    seg = 16
     y0, y1 = 1200.5, 2399.5
     for a, b in edges:
         xc, half = (a + b) / 2.0, (b - a) / 2.0
@@ -332,7 +505,7 @@ def vaults(m):
     rng = random.Random(3)
     im, d = _mask_canvas(4800.0, 1200.0, 0.5)
     W, H = im.size
-    for _ in range(46):
+    for _ in range(90):
         cx, cy = rng.uniform(0, W), rng.choice((rng.uniform(0, 70), rng.uniform(H - 70, H), rng.uniform(0, H)))
         r = rng.uniform(25, 90)
         d.ellipse([cx - r, cy - r * 0.8, cx + r, cy + r * 0.8], fill=rng.choice((90, 140, 190)))
@@ -340,9 +513,29 @@ def vaults(m):
     mp = os.path.join(ART, 'ceiling_water.png')
     os.makedirs(ART, exist_ok=True)
     im.save(mp)
-    HB.put(m, PLATFORM, tris, 'plat_vaults', 'plat_shell', blend={'paint': [{'type': 'mask', 'image': mp, 'rect': [-2400.0, 1200.0, 2400.0, 2400.0], 'axis': 'z', 'grid': 48.0, 'layer': 1}], 'z0': -28.0}, size=96.0)
-    REPORT['vaults'] = {'bays': len(edges), 'tris': len(tris), 'rise': 20.0, 'material': PLATFORM + ' (concrete, water-stain layer 1)'}
-    return 1
+    HB.put(m, VAULT_MAT, tris, 'plat_vaults', 'plat_shell')                  # M2: lighter plaster between the ribs (the stain blend read as a dark slab)
+    n = 1
+    # B-floor: the vault reads as built. A plaster springer moulding on both sides of every bay (it drops 5 under the rib's underside), a keystone band on the crown, a conduit run
+    # above each tube row with clamps at the ribs and a cable drop to every tube
+    soup = P.Soup()
+    MOULD = [(0.0, -33.0), (7.0, -33.0), (11.0, -30.0), (11.0, -24.0), (0.0, -24.0)]
+    KEY = [(0.0, -8.0), (1.5, -9.8), (12.5, -9.8), (14.0, -8.0)]
+    for a, b in edges:
+        xc = (a + b) / 2.0
+        soup.add('w/plaster_wall_04_grey', P.strip((a, y1), (a, y0), MOULD))                    # direction -y: its left normal is +x, into the bay
+        soup.add('w/plaster_wall_04_grey', P.strip((b, y0), (b, y1), MOULD))                    # direction +y: its left normal is -x, into the bay
+        soup.add('w/plaster_wall_04_grey', P.strip((xc + 7.0, y0), (xc + 7.0, y1), KEY))
+    for ty in TUBES:
+        soup.add('w/metal_painted_grey_03', P.box(XW + 1.5, ty - 2.0, -33.0, XE - 1.5, ty + 2.0, -29.0))
+        for e in RIB_E:                                                                           # clamps on the rib's underside
+            soup.add('w/metal_painted_01_black', P.box(e - 9.0, ty - 3.0, -33.5, e - 4.0, ty + 3.0, -28.4))
+        for k in range(18):                                                                       # a drop from the conduit to every tube (tubes x -2176 + 256 k)
+            x = -2176.0 + 256.0 * k
+            soup.add('w/metal_painted_01_black', P.box(x - 0.7, ty - 0.7, -62.0, x + 0.7, ty + 0.7, -33.0))
+    n += HB.put_soup(m, soup, 'plat_vault_detail', 'plat_shell')
+    REPORT['vaults'] = {'bays': len(edges), 'tris': len(tris), 'rise': 20.0, 'material': PLATFORM + ' (concrete, water-stain layer 1)', 'detail_tris': soup.count(), 'moulding': 'plaster, springers and crown key',
+                        'conduit_rows': list(TUBES), 'drops': 36}
+    return n
 
 
 # ================================================================================================ P1: light
