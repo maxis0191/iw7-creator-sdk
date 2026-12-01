@@ -72,6 +72,38 @@ def stud_triangles(surf, where):
     return out
 
 
+PASS_X = (212.0, 270.0)           # the vestibule passage of a dropped end: |x| 212..270, |y| < 27, z 37..146 (the blind at z >= 150 and the floor stay)
+PASS_Y = 27.0
+PASS_Z = (37.0, 146.0)
+
+
+def tri_normal_y(surf, t):
+    a, b, c = [surf['verts'][i] for i in t]
+    u = [b[k] - a[k] for k in range(3)]
+    v = [c[k] - a[k] for k in range(3)]
+    n = (u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0], u[1] * v[2] - u[2] * v[1])
+    ln = sum(x * x for x in n) ** 0.5
+    return (u[2] * v[0] - u[0] * v[2]) / ln if ln else 0.0
+
+
+def in_passage(surf, ti, sign):
+    t = surf['tris'][ti]
+    c = X.centroid(surf, t)
+    return PASS_X[0] <= sign * c[0] <= PASS_X[1] and abs(c[1]) < PASS_Y and PASS_Z[0] < c[2] < PASS_Z[1]
+
+
+def is_side_lining(surf, ti):
+    """a face lining the passage sides: its normal along +-y and its centroid at |y| >= 25 (kept: they frame the opening)"""
+    c = X.centroid(surf, surf['tris'][ti])
+    return abs(tri_normal_y(surf, surf['tris'][ti])) > 0.7 and abs(c[1]) >= 25.0
+
+
+def passage_triangles(surf, where):
+    """live triangles in the vestibule passage at the end `where` that are not side linings"""
+    sign = 1 if where == 'x>0' else -1
+    return [ti for ti in X.select(surf, where) if in_passage(surf, ti, sign) and not is_side_lining(surf, ti)]
+
+
 def build_xsb(data, new_name, old_name, wheres):
     surfs = X.surfaces(data)
     picks = {}
@@ -81,6 +113,12 @@ def build_xsb(data, new_name, old_name, wheres):
             t += X.select(surfs[si], w)
         picks[si] = sorted(set(t))
     bz = door_surfaces(len(surfs), STUD_MATERIAL)[0]
+    for si, sf in enumerate(surfs):
+        if si == bz or si in picks:
+            continue
+        t = sorted(set(ti for w in wheres for ti in passage_triangles(sf, w)))
+        if t:
+            picks[si] = t
     picks[bz] = sorted(set(ti for w in wheres for ti in stud_triangles(surfs[bz], w)))
     out = X.drop_triangles(data, picks)
     tok = b'\x06\x01' + old_name.encode() + b'\x00'
@@ -191,9 +229,15 @@ def check(root):
                     if not same or a['verts'] != b['verts'] or not gone:
                         ok = False
                         print('FAIL lod%d %s: bezel surface %d is not the source minus the stud (%d dropped)' % (lod, model, si, len(gone)))
-                elif a['tris'] != b['tris'] or a['verts'] != b['verts']:
-                    ok = False
-                    print('FAIL lod%d %s: surface %d differs from the source' % (lod, model, si))
+                else:
+                    gone = set(ti for w in wheres for ti in passage_triangles(a, w))
+                    same = all((b['tris'][ti][0] == b['tris'][ti][1] == b['tris'][ti][2]) if ti in gone else b['tris'][ti] == a['tris'][ti]
+                               for ti in range(len(a['tris'])))
+                    if not same or a['verts'] != b['verts']:
+                        ok = False
+                        print('FAIL lod%d %s: surface %d (%s) is not the source minus the passage triangles' % (lod, model, si, mats[si]))
+                    if gone:
+                        row[si] = (X.live_triangles(a), X.live_triangles(b))
             if len(nb) - len(srcb) != len(surf_name(model, lod)) - len(SRC_SURF % lod):
                 ok = False
                 print('FAIL size', model, lod)
@@ -202,6 +246,16 @@ def check(root):
                 {k: '%d->%d' % v for k, v in row.items()}))
             for sign, w in ((1, 'x>0'), (-1, 'x<0')):
                 if w in wheres:
+                    left = {}
+                    for si, sf in enumerate(new):
+                        for ti in X.select(sf, w):
+                            if in_passage(sf, ti, sign):
+                                kind = 'side lining' if is_side_lining(sf, ti) else ('bezel jamb box' if si == bz else 'OTHER')
+                                left.setdefault((si, kind), []).append(ti)
+                    print('   passage %s: left %s' % (w, {'%d %s' % k: len(v) for k, v in left.items()}))
+                    if any(k[1] == 'OTHER' for k in left):
+                        ok = False
+                        print('FAIL passage not clear at', w)
                     hits = hole_check(new, sign)
                     print('   opening at end %s: %d triangle(s) of any surface inside' % (w[1:], len(hits)))
                     by = {}
