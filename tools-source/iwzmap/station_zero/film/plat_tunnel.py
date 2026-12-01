@@ -217,6 +217,8 @@ def cess(m):
     m.use('plat_tunnel')
     B.stair(m, (STEP_X0, Y0 + STEP_W / 2.0, FZ), 0.0, STEPS, RISE, RUN, CESS_MAT, width=STEP_W, name='tunnel_cess_steps', layer='plat_tunnel', id='tun_cess_steps')
     B.box(m, [CESS_X0, Y0, FZ, X1, CESS_Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_cess_slab')
+    # the pit foot cell beside the flight's north side wall (x 2432..2464, y 1344..1376) links into the first riser across the wall's end: LINK_BLOCKED. It is no walking place (the other rows' foot cells serve the flight): no navigation there
+    B.nav_exclude(m, [2432.0, 1344.0, FZ - 8.0, 2464.0, 1376.0, FZ + 8.0], layer='plat_tunnel', id='tun_steps_foot_excl')
     S = P.Soup()
     # the kerb: a bevelled nosing along the north edge, 0.4 proud of the top; the edge's face in curb concrete; a worn yellow line 12 in from the edge
     S.add(CURB, P.bevel_box(CESS_X0, CESS_Y1 - 7.0, CESS_Z - 3.0, X1, CESS_Y1 + 0.4, CESS_Z + 0.4, c=0.2, top=0.6))
