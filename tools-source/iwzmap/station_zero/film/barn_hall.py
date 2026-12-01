@@ -210,7 +210,7 @@ def pits(m):
     # the cell beside the north pit's west flight links across its side wall (LINK_BLOCKED); cells over crate tops float (NAV_FLOATING): no walking place there
     B.nav_exclude(m, [3968.0, 1952.0, PZ + 32.0, 4000.0, 1984.0, FZ + 8.0], layer='barn_pits', id='barn_pit_n_flight_excl')
     B.nav_exclude(m, [4224.0, 1088.0, FZ + 20.0, 4352.0, 1184.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_1')
-    B.nav_exclude(m, [4736.0, 1056.0, FZ + 8.0, 4768.0, 1088.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_2')
+    B.nav_exclude(m, [4736.0, 1056.0, FZ + 10.0, 4768.0, 1088.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_2')
     # the drain channel between pit S and the south wall, with a lip at the wall and the culvert
     B.box(m, [CHANNEL[0] - 8.0, CHANNEL[1], PZ, CHANNEL[0], CHANNEL[3], FZ], MAT['pit'], id='barn_chan_w')
     B.box(m, [CHANNEL[2], CHANNEL[1], PZ, CHANNEL[2] + 8.0, CHANNEL[3], FZ], MAT['pit'], id='barn_chan_e')
