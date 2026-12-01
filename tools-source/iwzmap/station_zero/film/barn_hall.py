@@ -37,7 +37,7 @@ D15_PRICE = D15_PRICE_BIBLE                                      # 1500: edits/d
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
        'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
-PIT = {'S': (3936.0, 864.0, 4704.0, 992.0), 'N': (3936.0, 1856.0, 4704.0, 1984.0)}   # x0 y0 x1 y1, floor PZ
+PIT = {'S': (3936.0, 856.0, 4704.0, 1000.0), 'N': (3936.0, 1848.0, 4704.0, 1992.0)}   # x0 y0 x1 y1, floor PZ
 PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 16.0, 8, 8.0               # the stock construction (02-WORLD section 6): risers of 8, runs of 16, 64 of fall
 CHANNEL = (4096.0, Y0 + WT, 4224.0, PIT['S'][1])     # the pit's drain to D15's grate
 CAR = {'origin': (4300.0, 928.0, -258.0), 'yaw': 0.0, 'x': (4033.0, 4567.0), 'y': (861.5, 994.5)}     # the spare car on its four jacks (model origin = rail top)
@@ -194,8 +194,6 @@ def pits(m):
         else:
             B.box(m, [x0 - 8.0, y0 - 8.0, PZ, x1 + 8.0, y0, FZ], MAT['pit'], id='barn_pit_%s_wall_s' % t)
         B.box(m, [x0 - 8.0, y1, PZ, x1 + 8.0, y1 + 8.0, FZ], MAT['pit'], id='barn_pit_%s_wall_n' % t)
-        B.box(m, [x0 - 8.0, y0, PZ, x0, y1, FZ], MAT['pit'], id='barn_pit_%s_wall_w' % t)
-        B.box(m, [x1, y0, PZ, x1 + 8.0, y1, FZ], MAT['pit'], id='barn_pit_%s_wall_e' % t)
         yc = (y0 + y1) / 2.0
         w = y1 - y0
         B.stair(m, (x0 + PIT_STAIRS * PIT_STAIR_RUN, yc, PZ), 180.0, PIT_STAIRS, PIT_RISE, PIT_STAIR_RUN, MAT['conc'], width=w, name='barn_pit_%s_w' % t, id='barn_pit_%s_stair_w' % t)
@@ -208,7 +206,6 @@ def pits(m):
         for j, xx in enumerate((x0 + 200.0, x0 + 420.0, x0 + 620.0)):
             B.decal(m, material='w/dirt_stain_water_drips_01', at=(xx, y1 - 0.2, PZ + 20.0), normal=(0, -1, 0), size=(60.0, 44.0), rot=0.0, id=nid('barn_pit_drip'))
     # the cell beside the north pit's west flight links across its side wall (LINK_BLOCKED); cells over crate tops float (NAV_FLOATING): no walking place there
-    B.nav_exclude(m, [3968.0, 1952.0, PZ + 32.0, 4000.0, 1984.0, FZ + 8.0], layer='barn_pits', id='barn_pit_n_flight_excl')
     B.nav_exclude(m, [4224.0, 1088.0, FZ + 20.0, 4352.0, 1184.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_1')
     B.nav_exclude(m, [4736.0, 1056.0, FZ + 10.0, 4768.0, 1088.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_2')
     # the drain channel between pit S and the south wall, with a lip at the wall and the culvert
@@ -396,7 +393,6 @@ def east_end(m):
         S.add(MAT['yellow'], P.box(x + 6.0, IY0 + 2.5, FZ + 76.0, x + 86.0, IY0 + 3.2, FZ + 124.0, skip=('y0',)))
     # workbenches: the heavy bench (static: the Live Rail is built here) and two lighter ones
     place(m, 'mp_dart_workbench_01', 5120.0, 1100.0, yaw=90.0, id='barn_workbench_a', clip=True)
-    place(m, 'mp_dart_workbench_01', 5120.0, 1200.0, yaw=90.0, id='barn_workbench_b', clip=True)
     place(m, 'p7_machine_welding_small', 5120.0, 1100.0, z=FZ + 44.0, id='barn_welder')
     place(m, 'equipment_industrial_toolbox_01', 5120.0, 1200.0, z=FZ + 44.0, id='barn_bench_toolbox')
     # the depot road's rails: two rails from the tunnel landing to the pits' stairs, in the floor, with a steel bumper after the pit's end
