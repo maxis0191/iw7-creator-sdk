@@ -143,6 +143,26 @@
    "doors": [
     "d_generator_control"
    ]
+  },
+  {
+   "verb": "set_audio",
+   "path": "soundscape.power.at",
+   "value": [
+    {
+     "at": [
+      3340.0,
+      2905.0,
+      -230.0
+     ],
+     "zone": "converter_hall",
+     "offset": [
+      -40,
+      0,
+      60
+     ]
+    }
+   ],
+   "note": "the power hum's anchor stood on the old room's generator decor (removed with the room): G-2 of the Converter Hall"
   }
  ],
  "about": "S-E (Signal Cabin, Converter Hall). NEEDS plat.json's Bon Voyages move (to (2630, 2900) in generator_room) replaced by the west section's move to its Parlour BEFORE this section in ORDER: remove_room generator_room sweeps rows another section already edited (Conflict). The draft builds of this section used a copy of plat.json whose voyage move went to (-2800, 3200, -384)."

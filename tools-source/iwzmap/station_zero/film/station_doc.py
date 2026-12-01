@@ -152,6 +152,14 @@ def build(base=BASE, name=NAME):
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
+    tx = os.environ.get('SZ_BAKE_TEXEL')                              # opt-in, default unset: a coarser texel for DRAFT frames while the map's lightmap atlas is full (LM1 packs it properly); named in every report that uses it
+    if tx:
+        b = dict(m.settings.get('build') or {})
+        bk = dict(b.get('bake') or {})
+        bk['texel'] = int(tx)
+        b['bake'] = bk
+        m.settings['build'] = b
+        m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
     return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'east_cabin': ecab, 'east_hall': ehall, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 

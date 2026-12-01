@@ -17,7 +17,7 @@ sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 import north_common as NC  # noqa: E402
 import shellparts as P  # noqa: E402
 import hall_body as HB  # noqa: E402
-from north_common import MAT, Kit  # noqa: E402
+from north_common import MAT, Kit as _Kit  # noqa: E402
 
 _p = os.path.join(HERE, 'parts_east.json')
 if os.path.isfile(_p):
@@ -93,3 +93,13 @@ def courses(K, runs, z_floor, ceil_z, dado=78.0):
         K.soup.add(MAT['brass'], P.strip(a, b, BRASS))
         K.soup.add(MAT['tile'], P.strip(a, b, COR))
 
+
+
+class Kit(_Kit):
+    """north_common.Kit whose render boxes are plain 6-face boxes unless every side is 10 or more: the lightmap gives every face of a render mesh its own chart and the map's atlas (4096 x 4096) is nearly full
+    (the first east bake: 62,294 added vertices on 363 surfaces, `atlas does not fit`); a bevelled 2 unit bar is 26 faces where a plain one is 6"""
+
+    def rbox(self, box, mat, c=None):
+        x0, y0, z0, x1, y1, z1 = box
+        t = min(x1 - x0, y1 - y0, z1 - z0)
+        self.soup.add(mat, P.box(*box) if t < 10.0 else P.bevel_box(x0, y0, z0, x1, y1, z1, c=c or min(0.8, t / 3.0), top=c or min(0.8, t / 3.0)))

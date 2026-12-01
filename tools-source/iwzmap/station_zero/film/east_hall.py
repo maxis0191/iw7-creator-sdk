@@ -206,8 +206,8 @@ def dressing(m):
     R = EC.NC.rng(1912)
     # the cable trench with its grating, along x between the stair foot and the board
     K.rbox([3240.0, 2470.0, ZD + 0.2, 4100.0, 2500.0, ZD + 1.4], MAT['black'], c=0.2)
-    for x in [3244.0 + 8.0 * k for k in range(107)]:
-        K.rbox([x, 2471.0, ZD + 1.4, x + 3.0, 2499.0, ZD + 2.0], MAT['steel2'], c=0.1)
+    for x in [3244.0 + 16.0 * k for k in range(54)]:
+        K.rbox([x, 2471.0, ZD + 1.4, x + 5.0, 2499.0, ZD + 2.0], MAT['steel2'], c=0.1)
     # cable drums, transformers on the north wall, a work bench, ladders, barrels, a trash bin: the plant's living objects
     for nm, x, y, yaw in (('cable_spool_pmars_01', 3660.0, 2310.0, 0.0), ('cable_spool_pmars_01', 3715.0, 2330.0, 40.0), ('com_electrical_transformer', 3680.0, 2952.0, 90.0),
                           ('com_electrical_transformer', 3760.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('mp_dart_workbench_01', 3262.0, 2330.0, 0.0),

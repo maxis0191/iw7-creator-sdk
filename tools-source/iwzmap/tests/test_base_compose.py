@@ -88,6 +88,21 @@ class Synth(unittest.TestCase):
         self.assertNotIn('iwz_fx(', self.txt('cp_iwz.gsc'))
         self.assertEqual(rep['sections']['a'][0]['removed'], 1)
 
+    def test_set_audio_edits_a_copy_of_the_spec(self):
+        spec = os.path.join(self.t, 'spec.json')
+        json.dump({'soundscape': {'power': {'at': [], 'hum': 'h'}, 'lonely': [1, 2]}}, open(spec, 'w'))
+        bj = json.load(open(os.path.join(self.root, 'build.json')))
+        bj['audio'] = {'layout_spec': spec.replace(chr(92), '/')}
+        json.dump(bj, open(os.path.join(self.root, 'build.json'), 'w'))
+        self.edits('a', [{'verb': 'set_audio', 'path': 'soundscape.power.at', 'value': [{'at': [1, 2, 3], 'zone': 'hall'}]}, {'verb': 'set_audio', 'path': 'soundscape.lonely.1', 'value': 9}])
+        self.order('a')
+        self.run_compose()
+        out = json.load(open(os.path.join(self.t, 'out', 'audio_layout.json')))
+        self.assertEqual(out['soundscape']['power']['at'], [{'at': [1, 2, 3], 'zone': 'hall'}])
+        self.assertEqual(out['soundscape']['lonely'], [1, 9])
+        self.assertTrue(json.load(open(os.path.join(self.t, 'out', 'build.json')))['audio']['layout_spec'].endswith('/out/audio_layout.json'))
+        self.assertEqual(json.load(open(spec))['soundscape']['power']['at'], [])           # the original is never written
+
     def test_set_path_and_fields(self):
         self.edits('a', [{'verb': 'set', 'path': 'quest.volume.box[3]', 'value': 197.5}, {'verb': 'set', 'table': 'lights', 'where': {'zone': 'side'}, 'fields': {'zone': 'hall'}, 'expect': 1},
                          {'verb': 'set', 'path': 'zones.hall.box[0:3]', 'value': [9, 9, 9]}, {'verb': 'set', 'path': 'nothing.here', 'value': 1, 'optional': True}])
