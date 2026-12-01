@@ -8,6 +8,9 @@ Same reason as fare_base.py: a layer cannot remove base light rows. Edits (layou
   (b) the `mp_dart_lightfluo` power fixtures of the zone leave: `power_fixtures` rows, `models` rows (targetname iwz_power_fixture) and their script_model blocks of ents.txt;
   (c) the Third Rail fuse box moves with the new column: the base column was 48 wide (south face y 1976), the new shaft is 32 wide (face y 1984), so the `quest` row, the
       `models` row and both ents.txt blocks move +8 in y (the back of the box stays on the face).
+  (d) ITEMS (30 Nov 2026, bible zones 8 and 9): Racin' Stripes (perk_machine_run) and Bon Voyages (perk_machine_voyage) swap places (Racin' Stripes on Platform A West at the
+      north wall, Bon Voyages in the generator room until the Parlour exists); Tuff 'Nuff moves from x 1100 to x 1500 on the north wall, beside car 3; the Third Rail trap volume ends at the
+      train's west end (x 197.5) in layout.json and in the level script; the module zero_stud (modules/zero_stud.gsc) is added to the base's modules.
 A JSON report is printed. Pure and re-runnable (the output folder is rebuilt from the source).
 """
 import argparse
@@ -24,6 +27,18 @@ BOX = (-2400.0, 1200.0, -400.0, 2400.0, 2400.0, 16.0)
 CAR = (197.5, 1800.5, 1421.0, 1555.0)
 FIRE = (-2400.0, 1400.0, -340.0)
 FUSE_DY = 8.0
+# ITEMS: perk machines. The stock machines are the scriptables perk_machine_<name>_sign of scriptables.txt, the interaction struct is the layout `interactions` row + the ents.txt
+# block; Bon Voyages has a body model (`models` row + ents.txt block). `view_*`: the lab's "interact" viewpoint 110 in front of the machine (layout `views`).
+PERK_MOVES = {
+    'perk_machine_run': {'old': (2630.0, 2900.0, -320.0), 'new': (-1900.0, 2382.0, -320.0), 'yaw': 270.0, 'zone': None, 'scriptable': 'perk_machine_racin_stripes_sign',
+                         'view_old': [2740, 2900, -320, 180.0, 28.6], 'view_new': [-1900, 2272, -320, 90.0, 28.6]},
+    'perk_machine_voyage': {'old': (-1900.0, 2382.0, -320.0), 'new': (2630.0, 2900.0, -320.0), 'yaw': 0.0, 'zone': 'generator_room', 'scriptable': None,
+                            'view_old': [-1900, 2272, -320, 90.0, 28.6], 'view_new': [2740, 2900, -320, 180.0, 28.6]},
+    'perk_machine_tough': {'old': (1100.0, 2370.0, -320.0), 'new': (1500.0, 2370.0, -320.0), 'yaw': 270.0, 'zone': None, 'scriptable': 'perk_machine_tuff_nuff_sign',
+                           'view_old': [1100, 2260, -320, 90, 28.6], 'view_new': [1500, 2260, -320, 90, 28.6]},
+}
+TRAP_X1 = 197.5                          # the Third Rail volume ends at the train's west end (car 1's west face)
+MODULES = ('zero_stud',)
 
 
 def _in(o, b=BOX):
@@ -49,6 +64,129 @@ def problems(base):
     except (OSError, ValueError) as e:
         out.append('unreadable base: %s' % e)
     return out
+
+
+def _same(a, b, tol=1.0):
+    return all(abs(float(a[i]) - float(b[i])) <= tol for i in range(3))
+
+
+def items_layout(lay):
+    """ITEMS: the perk swap and Tuff 'Nuff's move in layout.json (interactions, hint-glow lights, body models, views) and the trap volume's end. -> report rows"""
+    rep = {'perks': {}, 'trap_volume': None}
+    views = []
+    for kind, mv in PERK_MOVES.items():
+        r = {'old': list(mv['old']), 'new': list(mv['new']), 'yaw': mv['yaw'], 'interactions': 0, 'lights': 0, 'models': 0, 'views': 0}
+        for it in lay['interactions']:
+            if it.get('kind') == kind and _same(it['origin'], mv['old']):
+                it['origin'] = [mv['new'][0], mv['new'][1], mv['new'][2]]
+                it['yaw'] = mv['yaw']
+                if mv['zone'] and it.get('zone'):
+                    it['zone'] = mv['zone']
+                r['interactions'] += 1
+        for x in lay['lights']:
+            if x.get('cue') == kind and _same((x['origin'][0], x['origin'][1], mv['old'][2]), mv['old']):
+                x['origin'] = [mv['new'][0], mv['new'][1], x['origin'][2]]
+                if mv['zone']:
+                    x['zone'] = mv['zone']
+                r['lights'] += 1
+        for x in lay['models']:
+            if x.get('targetname') == 'iwz_perk_body' and x.get('model') == kind.replace('perk_machine_', 'iwz_perk_machine_') and _same(x['origin'], mv['old']):
+                x['origin'] = [mv['new'][0], mv['new'][1], mv['new'][2]]
+                x['yaw'] = mv['yaw']
+                r['models'] += 1
+        for key in ('interact', 'fp'):                                 # decided on the untouched rows first (two machines swap places: a moved row must not match the other's old view)
+            for v in (lay.get('views') or {}).get(key) or []:
+                if len(v) >= 5 and [float(c) for c in v[:5]] == [float(c) for c in mv['view_old']]:
+                    views.append((v, mv['view_new']))
+                    r['views'] += 1
+        rep['perks'][kind] = r
+        if r['interactions'] != 1 or r['lights'] != 1:
+            raise SystemExit('plat_base: %s not found consistently in layout.json (interactions %d, lights %d): the base is not the expected one' % (kind, r['interactions'], r['lights']))
+    for v, new in views:
+        v[:5] = new
+    q = lay['quest'].get('trap_third_rail_volume')
+    if q:
+        rep['trap_volume'] = {'old': list(q['box'])}
+        q['box'] = [q['box'][0], q['box'][1], q['box'][2], TRAP_X1, q['box'][4], q['box'][5]]
+        rep['trap_volume']['new'] = list(q['box'])
+    return rep
+
+
+def items_files(out):
+    """ITEMS: ents.txt blocks of the moved perks, scriptables.txt rows, the trap volume in the level script. -> report"""
+    rep = {'ents_blocks': 0, 'scriptables': [], 'gsc_trap_max': None}
+    ep = os.path.join(out, 'ents.txt')
+    et = open(ep, encoding='utf-8', newline='').read()
+
+    def blk(mo):
+        b = mo.group(0)
+        nm = re.search(r'638 "([^"]*)"', b)
+        oo = re.search(r'543 "([^"]*)"', b)
+        mv = PERK_MOVES.get(nm.group(1)) if nm else None
+        if not mv or not oo:
+            return b
+        o = [float(v) for v in oo.group(1).split()]
+        if not _same(o, mv['old']):
+            return b
+        b = b.replace('543 "%s"' % oo.group(1), '543 "%g %g %g"' % mv['new'])
+        b = re.sub(r'65 "[^"]*"', '65 "0 %g 0"' % mv['yaw'], b)
+        rep['ents_blocks'] += 1
+        return b
+    et2 = re.sub(r'[{][^{}]*[}]', blk, et)
+    with open(ep, 'w', encoding='utf-8', newline='') as f:
+        f.write(et2)
+    sp = os.path.join(out, 'scriptables.txt')
+    raw = open(sp, encoding='utf-8', newline='').read()
+    rows = raw.split(chr(10))
+    for i, ln in enumerate(rows):
+        w = ln.split()
+        for mv in PERK_MOVES.values():
+            if mv['scriptable'] and len(w) == 6 and w[0] == mv['scriptable'] and _same([float(v) for v in w[2:5]], mv['old']):
+                rows[i] = '%s %s %g %g %g %g' % (w[0], w[1], mv['new'][0], mv['new'][1], mv['new'][2], mv['yaw'])
+                rep['scriptables'].append(rows[i])
+    with open(sp, 'w', encoding='utf-8', newline='') as f:
+        f.write(chr(10).join(rows))
+    gp = os.path.join(out, 'cp_iwz.gsc')
+    g = open(gp, encoding='utf-8', newline='').read()
+    old = 'level.iwz_trap_max = ( 2600, 1600, -350 );'
+    if old not in g:
+        raise SystemExit('plat_base: the trap volume line of the level script is not as expected: %s' % old)
+    new = 'level.iwz_trap_max = ( %g, 1600, -350 );' % TRAP_X1
+    with open(gp, 'w', encoding='utf-8', newline='') as f:
+        f.write(g.replace(old, new, 1))
+    rep['gsc_trap_max'] = new
+    return rep
+
+
+def items_modules(out):
+    """ITEMS: the game-script modules of this package (modules/<name>.gsc, opt-in) written into the base, listed in layout.json, started by the level script after the zone
+    visions: the document's markers fill their tables when Studio rebuilds modules/ (studio/basegame.py). -> report"""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    import sz_modules
+    lp = os.path.join(out, 'layout.json')
+    raw = open(lp, encoding='utf-8', newline='').read()
+    lay = json.loads(raw)
+    for n in MODULES:
+        if n not in (lay.get('modules') or []):
+            lay['modules'] = list(lay.get('modules') or []) + [n]
+    pretty = raw.startswith('{' + chr(10) + ' ')
+    with open(lp, 'w', encoding='utf-8', newline='') as f:
+        json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))
+    done = sz_modules.emit(os.path.join(out, 'modules'), lay.get('markers') or [], lay.get('volumes') or [], lay.get('map', 'cp_iwz'), only=list(MODULES))
+    gp = os.path.join(out, 'cp_iwz.gsc')
+    g = open(gp, encoding='utf-8', newline='').read()
+    nl = chr(13) + chr(10) if chr(13) in g else chr(10)
+    anchor = 'cp_iwz_visions::init();'
+    for n in MODULES:
+        call = '    level thread scripts' + chr(92) + 'cp' + chr(92) + 'maps' + chr(92) + 'cp_iwz' + chr(92) + 'cp_iwz_%s::init();' % n
+        if call.strip() in g:
+            continue
+        i = g.index(anchor)
+        j = g.index(chr(10), i)
+        g = g[:j + 1] + call + nl + g[j + 1:]
+    with open(gp, 'w', encoding='utf-8', newline='') as f:
+        f.write(g)
+    return {'modules': done, 'layout_modules': lay['modules']}
 
 
 def _car(o):
@@ -122,6 +260,7 @@ def main(argv=None):
             fb['model'] = list(x['origin'])
             x['origin'] = [x['origin'][0], x['origin'][1] + FUSE_DY, x['origin'][2]]
             fb['model_to'] = x['origin']
+    rep['items'] = items_layout(lay)
     rep['power_fixtures_dropped'] = {'rows': len(pf0) - len(lay['power_fixtures']), 'models': len(gone), 'origins': [x['origin'] for x in gone]}
     rep['fuse_box'] = fb
     # P1b: the three cars become the silver model (plat_train.base_rows): layout rows, smodels.txt lines, build.json's train dump roots
@@ -165,6 +304,8 @@ def main(argv=None):
     with open(ep, 'w', encoding='utf-8', newline='') as f:
         f.write(et2)
     rep['ents'] = {'fixture_blocks_dropped': len(dropped), 'fuse_blocks_moved': len(moved)}
+    rep['items_files'] = items_files(a.out)
+    rep['items_modules'] = items_modules(a.out)
     print(json.dumps(rep))
 
 
