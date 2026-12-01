@@ -138,7 +138,7 @@ def main(argv=None):
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--base', default=BASE)
     ap.add_argument('--look', action='store_true')
-    ap.add_argument('--look-section', action='append', default=[], help='also write <doc>_<section>: the lit vision = that section's grade (zone_visions), for its own frames')
+    ap.add_argument('--look-section', action='append', default=[], help='also write <doc>_<section>: the lit vision = the grade of that section (zone_visions), for its own frames')
     a = ap.parse_args(argv)
     m, rep = build(a.base)
     st = settings_report(m)
