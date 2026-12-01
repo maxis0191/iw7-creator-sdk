@@ -30,6 +30,27 @@ def _in(o, b=BOX):
     return b[0] <= o[0] <= b[3] and b[1] <= o[1] <= b[4] and b[2] <= o[2] <= b[5]
 
 
+def problems(base):
+    """what a base folder lacks that this module gives it (station_doc refuses such a base: a document of Platform A over an underived base gets the old platform
+    lamps under the new ones, the blue cars beside a silver car 4 and the fuse box off its column). [] = derived"""
+    out = []
+    try:
+        sm = open(os.path.join(base, 'smodels.txt'), encoding='utf-8').read()
+        if re.search(r'(?m)^iwz_t7e_subway_car_a\s', sm):
+            out.append('smodels.txt still places the blue car iwz_t7e_subway_car_a')
+        bj = json.load(open(os.path.join(base, 'build.json'), encoding='utf-8'))
+        roots = [str(r).replace('\\', '/') for r in ((bj.get('kit') or {}).get('dumps') or {}).get('train') or []]
+        if not any(r.rstrip('/').endswith('silver_v1') for r in roots):
+            out.append('build.json: the train dump roots lack silver_v1')
+        lay = json.load(open(os.path.join(base, 'layout.json'), encoding='utf-8'))
+        pf = [x for x in lay.get('power_fixtures') or [] if _in(x.get('origin') or [1e9, 1e9, 1e9])]
+        if pf:
+            out.append('layout.json: %d power fixtures of the old platform remain' % len(pf))
+    except (OSError, ValueError) as e:
+        out.append('unreadable base: %s' % e)
+    return out
+
+
 def _car(o):
     return CAR[0] <= o[0] <= CAR[1] and CAR[2] <= o[1] <= CAR[3]
 

@@ -107,6 +107,11 @@ def _post_props(m, base):
 
 
 def build(base=BASE, name=NAME):
+    import plat_base
+    bad = plat_base.problems(base)
+    if bad:
+        raise SystemExit('station_doc: the base %s is not derived for Platform A (%s). Derive it first: python -B plat_base.py --src <base> --out <derived base> '
+                         '(film/plans/plat/base.sh then plat_base.py, as film/plans/plat/r_final.sh does)' % (base, '; '.join(bad)))
     m, done, missing = arcade_doc.build(name=name, base=base)      # the shell's recipe is the map's settings block
     if missing:
         raise SystemExit('station_doc: goods modules missing: %s' % ', '.join(missing))
