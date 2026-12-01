@@ -157,7 +157,7 @@ def main(argv=None):
     for sec in a.look_section:
         m2, _ = build(a.base)
         zone_visions.look_copy(m2, sec)
-        lk = a.out.rstrip('\/') + '_' + sec
+        lk = a.out.rstrip('/\\') + '_' + sec
         os.makedirs(lk, exist_ok=True)
         m2.save(lk)
         out['look_' + sec] = lk
