@@ -1,0 +1,165 @@
+{
+ "section": "east",
+ "ops": [
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_voyage",
+   "from": [
+    2630.0,
+    2900.0,
+    -320.0
+   ],
+   "to": [
+    -2800.0,
+    3200.0,
+    -384.0
+   ],
+   "yaw": 0.0,
+   "zone": "platform_b",
+   "why": "DRAFT STAND-IN so remove_room generator_room can run: Bon Voyages is the west section's (its Parlour). The lead deletes this op when `west` is in ORDER before `east`, and west's own move_machine takes the machine out of the old generator room."
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_deadeye",
+   "from": [
+    3570.0,
+    3650.0,
+    -320.0
+   ],
+   "to": [
+    2968.0,
+    2060.0,
+    -160.0
+   ],
+   "yaw": 180.0,
+   "zone": "signal_cabin",
+   "why": "Deadeye Dewdrops: bible zone 10, the Signal Cabin (east wall, west-facing)."
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_grudge",
+   "from": [
+    3350.0,
+    3182.0,
+    -320.0
+   ],
+   "to": [
+    4160.0,
+    2900.0,
+    -320.0
+   ],
+   "yaw": 180.0,
+   "zone": "converter_hall",
+   "why": "Sour Grudges stays in the Converter Hall for now (east wall); its bible place, the Boneyard, comes later. The new place is outside the old generator_room box (x > 3800) so remove_room does not take it."
+  },
+  {
+   "verb": "move",
+   "table": "interactions",
+   "moves": [
+    {
+     "where": {
+      "kind": "generator"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2420.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2236.0,
+      -270.0
+     ],
+     "yaw": 90.0,
+     "expect": 1
+    }
+   ],
+   "note": "the main power breaker: the map's power switch (interaction), now on the south wall of the Converter Hall, x 4090, outside the old generator_room box"
+  },
+  {
+   "verb": "move",
+   "table": "models",
+   "moves": [
+    {
+     "where": {
+      "targetname": "iwz_power_switch"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2404.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2220.0,
+      -270.0
+     ],
+     "yaw": 90.0,
+     "expect": 1
+    }
+   ]
+  },
+  {
+   "verb": "move",
+   "target": "ents",
+   "moves": [
+    {
+     "where": {
+      "name": "generator"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2420.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2236.0,
+      -270.0
+     ]
+    },
+    {
+     "where": {
+      "targetname": "iwz_power_switch"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2404.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2220.0,
+      -270.0
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "remove_room",
+   "zone": "maint_corridor",
+   "doors": [
+    "d_platform_corridor"
+   ]
+  },
+  {
+   "verb": "remove_room",
+   "zone": "generator_room",
+   "doors": [
+    "d_generator_control"
+   ]
+  }
+ ]
+}
