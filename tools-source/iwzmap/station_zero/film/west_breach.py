@@ -126,7 +126,7 @@ def hoarding(m):
            color=[0.1, 0.1, 0.1], background=[0.95, 0.8, 0.1], layer='br_joinery', id='br_sign_hoarding')
     B.sign(m, text=copy_get('br_hoarding', 'LODESTAR' + chr(10) + 'AUTHORISED ONLY'), at=(xf - 3.4, Y0 + 70.0, 118.0), normal=(-1.0, 0.0, 0.0), size=(80.0, 40.0), font='impact',
            color=[0.1, 0.1, 0.1], background=[0.95, 0.8, 0.1], layer='br_joinery', id='br_sign_hoarding_s')
-    B.sign(m, text=copy_get('br_danger', 'DANGER: UNSHORED VOID'), at=(xf - 3.4, Y1 - 70.0, 118.0), normal=(-1.0, 0.0, 0.0), size=(90.0, 30.0), font='bahnschrift',
+    B.sign(m, text=copy_get('br_danger', 'DANGER: UNSHORED VOID'), at=(xf - 3.4, Y1 - 70.0, 118.0), normal=(-1.0, 0.0, 0.0), size=(112.0, 30.0), font='bahnschrift',
            color=[0.95, 0.94, 0.88], background=[0.6, 0.05, 0.05], layer='br_joinery', id='br_sign_danger')
     # the brick vault ring round the doorway on the Fare Hall's side is the hall's; here a brick arch seat inside the opening's reveal
     for yy in (y_lo - 4.0, y_hi):
@@ -167,7 +167,7 @@ def strand_desk(m):
     K.clip(m, [rx0, ry, 0.0, rx1, ry + 24.0, 96.0], id='br_rack_clip', layer='br_joinery')
     B.sign(m, text=copy_get('br_core_tray', 'BOREHOLE 07 - DEPTH 18M'), at=((rx0 + rx1) / 2.0, ry + 25.0, 100.0), normal=(0.0, 1.0, 0.0), size=(60.0, 8.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
            background=[0.9, 0.88, 0.8], layer='br_joinery', id='br_core_label')
-    B.sign(m, text=copy_get('br_notice', 'LODESTAR SITE - BREACH RAMP'), at=(-1380.0, Y0 + 0.8, 118.0), normal=(0.0, 1.0, 0.0), size=(52.0, 38.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
+    B.sign(m, text=copy_get('br_notice', 'LODESTAR SITE - BREACH RAMP'), at=(-1380.0, Y0 + 0.8, 118.0), normal=(0.0, 1.0, 0.0), size=(70.0, 40.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
            background=[0.93, 0.9, 0.78], layer='br_joinery', id='br_notice_board')
 
 

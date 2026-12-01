@@ -1,5 +1,6 @@
 # the order the sections' base edits are applied in (T0): each section starts from the root emitted base plus every section above it
 fare
+doors
 esc
 north
 west
