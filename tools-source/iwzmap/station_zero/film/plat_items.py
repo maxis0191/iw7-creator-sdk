@@ -238,6 +238,8 @@ def mural(m, png=None):
     y = MURAL_Y
     A, Bp, C, D = (x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)          # viewed from +y the picture's left is +x
     B.mesh(m, mat, tris=[[A, Bp, C], [A, C, D]], uvs=[[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]], mode='render', layer='plat_mural', id='plat_mural_zero_kings')
+    # the base's electrical control box on the far wall at x -1150 (y 1201, z -300) stood on the picture: it leaves (props only); the other three boxes stay
+    B.replace(m, box=[x0, y - 24.0, z0 - 60.0, x1, y + 40.0, z1 + 20.0], what=['props'], layer='plat_mural', id='plat_mural_clear')
     REPORT['mural'] = {'size': [x1 - x0, z1 - z0], 'face_y': y, 'picture': png, 'pixels': [w, h], 'material': mat, 'lit_by': 'plat_pit_lamp_2 and _3 (bulkheads at x -1450 and -700, z -250)'}
 
 
