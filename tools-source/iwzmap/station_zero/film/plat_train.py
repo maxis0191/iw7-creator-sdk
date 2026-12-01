@@ -43,7 +43,8 @@ SLOT_Y = (1548.0, 1566.0)                          # the sill plate on the platf
 TEMPLATE = os.path.join(HERE, 'plat_car_boxes.json')                        # car-local x of the one open bay on the +y side
 REPORT = {}
 LIGHT_I = 1.0                                     # intensity of the five baked inside omnis a car (radius 120)
-RUNTIME_INSIDE = False                            # True: two runtime omnis per car (the R3 glow, black side); False: shipped
+RUNTIME_INSIDE = True                             # two runtime omnis per car (lit from inside); the black outer side is NOT theirs (T1 isolation: black without them too)
+LIGHT_ORIGIN = False                              # smodels `light=` on the cars: needs x64-zt 596a770 (the pinned compiler refuses the flag) and changed nothing in R9: off
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
 K3800 = (1.0, 0.86, 0.68)                         # about 3800 K
 K4500 = (1.0, 0.93, 0.84)                         # about 4500 K
@@ -79,7 +80,7 @@ def base_rows(lay, smodels_lines, build_json):
             lines[i] = ln.replace(w[0], pick(w[1]), 1)
             rep['smodels'] += 1
             near = [n for n in (1, 2, 3) if abs(float(w[1]) - CARS_ALL[n - 1]) < 1.0]
-            if near and not any(t.startswith('light=') for t in w[8:]):
+            if LIGHT_ORIGIN and near and not any(t.startswith('light=') for t in w[8:]):
                 lines[i] += ' light=%g,%g,%g' % light_origin(near[0])
                 rep['light_origin'] = rep.get('light_origin', 0) + 1
     for d in lay.get('decor') or []:
@@ -337,7 +338,7 @@ def car4(m, c=CARS_ALL[3]):
         if CARS_ALL[n - 1] not in CARS:
             continue
         if n >= 4:
-            B.prop(m, CAR_MODEL[n] if OPEN_MODELS else NEW, (CARS_ALL[n - 1], Y, RAIL_Z), yaw=YAWS[n - 1], layer='train_dress', id='train_car%d' % n, light_origin=light_origin(n))
+            B.prop(m, CAR_MODEL[n] if OPEN_MODELS else NEW, (CARS_ALL[n - 1], Y, RAIL_Z), yaw=YAWS[n - 1], layer='train_dress', id='train_car%d' % n, light_origin=light_origin(n) if LIGHT_ORIGIN else None)
             REPORT['car%d_boxes' % n] = car_clip(m, n)
         REPORT['sill%d' % n] = sill(m, n)
         spawner(m, n)
