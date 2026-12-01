@@ -1,0 +1,110 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_hall_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "EA: the Converter Hall, part 1 of 3. A player stands between the cages (3800, 2460); two zombies from each of three spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3800.0,
+    2460.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_floor_a",
+   "at": [
+    3500.0,
+    2420.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_floor_a",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_floor_b",
+   "at": [
+    4000.0,
+    2800.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_floor_b",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_floor_c",
+   "at": [
+    3700.0,
+    2340.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_floor_c",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_floor_a.reached",
+   "eq": 2,
+   "why": "zombies from z_floor_a reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_floor_b.reached",
+   "eq": 2,
+   "why": "zombies from z_floor_b reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_floor_c.reached",
+   "eq": 2,
+   "why": "zombies from z_floor_c reach the player"
+  }
+ ]
+}

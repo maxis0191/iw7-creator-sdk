@@ -1,0 +1,110 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_cab_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "EA: the Signal Cabin, part 1 of 2. A player stands at the desk (2600, 2100); two zombies from each of three spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2600.0,
+    2100.0,
+    -159.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_ceiling",
+   "at": [
+    2650.0,
+    2150.0,
+    32.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_ceiling",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_cupboard",
+   "at": [
+    2830.0,
+    1742.0,
+    -160.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_cupboard",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_stair",
+   "at": [
+    2490.0,
+    1800.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_stair",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_ceiling.reached",
+   "eq": 2,
+   "why": "zombies from z_ceiling reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_cupboard.reached",
+   "eq": 2,
+   "why": "zombies from z_cupboard reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_stair.reached",
+   "eq": 2,
+   "why": "zombies from z_stair reach the player"
+  }
+ ]
+}

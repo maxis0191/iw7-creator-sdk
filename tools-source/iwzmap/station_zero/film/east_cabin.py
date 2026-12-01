@@ -148,7 +148,7 @@ def furniture(m):
     K.rbox([dx - 9.0, dy - 12.0, dz, dx + 9.0, dy + 12.0, dz + 2.2], MAT['redp'], c=0.4)                 # the register: cover
     K.rbox([dx - 8.0, dy - 11.0, dz + 2.2, dx + 8.0, dy + 11.0, dz + 3.6], MAT['white'], c=0.1)           # its pages
     B.sign(m, text='%s\n%s\n%s' % (EC.copy('cab_register_head', 'TRAIN REGISTER - 31 DEC 84'), EC.copy('cab_register_line2', '23:39 RUN 046 CLEAR EAST END'), EC.copy('cab_register_line1', '23:44 RUN 047 PASSED AT DANGER')),
-           at=(dx, dy, dz + 3.8), normal=(0.0, 0.0, 1.0), size=(15.0, 21.0), font='bahnschrift', color=[0.1, 0.1, 0.4], background=[0.93, 0.9, 0.78], layer='cab_joinery', id='cab_register_text', rot=90.0)
+           at=(dx, dy, dz + 3.8), normal=(0.0, 0.0, 1.0), size=(60.0, 24.0), font='bahnschrift', color=[0.1, 0.1, 0.4], background=[0.93, 0.9, 0.78], layer='cab_joinery', id='cab_register_text', rot=90.0)
     K.place(m, 'equipment_portable_stove_01', 2450.0, 1975.0, yaw=0.0, z=ZC, id='cab_stove', clip=True)
     kx, ky, kz = 2450.0, 1975.0, ZC + 23.0
     K.soup.add(MAT['alu'], EC.round_body(kx, ky, kz, [(0, 6.0), (7.0, 7.0), (12.0, 5.5), (14.0, 2.5)], n=10))                                                  # the kettle
@@ -159,7 +159,7 @@ def furniture(m):
     K.solid(m, [sx0, sy0, ZC, sx1, sy1, ZC + 30.0], MAT['steel'], clip_h=ZC + 34.0, id='cab_lodestar_desk', layer='cab_joinery')
     K.rbox([sx0 + 8.0, sy1 - 26.0, ZC + 30.0, sx1 - 8.0, sy1 - 6.0, ZC + 32.0], MAT['black'], c=0.4)
     K.rbox([sx0 + 14.0, sy1 - 14.0, ZC + 32.0, sx1 - 14.0, sy1 - 8.0, ZC + 56.0], MAT['steel'], c=0.6)
-    B.sign(m, text=EC.copy('cab_screen', 'ZERO ACTIVE - MANUAL LOCKED'), at=((sx0 + sx1) / 2.0, sy1 - 14.4, ZC + 44.0), normal=(0.0, -1.0, 0.0), size=(48.0, 16.0), font='bahnschrift', color=[0.2, 1.0, 0.45],
+    B.sign(m, text=EC.copy('cab_screen', 'ZERO ACTIVE - MANUAL LOCKED'), at=((sx0 + sx1) / 2.0, sy1 - 14.4, ZC + 44.0), normal=(0.0, -1.0, 0.0), size=(70.0, 16.0), font='bahnschrift', color=[0.2, 1.0, 0.45],
            background=[0.01, 0.06, 0.02], emissive=0.6, layer='cab_joinery', id='cab_screen_text')
     # the relay cupboard on the landing's south wall (the wall spawner comes out of it)
     K.rbox([2790.0, 1712.0, ZC, 2870.0, 1736.0, ZC + 104.0], MAT['steel2'], c=0.8)

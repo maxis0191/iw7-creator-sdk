@@ -144,7 +144,6 @@ def switchboard(m):
         K.rbox([x1 - 26.0, ya, ZD + 12.0, x1 - 2.0, yb, ZD + 196.0], MAT['marble_b'], c=0.6)
         K.rbox([x1 - 27.0, ya + 2.0, ZD + 150.0, x1 - 26.0, yb - 2.0, ZD + 190.0], MAT['black'], c=0.2)                  # the meter band
         for zz in (ZD + 170.0,):
-            K.soup.add(MAT['brass'], EC.round_body(x1 - 27.0, yc, zz, [(-8.0, 0.1)], n=8)) if False else None
             K.rbox([x1 - 30.0, yc - 8.0, zz - 8.0, x1 - 27.0, yc + 8.0, zz + 8.0], MAT['brass'], c=1.5)                  # a brass meter, its glass dark
             K.rbox([x1 - 30.6, yc - 6.0, zz - 6.0, x1 - 30.0, yc + 6.0, zz + 6.0], MAT['cream'], c=0.3)
             K.rbox([x1 - 30.9, yc - 0.4, zz - 5.0, x1 - 30.6, yc + 0.4, zz + 1.0], MAT['black'], c=0.1)                  # the needle
@@ -184,8 +183,6 @@ def generator(m):
     B.prop(m, 'iwz_g2_genset', (gx, gy, ZD), yaw=0.0, clip=[-118.0, -58.0, 0.0, 176.0, 56.0, 100.0], layer='conv_dress', id='conv_g2')
     K.soup.add(MAT['steel2'], EC.rod((gx - 48.0, gy, -219.0), (gx - 48.0, gy, ZT), 9.0, n=8))                     # the exhaust to the roof
     K.rbox([gx - 60.0, gy - 12.0, -224.0, gx - 36.0, gy + 12.0, -214.0], MAT['girder'], c=0.8)
-    B.sign(m, text=EC.copy('hall_g2_tag', 'GEN G-2 LOCKED OUT' + chr(10) + 'DO NOT RESTART'), at=(gx + 150.0, gy + 56.2, ZD + 82.0), normal=(0.0, 1.0, 0.0), size=(40.0, 24.0), font='bahnschrift', color=[0.1, 0.05, 0.05],
-           background=[0.95, 0.8, 0.2], layer='conv_joinery', id='conv_sign_g2_tag') if False else None
     B.sign(m, text=EC.copy('hall_g2_tag', 'GEN G-2 LOCKED OUT' + chr(10) + 'DO NOT RESTART'), at=(3490.0, HY1 - 0.7, ZD + 84.0), normal=(0.0, -1.0, 0.0), size=(46.0, 28.0), font='bahnschrift', color=[0.1, 0.05, 0.05],
            background=[0.95, 0.8, 0.2], layer='conv_joinery', id='conv_sign_g2_tag')
 
@@ -218,8 +215,6 @@ def dressing(m):
                           ('fac_trash_bin', 3040.0, 2960.0, 0.0), ('equipment_oxygen_tank_01', 3780.0, 2310.0, 0.0), ('ammo_crate_01_dust', 3820.0, 2970.0, 0.0), ('p7_box_cardboard_c_closed', 3050.0, 2740.0, 20.0)):
         if nm in EC.PARTS:
             K.place(m, nm, x, y, yaw=yaw, z=ZD, id=K.nid('conv_' + nm[:10]), clip=True)
-    for nm, x, y, yaw in (('equipment_old_computer', 4000.0, 2252.0, 0.0), ):
-        pass
     papers = [p for p in ('com_debris_paper_iw6_01', 'com_debris_paper_iw6_02', 'office_paper_piece01_iw6', 'afr_paper_memo_static') if p in EC.PARTS]
     for _ in range(10):
         K.place(m, R.choice(papers), R.uniform(3300.0, 4100.0), R.uniform(2250.0, 2950.0), yaw=R.uniform(0, 360), z=ZD + 0.1, id=K.nid('conv_paper'))

@@ -3,23 +3,6 @@
  "ops": [
   {
    "verb": "move_machine",
-   "kind": "perk_machine_voyage",
-   "from": [
-    2630.0,
-    2900.0,
-    -320.0
-   ],
-   "to": [
-    -2800.0,
-    3200.0,
-    -384.0
-   ],
-   "yaw": 0.0,
-   "zone": "platform_b",
-   "why": "DRAFT STAND-IN so remove_room generator_room can run: Bon Voyages is the west section's (its Parlour). The lead deletes this op when `west` is in ORDER before `east`, and west's own move_machine takes the machine out of the old generator room."
-  },
-  {
-   "verb": "move_machine",
    "kind": "perk_machine_deadeye",
    "from": [
     3570.0,
@@ -161,5 +144,6 @@
     "d_generator_control"
    ]
   }
- ]
+ ],
+ "about": "S-E (Signal Cabin, Converter Hall). NEEDS plat.json's Bon Voyages move (to (2630, 2900) in generator_room) replaced by the west section's move to its Parlour BEFORE this section in ORDER: remove_room generator_room sweeps rows another section already edited (Conflict). The draft builds of this section used a copy of plat.json whose voyage move went to (-2800, 3200, -384)."
 }
