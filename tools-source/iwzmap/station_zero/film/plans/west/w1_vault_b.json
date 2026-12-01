@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_vault_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "W1: the Bellows Vault, part 2 of 2. A player stands at the lever at (-4250, 2480); two zombies from each of four spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -4250.0,
+    2480.0,
+    -383.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chase_n",
+   "at": [
+    -4700.0,
+    3598.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chase_n",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_tube",
+   "at": [
+    -4998.0,
+    3470.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_tube",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chase_w",
+   "at": [
+    -4998.0,
+    2600.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chase_w",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_duct",
+   "at": [
+    -4300.0,
+    3150.0,
+    250.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_duct",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chase_n.reached",
+   "eq": 2,
+   "why": "zombies from z_chase_n reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_tube.reached",
+   "eq": 2,
+   "why": "zombies from z_tube reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chase_w.reached",
+   "eq": 2,
+   "why": "zombies from z_chase_w reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_duct.reached",
+   "eq": 2,
+   "why": "zombies from z_duct reach the player"
+  }
+ ]
+}

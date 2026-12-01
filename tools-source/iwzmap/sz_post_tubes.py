@@ -30,11 +30,11 @@ BEHIND = 10.0           # a pocket pipe ends this far behind the wall face, insi
 # (id, zone, wall face point at floor level (x, y, z), yaw = the way the hatch looks, into the room). The marker is the body origin.
 HATCHES = [
     ('HALL', 'fare_annex', (984, 4430, 0), 180),                  # Fare Hall, east wall, between the news stand and the palm (checked in frames)
-    ('OLD_STATION', 'platform_b', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
+    ('OLD_STATION', 'parlour', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
     ('GENERATOR', 'generator_room', (2860, 2400, -320), 90),     # south wall, east of the ribbed pilaster, west of the corridor arch
     ('SIGNALS', 'control_room', (3320, 4000, -320), 270),        # north wall, east of the network map
 ]
-LEVER = ('BELLOWS', 'control_room', (3110, 4000, -320), 270)     # north wall, straight ahead of the door from the generator room
+LEVER = ('BELLOWS', 'vault', (-4250, 2400, -384), 90)           # the Bellows Vault's south wall (west section, W1-WEST.md), facing north into the hall
 
 # the heights of the ceiling hung pipe (centre line): ceiling - 10 - R
 Z_HALL, Z_PB, Z_GEN, Z_CTL, Z_HIGH = 275.0, -73.0, -9.0, -73.0, 400.0
@@ -170,7 +170,7 @@ def chain_ok(first, count, draw=False, tubes=None):
 AIR = {
     'fare_hall': (-1200, 3200, 984, 4584, 0, 316, True),
     'arcade': (-2984, 3752, -1216, 4300, 0, 244, True),
-    'platform_b': (-3600, 2600, -2064, 3400, -384, -32, True),
+    'platform_b': (-3800, 2600, -2064, 3400, -384, 64, True),                 # the Parlour (its ceiling is 64: the pipe hangs at z -73 on iron straps)
     'generator': (2600, 2400, 3800, 3184, -320, 32, True),
     'control': (2600, 3200, 3600, 4000, -320, -32, True),
     'escalator_hall': (-800, 2400, -200, 3200, -345, 342, False),

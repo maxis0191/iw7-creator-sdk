@@ -1,0 +1,67 @@
+{
+ "section": "west",
+ "about": "S-W: the Breach, the Parlour, the Bellows Vault replace the base rooms stair_b and platform_b",
+ "ops": [
+  {
+   "verb": "move",
+   "table": "interactions",
+   "moves": [
+    {
+     "where": {
+      "kind": "magic_wheel",
+      "scriptable": "pf162_auto1"
+     },
+     "near": {
+      "at": [
+       -2100,
+       3000,
+       -384
+      ],
+      "tol": 1
+     },
+     "to": [
+      -3250,
+      3382,
+      -384
+     ],
+     "yaw": 270,
+     "zone": "parlour",
+     "expect": 1
+    }
+   ],
+   "note": "the wheel of the old room becomes the Parlour's position (north wall); moved out of the old zone so remove_room keeps it"
+  },
+  {
+   "verb": "move",
+   "target": "scriptables",
+   "moves": [
+    {
+     "name": "pf162_auto1",
+     "near": [
+      -2100,
+      3000,
+      -384
+     ],
+     "to": [
+      -3250,
+      3382,
+      -384
+     ],
+     "yaw": 270
+    }
+   ]
+  },
+  {
+   "verb": "remove_room",
+   "zone": "platform_b",
+   "doors": []
+  },
+  {
+   "verb": "remove_room",
+   "zone": "stair_b",
+   "doors": [
+    "d_stair_b_hall"
+   ]
+  }
+ ]
+}

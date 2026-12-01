@@ -1,0 +1,108 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_ramp",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "W1: the Breach ramp (40 treads, rise 9.6 run 16) walked both ways by zombies, D6 open: from the top landing down to a player at the foot, and from the foot up to a player at the top landing.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2000.0,
+    3200.0,
+    -383.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "br_down",
+   "at": [
+    -1250.0,
+    3040.0,
+    1.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "br_down",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:br_down.reached",
+   "eq": 2,
+   "why": "br: two zombies from the head come down the flight to the player at the foot"
+  },
+  {
+   "do": "kill",
+   "tag": "br_down"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -1260.0,
+    3200.0,
+    1.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "br_up",
+   "at": [
+    -2000.0,
+    3060.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "br_up",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:br_up.reached",
+   "eq": 2,
+   "why": "br: two zombies from the foot climb the flight to the player at the head"
+  },
+  {
+   "do": "kill",
+   "tag": "br_up"
+  }
+ ]
+}

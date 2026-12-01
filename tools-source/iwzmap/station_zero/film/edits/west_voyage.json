@@ -1,0 +1,23 @@
+{
+ "section": "west_voyage",
+ "note": "kept out of ORDER: Conflict with plat",
+ "ops": [
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_voyage",
+   "from": [
+    2630,
+    2900,
+    -320
+   ],
+   "to": [
+    -2250,
+    3362,
+    -384
+   ],
+   "yaw": 270,
+   "zone": "parlour",
+   "why": "Bon Voyages stands in the Parlour (bible zone 16), north wall bay NOT APPLIED: plat.json already moves this machine (swap with Racin' Stripes, conflict). The lead resolves it by changing plat.json's voyage destination to this one: from [-1900,2382,-320] (root base position)"
+  }
+ ]
+}
