@@ -225,6 +225,13 @@ def cess(m):
     # the landing: the cess widens in front of the roller door over the old track bed past car 6's end (car 6 ends x 3403.5): a solid slab, top flush with the cess. Nothing walks out
     # of a pit there (the bed east of the cars had no way up); the track tile that ran here (centre 3488) is gone with it, the tunnel's dark is the spawn behind the door
     B.box(m, [LAND_X0, CESS_Y1, FZ, X1, Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_landing')
+    # the north wall thickened over the cars' length: the strip between the cars' north side (y 1554.5) and the wall was a pocket (its only way west is the 11.5 gap between car 4
+    # and the deck lip, narrower than a player), so it is filled: a solid pier x 2400..3392, y 1556..1584 (1.5 clear of the cars), floor to the crown, in the lining's brick; its end
+    # at x 3392 stands over the landing with a low kerb at its foot
+    B.box(m, [X0, 1556.0, FZ, LAND_X0, Y1, CROWN], BRICK, layer='plat_tunnel', id='tun_north_pier')
+    S = P.Soup()
+    S.add(CURB, P.bevel_box(LAND_X0, 1556.0, CESS_Z, LAND_X0 + 5.0, Y1, CESS_Z + 4.0, c=0.4, top=0.6))
+    HB.put_soup(m, S, 'tun_pier_kerb', 'plat_tunnel')
     # the pit foot cell beside the flight's north side wall (x 2432..2464, y 1344..1376) links into the first riser across the wall's end: LINK_BLOCKED. It is no walking place (the other rows' foot cells serve the flight): no navigation there
     B.nav_exclude(m, [2432.0, 1344.0, FZ - 8.0, 2464.0, 1376.0, FZ + 8.0], layer='plat_tunnel', id='tun_steps_foot_excl')
     S = P.Soup()
