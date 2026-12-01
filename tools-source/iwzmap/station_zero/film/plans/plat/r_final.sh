@@ -15,7 +15,7 @@ python -m studio live stop $S/doc > $S/${R}_live_stop.json 2>&1 || true
 python -m studio live start $S/doc --no-bake > $S/${R}_compile.json 2> $S/${R}_compile.err || { echo COMPILE_FAILED; tail -5 $S/${R}_compile.err; exit 1; }
 python -m studio live stop $S/doc > $S/${R}_live_stop2.json 2>&1 || true
 time python -m studio bake $S/doc --final > $S/${R}_bake_final.json 2> $S/${R}_bake_final.err || { echo BAKE_FAILED; exit 1; }
-CAMS=plat_arch,plat_west_long,plat_east_long,plat_cab,plat_edge,plat_pit,plat_wall_n,plat_perk,plat_tunnel_w,plat_across,plat_kiosk,plat_clock,plat_gala,train_cab,train_side,train_in,train_head,esc_foot_up,esc_foot_lmg,esc_top,tunnel_mouth,tunnel_cess,tunnel_door,train_gangway,train_cess
+CAMS=plat_arch,plat_west_long,plat_east_long,plat_cab,plat_edge,plat_pit,plat_wall_n,plat_perk,plat_tunnel_w,plat_across,plat_kiosk,plat_clock,plat_gala,train_cab,train_side,train_in,train_head,esc_foot_up,esc_foot_lmg,esc_top,tunnel_mouth,tunnel_cess,tunnel_door,train_gangway,train_cess,party_car,plat_mural,plat_smg,plat_duct,tunnel_landing
 python -B $FILM/light_measure.py shoot $S/${R}_frames $S/doc --cams $CAMS --states on --variant $S/doc_plat > $S/${R}_shoot.log 2>&1
 grep -q '"start_ok": true' $S/${R}_shoot.log || { echo SHOOT_START_FAILED; tail -8 $S/${R}_shoot.log; exit 1; }
 python - <<'PY'
