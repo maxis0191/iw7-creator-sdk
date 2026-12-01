@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_cordon_c",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "N1: the Cordon, part 3 of 3 (a plan holds 600 s). A player stands on the plaza at (300, 5250); two zombies from each of four spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    300.0,
+    5250.0,
+    193.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_van",
+   "at": [
+    640.0,
+    5690.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_van",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_hoarding",
+   "at": [
+    2000.0,
+    5600.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_hoarding",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_vent_w",
+   "at": [
+    -1330.0,
+    5200.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_vent_w",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_vent_n",
+   "at": [
+    900.0,
+    5730.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_vent_n",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_van.reached",
+   "eq": 2,
+   "why": "zombies from z_van reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_hoarding.reached",
+   "eq": 2,
+   "why": "zombies from z_hoarding reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_vent_w.reached",
+   "eq": 2,
+   "why": "zombies from z_vent_w reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_vent_n.reached",
+   "eq": 2,
+   "why": "zombies from z_vent_n reach the player"
+  }
+ ]
+}

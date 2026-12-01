@@ -64,16 +64,16 @@ def doors():
                 'Struct places are 70 units either side of the plane at z 24.', ['doorprobe', 'g1probe'], s)
 
 
-def walk_both(tag, foot, head, spawn_foot, spawn_head, s_foot, s_head):
+def walk_both(tag, foot, head, spawn_foot, spawn_head, s_foot, s_head, place_foot=True, place_head=True):
     """zombies at the head come down to a player at the foot, then zombies at the foot climb up to a player at the head"""
     s = []
     s += tp(*foot)
-    s.append({'do': 'spawn', 'tag': tag + '_down', 'at': list(spawn_head), 'count': 2, 'place': True})
+    s.append({'do': 'spawn', 'tag': tag + '_down', 'at': list(spawn_head), 'count': 2, 'place': place_head})
     s.append({'do': 'chase', 'tag': tag + '_down', 's': s_head, 'reach': 96, 'allow_partial': True})
     s.append({'do': 'expect', 'that': 'chase:%s_down.reached' % tag, 'eq': 2, 'why': '%s: two zombies from the head come down the flight to the player at the foot' % tag})
     s.append({'do': 'kill', 'tag': tag + '_down'})
     s += tp(*head)
-    s.append({'do': 'spawn', 'tag': tag + '_up', 'at': list(spawn_foot), 'count': 2, 'place': True})
+    s.append({'do': 'spawn', 'tag': tag + '_up', 'at': list(spawn_foot), 'count': 2, 'place': place_foot})
     s.append({'do': 'chase', 'tag': tag + '_up', 's': s_foot, 'reach': 96, 'allow_partial': True})
     s.append({'do': 'expect', 'that': 'chase:%s_up.reached' % tag, 'eq': 2, 'why': '%s: two zombies from the foot climb the flight to the player at the head' % tag})
     s.append({'do': 'kill', 'tag': tag + '_up'})
@@ -82,9 +82,9 @@ def walk_both(tag, foot, head, spawn_foot, spawn_head, s_foot, s_head):
 
 def stairs():
     s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
-    s += walk_both('d1', (-96.0, 4540.0, Z0, 90.0), (-96.0, 5090.0, 193.0, 270.0), (-96.0, 4620.0, Z0), (-96.0, 5110.0, 193.0), 40, 60)
-    s += walk_both('d2', (1496.0, 4540.0, Z0, 90.0), (1496.0, 5090.0, 193.0, 270.0), (1496.0, 4620.0, Z0), (1496.0, 5110.0, 193.0), 40, 60)
-    return plan('n1_stairs', 'N1: the two flights (24 treads, rise 8 run 16, 384 long for 192 of fall) walked both ways by zombies, doors open: D1 (x -304..112) and D2 (x 1400..1592).',
+    s += walk_both('d1', (-96.0, 4540.0, Z0, 90.0), (-96.0, 5090.0, 193.0, 270.0), (-96.0, 4620.0, Z0), (150.0, 5520.0, 193.0), 70, 90, place_head=False)
+    s += walk_both('d2', (1496.0, 4540.0, Z0, 90.0), (1496.0, 5090.0, 193.0, 270.0), (1090.0, 3760.0, Z0), (1496.0, 5110.0, 193.0), 90, 70, place_foot=False)
+    return plan('n1_stairs', 'N1: the two flights (24 treads, rise 8 run 16, 384 long for 192 of fall) walked both ways by zombies, doors open (head side: D1 from the plaza spawner at (150, 5520), D2 from the Post lobby spawner through D2; a placed zombie takes the entry animation, the canopy and hatch ceiling spawners drop it through the floor, so those two flights use real spawners): D1 (x -304..112) and D2 (x 1400..1592).',
                 ['g1probe', 'szi1'], s)
 
 
@@ -101,15 +101,19 @@ def reach(name, about, player, groups, secs=70):
 
 def post():
     g = [('z_cell', (2130.0, 4400.0, Z0)), ('z_vent_s', (1880.0, 3670.0, Z0)), ('z_hatch_lobby', (1200.0, 4150.0, 256.0)), ('z_hatch_duty', (1720.0, 3900.0, 256.0)),
-         ('z_locker', (2110.0, 4180.0, Z0)), ('z_drain', (1085.0, 3650.0, Z0))]
+         ('z_locker', (2110.0, 4220.0, Z0)), ('z_drain', (1090.0, 3760.0, Z0))]
     return reach('n1_post', 'N1: the Post. A player stands in the duty room at (1560, 4020); two zombies from each of the six spawner places reach him.', (1560.0, 4020.0, Z0, 180.0), g, 60)
 
 
 def cordon():
     g = [('z_slab_w', (-1150.0, 5500.0, 193.0)), ('z_slab_m', (150.0, 5520.0, 193.0)), ('z_slab_e', (1750.0, 5510.0, 193.0)), ('z_grate_a', (-300.0, 5700.0, 193.0)),
-         ('z_grate_b', (1300.0, 5720.0, 193.0)), ('z_tent_b', (-1130.0, 5130.0, 193.0)), ('z_tent_a', (1230.0, 5420.0, 193.0)), ('z_canopy', (-96.0, 5040.0, 352.0)),
-         ('z_van', (640.0, 5690.0, 193.0)), ('z_hoarding', (2100.0, 5400.0, 193.0)), ('z_vent_w', (-1330.0, 5200.0, 193.0)), ('z_vent_n', (900.0, 5730.0, 193.0))]
-    return reach('n1_cordon', 'N1: the Cordon. A player stands on the plaza at (300, 5250); two zombies from each of the twelve spawner places reach him.', (300.0, 5250.0, 193.0, 90.0), g, 90)
+         ('z_grate_b', (1300.0, 5720.0, 193.0)), ('z_tent_b', (-1130.0, 5130.0, 193.0)), ('z_tent_a', (1290.0, 5300.0, 193.0)), ('z_canopy', (-96.0, 5040.0, 352.0)),
+         ('z_van', (640.0, 5690.0, 193.0)), ('z_hoarding', (2000.0, 5600.0, 193.0)), ('z_vent_w', (-1330.0, 5200.0, 193.0)), ('z_vent_n', (900.0, 5730.0, 193.0))]
+    out = []
+    for k in range(3):
+        out.append(reach('n1_cordon_' + 'abc'[k], 'N1: the Cordon, part %d of 3 (a plan holds 600 s). A player stands on the plaza at (300, 5250); two zombies from each of four spawner places reach him.' % (k + 1),
+                         (300.0, 5250.0, 193.0, 90.0), g[4 * k:4 * k + 4], 70))
+    return out
 
 
 def buys():
@@ -130,7 +134,7 @@ def main():
     ap.add_argument('--libs', default=LIBS)
     a = ap.parse_args()
     names = []
-    for p in (doors(), stairs(), post(), cordon(), buys()):
+    for p in [doors(), stairs(), post()] + cordon() + [buys()]:
         json.dump(p, open(os.path.join(HERE, p['name'] + '.json'), 'w', encoding='utf-8'), indent=1)
         names.append(p['name'])
     batch = {'schema': 'iw7.gamelab-batch/1', 'runs': [{'name': n, 'plan': n + '.json', 'usermap': a.usermap, 'library_dir': a.libs} for n in names]}

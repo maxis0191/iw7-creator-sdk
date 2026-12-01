@@ -20,8 +20,20 @@
    "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
   },
   {
-   "name": "n1_cordon",
-   "plan": "n1_cordon.json",
+   "name": "n1_cordon_a",
+   "plan": "n1_cordon_a.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_cordon_b",
+   "plan": "n1_cordon_b.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_cordon_c",
+   "plan": "n1_cordon_c.json",
    "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
    "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
   },

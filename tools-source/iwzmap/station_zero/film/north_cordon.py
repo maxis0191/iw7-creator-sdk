@@ -197,9 +197,9 @@ def barrier_line(m):
         p2 = (b - a) / n
         for i in range(n):
             xc = a + p2 * (i + 0.5)
-            if 'cp_disco_street_barricade' in NC.PARTS:
+            if 'cp_disco_street_barricade' in NC.PARTS and i % 3 == 0:
                 K.place(m, 'cp_disco_street_barricade', xc, FENCE_Y - 34.0, yaw=90.0, z=Z, clip=76.0, id='cord_slab_%d_%d' % (k, i))
-            if i % 2 == 0:
+            if i % 3 == 0:
                 B.sign(m, text=NP.copy_get('barrier_stencil', 'CORDON - HRT'), at=(xc, FENCE_Y - 34.0 - 30.0, Z + 46.0), normal=(0.0, -1.0, 0.0), size=(40.0, 7.0), font='bahnschrift',
                        color=[0.95, 0.9, 0.75], background=[0.5, 0.06, 0.04], layer='cord_dress', id='cord_slab_stencil_%d_%d' % (k, i))
     # the gates: the footpath gate has its leaf standing open; the vehicle gate two leaves swung back; the torn run is a gap with a fence panel flat on the ground
@@ -223,7 +223,7 @@ def barrier_line(m):
 def tents(m):
     K.layer(m, 'dress')
     # tent 1: the big CDC canvas tent, closed (a solid mass), with a generator and cable spools; tent 2: the corridor tent, walk-through (the Decon Foam stand-in)
-    t1x, t1y = 960.0, 5150.0
+    t1x, t1y = 960.0, 5050.0
     if 'cp_town_cdc_tent_01_01' in NC.PARTS:
         K.place(m, 'cp_town_cdc_tent_01_01', t1x, t1y, yaw=0.0, z=Z, id='cord_tent_a')
         r = 230.0
@@ -243,11 +243,11 @@ def tents(m):
     # the corridor's walls (clip): two straight runs along x, 120 apart, open at both ends: the foam corridor
     for yy in (t2y - 62.0, t2y + 62.0):
         K.clip(m, [t2x - 300.0, yy - 4.0, Z, t2x + 300.0, yy + 4.0, Z + 120.0], layer='cord_joinery', id=K.nid('cord_tent_b_wall'))
-    B.sign(m, text=NP.copy_get('tent_b_corridor', 'DECON FOAM\nKEEP CLEAR'), at=(t2x + 296.0, t2y - 3.0, Z + 80.0), normal=(1.0, 0.0, 0.0), size=(46.0, 28.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
+    B.sign(m, text=NP.copy_get('tent_b_corridor', 'DECON FOAM\nKEEP CLEAR'), at=(t2x + 296.0, t2y - 3.0, Z + 80.0), normal=(1.0, 0.0, 0.0), size=(70.0, 34.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
            background=[0.95, 0.88, 0.2], layer='cord_dress', id='cord_sign_tent_b')
     # the foam control box on the corridor's mouth: the trap's position (stand-in: static), a pipe along the corridor roof with nozzles
     K.solid(m, [t2x + 316.0, t2y + 84.0, Z, t2x + 340.0, t2y + 108.0, Z + 54.0], MAT['redp'], id='cord_foam_box', layer='cord_joinery')
-    B.sign(m, text=NP.copy_get('tent_b_trap', 'FOAM - AUTHORISED ONLY'), at=(t2x + 316.0 - 0.4, t2y + 96.0, Z + 40.0), normal=(-1.0, 0.0, 0.0), size=(22.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
+    B.sign(m, text=NP.copy_get('tent_b_trap', 'FOAM - AUTHORISED ONLY'), at=(t2x + 316.0 - 0.4, t2y + 96.0, Z + 40.0), normal=(-1.0, 0.0, 0.0), size=(44.0, 7.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.35, 0.05, 0.05], layer='cord_dress', id='cord_sign_foam')
     K.rbox([t2x - 290.0, t2y - 3.0, Z + 128.0, t2x + 290.0, t2y + 3.0, Z + 134.0], MAT['steel2'], c=0.4)
     for k in range(9):
@@ -260,15 +260,15 @@ def tents(m):
 
 def vehicles(m):
     K.layer(m, 'dress')
-    rows = [('veh_civ_lnd_70s_taxi', 330.0, 5110.0, 4.0), ('veh_civ_lnd_70s_taxi', 470.0, 5170.0, -20.0), ('veh_civ_lnd_70s_police_sedan', -560.0, 5040.0, 195.0),
-            ('veh_civ_lnd_70s_taxi_destroyed', 1900.0, 5200.0, 70.0), ('veh_civ_lnd_70s_bus', -250.0, 5330.0, 2.0)]
+    rows = [('veh_civ_lnd_70s_taxi', 330.0, 5110.0, 4.0), ('veh_civ_lnd_70s_taxi', 470.0, 5170.0, -20.0), ('veh_civ_lnd_70s_police_sedan', -580.0, 4790.0, 100.0),
+            ('veh_civ_lnd_70s_taxi_destroyed', 1900.0, 5100.0, 70.0), ('veh_civ_lnd_70s_bus', -250.0, 5330.0, 2.0)]
     for k, (mdl, x, y, yaw) in enumerate(rows):
         if mdl in NC.PARTS:
             K.place(m, mdl, x, y, yaw=yaw, z=Z, clip=True, id='cord_car_%d' % k)
     # the Channel 9 van at the gate outside the cordon, its mast up, side door open
-    vx, vy = 460.0, 5610.0
+    vx, vy = 460.0, 5630.0
     if 'cp_disco_van' in NC.PARTS:
-        K.place(m, 'cp_disco_van', vx, vy, yaw=90.0, z=Z, clip=True, id='cord_van')
+        K.place(m, 'cp_disco_van', vx, vy, yaw=0.0, z=Z, clip=True, id='cord_van')
     K.rbox([vx - 1.6, vy + 20.0, Z + 98.0, vx + 1.6, vy + 24.0, Z + 380.0], MAT['alu'], c=0.4)                 # the mast
     K.rbox([vx - 14.0, vy + 18.0, Z + 380.0, vx + 14.0, vy + 26.0, Z + 384.0], MAT['alu'], c=0.3)                 # the dish
     K.rbox([vx - 3.0, vy + 20.0, Z + 380.0, vx + 3.0, vy + 24.0, Z + 392.0], MAT['redp'], c=0.4)                  # the beacon
@@ -285,7 +285,7 @@ def street_furniture(m):
     K.solid(m, [cx - 5.0, cy - 5.0, Z, cx + 5.0, cy + 5.0, Z + 250.0], MAT['girder'], id='cord_clock_post', layer='cord_joinery')
     K.rbox([cx - 26.0, cy - 6.0, Z + 250.0, cx + 26.0, cy + 6.0, Z + 302.0], MAT['steel2'], c=2.0)
     for sg in (-1.0, 1.0):
-        B.sign(m, image='w/iwz_art_clock_face_stopped_c', at=(cx, cy + sg * 6.4, Z + 276.0), normal=(0.0, sg, 0.0), size=(46.0, 46.0), emissive=0.5, layer='cord_dress', id='cord_clock_face_%d' % int(sg))
+        B.sign(m, image='w/iwz_art_clock_face_stopped_c', at=(cx, cy + sg * 6.4, Z + 276.0), normal=(0.0, sg, 0.0), size=(46.0, 46.0), layer='cord_dress', id='cord_clock_face_%d' % int(sg))
     B.sign(m, text=NP.copy_get('clock_plate', 'HALCYON PLAZA'), at=(cx + 5.4, cy, Z + 120.0), normal=(1.0, 0.0, 0.0), size=(40.0, 8.0), font='bahnschrift', color=[0.92, 0.9, 0.8],
            background=[0.1, 0.1, 0.14], layer='cord_dress', id='cord_clock_plate')
     # the hoarding with the film's poster at the east wall: a wooden frame, the base's poster art on it, a lamp
@@ -301,7 +301,7 @@ def street_furniture(m):
     for i in range(24):
         if pool:
             K.place(m, R.choice(pool), gx + R.uniform(-120.0, 120.0), FENCE_Y - 66.0 - R.uniform(0.0, 36.0), yaw=R.uniform(0, 360), z=Z, id=K.nid('cord_tribute'))
-    B.sign(m, text=NP.copy_get('candles_card', 'FOR THE NIGHT STAFF - WE WAITED'), at=(gx, FENCE_Y - 100.0, Z + 1.0), normal=(0.0, 0.0, 1.0), size=(26.0, 14.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
+    B.sign(m, text=NP.copy_get('candles_card', 'FOR THE NIGHT STAFF - WE WAITED'), at=(gx, FENCE_Y - 100.0, Z + 1.0), normal=(0.0, 0.0, 1.0), size=(70.0, 8.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
            background=[0.9, 0.88, 0.8], layer='cord_dress', id='cord_tribute_card')
     # street furniture on the street side: mailbox, hydrant, a news stand, a bus bench, trash, a phone booth
     for k, (mdl, x, y, yaw) in enumerate((('cp_disco_street_mailbox_01', -1330.0, 5660.0, 90.0), ('cp_disco_fire_hydrant_01', 1000.0, 5420.0, 0.0), ('cp_disco_street_news_vending_01', -800.0, 5720.0, 0.0),
@@ -341,7 +341,7 @@ def lights(m):
         B.fixture(m, 'downlight', (x, 4900.0, 352.0), 0.0, kelvin=3000, intensity=1.0, radius=1.3, group='emergency', bake='baked', zone='cordon', layer='cord_lights', id='cord_canopy_light_%d' % k)
     # the hoist gantry's work lamp (hazard yellow), the tents' own lanterns, the perk bay's floodlight, the van's beacon glow
     B.light(m, (1496.0, FLIGHT_Y1 + 30.0, Z + 150.0), color=(1.0, 0.82, 0.3), radius=360.0, intensity=1.6, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_hoist')
-    B.light(m, (960.0, 5150.0, Z + 120.0), color=(0.78, 1.0, 0.8), radius=420.0, intensity=1.4, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_tent_a')
+    B.light(m, (960.0, 5050.0, Z + 120.0), color=(0.78, 1.0, 0.8), radius=420.0, intensity=1.4, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_tent_a')
     B.light(m, (-850.0, 5130.0, Z + 100.0), color=(0.78, 1.0, 0.8), radius=380.0, intensity=1.2, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_tent_b')
     B.light(m, (900.0, 4700.0, Z + 160.0), color=(0.7, 0.9, 1.0), radius=400.0, intensity=1.5, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_bay')
     B.light(m, (460.0, 5634.0, Z + 372.0), color=(1.0, 0.1, 0.05), radius=200.0, intensity=1.0, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_van_beacon')
@@ -362,10 +362,10 @@ def gameplay(m):
             B.decal(m, image=plat_items.chalk_png(cls), at=(xx, CY0 + 0.8, Z + 66.0), normal=(0.0, 1.0, 0.0), size=(80.0, 40.0), layer='cord_gameplay', id='cord_chalk_' + cls)
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decals skipped: %s' % e)
-    sp = [('cord_spawn_slab_w', (-1150.0, 5500.0, Z), 270.0, 'ground'), ('cord_spawn_slab_m', (150.0, 5520.0, Z), 270.0, 'ground'), ('cord_spawn_slab_e', (1750.0, 5510.0, Z), 270.0, 'ground'),
-          ('cord_spawn_grate_a', (-300.0, 5700.0, Z), 270.0, 'ground'), ('cord_spawn_grate_b', (1300.0, 5720.0, Z), 270.0, 'ground'), ('cord_spawn_tent_b', (-1130.0, 5130.0, Z), 0.0, 'ground'),
-          ('cord_spawn_tent_a', (1230.0, 5420.0, Z), 270.0, 'ground'), ('cord_spawn_canopy', (-96.0, 5040.0, 352.0), 270.0, 'ceiling'), ('cord_spawn_van', (640.0, 5690.0, Z), 270.0, 'ground'),
-          ('cord_spawn_hoarding', (2100.0, 5400.0, Z), 180.0, 'ground'), ('cord_spawn_vent_w', (-1330.0, 5200.0, Z), 0.0, 'wall'), ('cord_spawn_vent_n', (900.0, 5730.0, Z), 270.0, 'wall')]
+    sp = [('cord_spawn_slab_w', (-1150.0, 5500.0, Z), 0.0, 'ground'), ('cord_spawn_slab_m', (150.0, 5520.0, Z), 0.0, 'ground'), ('cord_spawn_slab_e', (1750.0, 5510.0, Z), 180.0, 'ground'),
+          ('cord_spawn_grate_a', (-300.0, 5700.0, Z), 0.0, 'ground'), ('cord_spawn_grate_b', (1300.0, 5720.0, Z), 180.0, 'ground'), ('cord_spawn_tent_b', (-1130.0, 5130.0, Z), 0.0, 'ground'),
+          ('cord_spawn_tent_a', (1290.0, 5300.0, Z), 180.0, 'ground'), ('cord_spawn_canopy', (-96.0, 5040.0, 352.0), 270.0, 'ceiling'), ('cord_spawn_van', (640.0, 5690.0, Z), 270.0, 'ground'),
+          ('cord_spawn_hoarding', (2000.0, 5600.0, Z), 180.0, 'ground'), ('cord_spawn_vent_w', (-1330.0, 5200.0, Z), 0.0, 'wall'), ('cord_spawn_vent_n', (900.0, 5730.0, Z), 270.0, 'wall')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='cord_gameplay', id=idn)
     for x, y in ((-300.0, 5700.0), (1300.0, 5720.0)):                                       # the two storm gratings the floor spawners come out of
@@ -376,15 +376,26 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     e = Z + 62.0
-    cams = [('north_cord_plaza', (-560.0, 5620.0, e), 340.0, 3.0), ('north_cord_entrance', (-96.0, 5280.0, e), 270.0, 6.0), ('north_cord_stair', (-96.0, FLIGHT_Y1 - 8.0, Z + 62.0), 270.0, 14.0),
-            ('north_cord_hoist', (1496.0, 5260.0, e), 270.0, 6.0), ('north_cord_tent', (-380.0, 5130.0, e), 180.0, 2.0), ('north_cord_van', (200.0, 5420.0, e), 10.0, 4.0),
-            ('north_cord_cars', (700.0, 4900.0, e), 100.0, 4.0), ('north_cord_east', (1900.0, 5000.0, e), 140.0, 4.0)]
+    cams = [('north_cord_plaza', (-560.0, 5620.0, e), 340.0, 3.0), ('north_cord_entrance', (60.0, 5230.0, e), 245.0, 6.0), ('north_cord_stair', (-96.0, FLIGHT_Y1 - 8.0, Z + 62.0), 270.0, 14.0),
+            ('north_cord_hoist', (1496.0, 5250.0, e), 270.0, 6.0), ('north_cord_tent', (-380.0, 5130.0, e), 180.0, 2.0), ('north_cord_van', (120.0, 5230.0, e), 70.0, 4.0),
+            ('north_cord_cars', (180.0, 4760.0, e), 67.0, 4.0), ('north_cord_east', (2050.0, 4800.0, e), 100.0, 4.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
 
 
+def clear_d1_mouth(m):
+    """the Fare Hall's litter and bins stand in D1's mouth (DOOR_MOUTH_BLOCKED): props of any layer inside the 90 deep mouth on the hall side leave the document"""
+    n = 0
+    for o in list(m.objects()):
+        if o.get('kind') == 'prop' and D1[0] - 20.0 <= o['origin'][0] <= D1[1] + 20.0 and 4490.0 <= o['origin'][1] <= 4592.0 and o['origin'][2] < 100.0:
+            m.remove(o['id'])
+            n += 1
+    REPORT['d1_mouth_props_removed'] = n
+
+
 def build(m, A=None):
+    clear_d1_mouth(m)
     for ly in LAYERS:
         m.add_layer(ly)
     shell(m)

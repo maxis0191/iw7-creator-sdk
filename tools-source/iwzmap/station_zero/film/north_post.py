@@ -37,7 +37,7 @@ H = 256.0                      # slab underside
 DC = 168.0                     # suspended ceiling
 D5 = (3700.0, 3892.0, 0.0, 224.0)      # west wall (the Fare Hall's), y range
 D2 = (1400.0, 1592.0, 0.0, 232.0)      # north wall, x range
-D17 = (3770.0, 3930.0, 0.0, 224.0)     # east wall, y range (closed here)
+D17 = (3770.0, 3930.0, 0.0, 160.0)     # east wall, y range (closed here; dressed 160 high under the suspended ceiling, the Exchange's section sets the real opening)
 CLOSET = (1000.0, 4392.0, 1345.0, 4584.0)
 MASS = (1000.0, 3894.0, 1096.0, 4106.0)
 CELL = (1900.0, 4260.0, 2184.0, 4584.0)
@@ -81,7 +81,7 @@ def shell(m):
     K.solid(m, [MASS[0], MASS[1], 0.0, MASS[2], MASS[3], H], MAT['beige'], id='post_mass_clip', layer='post_shell')
     # wall faces: tile to the dado, painted above; courses: skirting, dado with a brass cap, the orange band (the station's)
     foot = {'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0}
-    top = DC + 6.0
+    top = H
     faces = {
         's': P.wall_face('x', YS + 0.5, XW, XE, 0.0, top, +1),
         'e': P.wall_face('y', XE - 0.5, YS, YN, 0.0, top, -1),
@@ -118,9 +118,10 @@ def shell(m):
         run((b, 4376.0), (a, 4376.0))                                            # the closet's south face, east to west (room on the left = -y)
     # the suspended ceiling, render only; holes at the two ceiling spawners
     holes = [[1180.0, 4130.0, 1220.0, 4170.0], [1700.0, 3880.0, 1740.0, 3920.0]]
-    for rect in ([XW, YS, XE, 4376.0], [1361.0, 4376.0, XE, YN]):
+    # (a 60 wide cove along the west wall and the D2 vestibule x 1361..1700 north of y 4376 keep the full 256: D5 and D2 are 224 and 232 high, a 168 ceiling would cut their openings)
+    for k, rect in enumerate(([1060.0, YS, XE, 4376.0], [1700.0, 4376.0, XE, YN])):
         hs = [h for h in holes if rect[0] <= h[0] and h[2] <= rect[2] and rect[1] <= h[1] and h[3] <= rect[3]]
-        B.ceiling(m, rect, DC, MAT['ceil'], thick=2.0, holes=hs, mode='render', id='post_dropceil_%d' % (0 if rect[1] == YS else 1))
+        B.ceiling(m, rect, DC, MAT['ceil'], thick=2.0, holes=hs, mode='render', id='post_dropceil_%d' % k)
     # the old room has nothing here (the base has no room in this box): no replace needed
 
 
@@ -180,6 +181,8 @@ def counter(m):
     # the lift flap, up (a hinged leaf standing on edge against the south run's end) and a brass bell on the counter
     K.rbox([COUNTER_X[0], FLAP[0] - 3.0, 41.0, COUNTER_X[1], FLAP[0] - 1.0, 54.0], MAT['wood2'], c=0.3)
     K.place(m, 'lag_portable_radio', 1400.0, 4180.0, yaw=90.0, z=41.0, id='post_counter_radio')
+    B.sign(m, text=copy_get('post_counter_glass', 'SPEAK INTO GRILLE' + chr(10) + 'HAVE TRANSIT ID READY' + chr(10) + 'WAIT BEHIND THE LINE'), at=(COUNTER_X[0] - 3.4, 4120.0, 92.0), normal=(-1.0, 0.0, 0.0), size=(44.0, 24.0), font='bahnschrift',
+           color=[0.1, 0.1, 0.1], background=[0.93, 0.9, 0.78], layer='post_joinery', id='post_counter_card')
 
 
 def hatch_and_ladder(m):
@@ -210,6 +213,8 @@ def desks(m):
     K.rbox([tx + 2.0, ty - 5.0, tz + 8.0, tx + 2.6, ty + 5.0, tz + 17.0], MAT['white'], c=0.1)                 # the report, a page up in the platen
     K.rbox([tx - 4.0, ty - 5.0, tz + 5.5, tx + 0.5, ty + 5.0, tz + 6.2], MAT['alu'], c=0.2)
     K.place(m, 'hjk_clipboard_wpaper', 1630.0, 4150.0, yaw=15.0, z=35.0, id='post_desk_clip', layer='post_dress')
+    B.sign(m, text=copy_get('post_duty_sign', 'DUTY SERGEANT - POST 0'), at=(1640.0, 4105.0, 36.0), normal=(0.0, 0.0, 1.0), size=(24.0, 5.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
+           background=[0.12, 0.12, 0.14], layer='post_joinery', id='post_duty_card')
     # radio desk + radio
     K.place(m, 'lab_desk_02', 1500.0, 3790.0, yaw=90.0, id='post_desk_radio', clip=True)
     K.place(m, 'lag_portable_radio', 1500.0, 3770.0, yaw=0.0, z=35.0, id='post_radio', layer='post_dress')
@@ -259,7 +264,7 @@ def cages(m):
         K.rbox([2084.0, yy - 0.8, 0.0, 2086.0, yy + 0.8, DC - 8.0], MAT['steel2'])
     K.rbox([2083.0, y0, 0.0, 2087.0, y0 + 66.0, 4.0], MAT['steel2'], c=0.3)
     K.rbox([2083.0, y0, DC - 11.0, 2087.0, y0 + 66.0, DC - 8.0], MAT['steel2'], c=0.3)
-    K.place(m, 'cp_rave_bunk_bed_01', 2150.0, 4410.0, yaw=0.0, id='post_cell_bunk', clip=True)
+    K.place(m, 'cp_rave_bunk_bed_01', 2110.0, 4550.0, yaw=90.0, id='post_cell_bunk', clip=True)
     K.place(m, 'com_barrel_tan_rust', 1970.0, 4540.0, yaw=0.0, scale=0.55, id='post_cell_bucket', clip=22.0)
     B.sign(m, text=copy_get('post_cell', 'HOLDING CELL'), at=(2042.0, y0 + 1.0, DC - 28.0), normal=(0.0, -1.0, 0.0), size=(70.0, 12.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.15, 0.15, 0.17], layer='post_joinery', id='post_sign_cell')
@@ -273,7 +278,6 @@ def lockers(m):
     for k in range(5):
         y = 3992.0 + 29.2 * k
         K.place(m, 'lockers_tall01_2x1_iw6', XE - 9.4, y + 14.6, yaw=180.0, id='post_locker_%d' % k, clip=True) if 'lockers_tall01_2x1_iw6' in NC.PARTS else None
-    K.place(m, 'cp_disco_worn_subway_bench', XE - 60.0, 4100.0, yaw=0.0, id='post_locker_bench', clip=True)
     B.sign(m, text=copy_get('post_lockers', 'DUTY LOCKERS'), at=(XE - 1.0, 4062.0, 112.0), normal=(-1.0, 0.0, 0.0), size=(60.0, 10.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.15, 0.2, 0.15], layer='post_joinery', id='post_sign_lockers')
     # D17: a steel cage door in a plain frame, padlocked, "NO ENTRY" (a recess over the wall's face)
@@ -292,7 +296,6 @@ def public(m):
     K.layer(m, 'joinery')
     K.place(m, 'cp_disco_worn_subway_bench', 1140.0, YS + 22.0, yaw=90.0, id='post_bench_a', clip=True)
     K.place(m, 'cp_disco_worn_subway_bench', 1280.0, YS + 22.0, yaw=90.0, id='post_bench_b', clip=True)
-    K.place(m, 'cp_disco_worn_subway_bench', 1050.0, 4260.0, yaw=0.0, id='post_bench_c', clip=True)
     K.place(m, 'fac_trash_bin', 1340.0, YS + 12.0, yaw=0.0, id='post_bin', clip=True)
     # boards of the missing and wanted: three of the base's missing posters on a cork-and-wood board
     ys = 4120.0
@@ -315,7 +318,6 @@ def public(m):
            background=[0.06, 0.1, 0.25], layer='post_joinery', id='post_phone_plate')
     B.sign(m, text=copy_get('post_front', 'TRANSIT POLICE'), at=(1400.0, 4100.0, DC - 26.0), normal=(-1.0, 0.0, 0.0), size=(120.0, 18.0), font='bahnschrift', color=[0.92, 0.94, 1.0],
            background=[0.05, 0.1, 0.25], emissive=0.3, layer='post_joinery', id='post_sign_front')
-    K.place(m, 'newspaper_stack_fn_01', 1060.0, 4268.0, yaw=20.0, z=17.0, id='post_news_bench', layer='post_dress')
 
 
 def soffit(m):
@@ -346,7 +348,6 @@ def dressing(m):
         if boxes:
             K.place(m, boxes[k % len(boxes)], x, y, yaw=R.uniform(0, 360), id=K.nid('post_box'), clip=True)
     # a tipped chair in the lobby and a coat on the lobby bench: the evening left in a hurry
-    K.place(m, 'p7_debris_clothing_tshirts_01', 1060.0, 4258.0, yaw=45.0, z=17.0, id='post_coat', layer='post_dress') if 'p7_debris_clothing_tshirts_01' in NC.PARTS else None
     # the D5 reveal: a frame round the opening on the lobby side
     for yy in (D5[0] - 6.0, D5[1]):
         K.rbox([XW, yy, 0.0, XW + 3.0, yy + 6.0, D5[3] + 6.0], MAT['steel2'], c=0.4)
@@ -364,12 +365,16 @@ def lights(m):
         if k in (3, 6, 11):
             B.prop(m, 'me_lightfluohang_damaged', (x, y, DC - 0.2), yaw=0.0, layer='post_lights', id='post_tube_dead_%d' % k) if 'me_lightfluohang_damaged' in NC.PARTS else None
             continue
-        tube(x, y, 'post_tube_%d' % k, kelvin=3800 if k % 3 else 4300, intensity=0.8 if k % 2 else 0.65)
+        zt = H if (y > 4376.0 and x < 1700.0) else DC                       # the D2 vestibule has no suspended ceiling
+        B.fixture(m, 'industrial_strip', (x, y, zt), 0.0, kelvin=3800 if k % 3 else 4300, intensity=0.8 if k % 2 else 0.65, radius=1.4, group='emergency', bake='baked', zone='police_post',
+                  layer='post_lights', id='post_tube_%d' % k)
     # the armoury's and the cell's own bulbs, the counter's desk lamp, a red lamp on the radio desk
     B.fixture(m, 'bare_bulb', (1680.0, 3680.0, DC), 0.0, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='police_post', layer='post_lights', id='post_bulb_armoury')
     B.fixture(m, 'bare_bulb', (2042.0, 4430.0, DC), 0.0, kelvin=2400, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='police_post', layer='post_lights', id='post_bulb_cell')
     B.fixture(m, 'caged_bar', (1800.0, 4520.0, DC), 0.0, intensity=0.8, radius=1.0, group='emergency', bake='baked', zone='police_post', layer='post_lights', id='post_bar_evidence')
     B.fixture(m, 'desk_lamp', (1620.0, 4108.0, 35.0), 0.0, kelvin=2700, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='police_post', layer='post_lights', id='post_lamp_duty')
+    B.sign(m, text=copy_get('hoist_post', 'SERVICE HOIST - PLAZA'), at=(1496.0, YN - 0.7, 200.0), normal=(0.0, -1.0, 0.0), size=(100.0, 12.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
+           background=[0.95, 0.78, 0.1], layer='post_joinery', id='post_sign_hoist_foot')
     B.fixture(m, 'wall_lantern', (1450.0, YN - 0.5, 150.0), 270.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='police_post', layer='post_lights', id='post_lamp_d2')
 
 
@@ -389,7 +394,7 @@ def gameplay(m):
         REPORT.setdefault('notes', []).append('chalk decals skipped: %s' % e)
     sp = [('post_spawn_cell', (2130.0, 4400.0, 0.0), 180.0, 'wall'), ('post_spawn_vent_s', (1880.0, 3670.0, 0.0), 90.0, 'wall'),
           ('post_spawn_hatch_lobby', (1200.0, 4150.0, H), 270.0, 'ceiling'), ('post_spawn_hatch_duty', (1720.0, 3900.0, H), 270.0, 'ceiling'),
-          ('post_spawn_locker', (2110.0, 4180.0, 0.0), 180.0, 'ground'), ('post_spawn_drain', (1085.0, 3650.0, 0.0), 0.0, 'ground')]
+          ('post_spawn_locker', (2110.0, 4220.0, 0.0), 180.0, 'ground'), ('post_spawn_drain', (1090.0, 3760.0, 0.0), 0.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='post_gameplay', id=idn)
     # the vent grilles the two wall spawners come out of
