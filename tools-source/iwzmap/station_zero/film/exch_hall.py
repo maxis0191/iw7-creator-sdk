@@ -66,6 +66,9 @@ WALL_BANDS = [(F, F + 30.0, MAT['black']), (F + 30.0, F + 96.0, MAT['dado']), (F
 def shell(m):
     K.layer(m, 'shell')
     S = K.soup
+    # the old control room's walls and slab can outlive remove_room's box cut (its east wall stood at x 3584..3616): cut the whole old footprint and a strip past its east face, west section's way (west_parlour)
+    B.replace(m, box=[2600.0, Y0 + 1.0, -420.0, 3640.0, 4160.0, -20.0], what=['render', 'collision', 'nav'], layer='ex_shell', id='ex_cut_old_room')
+    B.replace(m, box=[2600.0, Y0 + 1.0, -20.0, 3640.0, 4160.0, 140.0], what=['render', 'collision', 'nav'], layer='ex_shell', id='ex_cut_old_ceiling')
     B.floor(m, [X0, Y0, X1, Y1], F, MAT['tile_f'], id='ex_floor')
     B.ceiling(m, [X0, Y0, X1, Y1], C, MAT['ceil'], id='ex_ceiling')
     B.wall(m, [3600.0, Y0 - WT, F - 16.0, X1 + WT, Y0, C + 8.0], MAT['concrete_d'], axis='x', mode='collision', id='ex_wall_s')
