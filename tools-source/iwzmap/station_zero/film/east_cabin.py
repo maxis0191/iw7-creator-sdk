@@ -159,7 +159,7 @@ def furniture(m):
     K.solid(m, [sx0, sy0, ZC, sx1, sy1, ZC + 30.0], MAT['steel'], clip_h=ZC + 34.0, id='cab_lodestar_desk', layer='cab_joinery')
     K.rbox([sx0 + 8.0, sy1 - 26.0, ZC + 30.0, sx1 - 8.0, sy1 - 6.0, ZC + 32.0], MAT['black'], c=0.4)
     K.rbox([sx0 + 14.0, sy1 - 14.0, ZC + 32.0, sx1 - 14.0, sy1 - 8.0, ZC + 56.0], MAT['steel'], c=0.6)
-    B.sign(m, text=EC.copy('cab_screen', 'ZERO ACTIVE - MANUAL LOCKED'), at=((sx0 + sx1) / 2.0, sy1 - 14.4, ZC + 44.0), normal=(0.0, -1.0, 0.0), size=(70.0, 16.0), font='bahnschrift', color=[0.2, 1.0, 0.45],
+    B.sign(m, text=EC.copy('cab_screen', 'ZERO ACTIVE - MANUAL LOCKED'), at=((sx0 + sx1) / 2.0, sy1 - 14.4, ZC + 44.0), normal=(0.0, -1.0, 0.0), size=(96.0, 16.0), font='bahnschrift', color=[0.2, 1.0, 0.45],
            background=[0.01, 0.06, 0.02], emissive=0.6, layer='cab_joinery', id='cab_screen_text')
     # the relay cupboard on the landing's south wall (the wall spawner comes out of it)
     K.rbox([2790.0, 1712.0, ZC, 2870.0, 1736.0, ZC + 104.0], MAT['steel2'], c=0.8)
@@ -213,7 +213,7 @@ def gameplay(m):
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('cab_spawn_ceiling', (2650.0, 2150.0, ZT), 270.0, 'ceiling'), ('cab_spawn_cupboard', (2830.0, 1742.0, ZC), 90.0, 'wall'), ('cab_spawn_stair', (2490.0, 1800.0, ZD), 0.0, 'ground'),
-          ('cab_spawn_north', (2600.0, 2330.0, ZC), 270.0, 'ground'), ('cab_spawn_landing', (2880.0, 1790.0, ZC), 90.0, 'ground'), ('cab_spawn_corner', (2440.0, 2360.0, ZC), 315.0, 'ground')]
+          ('cab_spawn_north', (2600.0, 2330.0, ZC), 270.0, 'ground'), ('cab_spawn_landing', (2880.0, 1790.0, ZC), 90.0, 'ground'), ('cab_spawn_corner', (2540.0, 2290.0, ZC), 315.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='cab_gameplay', id=idn)
     REPORT['spawners'] = [s[0] for s in sp]

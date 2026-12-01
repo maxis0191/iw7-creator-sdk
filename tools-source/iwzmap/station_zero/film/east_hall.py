@@ -284,7 +284,7 @@ def gameplay(m):
         B.decal(m, image=plat_items.chalk_png('shotgun'), at=(3960.0, HY1 - 0.8, ZD + 66.0), normal=(0.0, -1.0, 0.0), size=(80.0, 40.0), layer='conv_gameplay', id='conv_chalk_shotgun')
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
-    sp = [('conv_spawn_floor_a', (3500.0, 2420.0, ZD), 90.0, 'ground'), ('conv_spawn_floor_b', (4000.0, 2800.0, ZD), 180.0, 'ground'), ('conv_spawn_floor_c', (3700.0, 2340.0, ZD), 90.0, 'ground'),
+    sp = [('conv_spawn_floor_a', (3500.0, 2420.0, ZD), 90.0, 'ground'), ('conv_spawn_floor_b', (4000.0, 2800.0, ZD), 180.0, 'ground'), ('conv_spawn_floor_c', (3850.0, 2400.0, ZD), 90.0, 'ground'),
           ('conv_spawn_trench', (3400.0, 2485.0, ZD), 0.0, 'ground'), ('conv_spawn_louvre_e', (4176.0, 2400.0, ZD), 180.0, 'wall'), ('conv_spawn_louvre_n', (3600.0, HY1 - 8.0, ZD), 270.0, 'wall'),
           ('conv_spawn_ceiling_a', (3600.0, 2500.0, ZT), 270.0, 'ceiling'), ('conv_spawn_ceiling_b', (3900.0, 2760.0, ZT), 270.0, 'ceiling'), ('conv_spawn_vestibule', (3096.0, 3080.0, ZD), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:

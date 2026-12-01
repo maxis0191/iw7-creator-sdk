@@ -100,13 +100,13 @@ def reach(name, about, player, groups, secs=70):
 
 def cab():
     g = [('z_ceiling', (2650.0, 2150.0, 32.0)), ('z_cupboard', (2830.0, 1742.0, -160.0)), ('z_stair', (2490.0, 1800.0, -320.0)),
-         ('z_north', (2600.0, 2330.0, -160.0)), ('z_landing', (2880.0, 1790.0, -160.0)), ('z_corner', (2440.0, 2360.0, -160.0))]
+         ('z_north', (2600.0, 2330.0, -160.0)), ('z_landing', (2880.0, 1790.0, -160.0)), ('z_corner', (2540.0, 2290.0, -160.0))]
     return [reach('ea_cab_a', 'EA: the Signal Cabin, part 1 of 2. A player stands at the desk (2600, 2100); two zombies from each of three spawner places reach him.', (2600.0, 2100.0, -159.0, 90.0), g[:3], 70),
             reach('ea_cab_b', 'EA: the Signal Cabin, part 2 of 2.', (2600.0, 2100.0, -159.0, 90.0), g[3:], 70)]
 
 
 def hall():
-    g = [('z_floor_a', (3500.0, 2420.0, -320.0)), ('z_floor_b', (4000.0, 2800.0, -320.0)), ('z_floor_c', (3700.0, 2340.0, -320.0)), ('z_trench', (3400.0, 2485.0, -320.0)),
+    g = [('z_floor_a', (3500.0, 2420.0, -320.0)), ('z_floor_b', (4000.0, 2800.0, -320.0)), ('z_floor_c', (3850.0, 2400.0, -320.0)), ('z_trench', (3400.0, 2485.0, -320.0)),
          ('z_louvre_e', (4176.0, 2400.0, -320.0)), ('z_louvre_n', (3600.0, 2976.0, -320.0)), ('z_ceil_a', (3600.0, 2500.0, 32.0)), ('z_ceil_b', (3900.0, 2760.0, 32.0)), ('z_vest', (3096.0, 3080.0, -320.0))]
     out = []
     for k in range(3):
