@@ -125,6 +125,18 @@
   },
   {
    "do": "expect",
+   "that": "use:deadeye.found",
+   "eq": 1,
+   "why": "Deadeye has a stock interaction at its new place"
+  },
+  {
+   "do": "expect",
+   "that": "use:grudge.found",
+   "eq": 1,
+   "why": "Sour Grudges has a stock interaction at its new place"
+  },
+  {
+   "do": "expect",
    "that": "use:breaker.found",
    "eq": 1,
    "why": "the power breaker (the generator interaction) is where the hall puts it"

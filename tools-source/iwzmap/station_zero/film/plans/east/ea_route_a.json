@@ -1,13 +1,13 @@
 {
  "schema": "iw7.gamelab-plan/1",
- "name": "ea_route",
+ "name": "ea_route_a",
  "map": "cp_iwz",
  "conditions": "quiet",
  "libraries": [
   "g1probe",
   "szi1"
  ],
- "about": "EA: the shortest way to power: a player stands at the breaker; zombies from the platform east end come through the stair gate, the cabin, the gantry door and the hall.",
+ "about": "EA: leg 1 of the shortest way to power: zombies from the platform east end (2250, 2000) come through D11 and up the cabin flight to a player at the desk.",
  "steps": [
   {
    "do": "waves",
@@ -23,11 +23,11 @@
   {
    "do": "tp",
    "at": [
-    4090.0,
-    2290.0,
-    -319.0
+    2600.0,
+    2100.0,
+    -159.0
    ],
-   "yaw": 270.0,
+   "yaw": 90.0,
    "snap": true
   },
   {
@@ -48,7 +48,7 @@
   {
    "do": "chase",
    "tag": "z_plat",
-   "s": 120,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -56,7 +56,7 @@
    "do": "expect",
    "that": "chase:z_plat.reached",
    "eq": 2,
-   "why": "zombies of the platform spawner (2250, 2000) walk D11, the cabin, D12 and the hall to the player at the breaker"
+   "why": "zombies of the platform spawner reach the player in the cabin through D11 and the flight"
   }
  ]
 }

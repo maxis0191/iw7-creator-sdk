@@ -56,8 +56,14 @@
    "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
   },
   {
-   "name": "ea_route",
-   "plan": "ea_route.json",
+   "name": "ea_route_a",
+   "plan": "ea_route_a.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_route_c",
+   "plan": "ea_route_c.json",
    "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
    "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
   }

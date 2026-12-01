@@ -82,7 +82,7 @@ def stairs():
     s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
     s += walk('cab', (2440.0, 1800.0, -319.0, 0.0), (2880.0, 1790.0, -159.0, 90.0), (2490.0, 1800.0, -320.0), (2880.0, 1790.0, -160.0), 70, 70)
     # the hall's flight: foot (3096, 2760), head = D12's landing (3100, 2300, -160). Down: zombies of the cabin's north spawner walk through D12, over the landing and down; up: the hall's floor spawner climbs
-    s += walk('hall', (3096.0, 2760.0, -319.0, 270.0), (3100.0, 2300.0, -159.0, 90.0), (3500.0, 2420.0, -320.0), (2600.0, 2330.0, -160.0), 90, 90, place_foot=False, place_head=False)
+    s += walk('hall', (3096.0, 2760.0, -319.0, 270.0), (3100.0, 2300.0, -159.0, 90.0), (3096.0, 3080.0, -320.0), (2600.0, 2330.0, -160.0), 55, 55, place_foot=False, place_head=False)
     return plan('ea_stairs', 'EA: the cabin flight (20 treads, rise 8 run 16, 320 long) and the hall flight (the same, along the west wall of the hall) walked both ways by zombies, doors open. The hall flight starts from the cabin: zombies of the cabin north spawner reach a player at the hall flight foot through D12, the landing and the flight (real spawners at both ends: a placed zombie takes the nearest spawner entry).',
                 ['g1probe', 'szi1'], s)
 
@@ -133,7 +133,8 @@ def power():
     s += [{'do': 'use', 'name': 'deadeye', 'kind': 'perk_machine_deadeye', 'near': [2968.0, 2060.0, -160.0], 's': 4}]
     s += tp(4100.0, 2900.0, -319.0, 180.0)
     s += [{'do': 'use', 'name': 'grudge', 'kind': 'perk_machine_grudge', 'near': [4160.0, 2900.0, -320.0], 's': 4}, {'do': 'call', 'fn': 'szp_state', 'args': ['p1'], 's': 1}]
-    s += [{'do': 'expect', 'that': 'use:breaker.found', 'eq': 1, 'why': 'the power breaker (the generator interaction) is where the hall puts it'},
+    s += [{'do': 'expect', 'that': 'use:deadeye.found', 'eq': 1, 'why': 'Deadeye has a stock interaction at its new place'}, {'do': 'expect', 'that': 'use:grudge.found', 'eq': 1, 'why': 'Sour Grudges has a stock interaction at its new place'},
+          {'do': 'expect', 'that': 'use:breaker.found', 'eq': 1, 'why': 'the power breaker (the generator interaction) is where the hall puts it'},
           {'do': 'expect', 'that': 'use:deadeye.spent', 'eq': 1500, 'why': 'Deadeye Dewdrops sells in the cabin at 1500 once the breaker is thrown'},
           {'do': 'expect', 'that': 'use:grudge.spent', 'eq': 2500, 'why': 'Sour Grudges sells in the hall at 2500'}]
     return plan('ea_power', 'EA: the breaker at (4090, 2236, -270) is used, then Deadeye (cabin, east wall) and Sour Grudges (hall, east wall) sell at their prices; a perk that sells proves the power is on (szp_state is logged as p0/p1).',
@@ -141,11 +142,17 @@ def power():
 
 
 def route():
-    s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
-    s += tp(4090.0, 2290.0, -319.0, 270.0)
-    s += [{'do': 'spawn', 'tag': 'z_plat', 'at': [2250.0, 2000.0, -320.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_plat', 's': 120, 'reach': 96, 'allow_partial': True},
-          {'do': 'expect', 'that': 'chase:z_plat.reached', 'eq': 2, 'why': 'zombies of the platform spawner (2250, 2000) walk D11, the cabin, D12 and the hall to the player at the breaker'}]
-    return plan('ea_route', 'EA: the shortest way to power: a player stands at the breaker; zombies from the platform east end come through the stair gate, the cabin, the gantry door and the hall.', ['g1probe', 'szi1'], s)
+    """placed zombies die 47 to 55 s after their spawn (P1 section 10: known), so the shortest way to power is walked in legs of under 45 s each"""
+    def one(name, about, player, tag, at, secs, why):
+        s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
+        s += tp(*player)
+        s += [{'do': 'spawn', 'tag': tag, 'at': list(at), 'count': 2, 'place': False}, {'do': 'chase', 'tag': tag, 's': secs, 'reach': 96, 'allow_partial': True},
+              {'do': 'expect', 'that': 'chase:%s.reached' % tag, 'eq': 2, 'why': why}]
+        return plan(name, about, ['g1probe', 'szi1'], s)
+    return [one('ea_route_a', 'EA: leg 1 of the shortest way to power: zombies from the platform east end (2250, 2000) come through D11 and up the cabin flight to a player at the desk.', (2600.0, 2100.0, -159.0, 90.0),
+                'z_plat', (2250.0, 2000.0, -320.0), 45, 'zombies of the platform spawner reach the player in the cabin through D11 and the flight'),
+            one('ea_route_c', 'EA: leg 3: zombies from the vestibule spawner (3096, 3080) cross the hall to a player at the breaker (4090, 2290). Leg 2, the cabin to the hall foot through D12, is ea_stairs hall_down.', (4090.0, 2290.0, -319.0, 270.0),
+                'z_vest', (3096.0, 3080.0, -320.0), 45, 'zombies from the vestibule reach the player at the breaker')]
 
 
 def main():
@@ -154,7 +161,7 @@ def main():
     ap.add_argument('--libs', default=LIBS)
     a = ap.parse_args()
     names = []
-    for p in [doors(), stairs()] + cab() + hall() + [buys(), power(), route()]:
+    for p in [doors(), stairs()] + cab() + hall() + [buys(), power()] + route():
         json.dump(p, open(os.path.join(HERE, p['name'] + '.json'), 'w', encoding='utf-8'), indent=1)
         names.append(p['name'])
     batch = {'schema': 'iw7.gamelab-batch/1', 'runs': [{'name': n, 'plan': n + '.json', 'usermap': a.usermap, 'library_dir': a.libs} for n in names]}

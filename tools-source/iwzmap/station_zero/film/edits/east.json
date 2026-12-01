@@ -3,23 +3,6 @@
  "ops": [
   {
    "verb": "move_machine",
-   "kind": "perk_machine_deadeye",
-   "from": [
-    3570.0,
-    3650.0,
-    -320.0
-   ],
-   "to": [
-    2968.0,
-    2060.0,
-    -160.0
-   ],
-   "yaw": 180.0,
-   "zone": "signal_cabin",
-   "why": "Deadeye Dewdrops: bible zone 10, the Signal Cabin (east wall, west-facing)."
-  },
-  {
-   "verb": "move_machine",
    "kind": "perk_machine_grudge",
    "from": [
     3350.0,
@@ -143,6 +126,23 @@
    "doors": [
     "d_generator_control"
    ]
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_deadeye",
+   "from": [
+    3570.0,
+    3650.0,
+    -320.0
+   ],
+   "to": [
+    2968.0,
+    2060.0,
+    -160.0
+   ],
+   "yaw": 180.0,
+   "zone": "signal_cabin",
+   "why": "Deadeye Dewdrops: bible zone 10, the Signal Cabin (east wall, west-facing). Applied AFTER the two remove_room ops: its new place lies inside the old maint_corridor box and remove_room sweeps ents blocks by origin."
   },
   {
    "verb": "set_audio",

@@ -132,7 +132,7 @@
   {
    "do": "chase",
    "tag": "hall_down",
-   "s": 90,
+   "s": 55,
    "reach": 96,
    "allow_partial": true
   },
@@ -164,8 +164,8 @@
    "do": "spawn",
    "tag": "hall_up",
    "at": [
-    3500.0,
-    2420.0,
+    3096.0,
+    3080.0,
     -320.0
    ],
    "count": 2,
@@ -174,7 +174,7 @@
   {
    "do": "chase",
    "tag": "hall_up",
-   "s": 90,
+   "s": 55,
    "reach": 96,
    "allow_partial": true
   },
