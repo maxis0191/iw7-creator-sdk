@@ -265,7 +265,7 @@ def lights(m):
         B.fixture(m, 'emergency_beacon', (x, y, ZD + 200.0), 0.0, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_beacon_%d' % k)
     B.fixture(m, 'bulkhead', (3372.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_hatch')
     B.fixture(m, 'bulkhead', (4090.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_breaker')
-    B.fixture(m, 'bulkhead', (3096.0, 3170.0, ZD + 180.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_stub')
+    B.fixture(m, 'bulkhead', (3010.0, 3050.0, ZD + 180.0), 0.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_stub')
     # the arc: a violet light in each cage that comes on with the power, and a faint one over the board
     for cx, cy, tag in CAGES:
         B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=520.0, intensity=2.6, group='power', type='omni', name='conv_arc_' + tag)
