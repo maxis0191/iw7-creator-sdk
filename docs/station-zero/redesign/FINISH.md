@@ -60,3 +60,18 @@ composed base equals today's `post_base`+P1 base byte for byte for every file th
 
 About four workers at once. Each section worker reads first: its zones in `02-WORLD.md` section 4, `F1-FARE-HALL.md` and
 `E1-ESCALATOR-HALL.md` (how a section is built and reviewed here), `QUALITY-BAR.md`, `WORKER-RULES.md` in `C:\studio-data\sz\film`.
+
+## 5. The canonical build (the starting point of every section, 1 Dec 2026)
+
+Lead's chain `C:\studio-data\sz\film\station\canon\canon.sh` on `claude/sz-film` 3b0c6d7: fare base -> esc base -> Capsule Post overlay
+(int3 models, Neon plates) -> Platform A base -> document -> check -> compile -> final bake -> usermap -> one batch.
+
+| Measure | Value |
+|---|---|
+| usermap | `C:\studio-data\sz\film\station\canon\um\cp_iwz`, `cp_iwz.ff` 306,001,300 bytes, sha1 279d48a2554724cc |
+| final bake | 3,659 s on a machine shared with three workers' builds (22 min when alone, P1 R9) |
+| Forge batch (no cache) | 31 of 32: film acceptance 13/13, Platform A 16/16, Capsule Post routes 224/224 and rules 39/39; `cp4_input` 4/6 (the lab client drops the second 200 ms tap after a cold boot: the server logs no trigger for it; ledger `lab-press-lost-after-capture`) |
+| Capsule Post records | 24 of its budget of 24 (`T1 INIT records=24`) |
+
+Open budgets (to be measured per section and written here): snapshot records of the whole map (headroom was 58 before the Post and
+Platform A), static props per zone, bake minutes per section.
