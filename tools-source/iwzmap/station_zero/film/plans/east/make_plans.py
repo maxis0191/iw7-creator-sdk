@@ -58,7 +58,7 @@ def doors():
     s += door_block('d12', 'x', 3000.0, 2216.0, 2376.0, -140.0, [2930.0, 2296.0, -136.0], 1250, (2940.0, 2296.0, -159.0, 0.0), 'D12')
     s += zone_expect('hall', 'converter_hall', 1, 'buying D12 activates the Converter Hall')
     s += door_block('d16', 'y', 3192.0, 3008.0, 3184.0, -300.0, [3096.0, 3122.0, -296.0], 1250, (3096.0, 3100.0, -319.0, 90.0), 'D16')
-    s += zone_expect('ctl', 'control_room', 1, 'buying D16 activates the control room (the Exchange to come)')
+    s += zone_expect('ctl', 'exchange', 1, 'buying D16 activates the Exchange (S-X renamed the zone control_room)')
     return plan('ea_doors', 'EA: D11 (1000), D12 (1250) and D16 (1250): closed, the hull stops; bought, the price is spent and the hull passes; the zones are active. Struct places 70 units from the plane on the first zone side, z floor + 24.',
                 ['doorprobe', 'g1probe'], s)
 

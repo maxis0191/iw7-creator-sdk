@@ -1,0 +1,110 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_ex_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "X1: the Lodestar Exchange, part 1 of 4. A player stands in the south strip by Baker's Dozens (3340, 3290); two zombies from each of three spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3340.0,
+    3290.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_trench_a",
+   "at": [
+    3425.0,
+    3612.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_trench_a",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_trench_b",
+   "at": [
+    3695.0,
+    3436.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_trench_b",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_trench_c",
+   "at": [
+    3500.0,
+    3302.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_trench_c",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_trench_a.reached",
+   "eq": 2,
+   "why": "zombies from z_trench_a reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_trench_b.reached",
+   "eq": 2,
+   "why": "zombies from z_trench_b reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_trench_c.reached",
+   "eq": 2,
+   "why": "zombies from z_trench_c reach the player"
+  }
+ ]
+}

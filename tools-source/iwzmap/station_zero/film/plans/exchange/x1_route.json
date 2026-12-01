@@ -1,0 +1,100 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_route",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "X1: the great east loop between the Post and Platform A, both ways, doors open.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    4090.0,
+    2290.0,
+    -319.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_post",
+   "at": [
+    2110.0,
+    4220.0,
+    0.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_post",
+   "s": 150,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_post.reached",
+   "eq": 2,
+   "why": "zombies of the Post locker spawner walk the stair, D17, the Exchange, D16 and the hall to the player at the breaker (the great east loop, one way)"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2210.0,
+    3850.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_plat",
+   "at": [
+    2250.0,
+    2000.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_plat",
+   "s": 200,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_plat.reached",
+   "eq": 2,
+   "why": "zombies of the Platform A east spawner walk D11, the cabin, D12, the hall, D16, the Exchange, D17 and up the stair to the player at the Post door (the loop, the other way)"
+  }
+ ]
+}

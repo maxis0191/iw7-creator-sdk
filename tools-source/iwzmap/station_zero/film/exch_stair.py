@@ -121,8 +121,6 @@ def shell(m):
         S.add(mat, P.wall_face('y', XE - 0.5, YS, YN, lo, hi, -1, openings=[(D17_EX[0], D17_EX[1], D17_EX[2], D17_EX[3])]))
         S.add(mat, P.wall_face('y', XF + 0.5, YS, YC - HW, lo, hi, +1))
         S.add(mat, P.wall_face('y', XF + 0.5, YC + HW, YN, lo, hi, +1))
-    S.add(MAT['concrete_d'], P.wall_face('y', XF + 0.5, YS, YC - HW, F + 66.0, CEIL_APRON, +1) if False else [])
-    S.add(MAT['concrete'], P.box(XF, YS, CEIL_APRON - 6.0, XE, YN, CEIL_APRON - 0.0) if False else [])
     # floor markings: yellow lane edges of the apron, the walking lane to the cage door
     for yy in (3786.0, 3914.0):
         K.rbox([XF, yy - 1.5, F, XE, yy + 1.5, F + 0.5], MAT['yellow'], c=0.1)
@@ -189,7 +187,7 @@ def dock(m):
     K.rbox([sx0 - 4.0, sy + 8.0, F, sx1 + 4.0, sy + 64.0, F + 2.4], MAT['steel'], c=0.4)
     K.rbox([sx0 - 4.0, sy + 62.0, F, sx1 + 4.0, sy + 66.0, F + 2.8], MAT['hazard'], c=0.3)
     # bollards of Lodestar yellow at the shutter's corners and the lane's end
-    for bx, by in ((sx0 - 24.0, sy + 20.0), (sx1 + 20.0, sy + 20.0), (XE - 20.0, 3792.0), (XE - 20.0, 3908.0)):
+    for bx, by in ((sx0 - 24.0, sy + 20.0), (sx1 + 20.0, sy + 20.0), (XE - 20.0, 3778.0), (XE - 20.0, 3922.0)):
         K.soup.add(MAT['yellow'], lathe(bx, by, F, [(5.0, 0.0), (5.0, 34.0), (5.8, 36.0), (0.5, 38.0)], sides=10, axis='z'))
         K.rbox([bx - 1.4, by - 1.4, F + 34.0, bx + 1.4, by + 1.4, F + 35.0], MAT['hazard'], c=0.1)
         K.clip(m, [bx - 5.0, by - 5.0, F, bx + 5.0, by + 5.0, F + 36.0], id=K.nid('ss_bollard_clip'), layer='ss_joinery')
@@ -222,14 +220,6 @@ def dock(m):
                 continue
             zz = F + 55.0 + k * 5.6
             K.rbox([cx + 6.0, yc - 6.5, zz, cx + 10.5, yc + 6.5, zz + 3.6], MAT['cream'], c=0.1)
-        B.sign(m, text=copy_get('st_clock_shift_%d' % (col + 1), ['DAY 0700', 'SWING 1500', 'NIGHT 2300'][col]), at=(cx + 4.4, yc, F + 112.0), normal=(1.0, 0.0, 0.0), size=(20.0, 8.0),
-               font='impact', color=[0.08, 0.08, 0.08], background=[0.9, 0.88, 0.8], layer='ss_joinery', id='ss_shift_%d' % col)
-    B.sign(m, text=copy_get('st_clock_head', 'LODESTAR TIME CARDS'), at=(cx + 4.4, 3959.0, F + 123.0), normal=(1.0, 0.0, 0.0), size=(70.0, 7.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
-           background=[0.1, 0.1, 0.12], layer='ss_joinery', id='ss_clock_head')
-    # the time recorder: a cast steel box with a dial, a slot and a lever, on its own post on the south side of the rack (x 2872 .. 2890, y 3912 .. 3924 is the mass: it hangs on the board)
-    K.rbox([cx + 2.0, 3996.0 - 0.0, F + 46.0, cx + 2.0, 3996.0, F + 46.0], MAT['steel2'], c=0.1) if False else None
-    tx, ty, tz = cx + 10.0, 3912.0, F + 74.0
-    K.rbox([tx - 8.0, ty - 12.0, tz - 14.0, tx + 4.0, ty + 0.0, tz + 14.0], MAT['steel'], c=0.8) if False else None
     K.rbox([cx + 4.0, 3911.0, F + 56.0, cx + 20.0, 3921.0, F + 92.0], MAT['girder'], c=1.0)
     K.soup.add(MAT['white'], lathe(cx + 20.1, 3916.0, F + 80.0, [(5.6, 0.0), (5.6, 0.8)], sides=20, axis='x'))
     K.soup.add(MAT['brass'], lathe(cx + 19.9, 3916.0, F + 80.0, [(6.6, 0.0), (6.6, 0.4)], sides=20, axis='x'))
@@ -243,19 +233,14 @@ def dressing(m):
     K.layer(m, 'dress')
     R = NC.rng(1984 + 2)
     K.place(m, 'com_pallet_stack', 2926.0, 3750.0, yaw=0.0, z=F, id='ss_pallet_a', clip=True)
-    K.place(m, 'ch_crate64x64', 2924.0, 3752.0, yaw=8.0, z=F + 33.0, id='ss_crate_a', layer='ss_dress') if False else None
-    K.place(m, 'cargo_cage_64x96x48', 2938.0, 3965.0, yaw=0.0, z=F, id='ss_cage', clip=True)
-    K.place(m, 'cable_spool_pmars_01', 2900.0, 3970.0, yaw=0.0, z=F, id='ss_spool', clip=True)
-    K.place(m, 'equipment_moving_dolly_01', 2962.0, 3724.0, yaw=100.0, z=F, id='ss_dolly', clip=True)
-    K.place(m, 'ammo_crate_01_dust', 2970.0, 3980.0, yaw=90.0, z=F, id='ss_ammo', clip=True)
-    K.place(m, 'com_barrel_tan_rust', 2990.0 - 24.0, 3962.0, yaw=0.0, z=F, id='ss_barrel_a', clip=True)
-    K.place(m, 'fac_trash_bin', 2884.0, 3716.0, yaw=0.0, z=F, id='ss_bin', clip=True)
+    K.place(m, 'cable_spool_pmars_01', 2918.0, 3968.0, yaw=0.0, z=F, id='ss_spool', clip=True)
+    K.place(m, 'equipment_moving_dolly_01', 2972.0, 3735.0, yaw=100.0, z=F, id='ss_dolly', clip=True)
+    K.place(m, 'com_barrel_tan_rust', 2962.0, 3972.0, yaw=0.0, z=F, id='ss_barrel_a', clip=True)
+    K.place(m, 'fac_trash_bin', 2888.0, 3772.0, yaw=0.0, z=F, id='ss_bin', clip=True)
     # rubbish of a shift change: paper in the bin's corner, a clipboard on the pallet's stack
     K.place(m, 'com_debris_paper_iw6_01', 2888.0, 3730.0, yaw=R.uniform(0, 360), z=F, id='ss_paper_a', layer='ss_dress')
     K.place(m, 'hjk_clipboard_wpaper', 2926.0, 3750.0, yaw=30.0, z=F + 33.0, id='ss_clipboard', layer='ss_dress')
     # a chalk board of the shift's loads leaning on the south wall between the bin and the plate: Lodestar's manifest of the day
-    B.sign(m, text='MANIFEST\n23:40 EXCH RELAYS x 12\n23:44 TAPE UNITS x 2', at=(2938.0, YS - 0.0 + 0.2, F + 80.0), normal=(0.0, 1.0, 0.0), size=(0.0, 0.0), font='consolas', color=[0.9, 0.9, 0.85],
-           background=[0.1, 0.12, 0.1], layer='ss_dress', id='ss_chalk') if False else None
     # on the stair: a dropped time card and a glove on the mid-flight tread
     K.place(m, 'office_paper_piece01_iw6', 2560.0, 3846.0, yaw=R.uniform(0, 360), z=floor_z(2560.0) + 0.5, id='ss_card_a', layer='ss_dress') if 'office_paper_piece01_iw6' in NC.PARTS else None
 
@@ -275,15 +260,14 @@ def lights(m):
 # ------------------------------------------------------------------------------------------------ gameplay
 def gameplay(m):
     K.layer(m, 'gameplay')
-    B.zone(m, 'staff_stair', [XW, YS - 16.0, F - 16.0, XE, YN + 16.0, 224.0], layer='ss_gameplay', id='zone_staff_stair')
+    B.zone(m, 'staff_stair', [XW, YS - 16.0, F - 16.0, XE + 16.0, YN + 16.0, 224.0], layer='ss_gameplay', id='zone_staff_stair')
     B.link(m, 'police_post', 'staff_stair', layer='ss_gameplay', id='link_post_staff_stair')
     B.door(m, 'd_stair_exchange', [XE, D17_EX[0], D17_EX[2], XE + 16.0, D17_EX[1], D17_EX[3]], 1500, zones=['staff_stair', 'exchange'], layer='ss_gameplay', id='door_D17')
-    sp = [('ss_spawn_dock', (2936.0, 3790.0, F), 90.0, 'ground'), ('ss_spawn_shutter', (2938.0, YS + 54.0, F), 90.0, 'wall'),
-          ('ss_spawn_chase', (2924.0, YN - 54.0, F), 270.0, 'wall'), ('ss_spawn_soffit', (2700.0, YC, soffit_z(2700.0)), 270.0, 'ceiling')]
+    sp = [('ss_spawn_dock', (2924.0, 3836.0, F), 90.0, 'ground'), ('ss_spawn_shutter', (2938.0, YS + 80.0, F), 90.0, 'wall'),
+          ('ss_spawn_chase', (2950.0, YN - 54.0, F), 270.0, 'wall'), ('ss_spawn_soffit', (2700.0, YC, soffit_z(2700.0)), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='ss_gameplay', id=idn)
-    K.rbox([2910.0, YS + 0.3, F + 4.0, 2966.0, YS + 1.4, F + 50.0], MAT['black'], c=0.3) if False else None
-    K.rbox([2896.0, YN - 1.4, F + 4.0, 2952.0, YN - 0.3, F + 50.0], MAT['black'], c=0.3)                  # the grille the north wall spawner comes out of
+    K.rbox([2922.0, YN - 1.4, F + 4.0, 2978.0, YN - 0.3, F + 50.0], MAT['black'], c=0.3)                  # the grille the north wall spawner comes out of
     REPORT['spawners'] = [s[0] for s in sp]
     REPORT['door'] = {'D17': {'price': 1500, 'zones': ['staff_stair', 'exchange'], 'box': [XE, D17_EX[0], D17_EX[2], XE + 16.0, D17_EX[1], D17_EX[3]]}}
 

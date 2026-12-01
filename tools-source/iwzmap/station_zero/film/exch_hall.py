@@ -9,9 +9,9 @@ its tube hangs along y 3940 at z -73 from x 3320 to the west wall: nothing talle
 Plan (x east, y north):
     lobby       x 3000..3286   D16 and D17 arrive here; the operator's cord switchboard on the west wall, ZERO's three green-screen terminals along the north wall
     south strip y 3200..3340   Baker's Dozens (south wall, x 3300, facing north), the SMG wall buy (x 3440, 1500), the cable riser door (x 3600..3660) and the aisle plates
-    rack field  x 3286..3794   seven rows of relay racks (pitch 80, 30 wide in y, 22 deep), six aisles (A to F), cross passes at staggered places; fronts of rows 0, 2, 4, 6 face east
-    east pass   x 3794..3880   the corridor to the three rooms of the east wing
-    east wing   x 3880..4200   the supervisor's glass office (y 3200..3430), the tape library (3446..3770) with two tape drives, the print room (3786..4000) knee-deep in fan-fold paper
+    rack field  x 3279..3841   seven rows of relay racks (pitch 90, 30 wide in y, 22 deep), six aisles (A to F), cross passes at staggered places; fronts of rows 0, 2, 4, 6 face east
+    east pass   x 3841..3930   the corridor to the three rooms of the east wing
+    east wing   x 3930..4200   the supervisor's glass office (y 3200..3430), the tape library (3446..3770) with two tape drives, the print room (3786..4000) knee-deep in fan-fold paper
 Racks are authored (frame, shelves, relay rows with windows, three states: whole, stripped, burnt); one has the empty core bay (hook H7).
 """
 import math
@@ -37,17 +37,17 @@ WT = 16.0
 D16 = (3008.0, 3184.0, F, -96.0)
 D17 = ES.D17_EX                                  # (y0, y1, z0, z1) in the west wall
 HATCH = (3320.0, 4000.0)
-WING_X = 3880.0                                  # the east wing's west partition (x 3880..3896)
+WING_X = 3930.0                                  # the east wing's west partition (x 3930..3946)
 OFFICE_Y1 = 3430.0                               # the office's north partition y 3430..3446
 PRINT_Y0 = 3778.0                                # the print room's south partition y 3778..3794
-DOORS_WING = {'office': (3300.0, 3364.0), 'tape': (3590.0, 3654.0), 'print': (3840.0, 3904.0)}
+DOORS_WING = {'office': (3296.0, 3376.0), 'tape': (3590.0, 3670.0), 'print': (3836.0, 3916.0)}
 DOOR_H = 90.0
-ROW_X = [3300.0 + 80.0 * k for k in range(7)]    # centre of each rack row
+ROW_X = [3290.0 + 90.0 * k for k in range(7)]    # centre of each rack row (pitch 90: aisles 68 clear between the fronts)
 RACK_D, RACK_W, RACK_H = 22.0, 30.0, 96.0
 ROW_SEGS = [[(3340, 3490), (3550, 3700), (3760, 3880)], [(3340, 3430), (3490, 3640), (3700, 3880)], [(3340, 3520), (3580, 3730), (3790, 3880)], [(3340, 3460), (3520, 3670), (3730, 3880)],
             [(3340, 3550), (3610, 3760), (3820, 3880)], [(3340, 3430), (3490, 3700), (3760, 3880)], [(3340, 3490), (3550, 3640), (3700, 3880)]]
 CORE = (3, 1)                                    # row 3, segment 1: the rack with the empty core bay
-AISLE_X = [3340.0 + 80.0 * k for k in range(6)]
+AISLE_X = [3335.0 + 90.0 * k for k in range(6)]
 
 
 def _faces(S, axis, plane, a0, a1, facing, openings=(), z0=F, z1=C, bands=None):
@@ -205,13 +205,13 @@ def overhead(m):
     S = K.soup
     zt = C - 22.0
     for yc in (3520.0, 3716.0):
-        K.rbox([3290.0, yc - 12.0, zt, 3800.0, yc - 10.0, zt + 5.0], MAT['yellow'], c=0.1)
-        K.rbox([3290.0, yc + 10.0, zt, 3800.0, yc + 12.0, zt + 5.0], MAT['yellow'], c=0.1)
-        for x in range(3294, 3800, 18):
+        K.rbox([3280.0, yc - 12.0, zt, 3845.0, yc - 10.0, zt + 5.0], MAT['yellow'], c=0.1)
+        K.rbox([3280.0, yc + 10.0, zt, 3845.0, yc + 12.0, zt + 5.0], MAT['yellow'], c=0.1)
+        for x in range(3284, 3845, 18):
             K.rbox([x, yc - 10.0, zt, x + 1.6, yc + 10.0, zt + 1.6], MAT['steel2'], c=0.05)
         for k, dy in enumerate((-6.0, -1.0, 4.0)):
-            K.rbox([3292.0, yc + dy, zt + 1.6, 3798.0, yc + dy + 3.0, zt + 4.4], MAT['black'], c=0.4)
-        for x in (3320.0, 3560.0, 3780.0):                    # hangers
+            K.rbox([3282.0, yc + dy, zt + 1.6, 3843.0, yc + dy + 3.0, zt + 4.4], MAT['black'], c=0.4)
+        for x in (3320.0, 3560.0, 3820.0):                    # hangers
             K.rbox([x, yc - 12.0, zt + 5.0, x + 2.0, yc - 10.0, C], MAT['steel2'], c=0.05)
             K.rbox([x, yc + 10.0, zt + 5.0, x + 2.0, yc + 12.0, C], MAT['steel2'], c=0.05)
     for xc in ROW_X:
@@ -229,6 +229,21 @@ def overhead(m):
 
 
 # ------------------------------------------------------------------------------------------------ the lobby
+def phone(x, y, z, yaw):
+    """a black desk telephone (authored: no stock desk phone is in the template zone): a base with a dial disc, a cradle, the handset across it. yaw 0 = the dial faces +x"""
+    c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    ax = (c, sn, 0.0)
+    ay = (-sn, c, 0.0)
+    az = (0.0, 0.0, 1.0)
+    pos = lambda a, b, d: (x + ax[0] * a + ay[0] * b, y + ax[1] * a + ay[1] * b, z + d)
+    obox(K.soup, MAT['black'], pos(0.0, 0.0, 2.2), ax, ay, az, 5.0, 4.0, 2.2)
+    obox(K.soup, MAT['black'], pos(-1.0, 0.0, 5.4), ax, ay, az, 2.4, 3.4, 1.4)
+    obox(K.soup, MAT['black'], pos(-1.0, 0.0, 7.4), ax, ay, az, 2.2, 6.4, 0.8)                  # the handset
+    for sy in (-6.0, 6.0):
+        obox(K.soup, MAT['black'], pos(-1.0, sy, 7.0), ax, ay, az, 2.6, 1.6, 1.4)
+    K.soup.add(MAT['white'], lathe(*pos(3.0, 0.0, 4.5)[:2], pos(3.0, 0.0, 4.5)[2], [(2.2, 0.0), (2.2, 0.4)], sides=12, axis='z'))
+
+
 def lobby(m):
     K.layer(m, 'joinery')
     S = K.soup
@@ -256,7 +271,7 @@ def lobby(m):
     K.place(m, 'cp_disco_restaurant_chair_lod0', X0 + 78.0, 3540.0, yaw=180.0, z=F, id='ex_op_chair_a', clip=True)
     K.place(m, 'cp_disco_restaurant_chair_lod0', X0 + 80.0, 3624.0, yaw=190.0, z=F, id='ex_op_chair_b', clip=True)
     K.place(m, 'lag_portable_radio', X0 + 30.0, 3580.0, yaw=90.0, z=F + 38.0, id='ex_op_radio', layer='ex_dress')
-    K.place(m, 'sov_desk_phone_01', X0 + 28.0, 3650.0, yaw=180.0, z=F + 38.0, id='ex_op_phone', layer='ex_dress')
+    phone(X0 + 28.0, 3650.0, F + 38.0, 180.0)
     B.sign(m, text=copy_get('ex_notice_hold', 'HOLD LINE UNTIL ZERO CLEARS'), at=(X0 + 0.8, 3580.0, F + 126.0), normal=(1.0, 0.0, 0.0), size=(78.0, 10.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
            background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_sign_hold')
     # ZERO's terminals along the north wall: three desks, a CRT each with a green line, a stool; the lamp over the middle one
@@ -264,7 +279,7 @@ def lobby(m):
         K.rbox([x - 30.0, 3962.0, F, x + 30.0, 3998.0, F + 30.0], MAT['steel'], c=0.6)
         K.rbox([x - 32.0, 3960.0, F + 30.0, x + 32.0, 3999.0, F + 32.0], MAT['girder'], c=0.5)
         K.place(m, 'zmb_tv_crt_01', x, 3984.0, yaw=270.0, z=F + 32.0, id='ex_crt_%d' % k, clip=False, layer='ex_dress')
-        B.sign(m, text=copy_get('ex_screen_%d' % (k + 1), 'RUN 047 HELD'), at=(x, 3984.0 - 12.4, F + 44.0), normal=(0.0, -1.0, 0.0), size=(15.0, 11.0), font='consolas', color=[0.35, 1.0, 0.45],
+        B.sign(m, text=copy_get('ex_screen_%d' % (k + 1), 'RUN 047 HELD').replace(' - ', chr(10)), at=(x, 3984.0 - 12.4, F + 44.0), normal=(0.0, -1.0, 0.0), size=(19.0, 13.0), font='consolas', color=[0.35, 1.0, 0.45],
                background=[0.02, 0.07, 0.03], emissive=1.3, layer='ex_dress', id='ex_screen_%d' % k)
         K.rbox([x - 12.0, 3958.0, F + 32.0, x + 12.0, 3968.0, F + 34.0], MAT['black'], c=0.4)           # keyboard
         K.place(m, 'cp_disco_restaurant_chair_lod0', x, 3932.0, yaw=90.0, z=F, id='ex_term_chair_%d' % k, clip=True)
@@ -304,7 +319,7 @@ def south(m):
     K.rbox([3338.0, Y0, F, 3342.0, Y0 + 8.0, F + 112.0], MAT['girder'], c=0.4)
     B.sign(m, text=copy_get('ex_perk_wall', 'BAKERS CANTEEN - NIGHT'), at=(3300.0, Y0 + 2.6, F + 128.0), normal=(0.0, 1.0, 0.0), size=(70.0, 10.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.35, 0.12, 0.1], layer='ex_joinery', id='ex_sign_perk')
-    K.place(m, 'cp_disco_worn_subway_bench', 3376.0, 3236.0, yaw=0.0, z=F, id='ex_perk_bench', clip=True)
+    K.place(m, 'fac_trash_bin', 3372.0, 3214.0, yaw=0.0, z=F, id='ex_perk_bin', clip=True)
     # the SMG on the south wall at x 3440 (1500), its chalk mark and the plate
     B.wallbuy(m, (3440.0, Y0 + 6.0, F), weapon_class='smg', cost=1500, yaw=90.0, layer='ex_gameplay', id='ex_buy_smg')
     try:
@@ -329,7 +344,7 @@ def south(m):
     K.rbox([HATCH[0] - 34.0, 3946.0, F, HATCH[0] + 34.0, 3950.0, F + 0.4], MAT['hazard'], c=0.05)
     # a cable trench: two lifted floor tiles (black pit with its cables) in the south strip and in aisle B; ground spawners come out of them
     R = NC.rng(7)
-    for tid, (tx, ty) in enumerate(((3420.0, 3612.0), (3660.0, 3436.0), (3500.0, 3302.0))):
+    for tid, (tx, ty) in enumerate(((3425.0, 3612.0), (3695.0, 3436.0), (3500.0, 3302.0))):
         K.rbox([tx - 14.0, ty - 14.0, F, tx + 14.0, ty + 14.0, F + 0.5], MAT['black'], c=0.05)
         for k in range(5):
             K.rbox([tx - 12.0 + k * 5.0, ty - 13.0, F + 0.5, tx - 10.0 + k * 5.0, ty + 13.0, F + 2.0], MAT['wire'], c=0.2)
@@ -368,9 +383,9 @@ def office(m):
     # the room: a desk with the lamp, the chair, a telephone, a CRT, two filing cabinets, the roster board and the clock on the east wall, a coat stand, the kettle table
     K.place(m, 'lab_desk_02', 4040.0, 3330.0, yaw=90.0, z=F, id='ex_super_desk', clip=True)
     K.place(m, 'cp_disco_restaurant_chair_lod0', 4040.0, 3374.0, yaw=270.0, z=F, id='ex_super_chair', clip=True)
-    K.place(m, 'sov_desk_phone_01', 4020.0, 3322.0, yaw=0.0, z=F + 35.0, id='ex_super_phone', layer='ex_dress')
-    K.place(m, 'zmb_tv_crt_01', 4060.0, 3300.0, yaw=270.0, z=F + 35.0, id='ex_super_crt', layer='ex_dress')
-    B.sign(m, text=copy_get('ex_screen_2', 'CORE ABSENT - STILL LIVE'), at=(4060.0, 3300.0 - 12.4, F + 47.0), normal=(0.0, -1.0, 0.0), size=(15.0, 11.0), font='consolas', color=[0.35, 1.0, 0.45],
+    phone(4020.0, 3322.0, F + 35.0, 0.0)
+    K.place(m, 'zmb_tv_crt_01', 4060.0, 3330.0, yaw=90.0, z=F + 35.0, id='ex_super_crt', layer='ex_dress')
+    B.sign(m, text=copy_get('ex_screen_2', 'CORE ABSENT - STILL LIVE').replace(' - ', chr(10)), at=(4060.0, 3330.0 + 12.4, F + 47.0), normal=(0.0, 1.0, 0.0), size=(19.0, 13.0), font='consolas', color=[0.35, 1.0, 0.45],
            background=[0.02, 0.07, 0.03], emissive=1.3, layer='ex_dress', id='ex_screen_super')
     K.place(m, 'hjk_clipboard_wpaper', 4040.0, 3342.0, yaw=20.0, z=F + 35.0, id='ex_super_clip', layer='ex_dress')
     K.place(m, 'com_filecabinetblackclosed', 4180.0, 3230.0, yaw=180.0, z=F, id='ex_super_fc1', clip=True)
@@ -384,7 +399,7 @@ def office(m):
     K.rbox([3910.0, 3400.0, F, 3926.0, 3416.0, F + 60.0], MAT['girder'], c=0.5)                           # a coat stand / pigeon-hole stack
     K.rbox([3908.0, 3398.0, F + 60.0, 3928.0, 3418.0, F + 62.0], MAT['girder'], c=0.5)
     K.clip(m, [3908.0, 3398.0, F, 3928.0, 3418.0, F + 62.0], id='ex_super_coat_clip', layer='ex_joinery')
-    K.place(m, 'p7_shelf_industrial_gray_48', 4150.0, 3410.0, yaw=0.0, z=F, id='ex_super_shelf', clip=True)
+    K.place(m, 'p7_shelf_industrial_gray_48', 4150.0, 3408.0, yaw=90.0, z=F, id='ex_super_shelf', clip=True)
 
 
 def tape_library(m):
@@ -412,7 +427,7 @@ def tape_library(m):
     # tape shelves along the south and north walls of the room: uprights, five shelves, canisters on edge, labels
     R = NC.rng(55)
     for wall_y, sg, label in ((y0 + 1.0, +1.0, 'S'), (y1 - 1.0, -1.0, 'N')):
-        for bx0 in (3940.0, 4030.0):
+        for bx0 in (3960.0, 4050.0):
             bw = 82.0
             ya, yb = sorted((wall_y, wall_y + sg * 14.0))
             for xx in (bx0, bx0 + bw):
@@ -433,10 +448,10 @@ def tape_library(m):
             else:
                 K.clip(m, [bx0 - 1.0, y1 - 16.0, F, bx0 + bw + 1.0, y1, F + 88.0], id=K.nid('ex_tape_shelf_clip'), layer='ex_joinery')
     # a table with the cleaning kit and two loose reels in the middle; a dropped canister
-    K.rbox([3990.0, 3590.0, F, 4050.0, 3640.0, F + 30.0], MAT['wood'], c=0.8)
-    K.clip(m, [3990.0, 3590.0, F, 4050.0, 3640.0, F + 32.0], id='ex_tape_table_clip', layer='ex_joinery')
-    K.place(m, 'cp_disco_film_reel_case', 4010.0, 3610.0, yaw=20.0, z=F + 30.0, id='ex_tape_case', layer='ex_dress')
-    K.place(m, 'cp_town_tape_recorder', 4030.0, 3620.0, yaw=200.0, z=F + 30.0, id='ex_tape_recorder', layer='ex_dress')
+    K.rbox([4020.0, 3590.0, F, 4080.0, 3640.0, F + 30.0], MAT['wood'], c=0.8)
+    K.clip(m, [4020.0, 3590.0, F, 4080.0, 3640.0, F + 32.0], id='ex_tape_table_clip', layer='ex_joinery')
+    K.place(m, 'cp_disco_film_reel_case', 4040.0, 3610.0, yaw=20.0, z=F + 30.0, id='ex_tape_case', layer='ex_dress')
+    K.place(m, 'cp_town_tape_recorder', 4060.0, 3620.0, yaw=200.0, z=F + 30.0, id='ex_tape_recorder', layer='ex_dress')
 
 
 def print_room(m):
@@ -445,8 +460,6 @@ def print_room(m):
     x0, x1, y0, y1 = WING_X + 16.0, X1, PRINT_Y0 + 16.0, Y1
     B.sign(m, text=copy_get('ex_print_door', 'DISPATCH PRINT ROOM'), at=(WING_X - 0.6, 3872.0, F + 118.0), normal=(-1.0, 0.0, 0.0), size=(100.0, 10.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.1, 0.1, 0.12], layer='ex_joinery', id='ex_sign_print')
-    B.sign(m, text=copy_get('ex_print_notice', 'DO NOT STOP LINE FEED\nCLEAR FLOOR EVERY SHIFT'), at=(x0 + 1.0, 3990.0, F + 100.0), normal=(1.0, 0.0, 0.0), size=(0.0, 0.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
-           background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_sign_print_notice') if False else None
     B.sign(m, text=copy_get('ex_print_notice', 'DO NOT STOP LINE FEED\nCLEAR FLOOR EVERY SHIFT'), at=(x0 + 0.5, 3890.0, F + 100.0), normal=(1.0, 0.0, 0.0), size=(62.0, 20.0), font='bahnschrift', color=[0.1, 0.1, 0.1],
            background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_sign_print_notice')
     # the line printer: a stand of steel with a cabinet (the mechanism behind a tinted cover), the output slot at the bottom, the input stack behind, a yellow Lodestar ID band
@@ -506,15 +519,15 @@ def lights(m):
         for j, y in enumerate((3420.0, 3620.0, 3820.0)):
             if (k + j) % 2 == 0:
                 B.fixture(m, 'caged_bar', (x, y, C), 90.0, kelvin=4200, intensity=0.9, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_%d_%d' % (k, j))
-    for k, (x, y) in enumerate(((3100.0, 3300.0), (3180.0, 3560.0), (3120.0, 3790.0), (3240.0, 3940.0))):
+    for k, (x, y) in enumerate(((3100.0, 3300.0), (3180.0, 3560.0), (3120.0, 3790.0), (3240.0, 3860.0))):
         B.fixture(m, 'ceiling_tube', (x, y, C), 0.0, kelvin=3800, intensity=0.9, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_lobby_%d' % k)
     B.fixture(m, 'ceiling_dome', (4040.0, 3320.0, C), 0.0, kelvin=3000, intensity=1.0, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_dome_office')
     B.fixture(m, 'desk_lamp', (4050.0, 3330.0, F + 35.0), 0.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_lamp_office')
     B.fixture(m, 'ceiling_tube_blue', (4040.0, 3560.0, C), 0.0, intensity=0.9, radius=1.1, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_tape_a')
     B.fixture(m, 'ceiling_tube_blue', (3990.0, 3700.0, C), 90.0, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_tube_tape_b')
     B.fixture(m, 'industrial_strip', (4040.0, 3880.0, C), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_strip_print')
-    B.fixture(m, 'caged_bar', (3837.0, 3500.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_a')
-    B.fixture(m, 'caged_bar', (3837.0, 3740.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_b')
+    B.fixture(m, 'caged_bar', (3885.0, 3500.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_a')
+    B.fixture(m, 'caged_bar', (3885.0, 3740.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_b')
     # emergency (always on): red lamps over the doors and two amber beacons at the aisles' ends
     B.fixture(m, 'emergency_wall', (3180.0, Y0 + 1.0, F + 190.0), 90.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_d16')
     B.fixture(m, 'emergency_wall', (X1 - 1.0, 3800.0, F + 150.0), 180.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_east')
@@ -527,14 +540,14 @@ def lights(m):
 def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'exchange', [X0, Y0, F - 16.0, X1 + WT, Y1 + WT, C + 14.0], layer='ex_gameplay', id='zone_exchange')
-    sp = [('ex_spawn_trench_a', (3420.0, 3612.0, F), 90.0, 'ground'), ('ex_spawn_trench_b', (3660.0, 3436.0, F), 0.0, 'ground'), ('ex_spawn_trench_c', (3500.0, 3302.0, F), 90.0, 'ground'),
+    sp = [('ex_spawn_trench_a', (3425.0, 3612.0, F), 90.0, 'ground'), ('ex_spawn_trench_b', (3695.0, 3436.0, F), 0.0, 'ground'), ('ex_spawn_trench_c', (3500.0, 3302.0, F), 90.0, 'ground'),
           ('ex_spawn_riser_s', (3630.0, Y0 + 54.0, F), 90.0, 'wall'), ('ex_spawn_riser_n', (3630.0, Y1 - 54.0, F), 270.0, 'wall'), ('ex_spawn_tape', (X1 - 54.0, 3700.0, F), 180.0, 'wall'),
-          ('ex_spawn_print', (4140.0, 3940.0, F), 180.0, 'ground'), ('ex_spawn_lobby', (3100.0, 3700.0, F), 0.0, 'ground'), ('ex_spawn_pass', (3837.0, 3600.0, F), 270.0, 'ground'),
-          ('ex_spawn_tray_a', (3500.0, 3720.0, C), 270.0, 'ceiling'), ('ex_spawn_tray_b', (3740.0, 3440.0, C), 270.0, 'ceiling'), ('ex_spawn_north', (3460.0, 3950.0, F), 270.0, 'ground')]
+          ('ex_spawn_print', (4140.0, 3940.0, F), 180.0, 'ground'), ('ex_spawn_lobby', (3100.0, 3700.0, F), 0.0, 'ground'), ('ex_spawn_pass', (3885.0, 3600.0, F), 270.0, 'ground'),
+          ('ex_spawn_tray_a', (3515.0, 3720.0, C), 270.0, 'ceiling'), ('ex_spawn_tray_b', (3785.0, 3440.0, C), 270.0, 'ceiling'), ('ex_spawn_north', (3460.0, 3950.0, F), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='ex_gameplay', id=idn)
     # the tray gaps the ceiling spawners drop from: a dark opening in the ceiling grid with a cable fan
-    for tx, ty in ((3500.0, 3720.0), (3740.0, 3440.0)):
+    for tx, ty in ((3515.0, 3720.0), (3785.0, 3440.0)):
         K.rbox([tx - 20.0, ty - 20.0, C - 1.2, tx + 20.0, ty + 20.0, C - 0.2], MAT['black'], c=0.05)
     # the wall spawners' openings: the east wall of the tape room (a ventilation louvre) 
     K.rbox([X1 - 1.4, 3670.0, F + 4.0, X1 - 0.3, 3730.0, F + 50.0], MAT['black'], c=0.3)
@@ -544,9 +557,9 @@ def gameplay(m):
 
 def cameras(m):
     K.layer(m, 'cams')
-    cams = [('ex_d16', (3090.0, 3226.0, F + 62.0), 50.0, 3.0), ('ex_lobby', (3250.0, 3270.0, F + 62.0), 118.0, 4.0), ('ex_aisle_a', (3340.0, 3224.0, F + 62.0), 90.0, 2.0),
-            ('ex_aisle_d', (3580.0, 3972.0, F + 62.0), 270.0, 2.0), ('ex_cross', (3837.0, 3520.0, F + 62.0), 180.0, 2.0), ('ex_hatch', (3470.0, 3930.0, F + 62.0), 168.0, 5.0),
-            ('ex_super', (3846.0, 3332.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3912.0, 3600.0, F + 62.0), 0.0, 4.0), ('ex_print', (3866.0, 3874.0, F + 62.0), 358.0, 8.0),
+    cams = [('ex_d16', (3090.0, 3226.0, F + 62.0), 50.0, 3.0), ('ex_lobby', (3250.0, 3270.0, F + 62.0), 118.0, 4.0), ('ex_aisle_a', (3335.0, 3224.0, F + 62.0), 90.0, 2.0),
+            ('ex_aisle_d', (3605.0, 3972.0, F + 62.0), 270.0, 2.0), ('ex_cross', (3885.0, 3520.0, F + 62.0), 180.0, 2.0), ('ex_hatch', (3470.0, 3930.0, F + 62.0), 168.0, 5.0),
+            ('ex_super', (3896.0, 3336.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3900.0, 3630.0, F + 62.0), 0.0, 4.0), ('ex_print', (3900.0, 3876.0, F + 62.0), 358.0, 8.0),
             ('ex_perk', (3300.0, 3450.0, F + 62.0), 270.0, 2.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)

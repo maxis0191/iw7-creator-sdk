@@ -1,0 +1,110 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_ex_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "X1: the Lodestar Exchange, part 2 of 4. A player stands in the south strip by Baker's Dozens (3340, 3290); two zombies from each of three spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3340.0,
+    3290.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_riser_s",
+   "at": [
+    3630.0,
+    3254.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_riser_s",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_riser_n",
+   "at": [
+    3630.0,
+    3946.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_riser_n",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_tape",
+   "at": [
+    4146.0,
+    3700.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_tape",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_riser_s.reached",
+   "eq": 2,
+   "why": "zombies from z_riser_s reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_riser_n.reached",
+   "eq": 2,
+   "why": "zombies from z_riser_n reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_tape.reached",
+   "eq": 2,
+   "why": "zombies from z_tape reach the player"
+  }
+ ]
+}

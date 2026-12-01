@@ -1,0 +1,150 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "X1: the SMG wall buy (1500) in the Exchange's south wall and Baker's Dozens (moved from the Fare Hall) sell; the power breaker is thrown first (the hall's, east section).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "call",
+   "fn": "szp_setup",
+   "args": [
+    "b_setup"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    3440.0,
+    3254.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "smg",
+   "kind": "iw7_ump45_zml",
+   "near": [
+    3440.0,
+    3206.0,
+    -256.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:smg.found",
+   "eq": 1,
+   "why": "the SMG wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:smg.spent",
+   "eq": 1500,
+   "why": "the SMG sells at 1500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    4090.0,
+    2290.0,
+    -319.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker",
+   "kind": "generator",
+   "near": [
+    4090.0,
+    2236.0,
+    -270.0
+   ],
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szp_state",
+   "args": [
+    "p0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    3300.0,
+    3290.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "bakers",
+   "kind": "perk_machine_bakers",
+   "near": [
+    3300.0,
+    3232.0,
+    -320.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szp_state",
+   "args": [
+    "p1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "use:bakers.found",
+   "eq": 1,
+   "why": "Baker's Dozens is where the Exchange puts it (the interaction moved with the machine)"
+  },
+  {
+   "do": "expect",
+   "that": "use:bakers.spent",
+   "gt": 0,
+   "why": "Baker's Dozens sells once the breaker is thrown (price logged)"
+  }
+ ]
+}
