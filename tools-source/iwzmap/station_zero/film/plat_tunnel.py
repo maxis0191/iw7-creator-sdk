@@ -192,8 +192,23 @@ def floor_and_solids(m):
 def remove_old(m):
     m.use('plat_tunnel')
     B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision', 'nav'], clip=True, id='tun_old_throat')
+    B.replace(m, box=[X0, 1200.0, -400.0, X1, 1600.0, -80.0], what=['nav'], id='tun_nav_region')      # Studio makes new lattice cells only inside the boxes of replace regions
     B.replace(m, box=[2840.0, 1280.0, -392.0, 2944.0, 1500.0, -376.0], what=['props'], id='tun_old_rubble')
     REPORT['removed'] = {'box': [X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], 'what': 'the closing walls x 2410 and x 3000, the throat walls and roof, the rubble heaps'}
+
+
+def close_well_e(m):
+    """well_e leads nowhere (car 4's solid leaves 11.5 to the deck lip: its foot is a dead pocket): its stair leaves (render, collision, nav, props) and the hole is filled with a
+    solid deck-level slab (top -320, flush with the deck), faced with the deck's finish on top. The pit route to the cess is from well_w along the pit south of the cars."""
+    m.use('plat_tunnel')
+    B.replace(m, box=[1904.0, 1600.0, -392.0, 2112.0, 1760.0, -322.0], what=['render', 'collision', 'nav', 'props'], clip=True, id='tun_well_e_old')
+    B.replace(m, box=[1904.0, 1600.0, -392.0, 2112.0, 1760.0, -250.0], what=['props'], id='tun_well_e_old_props')
+    B.box(m, [1904.0, 1600.0, -392.0, 2112.0, 1760.0, -320.0], CONC, layer='plat_tunnel', id='tun_well_e_fill')
+    import plat_west as W
+    z = -319.6
+    HB.put(m, W.PLATFORM, P.quad((1904.0, 1600.0, z), (2112.0, 1600.0, z), (2112.0, 1760.0, z), (1904.0, 1760.0, z)), 'tun_well_e_deck', 'plat_tunnel',
+           blend={'paint': [{'type': 'foot', 'height': 4.0, 'falloff': 8.0, 'layer': 2}], 'z0': z}, size=48.0)
+    REPORT['well_e'] = {'closed': [1904.0, 1600.0, 2112.0, 1760.0], 'fill_top': -320.0}
 
 
 # ------------------------------------------------------------------------------------------------ the cess
@@ -335,6 +350,7 @@ def build(m, A=None):
     _kit(m)
     m.use('plat_tunnel')
     remove_old(m)
+    close_well_e(m)
     B.zone(m, 'tunnel_e', [X0, 1200.0, -400.0, X1, 1600.0, -80.0], probe=[0.34, 0.36, 0.35, 0.6], layer='plat_tunnel', id='zone_tunnel_e')
     B.link(m, 'platform_a', 'tunnel_e', layer='plat_tunnel', id='link_platform_a_tunnel_e')
     B.marker(m, 'zone_vision', (3000.0, 1300.0, -380.0), name='cp_zmb_ghost_path', layer='plat_tunnel', id='zone_vision_plat_tunnel_e')       # the `plat` section vision (zone_visions.SECTIONS)
