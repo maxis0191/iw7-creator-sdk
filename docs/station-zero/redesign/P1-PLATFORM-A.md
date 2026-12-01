@@ -52,7 +52,7 @@ The deck, ceiling and long walls are each ONE quad over the whole length: a repl
    the `mp_dart_lightfluo` power fixtures of the zone leave `ents.txt` too. At least three baked lights stay in the zone (audio layout).
 9. **Spawners: 14 in platform_a** (spec): the base's 8 + 2 ballast (pit floor, x -1700 and -1100, y 1300), 1 in the west tunnel's dark
    (pit, x -2360, y 1488), 2 wall vents on the north wall (x -2240, -1000, behind vent grilles), 1 on the kiosk roof (ceiling kind).
-10. **Not in this package, reported open:** the perk swap (the base places Bon Voyages at -1900 where the bible puts Racin' Stripes), quest
+10. **[superseded 1 Dec: section 10 built the perk swap, clock 2, mural 1, cars 5-6 and the cess]** Not in this package, reported open: the perk swap (the base places Bon Voyages at -1900 where the bible puts Racin' Stripes), quest
     clock 2's mechanics, the Live Rail part and fuse box 1's swap, cars 5 and 6 and the cess (the track channel ends at x 2840 and the
     throat at 3000: the tunnel mouth of 1,100 units is zone 9's next package), and walkable interiors beyond what section 4 proves.
 
@@ -72,7 +72,7 @@ The deck, ceiling and long walls are each ONE quad over the whole length: a repl
   car 2's blocker collision shifted: four cars stand at the platform as the spec says. Each car lit from inside (warm omnis, its own
   lamp strip as the fixture): the train is the room's brightest object. The champagne bottle on car 1's west coupler; "RUN 047" and
   "23:47" stay on car 1's west face.
-- **Not done in this package (engine work, measured):** walkable interiors of cars 2 to 4 (each needs nav cells, a door region and a sill
+- **[superseded 1 Dec: section 10 made all six cars walkable]** Not done in this package (engine work, measured): walkable interiors of cars 2 to 4 (each needs nav cells, a door region and a sill
   plate the base builds for the hero car only, `station_zero2.py` about 1957..1975, and its clip re-derived from `plan.json` col_walls),
   and cars 5 and 6 (the tunnel mouth zone, track and nav east of x 2400 do not exist; 32 units from the tunnel wall they could only be
   spawn cars). They belong to zone 9's gameplay package.
@@ -160,3 +160,21 @@ the perk swap and the platform's quest and Live Rail items (section 2.10); mural
 at grazing views (reduced, not gone).
 The section's plans and round scripts are versioned in `film/plans/plat/` (the data folder `C:\studio-data\sz\film\station\plat`
 holds the runs, frames and the not-versioned `env.sh`).
+
+## 10. Package B (1 Dec 2026, day): the 23:47 walkable, the east tunnel, the contents, the deck and density [m]
+
+Branch `claude/sz-platform-b` (workers on `claude/sz-platform-b-*`, merged), final round R9 (`film/plans/plat/r_final.sh r9`), data `C:\studio-data\sz\film\station\plat`.
+
+**Built and proven in the game (R9 usermap, Forge without cache):**
+- **All six cars walkable end to end.** Open-end models (`film/train_open.py` + `xsurface_drop.py`: end door leaves and the whole vestibule passage removed by degenerate triangles, dump root `train\port\silver_v2`); base cars 1-3: gangway collision cut, aisle and door cells laid in the derived base (`plat_train.base_nav`, as the generator did for car 1: navgen leaves no cell in the 32-wide aisle); cars 4-6 with their own clip sets (670 boxes from car 2's `col_walls`, `plat_car_boxes.json`), visible sills, a spawner per car. Proof: `p1_cars_walk`, `p1_car_doors`, stock rounds east (car spawners 2, 3, 4, 5 deliver); tunnel zombies walked car 6 to car 3 through the gangways.
+- **The east tunnel mouth (`plat_tunnel.py`, zone `tunnel_e`, x 2400..3500).** Lining, track to the roller door, the cess (steps 32-wide treads, slab top -320), the landing over the bed east of car 6, a brick pier closing the strip north of cars 5-6, signal, bulkhead lamps, three spawners. `well_e` closed (car 4 made it a dead pocket) and the lip in front of car 4's door filled so its door joins the deck. Proof: `p1_tunnel_e`, `p1_cess_loop` (player by car 4's door), stock rounds east.
+- **Contents (`plat_items.py`, `plat_base.py`).** Racin' Stripes on Platform A West, Bon Voyages to the generator room until the Parlour exists, Tuff 'Nuff by car 3 (`p1_items`, `sz8_power_perks`); SMG wall buy 1250 with its chalk; the Third Rail volume ends at x 197.5 (`p1_trap`: 750 charged, west pit killed, the pit south of the cars spared); quest clock 2 marker; the zero stud module (`modules/zero_stud.gsc`, `p1_zstud`: one knife, 15 clocks tick); mural 1 (image tool, no text); the Party Car (mirror ball, streamers, speakers, 40 pairs of shoes); an east ceiling spawner (delivered in stock rounds).
+- **Deck and vault (`plat_west.py`, `plat_dress.py`).** Pale concrete slabs with 3-wide joints and 12 % grime, stone coping, drain channel, contact shadows, 16-facet vault with conduits, a baked tube row over the edge (y 1660).
+- **Density (`plat_density.py`).** Platform 0.96 -> 2.23 props per 10k, tunnel 1.93 -> 3.52 (about 1,440 props against the bible's 1,320 for zones 8 + 9: over by 9 %, kept for the review, to trim if the budget is held).
+- R9: `studio check` ok, reach 90 / 0; Forge 29 / 29 without cache (acceptance 13, the section's 16); stock rounds west 27 / 27, east 27 / 29 (one alive at the end).
+
+**Score: NOT met.** Blind review 24 (matched cameras, 3 reviewers): R9 under the platform's grade 5.74 (density 5.40, lighting 4.80), the same ten cameras of R4 5.86, Fare Hall 6.68, stock 7.52. Six rounds with different levers (dressing, light levels, deck construction, density x 2.3, grade) all sit at 5.7-6.1 on the same cameras: the gap is the room, not its surface. Under the `plat` grade (exposure -1.45) the lighting axis fell 0.57: the grade is darker than what reviewers read well. Next levers, not done: the grade's exposure; the room's architecture (the long low uniform box: mid-platform structures, a ceiling that changes height, strong pools with real darkness between them, as stock stations).
+
+**Open, measured:** the silver cars render near-black outside; excluded in the game: the runtime inside lights (T1 isolation) and the lighting origin (smodels `light=`, x64-zt 596a770, Studio `B.prop(light_origin=...)`: no change in R9); open hypotheses: the shell reads as metal against the neutral reflection probe, or a dark light grid at the edge (ledger `engine-runtime-light-blackens-static-model-faces`, corrected). Plan-spawned zombies still die 47-55 s after their spawn (plans keep the player close). The east half's foreground floor is still bare in `plat_east_long`.
+
+**Tools fixed on the way (merged):** Studio 3cc5733 (nav seeds per replace region: the tunnel floors were dropped), Studio e424976 (`CELLS_OUTSIDE_ZONE` in check: the compile's volume check refused R6 after a 22-minute bake), the round script (compile first, stop on a failed start or a stale usermap, Forge without cache: R6 had tested the R5 map), `station_doc --look-section` (frames under a section's own grade, as the Fare Hall's), Studio 3793b37 + x64-zt 596a770 (per-instance lighting origin).
