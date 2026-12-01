@@ -102,8 +102,8 @@ def stair_zone():
 
 
 def exchange():
-    g = [('z_trench_a', (3425.0, 3612.0, -320.0)), ('z_trench_b', (3695.0, 3436.0, -320.0)), ('z_trench_c', (3500.0, 3302.0, -320.0)), ('z_riser_s', (3730.0, 3254.0, -320.0)),
-         ('z_riser_n', (3730.0, 3946.0, -320.0)), ('z_tape', (4146.0, 3700.0, -320.0)), ('z_print', (4140.0, 3940.0, -320.0)), ('z_lobby', (3100.0, 3700.0, -320.0)),
+    g = [('z_trench_a', (3425.0, 3612.0, -320.0)), ('z_trench_b', (3695.0, 3436.0, -320.0)), ('z_trench_c', (3500.0, 3302.0, -320.0)), ('z_riser_s', (3695.0, 3254.0, -320.0)),
+         ('z_riser_n', (3695.0, 3946.0, -320.0)), ('z_tape', (4146.0, 3700.0, -320.0)), ('z_print', (4140.0, 3940.0, -320.0)), ('z_lobby', (3100.0, 3700.0, -320.0)),
          ('z_pass', (3885.0, 3600.0, -320.0)), ('z_tray_a', (3515.0, 3720.0, -32.0)), ('z_tray_b', (3785.0, 3440.0, -32.0)), ('z_north', (3460.0, 3950.0, -320.0))]
     out = []
     for k in range(4):
@@ -131,9 +131,14 @@ def route():
     s += tp(4090.0, 2290.0, -319.0, 270.0)
     s += [{'do': 'spawn', 'tag': 'z_post', 'at': [2110.0, 4220.0, 0.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_post', 's': 150, 'reach': 96, 'allow_partial': True},
           {'do': 'expect', 'that': 'chase:z_post.reached', 'eq': 2, 'why': 'zombies of the Post locker spawner walk the stair, D17, the Exchange, D16 and the hall to the player at the breaker (the great east loop, one way)'}]
-    s += tp(2210.0, 3850.0, 1.0, 0.0)
+    # the other way, in two legs: a single zombie that starts on Platform A dies after about 45 s of game on its way (the stock cleanup of a zombie far from every player; the probe measured: chase died 2 of 2 at 45,250 ms),
+    # so the platform spawner is walked to a player in the Exchange lobby, and a lobby spawner is walked up the stair to a player at the Post door
+    s += tp(3100.0, 3700.0, -319.0, 0.0)
     s += [{'do': 'spawn', 'tag': 'z_plat', 'at': [2250.0, 2000.0, -320.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_plat', 's': 200, 'reach': 96, 'allow_partial': True},
-          {'do': 'expect', 'that': 'chase:z_plat.reached', 'eq': 2, 'why': 'zombies of the Platform A east spawner walk D11, the cabin, D12, the hall, D16, the Exchange, D17 and up the stair to the player at the Post door (the loop, the other way)'}]
+          {'do': 'expect', 'that': 'chase:z_plat.reached', 'eq': 2, 'why': 'zombies of the Platform A east spawner walk D11, the cabin, D12, the hall and D16 to the player in the Exchange lobby (the loop, the other way, first leg)'}]
+    s += tp(2210.0, 3850.0, 1.0, 0.0)
+    s += [{'do': 'spawn', 'tag': 'z_lob', 'at': [3100.0, 3700.0, -320.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_lob', 's': 90, 'reach': 96, 'allow_partial': True},
+          {'do': 'expect', 'that': 'chase:z_lob.reached', 'eq': 2, 'why': 'zombies of the lobby spawner walk D17 and up the stair to the player at the Post door (the loop, the other way, second leg)'}]
     return plan('x1_route', 'X1: the great east loop between the Post and Platform A, both ways, doors open.', ['g1probe', 'szi1'], s)
 
 

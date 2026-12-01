@@ -8,7 +8,7 @@ D17 (y 3790..3910, 1500) to the staff stair's apron (exch_stair). The Capsule Po
 its tube hangs along y 3940 at z -73 from x 3320 to the west wall: nothing taller than 100 stands under that band.
 Plan (x east, y north):
     lobby       x 3000..3286   D16 and D17 arrive here; the operator's cord switchboard on the west wall, ZERO's three green-screen terminals along the north wall
-    south strip y 3200..3340   Baker's Dozens (south wall, x 3300, facing north), the SMG wall buy (x 3440, 1500), the cable riser door (x 3700..3760) and the aisle plates
+    south strip y 3200..3340   Baker's Dozens (south wall, x 3300, facing north), the SMG wall buy (x 3440, 1500), the cable riser door (x 3665..3725) and the aisle plates
     rack field  x 3279..3841   seven rows of relay racks (pitch 90, 30 wide in y, 22 deep), six aisles (A to F), cross passes at staggered places; fronts of rows 0, 2, 4, 6 face east
     east pass   x 3841..3930   the corridor to the three rooms of the east wing
     east wing   x 3930..4200   the supervisor's glass office (y 3200..3430), the tape library (3446..3770) with two tape drives, the print room (3786..4000) knee-deep in fan-fold paper
@@ -227,7 +227,7 @@ def overhead(m):
         for y in (3360.0, 3620.0, 3860.0):
             K.rbox([xc - 11.0, y, zt2 + 5.0, xc - 9.0, y + 2.0, C], MAT['steel2'], c=0.05)
             K.rbox([xc + 9.0, y, zt2 + 5.0, xc + 11.0, y + 2.0, C], MAT['steel2'], c=0.05)
-    # trunk: a fat bundle from the north wall riser (x 3700..3760) down to the first cross ladder, a Lodestar yellow cover
+    # trunk: a fat bundle from the north wall riser (x 3665..3725) down to the first cross ladder, a Lodestar yellow cover
     K.rbox([3612.0, 3780.0, zt - 8.0, 3648.0, 4000.0, zt + 10.0], MAT['yellow'], c=0.8)
 
 
@@ -332,17 +332,17 @@ def south(m):
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     B.sign(m, text=copy_get('ex_smg', 'HRT ARMS RACK - D17'), at=(3440.0, Y0 + 1.0, F + 104.0), normal=(0.0, 1.0, 0.0), size=(54.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.1, 0.1, 0.12], layer='ex_joinery', id='ex_sign_smg')
-    # cable riser doors: a steel cabinet door in the south wall (x 3700..3760) and the north wall (x 3700..3760); the wall spawners come out of them
+    # cable riser doors: a steel cabinet door in the south wall (x 3665..3725) and the north wall (x 3665..3725); the wall spawners come out of them
     for yy, nrm, wy in ((Y0 + 0.5, +1.0, Y0), (Y1 - 0.5, -1.0, Y1)):
         a, b = sorted((yy, yy + nrm * 5.0))
-        K.rbox([3698.0, a, F, 3702.0, b, F + 124.0], MAT['yellow'], c=0.2)
-        K.rbox([3758.0, a, F, 3762.0, b, F + 124.0], MAT['yellow'], c=0.2)
-        K.rbox([3698.0, a, F + 120.0, 3762.0, b, F + 124.0], MAT['yellow'], c=0.2)
+        K.rbox([3663.0, a, F, 3667.0, b, F + 124.0], MAT['yellow'], c=0.2)
+        K.rbox([3723.0, a, F, 3727.0, b, F + 124.0], MAT['yellow'], c=0.2)
+        K.rbox([3663.0, a, F + 120.0, 3727.0, b, F + 124.0], MAT['yellow'], c=0.2)
         a2, b2 = sorted((yy, yy + nrm * 2.0))
-        K.rbox([3702.0, a2, F + 4.0, 3758.0, b2, F + 120.0], MAT['steel2'], c=0.2)
-        K.rbox([3726.0, min(yy + nrm * 2.0, yy + nrm * 4.0), F + 50.0, 3730.0, max(yy + nrm * 2.0, yy + nrm * 4.0), F + 70.0], MAT['brass'], c=0.1)
-    B.sign(m, text='RISER 2', at=(3730.0, Y0 + 5.6, F + 108.0), normal=(0.0, 1.0, 0.0), size=(28.0, 6.0), font='impact', color=[0.08, 0.08, 0.08], background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_riser_s_plate')
-    B.sign(m, text='RISER 1', at=(3730.0, Y1 - 5.6, F + 108.0), normal=(0.0, -1.0, 0.0), size=(28.0, 6.0), font='impact', color=[0.08, 0.08, 0.08], background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_riser_n_plate')
+        K.rbox([3667.0, a2, F + 4.0, 3723.0, b2, F + 120.0], MAT['steel2'], c=0.2)
+        K.rbox([3691.0, min(yy + nrm * 2.0, yy + nrm * 4.0), F + 50.0, 3695.0, max(yy + nrm * 2.0, yy + nrm * 4.0), F + 70.0], MAT['brass'], c=0.1)
+    B.sign(m, text='RISER 2', at=(3695.0, Y0 + 5.6, F + 108.0), normal=(0.0, 1.0, 0.0), size=(28.0, 6.0), font='impact', color=[0.08, 0.08, 0.08], background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_riser_s_plate')
+    B.sign(m, text='RISER 1', at=(3695.0, Y1 - 5.6, F + 108.0), normal=(0.0, -1.0, 0.0), size=(28.0, 6.0), font='impact', color=[0.08, 0.08, 0.08], background=[0.95, 0.78, 0.1], layer='ex_joinery', id='ex_riser_n_plate')
     # the hatch: its mouth is the Capsule Post's; a yellow-and-black floor box in front keeps the place clear, a plate over it
     K.rbox([HATCH[0] - 34.0, 3946.0, F, HATCH[0] + 34.0, 3950.0, F + 0.4], MAT['hazard'], c=0.05)
     # a cable trench: two lifted floor tiles (black pit with its cables) in the south strip and in aisle B; ground spawners come out of them
@@ -544,7 +544,7 @@ def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'exchange', [X0, Y0, F - 16.0, X1 + WT, Y1 + WT, C + 14.0], layer='ex_gameplay', id='zone_exchange')
     sp = [('ex_spawn_trench_a', (3425.0, 3612.0, F), 90.0, 'ground'), ('ex_spawn_trench_b', (3695.0, 3436.0, F), 0.0, 'ground'), ('ex_spawn_trench_c', (3500.0, 3302.0, F), 90.0, 'ground'),
-          ('ex_spawn_riser_s', (3730.0, Y0 + 54.0, F), 90.0, 'wall'), ('ex_spawn_riser_n', (3730.0, Y1 - 54.0, F), 270.0, 'wall'), ('ex_spawn_tape', (X1 - 54.0, 3700.0, F), 180.0, 'wall'),
+          ('ex_spawn_riser_s', (3695.0, Y0 + 54.0, F), 90.0, 'wall'), ('ex_spawn_riser_n', (3695.0, Y1 - 54.0, F), 270.0, 'wall'), ('ex_spawn_tape', (X1 - 54.0, 3700.0, F), 180.0, 'wall'),
           ('ex_spawn_print', (4140.0, 3940.0, F), 180.0, 'ground'), ('ex_spawn_lobby', (3100.0, 3700.0, F), 0.0, 'ground'), ('ex_spawn_pass', (3885.0, 3600.0, F), 270.0, 'ground'),
           ('ex_spawn_tray_a', (3515.0, 3720.0, C), 270.0, 'ceiling'), ('ex_spawn_tray_b', (3785.0, 3440.0, C), 270.0, 'ceiling'), ('ex_spawn_north', (3460.0, 3950.0, F), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:
@@ -553,7 +553,7 @@ def gameplay(m):
     for tx, ty in ((3515.0, 3720.0), (3785.0, 3440.0)):
         K.rbox([tx - 20.0, ty - 20.0, C - 1.2, tx + 20.0, ty + 20.0, C - 0.2], MAT['black'], c=0.05)
     # the wall spawners' openings: the east wall of the tape room (a ventilation louvre) 
-    K.rbox([X1 - 1.4, 3670.0, F + 4.0, X1 - 0.3, 3730.0, F + 50.0], MAT['black'], c=0.3)
+    K.rbox([X1 - 1.4, 3670.0, F + 4.0, X1 - 0.3, 3695.0, F + 50.0], MAT['black'], c=0.3)
     REPORT['spawners'] = [s[0] for s in sp]
     REPORT['doors'] = {'D16': 'east_hall (1250, zones converter_hall/exchange)', 'D17': 'exch_stair (1500, zones staff_stair/exchange)'}
 
@@ -562,7 +562,7 @@ def cameras(m):
     K.layer(m, 'cams')
     cams = [('ex_d16', (3090.0, 3226.0, F + 62.0), 50.0, 3.0), ('ex_lobby', (3250.0, 3270.0, F + 62.0), 118.0, 4.0), ('ex_aisle_a', (3335.0, 3224.0, F + 62.0), 90.0, 2.0),
             ('ex_aisle_d', (3605.0, 3972.0, F + 62.0), 270.0, 2.0), ('ex_cross', (3885.0, 3520.0, F + 62.0), 180.0, 2.0), ('ex_hatch', (3470.0, 3930.0, F + 62.0), 168.0, 5.0),
-            ('ex_super', (3896.0, 3336.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3900.0, 3730.0, F + 62.0), 0.0, 4.0), ('ex_print', (3900.0, 3876.0, F + 62.0), 358.0, 8.0),
+            ('ex_super', (3896.0, 3336.0, F + 62.0), 5.0, 6.0), ('ex_tape', (3900.0, 3695.0, F + 62.0), 0.0, 4.0), ('ex_print', (3900.0, 3876.0, F + 62.0), 358.0, 8.0),
             ('ex_perk', (3300.0, 3450.0, F + 62.0), 270.0, 2.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
