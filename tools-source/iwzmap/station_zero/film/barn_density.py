@@ -74,8 +74,9 @@ def apply(m, BH):
             return False
         BH.place(m, model, x, y, z=z, yaw=rng.uniform(0, 360) if yaw is None else yaw, clip=True if (big and p['maxs'][2] - p['mins'][2] > 14.0) else None, id=BH.nid('barn_dn'))
         placed.append((x, y, r))
-        if p['maxs'][2] - p['mins'][2] > 3.0:       # the nav cells that form on a prop's own collision float above the floor (NAV_FLOATING): none over a prop
-            B.nav_exclude(m, [x - r * 1.15 - 4.0, y - r * 1.15 - 4.0, FZ + 3.0, x + r * 1.15 + 4.0, y + r * 1.15 + 4.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
+        if big and p['maxs'][2] - p['mins'][2] > 14.0:       # the prop has a collision box (clip): the nav cells that form on its top float above the floor (NAV_FLOATING): none over it. A rotated box reaches 0.71 of its longest side from the centre (r is 0.42 of it)
+            h = r * 1.8 + 6.0
+            B.nav_exclude(m, [x - h, y - h, FZ + 3.0, x + h, y + h, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
         n[0 if big else 1] += 1
         return True
 
