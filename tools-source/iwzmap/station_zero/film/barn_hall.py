@@ -32,7 +32,8 @@ LAYERS = ('barn_shell', 'barn_pits', 'barn_dress', 'barn_lights', 'barn_gameplay
 D13 = (1240.0, 1560.0, -150.0)                       # y from, y to, lintel
 D15_CAT = (3524.0, 3636.0, -190.0)                   # the catwalk door at floor level: x from, x to, lintel
 D15_GRATE = (4096.0, 4224.0, -264.0)                 # the drain culvert: x from, x to, lintel (sill -384)
-D15_PRICE, D15_PRICE_BIBLE = 1250, 1500           # STAND-IN: the base's level script hooks no debris_1500 (check: door refused); edits/barn.json asks T0 for the hook, then this is 1500
+D15_PRICE_BIBLE = 1500
+D15_PRICE = int(os.environ.get('BARN_D15_PRICE', D15_PRICE_BIBLE))           # 1500 (bible). The base's hook list stops at debris_1250 until the west worker's edits/doors.json lands: until then build with BARN_D15_PRICE=1250 (named stand-in)
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
        'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
@@ -53,7 +54,7 @@ RECORDS = {
     'pay_phone': {'at': [3524.0, 2100.0, -250.0]},
     'live_rail_places': ['workbench drawer (5120, 1100)', 'collector shoe on the jacked car (4300, 932)'],
 }
-MAT = {'brick': 'w/frag_brick_worn', 'plinth': 'w/concrete_wall_12_lined_dirty', 'floor': 'w/iw7_concrete_floor_coated', 'pit': 'w/concrete_wall_painted_01', 'roof': 'w/clk_concrete_bunker_dark',
+MAT = {'brick': 'w/frag_brick_worn', 'plinth': 'w/concrete_wall_12_lined_dirty', 'floor': 'w/concrete_01', 'pit': 'w/concrete_wall_painted_01', 'roof': 'w/clk_concrete_bunker_dark',
        'steel': 'w/metal_painted_grey_03', 'steel_d': 'w/metal_painted_02_dark', 'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red',
        'curb': 'w/concrete_curb_dry_01', 'conc': 'w/concrete_01', 'vent': 'w/metal_vent_02', 'shutter': 'w/cp_disco_metal_door_rollup_01', 'grate': 'w/metal_grate_expanded_panel'}
 _N = {}
@@ -65,6 +66,11 @@ NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the rea
 
 def _spawn(m, *a, **k):
     return None if NOSPAWN else B.spawner(m, *a, **k)
+
+
+def _box(x0, y0, z0, x1, y1, z1, **k):
+    """a plain box where the first pass drew a bevelled one: a bevel makes a chart of its own on every face (lightmap atlas: 5,244 tiny charts of 6,980 in the Barn and the Sump)"""
+    return P.box(x0, y0, z0, x1, y1, z1)
 
 
 def nid(p):
@@ -142,21 +148,21 @@ def brickwork(m):
             if tag == 'n' and (D14['x'][0] - 20 < x < D14['x'][1] + 20):
                 continue
             B.box(m, [x - 14.0, ya, FZ, x + 14.0, yb, CZ - 28.0], MAT['brick'], id=nid('barn_pil_' + tag))
-            S.add(MAT['plinth'], P.bevel_box(x - 18.0, ya if tag == 's' else yb - 18.0, FZ, x + 18.0, (ya + 18.0) if tag == 's' else yb, FZ + 36.0, c=0.6, top=1.5))
-            S.add(MAT['plinth'], P.bevel_box(x - 18.0, ya if tag == 's' else yb - 18.0, CZ - 36.0, x + 18.0, (ya + 18.0) if tag == 's' else yb, CZ - 28.0, c=0.6, top=1.0))
+            S.add(MAT['plinth'], _box(x - 18.0, ya if tag == 's' else yb - 18.0, FZ, x + 18.0, (ya + 18.0) if tag == 's' else yb, FZ + 36.0, c=0.6, top=1.5))
+            S.add(MAT['plinth'], _box(x - 18.0, ya if tag == 's' else yb - 18.0, CZ - 36.0, x + 18.0, (ya + 18.0) if tag == 's' else yb, CZ - 28.0, c=0.6, top=1.0))
     for y in [IY0 + 144.0 + 288.0 * k for k in range(int((IY1 - IY0) // 288))]:
         if D13[0] - 24.0 < y < D13[1] + 24.0:
             continue
         for (xa, xb, tag) in ((IX0, IX0 + 14.0, 'w'), (IX1 - 14.0, IX1, 'e')):
             B.box(m, [xa, y - 14.0, FZ, xb, y + 14.0, CZ - 28.0], MAT['brick'], id=nid('barn_pil_' + tag))
-            S.add(MAT['plinth'], P.bevel_box(xa if tag == 'w' else xb - 18.0, y - 18.0, FZ, (xa + 18.0) if tag == 'w' else xb, y + 18.0, FZ + 36.0, c=0.6, top=1.5))
+            S.add(MAT['plinth'], _box(xa if tag == 'w' else xb - 18.0, y - 18.0, FZ, (xa + 18.0) if tag == 'w' else xb, y + 18.0, FZ + 36.0, c=0.6, top=1.5))
     # the plinth: a dark stone course 36 high along every wall, a kerb above the floor; the corbel cornice (three stepped courses) under the deck
-    for (xa, ya, xb, yb) in ((IX0, IY0, IX1, IY0 + 3.0), (IX0, IY1 - 3.0, IX1, IY1)):
-        S.add(MAT['plinth'], P.bevel_box(xa, ya, FZ, xb, yb, FZ + 30.0, c=0.2, top=1.0))
+    for (xa, ya, xb, yb) in ((IX0 + 4.0, IY0, IX1 - 4.0, IY0 + 3.0), (IX0 + 4.0, IY1 - 3.0, IX1 - 4.0, IY1)):
+        S.add(MAT['plinth'], _box(xa, ya, FZ, xb, yb, FZ + 30.0, c=0.2, top=1.0))
         for k, (dz, dd) in enumerate(((CZ - 20.0, 4.0), (CZ - 12.0, 8.0), (CZ - 6.0, 12.0))):
-            S.add(MAT['brick'], P.bevel_box(xa, (ya if ya < 1500 else yb - dd), dz, xb, (ya + dd if ya < 1500 else yb), dz + 6.0, c=0.3, top=0.5))
-    for (xa, ya, xb, yb) in ((IX0, IY0, IX0 + 3.0, IY1), (IX1 - 3.0, IY0, IX1, IY1)):
-        S.add(MAT['plinth'], P.bevel_box(xa, ya, FZ, xb, yb, FZ + 30.0, c=0.2, top=1.0))
+            S.add(MAT['brick'], _box(xa, (ya if ya < 1500 else yb - dd), dz, xb, (ya + dd if ya < 1500 else yb), dz + 6.0, c=0.3, top=0.5))
+    for (xa, ya, xb, yb) in ((IX0, IY0 + 4.0, IX0 + 3.0, IY1 - 4.0), (IX1 - 3.0, IY0 + 4.0, IX1, IY1 - 4.0)):
+        S.add(MAT['plinth'], _box(xa, ya, FZ, xb, yb, FZ + 30.0, c=0.2, top=1.0))
     # girders N-S under the deck every 288 (I-beams 24 deep), with a cross purlin every 144 on the deck
     gx = [IX0 + 144.0 + 288.0 * k for k in range(6)]
     for x in gx:
@@ -171,10 +177,10 @@ def brickwork(m):
     for x in COLS_X:
         for y in COLS_Y:
             B.box(m, [x - 14.0, y - 14.0, FZ, x + 14.0, y + 14.0, CZ - 44.0], MAT['black'], mode='collision', id=nid('barn_col_clip'))
-            S.add(MAT['black'], P.bevel_box(x - 20.0, y - 20.0, FZ, x + 20.0, y + 20.0, FZ + 10.0, c=3.0, top=3.0))
-            S.add(MAT['steel'], P.bevel_box(x - 11.0, y - 11.0, FZ + 10.0, x + 11.0, y + 11.0, CZ - 56.0, c=3.0, top=0.5))
-            S.add(MAT['black'], P.bevel_box(x - 18.0, y - 18.0, CZ - 56.0, x + 18.0, y + 18.0, CZ - 44.0, c=3.0, top=2.0))
-            S.add(MAT['yellow'], P.bevel_box(x - 12.0, y - 12.0, FZ + 40.0, x + 12.0, y + 12.0, FZ + 46.0, c=2.0, top=0.5))
+            S.add(MAT['black'], _box(x - 20.0, y - 20.0, FZ, x + 20.0, y + 20.0, FZ + 10.0, c=3.0, top=3.0))
+            S.add(MAT['steel'], _box(x - 11.0, y - 11.0, FZ + 10.0, x + 11.0, y + 11.0, CZ - 56.0, c=3.0, top=0.5))
+            S.add(MAT['black'], _box(x - 18.0, y - 18.0, CZ - 56.0, x + 18.0, y + 18.0, CZ - 44.0, c=3.0, top=2.0))
+            S.add(MAT['yellow'], _box(x - 12.0, y - 12.0, FZ + 40.0, x + 12.0, y + 12.0, FZ + 46.0, c=2.0, top=0.5))
     REPORT['columns'] = len(COLS_X) * len(COLS_Y)
 
 
@@ -199,7 +205,7 @@ def pits(m):
         B.stair(m, (x1 - PIT_STAIRS * PIT_STAIR_RUN, yc, PZ), 0.0, PIT_STAIRS, PIT_RISE, PIT_STAIR_RUN, MAT['conc'], width=w, name='barn_pit_%s_e' % t, id='barn_pit_%s_stair_e' % t)
         # coping: a steel angle and yellow edge on the lips
         for (xa, ya, xb, yb) in ((x0 - 8.0, y0 - 8.0, x1 + 8.0, y0), (x0 - 8.0, y1, x1 + 8.0, y1 + 8.0)):
-            S.add(MAT['steel'], P.bevel_box(xa, ya, FZ, xb, yb, FZ + 2.0, c=0.3, top=0.5))
+            S.add(MAT['steel'], _box(xa, ya, FZ, xb, yb, FZ + 2.0, c=0.3, top=0.5))
             S.add(MAT['yellow'], P.quad((xa, ya + (1.0 if ya < y0 else 5.0), FZ + 2.3), (xb, ya + (1.0 if ya < y0 else 5.0), FZ + 2.3), (xb, ya + (4.0 if ya < y0 else 8.0), FZ + 2.3), (xa, ya + (4.0 if ya < y0 else 8.0), FZ + 2.3)))
         # the pit wall's tiles: a worn dark band, drips (decals), a work lamp socket row (lights below)
         for j, xx in enumerate((x0 + 200.0, x0 + 420.0, x0 + 620.0)):
@@ -231,7 +237,7 @@ def doors(m):
     # D13 surround inside: jambs, a lintel, the hood with the rolled shutter drum
     for (ya, yb) in ((D13[0] - 14.0, D13[0]), (D13[1], D13[1] + 14.0)):
         S.add(MAT['steel'], P.box(X0 + WT, ya, FZ, X0 + WT + 6.0, yb, D13[2] + 14.0))
-    S.add(MAT['steel_d'], P.bevel_box(X0 + WT, D13[0] - 14.0, D13[2], X0 + WT + 20.0, D13[1] + 14.0, D13[2] + 38.0, c=1.0, top=1.0))
+    S.add(MAT['steel_d'], _box(X0 + WT, D13[0] - 14.0, D13[2], X0 + WT + 20.0, D13[1] + 14.0, D13[2] + 38.0, c=1.0, top=1.0))
     cyl, _u = G.cylinder((X0 + WT + 10.0, D13[0], D13[2] + 20.0), (X0 + WT + 10.0, D13[1], D13[2] + 20.0), 14.0, segs=16)
     S.add(MAT['shutter'], cyl)
     S.add(MAT['yellow'], P.box(X0 + WT, D13[0], FZ, X0 + WT + 3.0, D13[1], FZ + 3.0, skip=('x0',)))
@@ -260,10 +266,10 @@ def car_and_jacks(m):
     # four jack stands: base plate, screw column, saddle under the underframe, at the body's corners, standing on the floor beside the pit
     for k, (jx, jy) in enumerate(((4070.0, 852.0), (4530.0, 852.0), (4070.0, 1004.0), (4530.0, 1004.0))):
         top = c[2] + 30.0
-        S.add(MAT['black'], P.bevel_box(jx - 18.0, jy - 14.0, FZ, jx + 18.0, jy + 14.0, FZ + 4.0, c=2.0, top=1.0))
-        S.add(MAT['yellow'], P.bevel_box(jx - 7.0, jy - 7.0, FZ + 4.0, jx + 7.0, jy + 7.0, top - 12.0, c=2.0, top=1.0))
-        S.add(MAT['steel_d'], P.bevel_box(jx - 5.0, jy - 5.0, top - 14.0, jx + 5.0, jy + 5.0, top - 2.0, c=1.0, top=0.5))
-        S.add(MAT['black'], P.bevel_box(jx - 14.0, jy - 8.0, top - 2.0, jx + 14.0, jy + 8.0, top + 4.0, c=1.5, top=1.0))
+        S.add(MAT['black'], _box(jx - 18.0, jy - 14.0, FZ, jx + 18.0, jy + 14.0, FZ + 4.0, c=2.0, top=1.0))
+        S.add(MAT['yellow'], _box(jx - 7.0, jy - 7.0, FZ + 4.0, jx + 7.0, jy + 7.0, top - 12.0, c=2.0, top=1.0))
+        S.add(MAT['steel_d'], _box(jx - 5.0, jy - 5.0, top - 14.0, jx + 5.0, jy + 5.0, top - 2.0, c=1.0, top=0.5))
+        S.add(MAT['black'], _box(jx - 14.0, jy - 8.0, top - 2.0, jx + 14.0, jy + 8.0, top + 4.0, c=1.5, top=1.0))
         B.box(m, [jx - 8.0, jy - 8.0, FZ, jx + 8.0, jy + 8.0, FZ + 60.0], MAT['yellow'], mode='collision', id='barn_jack_clip_%d' % k)
     # the gala being fitted to the spare car: bunting along both sides on wires, balloons tied to a jack, a scaffold frame and trestle at the door side, a ladder, paint cans
     for k, x in enumerate((4130.0, 4400.0)):
@@ -294,13 +300,13 @@ def crane(m):
         S.add(MAT['yellow'], g['flange'])
         S.add(MAT['yellow'], g['web'])
     for y in (IY0 + 40.0, IY1 - 40.0):
-        S.add(MAT['black'], P.bevel_box(x - 22.0, y - 14.0, zr + 18.0, x + 22.0, y + 14.0, zr + 34.0, c=2.0, top=1.0))
+        S.add(MAT['black'], _box(x - 22.0, y - 14.0, zr + 18.0, x + 22.0, y + 14.0, zr + 34.0, c=2.0, top=1.0))
     ty = 1440.0
-    S.add(MAT['steel_d'], P.bevel_box(x - 26.0, ty - 22.0, zr + 62.0, x + 26.0, ty + 22.0, zr + 76.0, c=2.0, top=1.5))
-    S.add(MAT['red'], P.bevel_box(x - 18.0, ty - 16.0, zr + 76.0, x + 18.0, ty + 16.0, zr + 100.0, c=3.0, top=2.0))
+    S.add(MAT['steel_d'], _box(x - 26.0, ty - 22.0, zr + 62.0, x + 26.0, ty + 22.0, zr + 76.0, c=2.0, top=1.5))
+    S.add(MAT['red'], _box(x - 18.0, ty - 16.0, zr + 76.0, x + 18.0, ty + 16.0, zr + 100.0, c=3.0, top=2.0))
     hz = 10.0
     S.add(MAT['black'], P.box(x - 1.0, ty - 1.0, hz, x + 1.0, ty + 1.0, zr + 62.0, skip=('z0', 'z1')))
-    S.add(MAT['yellow'], P.bevel_box(x - 8.0, ty - 12.0, hz - 18.0, x + 8.0, ty + 12.0, hz, c=2.0, top=1.0))
+    S.add(MAT['yellow'], _box(x - 8.0, ty - 12.0, hz - 18.0, x + 8.0, ty + 12.0, hz, c=2.0, top=1.0))
     # the wheelset on its sling: two wheels (cylinders) on an axle, slings to the hook
     wz = -92.0
     for dy in (-28.0, 28.0):
@@ -335,12 +341,12 @@ def wheel_bay(m):
         S.add(MAT['black'], P.box(x - 30.0, y - 46.0, FZ, x + 30.0, y - 42.0, FZ + 3.0))
     # the lathe: a long bed on legs over the north pit's west end, two headstocks, a carriage and a tool post
     lx0, lx1, ly = 3560.0, 3900.0, 1920.0
-    S.add(MAT['steel_d'], P.bevel_box(lx0, ly - 34.0, FZ + 30.0, lx1, ly + 34.0, FZ + 44.0, c=2.0, top=2.0))
+    S.add(MAT['steel_d'], _box(lx0, ly - 34.0, FZ + 30.0, lx1, ly + 34.0, FZ + 44.0, c=2.0, top=2.0))
     for x in (lx0 + 16.0, (lx0 + lx1) / 2.0, lx1 - 16.0):
         S.add(MAT['black'], P.box(x - 14.0, ly - 28.0, FZ, x + 14.0, ly + 28.0, FZ + 30.0))
     for x, w in ((lx0 + 10.0, 60.0), (lx1 - 70.0, 60.0)):
-        S.add(MAT['red'], P.bevel_box(x, ly - 30.0, FZ + 44.0, x + w, ly + 30.0, FZ + 100.0, c=3.0, top=2.0))
-    S.add(MAT['yellow'], P.bevel_box((lx0 + lx1) / 2.0 - 30.0, ly - 24.0, FZ + 44.0, (lx0 + lx1) / 2.0 + 30.0, ly + 24.0, FZ + 64.0, c=2.0, top=1.5))
+        S.add(MAT['red'], _box(x, ly - 30.0, FZ + 44.0, x + w, ly + 30.0, FZ + 100.0, c=3.0, top=2.0))
+    S.add(MAT['yellow'], _box((lx0 + lx1) / 2.0 - 30.0, ly - 24.0, FZ + 44.0, (lx0 + lx1) / 2.0 + 30.0, ly + 24.0, FZ + 64.0, c=2.0, top=1.5))
     t, _u = G.cylinder((lx0 + 80.0, ly, FZ + 76.0), (lx1 - 80.0, ly, FZ + 76.0), 16.0, segs=18)
     S.add(MAT['steel'], t)
     B.box(m, [lx0, ly - 34.0, FZ, lx1, ly + 34.0, FZ + 100.0], MAT['steel_d'], mode='collision', id='barn_lathe_clip')
@@ -405,12 +411,28 @@ def rails(m):
         for ya in (yc - 28.0, yc + 28.0):
             xs = [(IX0, 3940.0), (4700.0, 4960.0)] if yc != 1400.0 else [(IX0, 4960.0)]
             for xa, xb in xs:
-                S.add(MAT['steel'], P.bevel_box(xa, ya - 2.5, FZ, xb, ya + 2.5, FZ + 4.5, c=0.6, top=0.8))
-                S.add(MAT['steel_d'], P.bevel_box(xa, ya - 6.0, FZ, xb, ya + 6.0, FZ + 0.6, c=0.5, top=0.2))
+                S.add(MAT['steel'], _box(xa, ya - 2.5, FZ, xb, ya + 2.5, FZ + 4.5, c=0.6, top=0.8))
+                S.add(MAT['steel_d'], _box(xa, ya - 6.0, FZ, xb, ya + 6.0, FZ + 0.6, c=0.5, top=0.2))
     # buffer stop at the east end of the road's rails
     for y in (1372.0, 1428.0):
-        S.add(MAT['black'], P.bevel_box(4950.0, y - 8.0, FZ, 4974.0, y + 8.0, FZ + 26.0, c=2.0, top=1.5))
+        S.add(MAT['black'], _box(4950.0, y - 8.0, FZ, 4974.0, y + 8.0, FZ + 26.0, c=2.0, top=1.5))
     REPORT['rails'] = 'three lines of flush rails; the road (y 1400) runs D13 to a buffer stop at x 4960'
+
+
+def floor_wear(m):
+    """oil, water and scuff decals on the concrete (stock decal materials), thick on the road and round the pits, the way a depot's floor reads"""
+    m.use('barn_dress')
+    rng = random.Random(1984)
+    mats = ('w/sdf_decal_grunge_oil_stain_01', 'w/dirt_water_stain_01', 'w/asphalt_flooring_stain_01', 'w/sov_scuff_marks_01', 'w/dirt_stain_water_drips_01')
+    for k in range(70):
+        x, y = rng.uniform(IX0 + 40.0, IX1 - 40.0), rng.uniform(IY0 + 40.0, IY1 - 40.0)
+        if any(p[0] - 14 < x < p[2] + 14 and p[1] - 14 < y < p[3] + 14 for p in PIT.values()):
+            continue
+        if x > 4980.0 and y > 1950.0:
+            continue
+        B.decal(m, material=rng.choice(mats), at=(x, y, FZ + 0.1), normal=(0, 0, 1), size=(rng.uniform(60.0, 160.0), rng.uniform(50.0, 130.0)), rot=rng.uniform(0, 360), id='barn_wear_%d' % k)
+    for k, x in enumerate(range(int(IX0) + 100, 4960, 110)):                  # the road's wheel tracks: dark bands along y 1372 and 1428
+        B.decal(m, material='w/sov_scuff_marks_01', at=(float(x), 1400.0, FZ + 0.12), normal=(0, 0, 1), size=(120.0, 90.0), rot=0.0, id='barn_track_%d' % k)
 
 
 # ------------------------------------------------------------------------------------------------ signs (words by Gemini Neon: station/barn/copy/reply.md)
@@ -446,7 +468,7 @@ def lights(m):
     rng = random.Random(5)
     # work lights over the two bays and the pits; the road is lit by one string; most of the shed is dark (the depot after the power)
     zs = CZ - 46.0
-    lit = [(3804.0, 960.0), (4092.0, 960.0), (4380.0, 960.0), (4668.0, 960.0), (4092.0, 1930.0), (4380.0, 1930.0), (4668.0, 1930.0), (4380.0, 1400.0), (4956.0, 1500.0), (3804.0, 1400.0), (5100.0, 880.0), (3948.0, 1930.0)]
+    lit = [(3804.0, 960.0), (4092.0, 960.0), (4380.0, 960.0), (4668.0, 960.0), (4092.0, 1930.0), (4380.0, 1930.0), (4668.0, 1930.0), (4380.0, 1400.0), (4956.0, 1500.0), (3804.0, 1400.0), (5100.0, 880.0), (3948.0, 1930.0), (4300.0, 1180.0), (4300.0, 1620.0), (3804.0, 1180.0), (3804.0, 1640.0), (4800.0, 1180.0), (4800.0, 1700.0), (5100.0, 1400.0), (4540.0, 1000.0)]
     dead = [(3804.0, 1930.0), (4956.0, 960.0), (4956.0, 1930.0), (4092.0, 1400.0), (4668.0, 1400.0), (3660.0, 1100.0), (3660.0, 1700.0)]
     for k, (x, y) in enumerate(lit):
         B.fixture(m, 'industrial_strip' if k % 2 == 0 else 'caged_bar', (x, y, zs), 0.0 if k % 2 == 0 else 90.0, group='emergency', bake='baked', zone='car_barn', layer='barn_lights', id='barn_light_%d' % k)
@@ -481,18 +503,18 @@ def gameplay(m):
     for k, (x, y, yaw, fx, fy) in enumerate(((IX1 - 1.0, 1620.0, 180.0, IX1 - 48.0, 1620.0), (4880.0, IY1 - 1.0, 270.0, 4880.0, IY1 - 48.0), (3800.0, IY0 + 1.0, 90.0, 3800.0, IY0 + 48.0))):
         zb, zt = FZ + 10.0, FZ + 62.0
         if yaw == 180.0:
-            S.add(MAT['black'], P.bevel_box(x - 4.0, y - 36.0, zb - 3.0, x, y + 36.0, zt + 3.0, c=0.4, top=0.4))
+            S.add(MAT['black'], _box(x - 4.0, y - 36.0, zb - 3.0, x, y + 36.0, zt + 3.0, c=0.4, top=0.4))
             S.add(MAT['vent'], P.quad((x - 4.2, y - 32.0, zb), (x - 4.2, y + 32.0, zb), (x - 4.2, y + 32.0, zt), (x - 4.2, y - 32.0, zt)))
         else:
             sg = -1.0 if yaw == 270.0 else 1.0
-            S.add(MAT['black'], P.bevel_box(x - 36.0, y if sg < 0 else y, zb - 3.0, x + 36.0, y + sg * 4.0, zt + 3.0, c=0.4, top=0.4))
+            S.add(MAT['black'], _box(x - 36.0, y if sg < 0 else y, zb - 3.0, x + 36.0, y + sg * 4.0, zt + 3.0, c=0.4, top=0.4))
             S.add(MAT['vent'], P.quad((x - 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zt), (x - 32.0, y + sg * 4.2, zt)))
         ids.append(_spawn(m, (fx, fy, FZ), yaw, kind='wall', layer='barn_gameplay', id='barn_spawn_vent_%d' % k))
     # ceiling hatch: a duct stub from the deck (the drop moves the body about 128 below the origin)
     for k, (x, y) in enumerate(((4540.0, 1400.0), (4956.0, 1300.0))):
         h = 22.0
-        S.add(MAT['steel'], P.bevel_box(x - h, y - h, -180.0, x + h, y + h, CZ, c=0.8, top=0.8))
-        S.add(MAT['black'], P.bevel_box(x - h - 4.0, y - h - 4.0, -184.0, x + h + 4.0, y + h + 4.0, -178.0, c=0.6, top=0.6))
+        S.add(MAT['steel'], _box(x - h, y - h, -180.0, x + h, y + h, CZ, c=0.8, top=0.8))
+        S.add(MAT['black'], _box(x - h - 4.0, y - h - 4.0, -184.0, x + h + 4.0, y + h + 4.0, -178.0, c=0.6, top=0.6))
         ids.append(_spawn(m, (x, y, FZ + 128.0), 270.0, kind='ceiling', layer='barn_gameplay', id='barn_spawn_ceiling_%d' % k))
     REPORT['spawners'] = ids
 
@@ -516,8 +538,11 @@ def build(m, A=None):
     crane(m)
     wheel_bay(m)
     east_end(m)
+    import barn_density
+    barn_density.apply(m, sys.modules[__name__])
     rails(m)
     lights(m)
+    floor_wear(m)
     gameplay(m)
     signs(m)
     HB.put_soup(m, S, 'barn_mesh', 'barn_dress')

@@ -56,6 +56,8 @@ def main(argv=None):
         m, rep = station_doc.build(a.base, 'sz_station')
     else:
         m, rep = light(a.src, a.base)
+    if os.environ.get('BARN_TEXEL'):          # draft frames only: the lightmap atlas (4096 x 4096) is full at texel 8 with the canonical map (2.83 M texels, 96 k charts): the Barn's and the Sump's charts do not fit
+        m.settings.setdefault('build', {}).setdefault('bake', {})['texel'] = int(os.environ['BARN_TEXEL'])
     os.makedirs(a.out, exist_ok=True)
     m.save(a.out)
     print(json.dumps({'folder': a.out, 'summary': m.summary(), **rep}, indent=1, default=str))

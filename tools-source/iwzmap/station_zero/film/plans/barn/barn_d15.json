@@ -65,7 +65,7 @@
   {
    "do": "use",
    "name": "door",
-   "kind": "debris_1250",
+   "kind": "debris_1500",
    "near": [
     3580,
     840,
@@ -81,8 +81,8 @@
   {
    "do": "expect",
    "that": "use:door.spent",
-   "why": "D15 costs what the build accepts (1250, bible 1500)",
-   "eq": 1250
+   "why": "D15 costs 1500 (bible); WAITING ON edits/doors.json (the hook list): until it lands the local build uses BARN_D15_PRICE=1250 and this one expectation reads 1250",
+   "eq": 1500
   },
   {
    "do": "wait",

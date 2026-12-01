@@ -32,7 +32,7 @@ RECORDS = {'wheel': {'at': [4560.0, 40.0, CAT], 'yaw': 180.0, 'note': 'east catw
            'heavy_buy': {'at': [3524.0, 300.0, CAT], 'yaw': 0.0, 'cost': 2000},
            'mural_2': {'at': [4050.0, IY0 + 1.0, -330.0], 'note': 'inside the culvert mouth (south wall): the Zero Kings (art package)'},
            'live_rail_places': ['hot-stick on the valve rack (3640, 560)'], 'skate_wheel_trophy_3': {'at': [4140.0, -250.0, WATER]}}
-MAT = dict(BH.MAT, water='w/me_decal_water_puddle_reflection', wet='w/metal_panel_black_wet_01', grate='w/metal_grate_expanded_panel', deck='w/metal_grate_expanded_panel')
+MAT = dict(BH.MAT, water='w/me_decal_water_puddle_reflection', wet='w/metal_painted_01_black', grate='w/metal_grate_expanded_panel', deck='w/metal_grate_expanded_panel')
 S = None
 _N = {}
 
@@ -42,6 +42,11 @@ NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the rea
 
 def _spawn(m, *a, **k):
     return None if NOSPAWN else B.spawner(m, *a, **k)
+
+
+def _box(x0, y0, z0, x1, y1, z1, **k):
+    """a plain box where the first pass drew a bevelled one: a bevel makes a chart of its own on every face (lightmap atlas: 5,244 tiny charts of 6,980 in the Barn and the Sump)"""
+    return P.box(x0, y0, z0, x1, y1, z1)
 
 
 def nid(p):
@@ -65,7 +70,6 @@ def shell(m):
     B.box(m, [IX0, POOL[3] - 8.0, CAT - 64.0, 3636.0, 704.0, LAND - 8.0], MAT['steel_d'], id='sump_landing_face')
     B.floor(m, [POOL[0], POOL[1], POOL[2], POOL[3]], FLOOR, 'w/concrete_wall_12_lined_dirty', thick=8.0, id='sump_pool_floor')
     # the vault: a brick barrel along x, the ceiling's collision flat under its crown
-    B.vault(m, [IX0, IY0, IX1, IY1], SPRING, CROWN - SPRING, MAT['brick'], axis='x', segments=10, mode='render', id='sump_vault')
     B.ceiling(m, [IX0, IY0, IX1, IY1], CROWN + 2.0, MAT['roof'], thick=6.0, mode='collision', id='sump_ceiling_clip')
     B.box(m, [IX0 - 16.0, IY0, SPRING, IX0, IY1, -40.0], MAT['brick'], mode='render', id='sump_gable_w')
     B.box(m, [IX1, IY0, SPRING, IX1 + 16.0, IY1, -40.0], MAT['brick'], mode='render', id='sump_gable_e')
@@ -107,27 +111,36 @@ def water(m):
 def brick_and_tide(m):
     m.use('sump_dress')
     # a stone plinth and a tide mark (dark band) round the room, ribs of the vault every 144, steel catwalk edge angles, pool lip coping
-    for (xa, ya, xb, yb) in ((IX0, IY0, IX1, IY0 + 3.0), (IX0, IY1 - 3.0, IX1, IY1)):
-        S.add(MAT['plinth'], P.bevel_box(xa, ya, FLOOR, xb, yb, CAT + 40.0, c=0.2, top=1.0))
-    for (xa, ya, xb, yb) in ((IX0, IY0, IX0 + 3.0, IY1), (IX1 - 3.0, IY0, IX1, IY1)):
-        S.add(MAT['plinth'], P.bevel_box(xa, ya, FLOOR, xb, yb, CAT + 40.0, c=0.2, top=1.0))
+    for (xa, ya, xb, yb) in ((IX0 + 4.0, IY0, IX1 - 4.0, IY0 + 3.0), (IX0 + 4.0, IY1 - 3.0, IX1 - 4.0, IY1)):
+        S.add(MAT['plinth'], _box(xa, ya, FLOOR, xb, yb, CAT + 40.0, c=0.2, top=1.0))
+    for (xa, ya, xb, yb) in ((IX0, IY0 + 4.0, IX0 + 3.0, IY1 - 4.0), (IX1 - 3.0, IY0 + 4.0, IX1, IY1 - 4.0)):
+        S.add(MAT['plinth'], _box(xa, ya, FLOOR, xb, yb, CAT + 40.0, c=0.2, top=1.0))
     for x in [IX0 + 72.0 + 144.0 * k for k in range(8)]:
         # a brick rib: wall pilaster to the springing, then a stepped arch course
         for y0, y1, tag in ((IY0, IY0 + 12.0, 's'), (IY1 - 12.0, IY1, 'n')):
             if tag == 'n' and (3524.0 < x < 3640.0 or 4080.0 < x < 4240.0):
                 continue
             B.box(m, [x - 14.0, y0, CAT, x + 14.0, y1, SPRING], MAT['brick'], id=nid('sump_rib_' + tag))
-            S.add(MAT['plinth'], P.bevel_box(x - 18.0, y0 if tag == 's' else y1 - 16.0, SPRING - 8.0, x + 18.0, (y0 + 16.0) if tag == 's' else y1, SPRING, c=0.6, top=0.8))
-    for x in [IX0 + 72.0 + 144.0 * k for k in range(8)]:      # the arch ribs under the vault (render)
-        pts = []
-        n = 10
-        for i in range(n + 1):
-            a = math.pi * i / n
-            yc = (IY0 + IY1) / 2.0
-            half = (IY1 - IY0) / 2.0
-            pts.append((yc - half * math.cos(a), SPRING + (CROWN - SPRING) * math.sin(a)))
+            S.add(MAT['plinth'], _box(x - 18.0, y0 if tag == 's' else y1 - 16.0, SPRING - 8.0, x + 18.0, (y0 + 16.0) if tag == 's' else y1, SPRING, c=0.6, top=0.8))
+    yc, half = (IY0 + IY1) / 2.0, (IY1 - IY0) / 2.0
+    n = 18
+
+    def arch(inset):
+        return [(yc - (half - inset) * math.cos(math.pi * i / n), SPRING + (CROWN - SPRING - inset) * math.sin(math.pi * i / n)) for i in range(n + 1)]
+
+    def barrel(xa, xb, inset, mat):
+        c = ((xa + xb) / 2.0, yc, SPRING - 60.0)
+        pts = arch(inset)
         for (ya, za), (yb, zb) in zip(pts, pts[1:]):
-            S.add(MAT['plinth'], P.bevel_box(x - 9.0, min(ya, yb) - 1.0, min(za, zb) - 5.0, x + 9.0, max(ya, yb) + 1.0, max(za, zb), c=0.3, top=0.3))
+            for t in P.quad((xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb)):
+                nrm = P._cross(P._sub(t[1], t[0]), P._sub(t[2], t[0]))
+                cen = [(t[0][i] + t[1][i] + t[2][i]) / 3.0 for i in range(3)]
+                if P._dot(nrm, P._sub(c, cen)) < 0.0:
+                    t = [t[0], t[2], t[1]]
+                S.add(mat, [t])
+    barrel(IX0, IX1, 0.0, MAT['brick'])                       # the brick barrel itself (B.vault drew nothing: the ceiling read black)
+    for x in [IX0 + 72.0 + 144.0 * k for k in range(8)]:      # arch ribs: a stone course proud of the barrel
+        barrel(x - 9.0, x + 9.0, 5.0, MAT['plinth'])
     # tide marks on the walls (decals) at the high-water line and a dark wet foot
     for k, x in enumerate(range(3560, 4640, 180)):
         B.decal(m, material='w/dirt_water_stain_01', at=(x, IY0 + 0.2, CAT + 30.0), normal=(0, 1, 0), size=(150.0, 70.0), rot=(k * 37) % 90 - 45, id=nid('sump_tide'))
@@ -165,7 +178,7 @@ def pumps(m):
     for k, y in enumerate((60.0, 260.0, 460.0)):
         x = 4260.0
         pz = WATER + 2.0
-        S.add(MAT['plinth'], P.bevel_box(x - 90.0, y - 50.0, FLOOR, x + 90.0, y + 50.0, FLOOR + 48.0, c=2.0, top=2.0))
+        S.add(MAT['plinth'], _box(x - 90.0, y - 50.0, FLOOR, x + 90.0, y + 50.0, FLOOR + 48.0, c=2.0, top=2.0))
         B.box(m, [x - 90.0, y - 50.0, FLOOR, x + 90.0, y + 50.0, FLOOR + 90.0], MAT['steel'], mode='collision', id='sump_pump_clip_%d' % k)
         zc = FLOOR + 48.0 + 26.0
         mot, _u = G.cylinder((x - 80.0, y, zc), (x + 20.0, y, zc), 24.0, segs=20)
@@ -203,8 +216,8 @@ def props(m):
     BH.place(m, 'com_barrel_black', IX1 - 30.0, -330.0, z=CAT, layer='sump_dress', id='sump_barrel_a', clip=True)
     BH.place(m, 'ladder_metal_leaning', 3700.0, IY0 + 12.0, z=CAT, yaw=90.0, layer='sump_dress', id='sump_ladder')
     # things in the water: a clipboard, balloons, a skate (stock), a tyre (the gala's litter reached the drain)
-    for k, (mdl, x, y) in enumerate((('com_clipboard', 3900.0, -120.0), ('decor_balloon_a_red', 4010.0, 200.0), ('decor_balloon_a_yellow', 3800.0, 420.0), ('com_junktire', 3750.0, 60.0),
-                                       ('decor_balloon_a_cyan', 4400.0, -200.0), ('p7_bottle_glass_wine_broken_01', 4100.0, 560.0), ('newspaper_stack_fn_01', 3960.0, 620.0), ('com_trashbag2_black', 4200.0, -120.0))):
+    for k, (mdl, x, y) in enumerate((('com_clipboard', 3900.0, -120.0), ('p7_cup_coffee_mug', 4010.0, 200.0), ('com_debris_paper_iw6_01', 3800.0, 420.0), ('com_junktire', 3750.0, 60.0),
+                                       ('com_magazine_english_single_01_dyn', 4400.0, -200.0), ('p7_bottle_glass_wine_broken_01', 4100.0, 560.0), ('newspaper_stack_fn_01', 3960.0, 620.0), ('com_trashbag2_black', 4200.0, -120.0))):
         BH.place(m, mdl, x, y, z=WATER, yaw=rng.uniform(0, 360), layer='sump_dress', id='sump_float_%d' % k)
     # the culvert mouth in the south wall: a dark arched recess with a bent grille and a rope hanging from the vault
     cx = 4050.0
@@ -248,14 +261,14 @@ def gameplay(m):
     # pump housings: wall vents behind the pumps on the east wall
     for k, y in enumerate((140.0, 460.0)):
         x = IX1 - 1.0
-        S.add(MAT['black'], P.bevel_box(x - 4.0, y - 36.0, CAT + 10.0, x, y + 36.0, CAT + 66.0, c=0.4, top=0.4))
+        S.add(MAT['black'], _box(x - 4.0, y - 36.0, CAT + 10.0, x, y + 36.0, CAT + 66.0, c=0.4, top=0.4))
         S.add(MAT['vent'], P.quad((x - 4.2, y - 32.0, CAT + 13.0), (x - 4.2, y + 32.0, CAT + 13.0), (x - 4.2, y + 32.0, CAT + 63.0), (x - 4.2, y - 32.0, CAT + 63.0)))
         ids.append(_spawn(m, (IX1 - 48.0, y, CAT), 180.0, kind='wall', layer='sump_gameplay', id='sump_spawn_vent_%d' % k))
     REPORT['spawners'] = ids
 
 
 CAMS = [('sump_door', (3560.0, 760.0, LAND + 62.0), 330.0, 8.0), ('sump_pool', (3700.0, 740.0, CAT + 62.0), 300.0, 4.0), ('sump_pumps', (3700.0, 200.0, CAT + 62.0), 0.0, 2.0),
-        ('sump_culvert', (4300.0, 500.0, CAT + 62.0), 255.0, 2.0), ('sump_vault', (3600.0, 300.0, CAT + 62.0), 0.0, 16.0)]
+        ('sump_culvert', (4480.0, 740.0, CAT + 62.0), 232.0, 2.0), ('sump_vault', (3600.0, 300.0, CAT + 62.0), 0.0, 16.0)]
 
 
 def build(m, A=None):
