@@ -26,7 +26,7 @@ NEW3 = 'iwz_t7e_subway_car_silver_c'              # the grime and chip overlays 
 SILVER_ROOT = '{runtime}/iwz-stage2/train/port/silver_v1'
 SILVER2_ROOT = '{runtime}/iwz-stage2/train/port/silver_v2'
 OPEN_MODELS = True                                # True: the open-end models (gangways); False: the closed silver car everywhere (validates without silver_v2)
-TUNNEL_CARS = False                               # True: cars 5 and 6 in the east tunnel (needs claude/sz-platform-b-tunnel merged)
+TUNNEL_CARS = True                                # cars 5 and 6 in the east tunnel (claude/sz-platform-b-tunnel merged)
 BANZAI_ROOT = '{runtime}/iwz-stage2/train/port/banzai_v5'
 RAIL_Z, Y = -356.31, 1488.0
 CARS_ALL = [465.5, 999.5, 1533.5, 2067.5, 2601.5, 3135.5]
@@ -295,6 +295,12 @@ def cuts(m):
         x1 = CARS_ALL[n2 - 1] - 268.0 + 44.0 if n2 <= 3 else CARS_ALL[n1 - 1] + 270.0
         B.replace(m, box=[x0, HOLE_Y[0], HOLE_Z0, x1, HOLE_Y[1], HOLE_Z1], what=['collision'], clip=True, layer='train_dress', id='train_gangway_cut_%d' % (k + 1))
         B.box(m, [x0, HOLE_Y[0], -322.4, x1, HOLE_Y[1], -320.4], 'w/metal_painted_grey_03', mode='both', layer='train_dress', id='train_gangway_plate_%d' % (k + 1))
+    # the pit under the body: cars 5 and 6 stand over the tunnel's track bed and the cess steps, where the underframe's boxes enclose pockets of pit floor (DROP_ONLY_REGION): the
+    # space between rail and body is filled (z -384 .. -345, under the model's frame); the same at the 2/3 joint, where the cut bulkheads left a pocket at z -368 .. -344
+    for n in (5, 6):
+        if CARS_ALL[n - 1] in CARS:
+            B.clip(m, [CARS_ALL[n - 1] - 268.0, 1421.5, -384.0, CARS_ALL[n - 1] + 268.0, 1554.5, -345.0], layer='train_dress', id='train_underbody_solid_%d' % n)
+    B.clip(m, [1216.0, 1456.0, -384.0, 1328.0, 1552.0, -345.0], layer='train_dress', id='train_joint23_pocket')
     for c in CARS:
         B.nav_exclude(m, [c - 268.0, 1421.5, -400.0, c + 268.0, 1554.5, -345.0], layer='train_dress', id='train_underbody_%d' % int(c))
 

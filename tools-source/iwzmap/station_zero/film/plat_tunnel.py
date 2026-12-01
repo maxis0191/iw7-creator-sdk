@@ -192,8 +192,12 @@ def floor_and_solids(m):
 
 def remove_old(m):
     m.use('plat_tunnel')
-    B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision', 'nav'], clip=True, id='tun_old_throat')
-    B.replace(m, box=[X0, 1200.0, -400.0, X1, 1600.0, -80.0], what=['nav'], id='tun_nav_region')      # Studio makes new lattice cells only inside the boxes of replace regions
+    B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision'], clip=True, id='tun_old_throat')      # no 'nav': the base has none in the throat, and cars 5-6 carry base cells there
+    # three boxes, not one: cars 5 and 6 (plat_train) stand in the tunnel and carry their own base cells (aisle, door bays, z -320.4, y 1421.5..1554.5): one box over them
+    # would remove those cells. The strips beside the cars and the tunnel past car 6's end keep the region.
+    B.replace(m, box=[X0, 1200.0, -400.0, X1, 1421.5, -80.0], what=['nav'], id='tun_nav_region')
+    B.replace(m, box=[X0, 1554.5, -400.0, X1, 1600.0, -80.0], what=['nav'], id='tun_nav_region_n')
+    B.replace(m, box=[3403.5, 1421.5, -400.0, X1, 1554.5, -80.0], what=['nav'], id='tun_nav_region_e')
     B.replace(m, box=[2840.0, 1280.0, -392.0, 2944.0, 1500.0, -376.0], what=['props'], id='tun_old_rubble')
     REPORT['removed'] = {'box': [X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], 'what': 'the closing walls x 2410 and x 3000, the throat walls and roof, the rubble heaps'}
 
