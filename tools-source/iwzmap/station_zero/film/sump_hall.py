@@ -85,8 +85,8 @@ def shell(m):
     B.stair(m, (POOL[0] + 4 * 16.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 4, 8.0, 16.0, MAT['conc'], width=128.0, name='sump_flight_w', id='sump_flight_w')
     B.stair(m, (POOL[2] - 4 * 16.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 4, 8.0, 16.0, MAT['conc'], width=128.0, name='sump_flight_e', id='sump_flight_e')
     # the cells beside the foot of each flight link into the stair's side wall across its end (LINK_BLOCKED, as the tunnel's cess flight): no walking place, no navigation there
-    for k, (x0, y0) in enumerate(((3680.0, -128.0), (3680.0, 0.0), (4480.0, 288.0), (4480.0, 416.0))):
-        B.nav_exclude(m, [x0, y0, FLOOR - 16.0, x0 + 32.0, y0 + 32.0, FLOOR + 16.0], layer='sump_shell', id='sump_flight_foot_excl_%d' % k)
+    for k, (x0, y0) in enumerate(((3680.0, -128.0), (3680.0, 0.0), (4480.0, 288.0), (4480.0, 416.0), (3648.0, -128.0), (3648.0, 0.0), (4512.0, 288.0), (4512.0, 416.0))):
+        B.nav_exclude(m, [x0, y0, FLOOR - 16.0, x0 + 32.0, y0 + 32.0, FLOOR + 24.0], layer='sump_shell', id='sump_flight_foot_excl_%d' % k)
     # the landing's flight: from the north catwalk (-384) up to the landing (-320), climbing toward -x
     B.stair(m, (3636.0 + 8 * 16.0, 752.0, CAT), 180.0, 8, 8.0, 16.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
     REPORT['shell'] = {'pool': list(POOL), 'catwalk': CAT, 'floor': FLOOR, 'water': WATER}

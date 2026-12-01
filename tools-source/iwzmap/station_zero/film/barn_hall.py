@@ -207,6 +207,10 @@ def pits(m):
         # the pit wall's tiles: a worn dark band, drips (decals), a work lamp socket row (lights below)
         for j, xx in enumerate((x0 + 200.0, x0 + 420.0, x0 + 620.0)):
             B.decal(m, material='w/dirt_stain_water_drips_01', at=(xx, y1 - 0.2, PZ + 20.0), normal=(0, -1, 0), size=(60.0, 44.0), rot=0.0, id=nid('barn_pit_drip'))
+    # the cell beside the north pit's west flight links across its side wall (LINK_BLOCKED); cells over crate tops float (NAV_FLOATING): no walking place there
+    B.nav_exclude(m, [3968.0, 1952.0, PZ + 32.0, 4000.0, 1984.0, FZ + 8.0], layer='barn_pits', id='barn_pit_n_flight_excl')
+    B.nav_exclude(m, [4224.0, 1088.0, FZ + 20.0, 4352.0, 1184.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_1')
+    B.nav_exclude(m, [4736.0, 1056.0, FZ + 8.0, 4768.0, 1088.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_2')
     # the drain channel between pit S and the south wall, with a lip at the wall and the culvert
     B.box(m, [CHANNEL[0] - 8.0, CHANNEL[1], PZ, CHANNEL[0], CHANNEL[3], FZ], MAT['pit'], id='barn_chan_w')
     B.box(m, [CHANNEL[2], CHANNEL[1], PZ, CHANNEL[2] + 8.0, CHANNEL[3], FZ], MAT['pit'], id='barn_chan_e')
@@ -271,7 +275,7 @@ def car_and_jacks(m):
     # the gala being fitted to the spare car: bunting along both sides on wires, balloons tied to a jack, a scaffold frame and trestle at the door side, a ladder, paint cans
     for k, x in enumerate((4130.0, 4400.0)):
         place(m, 'decor_ph_street_banner_flags_01_plain', x, 1022.0, z=-140.0, yaw=0.0, id='barn_bunting_%d' % k)
-    for k, (mdl, x, y) in enumerate((('decor_balloon_a_red', 4040.0, 850.0), ('decor_balloon_a_yellow', 4048.0, 858.0), ('decor_balloon_a_cyan', 4034.0, 862.0))):
+    for k, (mdl, x, y) in enumerate((('decor_balloon_a_red', 4004.0, 940.0), ('decor_balloon_a_yellow', 4012.0, 950.0), ('decor_balloon_a_cyan', 3998.0, 956.0))):   # beside the jack, clear of D15's mouth (y 718..898)
         place(m, mdl, x, y, z=-200.0 + 10.0 * k, id='barn_balloon_%d' % k)
     place(m, 'p7_cai_work_table_wood_01_bare', 4300.0, 1060.0, yaw=0.0, id='barn_trestle_a', clip=True)
     place(m, 'p7_cai_work_table_wood_01_bare', 4400.0, 1060.0, yaw=0.0, id='barn_trestle_b', clip=True)
