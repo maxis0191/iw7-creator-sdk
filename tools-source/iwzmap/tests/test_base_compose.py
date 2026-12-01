@@ -233,6 +233,90 @@ class Synth(unittest.TestCase):
         self.assertTrue(C.match(row, {'any': [{'zone': 'q'}, {'cue': 'x'}], 'not': {'zone': 'q'}}))
         self.assertTrue(C.match(row, {'box_xy': [0, 0, 2, 3]}))
 
+    # T0b: move_machine and move_starts
+    def _machine_root(self):
+        lay = json.load(open(os.path.join(self.root, 'layout.json')))
+        lay['models'].append({'zone': None, 'model': 'iwz_perk_machine_a', 'origin': [100, 100, 0], 'yaw': 0, 'targetname': 'iwz_perk_body'})
+        lay['views']['interact'] = [[210, 100, 0, 180.0, 28.6], [210, 400, 0, 180.0, 28.6], [1, 2, 3, 4, 5.5]]
+        lay['starts'] = [[5, 5, 0], [15, 5, 0]]
+        lay['lights'][1]['origin'] = [100, 100, 90]
+        lay['interactions'][0]['parameters'] = 'requires_power'
+        json.dump(lay, open(os.path.join(self.root, 'layout.json'), 'w'), indent=1)
+        with open(os.path.join(self.root, 'ents.txt'), 'a', newline='') as f:
+            f.write('{\n157 "script_struct"\n822 "default_player_start"\n543 "5 5 0"\n65 "0 270 0"\n}\n{\n157 "script_struct"\n822 "default_player_start"\n543 "15 5 0"\n65 "0 270 0"\n}\n')
+        with open(os.path.join(self.root, 'cp_iwz.gsc'), 'w', newline='') as f:
+            f.write(GSC.replace('    iwz_fx( "x" );', '    level.initial_active_volumes = [ "hall" ];'))
+
+    def test_move_machine_moves_every_row(self):
+        self._machine_root()
+        op = {'verb': 'move_machine', 'kind': 'perk_machine_a', 'from': [100, 100, 0], 'to': [700.0, 600.0, 10.0], 'yaw': 90.0, 'zone': 'side', 'parameters': ''}
+        self.edits('a', [op])
+        self.order('a')
+        rep = self.run_compose()
+        lay = self.lay()
+        row = lay['interactions'][0]
+        self.assertEqual((row['origin'], row['yaw'], row['zone'], 'parameters' in row), ([700.0, 600.0, 10.0], 90.0, 'side', False))
+        self.assertEqual(lay['lights'][1]['origin'], [700.0, 600.0, 100])           # the cue light keeps its height above the floor (+10)
+        self.assertEqual((lay['models'][-1]['origin'], lay['models'][-1]['yaw']), ([700.0, 600.0, 10.0], 90.0))
+        # the view looked at the machine from +x (yaw 180); the machine turned by +90, so the view turns with it about the machine: offset (110, 0) -> (0, 110)
+        v = lay['views']['interact']
+        self.assertEqual(v[0][:4], [700, 710, 10, 270.0])
+        self.assertEqual(v[1], [210, 400, 0, 180.0, 28.6])                         # a view that does not look at the machine is left alone
+        ents = self.txt('ents.txt')
+        self.assertIn('543 "700 600 10"', ents)
+        self.assertEqual(ents.count('perk_machine_a'), 1)
+        self.assertNotIn('61049', ents)
+        self.assertIn('perk_sign 0 700 600 10 90', self.txt('scriptables.txt'))
+        r = rep['sections']['a'][0]
+        self.assertEqual((r['interactions'], r['lights'], r['models'], r['ents'], r['scriptables'], r['views']), (1, 1, 1, 1, 1, 1))
+
+    def test_move_machine_needs_exactly_one_interactions_row(self):
+        self._machine_root()
+        self.edits('a', [{'verb': 'move_machine', 'kind': 'perk_machine_a', 'from': [900, 900, 0], 'to': [1, 1, 0], 'yaw': 0.0}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
+    def test_move_machine_batch_swaps(self):
+        self._machine_root()
+        lay = json.load(open(os.path.join(self.root, 'layout.json')))
+        lay['interactions'].append({'kind': 'perk_machine_b', 'origin': [800, 800, 0], 'yaw': 180})
+        json.dump(lay, open(os.path.join(self.root, 'layout.json'), 'w'), indent=1)
+        self.edits('a', [{'verb': 'move_machine', 'machines': [{'kind': 'perk_machine_a', 'from': [100, 100, 0], 'to': [800, 800, 0], 'yaw': 180},
+                                                                {'kind': 'perk_machine_b', 'from': [800, 800, 0], 'to': [100, 100, 0], 'yaw': 0}]}])
+        self.order('a')
+        self.run_compose()
+        k = {r['kind']: r['origin'] for r in self.lay()['interactions'] if r['kind'].startswith('perk')}
+        self.assertEqual(k, {'perk_machine_a': [800, 800, 0], 'perk_machine_b': [100, 100, 0]})
+
+    def test_move_machine_conflicts_with_another_section(self):
+        self._machine_root()
+        self.edits('a', [{'verb': 'move_machine', 'kind': 'perk_machine_a', 'from': [100, 100, 0], 'to': [200, 200, 0], 'yaw': 0}])
+        self.edits('b', [{'verb': 'move_machine', 'kind': 'perk_machine_a', 'from': [200, 200, 0], 'to': [300, 300, 0], 'yaw': 0}])
+        self.order('a', 'b')
+        with self.assertRaises(C.Conflict):
+            self.run_compose()
+
+    def test_move_starts(self):
+        self._machine_root()
+        self.edits('a', [{'verb': 'move_starts', 'from': [[5, 5, 0], [15, 5, 0]], 'to': [[300, 300, 20], [320, 300, 20]], 'yaw': 90, 'initial_zone': 'cordon'}])
+        self.order('a')
+        rep = self.run_compose()
+        self.assertEqual(self.lay()['starts'], [[300, 300, 20], [320, 300, 20]])
+        ents = self.txt('ents.txt')
+        self.assertIn('543 "300 300 20"', ents)
+        self.assertNotIn('543 "5 5 0"', ents)
+        self.assertEqual(ents.count('65 "0 90 0"'), 2)
+        self.assertIn('level.initial_active_volumes = [ "cordon" ];', self.txt('cp_iwz.gsc'))
+        self.assertEqual(rep['sections']['a'][0]['ents'], 2)
+
+    def test_move_starts_wrong_count_refused(self):
+        self._machine_root()
+        self.edits('a', [{'verb': 'move_starts', 'from': [[5, 5, 0], [99, 5, 0]], 'to': [[1, 1, 0], [2, 2, 0]], 'yaw': 0}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
 
 if __name__ == '__main__':
     unittest.main()

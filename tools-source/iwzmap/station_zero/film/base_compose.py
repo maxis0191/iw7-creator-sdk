@@ -22,6 +22,8 @@ near {at:[x|null,y|null,z|null], tol, strict}, has <field>, name_prefix, model_g
   rezone         rows of a table whose zone is `from_zone` and whose origin lies outside `outside_box` take the zone whose box holds them
   move           rows of one table (`table`, `moves`: [{where, near, to|delta, yaw, zone, expect}]), decided on the untouched rows first (swaps are safe);
                  `target` "ents" / "scriptables" / "views" for the entity blocks, the stock scriptable rows and the lab views of the same machine
+  move_machine   one perk machine (or a batch) with every row it has: interaction, lights, model, ents blocks, sign scriptables, lab views (see v_move_machine)
+  move_starts    the four player starts (layout + ents) and optionally the initial zone of the level script
   add_ents       entity blocks appended to ents.txt
   gsc_insert     lines inserted after a line of a script (`anchor`), or `gsc_replace` one text by another
   add_module     a module of the SDK (modules/<name>.gsc, opt-in): listed in layout.json, written with the markers, started by the level script after `after`
@@ -36,6 +38,7 @@ import copy
 import fnmatch
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -481,6 +484,170 @@ def _move_views(b, op):
     b.note('move', target='views', rows=len(pend))
 
 
+def _near3(o, a, tol=1.0):
+    return o is not None and all(abs(float(o[i]) - float(a[i])) <= tol for i in range(3))
+
+
+def _num(v):
+    v = round(float(v), 6)
+    return int(v) if v == int(v) else v
+
+
+def v_move_machine(b, op):
+    """one perk machine (or a batch `machines`: [{kind, from, to, yaw, zone?, parameters?, view_radius?}], decided on the untouched rows so machines may swap places) to a new place with
+    EVERY row it has: the interactions row (exactly 1, found by kind + near `from`), the lights whose cue is the kind near from (x, y), the models whose model is iwz_<kind> or whose
+    targetname is iwz_perk_body near from (0 or 1), the ents blocks named <kind> near from, every stock scriptables row within 1 unit of from (the sign), and the lab views within
+    view_radius (200) of from that look at the machine (bearing within 30 degrees), turned with the machine by (yaw - its old yaw) round it. `parameters: ""` drops requires_power
+    (the layout row's `parameters` and the ents block's key 61049)"""
+    ms = op['machines'] if 'machines' in op else [op]
+    lay = b.layout
+    ents_text = b.text('ents.txt')
+    scr_rows = b.text('scriptables.txt').split('\n')
+    plan = []
+    for m in ms:
+        kind, fr = m['kind'], m['from']
+        irows = [r for r in lay.get('interactions') or [] if r.get('kind') == kind and _near3(r.get('origin'), fr)]
+        if len(irows) != 1:
+            why = _explain(b, 'interactions', {'kind': kind})
+            raise EditError('move_machine %s at %s: expected exactly 1 interactions row, found %d%s' % (kind, fr, len(irows), (' (' + why + ')') if why else ''))
+        old_yaw = float(irows[0].get('yaw', 0))
+        lights = [r for r in lay.get('lights') or [] if r.get('cue') == kind and r.get('origin') and abs(r['origin'][0] - fr[0]) <= 1 and abs(r['origin'][1] - fr[1]) <= 1]
+        models = [r for r in lay.get('models') or [] if (r.get('model') == 'iwz_' + kind or r.get('targetname') == 'iwz_perk_body') and _near3(r.get('origin'), fr)]
+        if len(models) > 1:
+            raise EditError('move_machine %s: %d model rows near %s' % (kind, len(models), fr))
+        sidx = []
+        for i, ln in enumerate(scr_rows):
+            w = ln.split()
+            if len(w) == 6:
+                try:
+                    if _near3([float(w[2]), float(w[3]), float(w[4])], fr):
+                        sidx.append(i)
+                except ValueError:
+                    pass
+        rad = float(m.get('view_radius', 200))
+        vrows = []
+        for key in ('interact', 'fp'):
+            for row in (lay.get('views') or {}).get(key) or []:
+                if len(row) >= 5:
+                    dx, dy = float(row[0]) - fr[0], float(row[1]) - fr[1]
+                    if (dx * dx + dy * dy) ** 0.5 <= rad and abs(float(row[2]) - fr[2]) <= 100:
+                        want = math.degrees(math.atan2(-dy, -dx))
+                        if abs((float(row[3]) - want + 180) % 360 - 180) <= 30:
+                            vrows.append(row)
+        plan.append((m, irows[0], old_yaw, lights, models, sidx, vrows))
+    seen = {}
+    for m, _, _, _, _, _, vrows in plan:
+        for row in vrows:
+            if id(row) in seen and seen[id(row)] is not m:
+                raise EditError('move_machine: one lab view looks at two machines: %s' % row[:5])
+            seen[id(row)] = m
+    ent_hits = {id(m): 0 for m in ms}
+
+    def blk(mo):
+        s = mo.group(0)
+        f = ent_fields(s)
+        for m in ms:
+            if f['origin'] is not None and f.get('name') == m['kind'] and _near3(f['origin'], m['from']):
+                b.claim('ents', s.strip())
+                s2 = s.replace('543 "%s"' % f['543'], '543 "%s"' % _fmt3(m['to']))
+                s2 = re.sub(r'65 "[^"]*"', '65 "0 %g 0"' % m['yaw'], s2)
+                if m.get('parameters') == '' and f.get('classname') == 'script_struct':
+                    s2 = re.sub(r'61049 "[^"]*"(?:\r?\n)?', '', s2)
+                b.mark('ents', s2.strip())
+                ent_hits[id(m)] += 1
+                return s2
+        return s
+    b.put_text('ents.txt', BLK.sub(blk, ents_text))
+    new_rows = list(scr_rows)
+    for m, irow, old_yaw, lights, models, sidx, vrows in plan:
+        fr, to, yaw = m['from'], m['to'], m['yaw']
+        dyaw = (float(yaw) - old_yaw) % 360
+        th = math.radians(dyaw)
+        b.claim('interactions', irow)
+        irow['origin'] = list(to)
+        irow['yaw'] = yaw
+        if m.get('zone'):
+            irow['zone'] = m['zone']
+        if m.get('parameters') == '':
+            irow.pop('parameters', None)
+        b.mark('interactions', irow)
+        for r in lights:
+            b.claim('lights', r)
+            dz = to[2] - fr[2]
+            r['origin'] = [to[0], to[1], r['origin'][2] if dz == 0 else r['origin'][2] + dz]
+            if m.get('zone'):
+                r['zone'] = m['zone']
+            b.mark('lights', r)
+        for r in models:
+            b.claim('models', r)
+            r['origin'] = list(to)
+            r['yaw'] = yaw
+            b.mark('models', r)
+        for i in sidx:
+            w = scr_rows[i].split()
+            b.claim('scriptables', scr_rows[i])
+            new_rows[i] = '%s %s %g %g %g %g' % (w[0], w[1], to[0], to[1], to[2], yaw)
+            b.mark('scriptables', new_rows[i])
+        for row in vrows:
+            b.claim('view', row[:5])
+            ox, oy = float(row[0]) - fr[0], float(row[1]) - fr[1]
+            row[0] = _num(to[0] + ox * math.cos(th) - oy * math.sin(th))
+            row[1] = _num(to[1] + ox * math.sin(th) + oy * math.cos(th))
+            if to[2] != fr[2]:
+                row[2] = _num(float(row[2]) + to[2] - fr[2])
+            row[3] = float(round((float(row[3]) + dyaw) % 360, 6)) if dyaw else _num(row[3])      # a view that only slides takes the bare number (what the old hand-written moves wrote)
+            b.mark('view', row[:5])
+        b.note('move_machine', kind=m['kind'], interactions=1, lights=len(lights), models=len(models), ents=ent_hits[id(m)], scriptables=len(sidx), views=len(vrows))
+    b.put_text('scriptables.txt', '\n'.join(new_rows))
+
+
+def v_move_starts(b, op):
+    """the player starts: the layout.json `starts` rows and the default_player_start ents blocks go from `from` [[x,y,z]..] to `to` (same count), facing `yaw`;
+    `initial_zone` rewrites the level script's initial active volumes (//@INITIAL@ row) to that zone"""
+    fr, to = op['from'], op['to']
+    if len(fr) != len(to):
+        raise EditError('move_starts: from and to differ in count')
+    st = b.layout.get('starts') or []
+    idx = []
+    for f in fr:
+        h = [i for i, r in enumerate(st) if _near3(r, f)]
+        if len(h) != 1:
+            raise EditError('move_starts: layout starts has %d rows at %s' % (len(h), f))
+        idx.append(h[0])
+    for i in idx:
+        b.claim('starts', st[i])
+    for i, t in zip(idx, to):
+        st[i] = list(t)
+        b.mark('starts', st[i])
+    hits = [0]
+
+    def blk(mo):
+        s = mo.group(0)
+        f = ent_fields(s)
+        if f.get('targetname') == 'default_player_start' and f['origin'] is not None:
+            for a, t in zip(fr, to):
+                if _near3(f['origin'], a):
+                    b.claim('ents', s.strip())
+                    s2 = s.replace('543 "%s"' % f['543'], '543 "%s"' % _fmt3(t))
+                    s2 = re.sub(r'65 "[^"]*"', '65 "0 %g 0"' % op['yaw'], s2)
+                    b.mark('ents', s2.strip())
+                    hits[0] += 1
+                    return s2
+        return s
+    b.put_text('ents.txt', BLK.sub(blk, b.text('ents.txt')))
+    if hits[0] != len(fr):
+        raise EditError('move_starts: %d default_player_start blocks found for %d starts' % (hits[0], len(fr)))
+    if op.get('initial_zone'):
+        g = b.text('cp_iwz.gsc')
+        pat = re.compile(r'^(\s*)level\.initial_active_volumes = \[ (.*) \];', re.M)
+        mo = pat.search(g)
+        if not mo:
+            raise EditError('move_starts: no initial_active_volumes row in cp_iwz.gsc')
+        b.claim('gsc', mo.group(0).strip())
+        b.put_text('cp_iwz.gsc', pat.sub(lambda m2: m2.group(1) + 'level.initial_active_volumes = [ "%s" ];' % op['initial_zone'], g, count=1))
+    b.note('move_starts', starts=len(fr), ents=hits[0], initial_zone=op.get('initial_zone'))
+
+
 def v_add_ents(b, op):
     etxt = b.text('ents.txt')
     nl = '\r\n' if '\r' in etxt else '\n'
@@ -606,7 +773,7 @@ def v_remove_room(b, op):
     base_rooms.remove_room(b, op)
 
 
-VERBS = {'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
+VERBS = {'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'move_machine': v_move_machine, 'move_starts': v_move_starts, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
          'add_module': v_add_module, 'set_lighting_room': v_set_lighting_room, 'post_overlay': v_post_overlay, 'swap_train': v_swap_train, 'remove_room': v_remove_room}
 
 
