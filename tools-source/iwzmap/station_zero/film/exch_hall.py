@@ -303,7 +303,7 @@ def lobby(m):
     for yy in (D17[0] - 8.0, D17[1]):                                               # D17's jambs on this side
         K.rbox([X0 + 0.5, yy, F, X0 + 5.0, yy + 8.0, D17[3] + 8.0], MAT['hazard'], c=0.6)
     K.rbox([X0 + 0.5, D17[0] - 8.0, D17[3], X0 + 5.0, D17[1] + 8.0, D17[3] + 8.0], MAT['steel2'], c=0.6)
-    B.fixture(m, 'exit_sign', (X0 + 1.0, 3850.0, D17[3] + 44.0), 0.0, group='emergency', bake='baked', zone='exchange', layer='ex_lights', id='ex_exit_d17')
+    B.fixture(m, 'exit_sign', (X0 + 1.0, 3768.0, D17[3] + 44.0), 0.0, group='emergency', bake='baked', zone='exchange', layer='ex_lights', id='ex_exit_d17')
     B.fixture(m, 'exit_sign', (3256.0, Y0 + 1.0, F + 200.0), 90.0, group='emergency', bake='baked', zone='exchange', layer='ex_lights', id='ex_exit_d16')
     # the sign-in desk and bench by D16: a visitors' book on a lectern, a bench, the stencilled rules
     K.rbox([3200.0, 3226.0, F, 3236.0, 3262.0, F + 40.0], MAT['wood'], c=0.8)
@@ -532,7 +532,7 @@ def lights(m):
     B.fixture(m, 'caged_bar', (3885.0, 3500.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_a')
     B.fixture(m, 'caged_bar', (3885.0, 3740.0, C), 90.0, kelvin=3800, intensity=0.8, radius=1.0, group='power', bake='baked', zone=z, layer='ex_lights', id='ex_bar_pass_b')
     # emergency (always on): red lamps over the doors and two amber beacons at the aisles' ends
-    B.fixture(m, 'emergency_wall', (3180.0, Y0 + 1.0, F + 190.0), 90.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_d16')
+    B.fixture(m, 'emergency_wall', (3222.0, Y0 + 1.0, F + 190.0), 90.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_d16')
     B.fixture(m, 'emergency_wall', (X1 - 1.0, 3800.0, F + 150.0), 180.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_em_east')
     B.fixture(m, 'beacon_wall', (3740.0, Y0 + 1.0, F + 120.0), 90.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_beacon_south')
     B.fixture(m, 'beacon_wall', (3420.0, Y1 - 1.0, F + 120.0), 270.0, group='emergency', bake='baked', zone=z, layer='ex_lights', id='ex_beacon_north')

@@ -250,9 +250,9 @@ def lights(m):
     K.layer(m, 'lights')
     for k, x in enumerate((2300.0, 2470.0, 2640.0, 2790.0)):
         B.fixture(m, 'bare_bulb', (x, YC, soffit_z(x) + 0.0), 0.0, kelvin=2400, intensity=1.0, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulb_%d' % k)
-    B.fixture(m, 'caged_bar', (2930.0, 3850.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
+    B.fixture(m, 'caged_bar', (2880.0, 3740.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
     B.fixture(m, 'caged_bar', (2930.0, 3760.0, CEIL_APRON), 90.0, kelvin=3300, intensity=0.9, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_b')
-    B.fixture(m, 'bulkhead', (XE - 0.5, 3830.0, F + 150.0), 180.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulk_door')
+    B.fixture(m, 'bulkhead', (XE - 0.5, 3770.0, F + 150.0), 180.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulk_door')
     B.fixture(m, 'beacon_wall', (2938.0, YS + 1.0, F + 168.0), 90.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_beacon_shutter')
     B.fixture(m, 'bare_bulb', (2236.0, YC, 190.0), 0.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulb_landing')
 
