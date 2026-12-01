@@ -275,7 +275,7 @@ def lights(m):
 def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'converter_hall', [3000.0, 2200.0, ZD - 16.0, 4200.0, 3200.0, ZT + 16.0], layer='conv_gameplay', id='zone_converter_hall')
-    B.door(m, 'd_hall_exchange', [D16[0], 3184.0, ZD, D16[1], 3200.0, D16[3]], 1250, zones=['converter_hall', 'control_room'], layer='conv_gameplay', id='door_D16')
+    B.door(m, 'd_hall_exchange', [D16[0], 3184.0, ZD, D16[1], 3200.0, D16[3]], 1250, zones=['converter_hall', 'exchange'], layer='conv_gameplay', id='door_D16')
     if D14_OPEN:
         B.door(m, 'd_hall_barn', [D14[0], 2200.0, ZD, D14[1], HY0, D14[3]], 1000, zones=['converter_hall', 'car_barn'], layer='conv_gameplay', id='door_D14')
     B.wallbuy(m, (3960.0, HY1 - 6.0, ZD), 'shotgun', 1250, 270.0, layer='conv_gameplay', id='conv_buy_shotgun')
@@ -296,7 +296,7 @@ def gameplay(m):
         K.rbox([x - 24.0, y - 18.0, ZT - 3.0, x + 24.0, y + 18.0, ZT - 0.4], MAT['black'], c=0.4)
     REPORT['spawners'] = [s[0] for s in sp]
     REPORT['stand_ins'] = ['Flashover trap: switch, lamp and plate on switchboard panel 5, no script and no purchase', 'Live Rail GREEN fuse: a fuse board and a green lamp, static',
-                           'D14: dressed closed (D14_OPEN False); the Car Barn section opens it', 'D16: jammed keypad door, the Studio door is the closed price 1250 to control_room']
+                           'D14: dressed closed (D14_OPEN False); the Car Barn section opens it', 'D16: jammed keypad door, the Studio door is the closed price 1250 to exchange']
 
 
 def cameras(m):

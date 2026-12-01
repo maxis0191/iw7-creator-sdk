@@ -32,7 +32,7 @@ HATCHES = [
     ('HALL', 'fare_annex', (984, 4430, 0), 180),                  # Fare Hall, east wall, between the news stand and the palm (checked in frames)
     ('OLD_STATION', 'parlour', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
     ('GENERATOR', 'converter_hall', (3372, 2216, -320), 90),     # S-E: the Converter Hall's south wall (inner face y 2216), x 3372 (2488 + 116 + 3 x 256: the lane's pieces end on the elbows); the pocket (3372, 1892) lies in the void between the cabin, the tunnel and the Car Barn
-    ('SIGNALS', 'control_room', (3320, 4000, -320), 270),        # north wall, east of the network map
+    ('SIGNALS', 'exchange', (3320, 4000, -320), 270),            # S-X: the Lodestar Exchange's north wall (inner face y 4000), x 3320; the hatch keeps its place, the room is new
 ]
 LEVER = ('BELLOWS', 'vault', (-4250, 2400, -384), 90)           # the Bellows Vault's south wall (west section, W1-WEST.md), facing north into the hall
 
@@ -77,7 +77,8 @@ TUBES = [
     ], (2488, 2704, Z_GEN), (-1880, 2904, Z_HIGH)),
     ('GENERATOR', 'SIGNALS', [
         mg, pg, (pg[0], pg[1], Z_GEN), (pg[0], 2704, Z_GEN),    # mouth, pocket, up, north along the lane (the pipes the other tube arrives by)
-        (2488, 2704, Z_GEN), (2488, ps[1], Z_GEN),              # west through its west wall, north in the void
+        (2488, 2704, Z_GEN), (2488, 2704, Z_HIGH),              # west through its west wall, up, S-X: north OVER the staff stair (at Z_GEN the leg crossed its flight 96 above the treads)
+        (2488, ps[1], Z_HIGH), (2488, ps[1], Z_GEN),            # and down again in the void north of the Exchange
         (ps[0], ps[1], Z_GEN), (ps[0], ps[1], ps[2]), ms,       # east behind the control room, down the pocket, mouth
     ], (ps[0], ps[1], Z_GEN), (2488, 2704, Z_GEN)),
     ('SIGNALS', 'HALL', [

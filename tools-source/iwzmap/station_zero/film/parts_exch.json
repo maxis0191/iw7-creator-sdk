@@ -1,0 +1,452 @@
+{
+"beacon_server_rack": {
+"maxs": [
+29.13,
+0.13,
+87.72
+],
+"mins": [
+-0.0,
+-32.72,
+0.0
+],
+"size": [
+29.13,
+32.85,
+87.72
+],
+"zone": "mp_divide"
+},
+"com_pc_monitor_a": {
+"maxs": [
+11.74,
+6.4,
+28.26
+],
+"mins": [
+-11.54,
+-5.75,
+0.02
+],
+"size": [
+23.28,
+12.14,
+28.23
+],
+"zone": "mp_dome_iw"
+},
+"computer_server_rack_02": {
+"maxs": [
+9.69,
+17.0,
+74.0
+],
+"mins": [
+-9.0,
+-17.0,
+0.0
+],
+"size": [
+18.69,
+34.0,
+74.0
+],
+"zone": "cp_town"
+},
+"cp_disco_film_reel_case": {
+"maxs": [
+9.37,
+9.37,
+3.22
+],
+"mins": [
+-9.37,
+-9.37,
+0.0
+],
+"size": [
+18.74,
+18.74,
+3.22
+],
+"zone": "cp_disco"
+},
+"cp_disco_tv_crt": {
+"maxs": [
+15.0,
+13.18,
+21.43
+],
+"mins": [
+-13.5,
+-10.65,
+0.0
+],
+"size": [
+28.5,
+23.83,
+21.43
+],
+"zone": "cp_disco"
+},
+"cp_rave_projector_reel": {
+"maxs": [
+9.02,
+9.02,
+1.44
+],
+"mins": [
+-9.02,
+-9.02,
+-1.44
+],
+"size": [
+18.04,
+18.04,
+2.88
+],
+"zone": "cp_final"
+},
+"cp_town_film_reel_case": {
+"maxs": [
+9.37,
+9.37,
+3.22
+],
+"mins": [
+-9.37,
+-9.37,
+0.0
+],
+"size": [
+18.74,
+18.74,
+3.22
+],
+"zone": "cp_town"
+},
+"cp_town_tape_recorder": {
+"maxs": [
+8.61,
+7.22,
+7.42
+],
+"mins": [
+-8.61,
+-7.64,
+0.0
+],
+"size": [
+17.22,
+14.86,
+7.42
+],
+"zone": "cp_town"
+},
+"electrical_control_box_01": {
+"maxs": [
+16.05,
+8.0,
+33.16
+],
+"mins": [
+-0.02,
+-9.44,
+0.0
+],
+"size": [
+16.08,
+17.44,
+33.16
+],
+"zone": "cp_zmb"
+},
+"electrical_control_box_04": {
+"maxs": [
+95.29,
+24.27,
+88.0
+],
+"mins": [
+-0.54,
+-0.48,
+-0.0
+],
+"size": [
+95.82,
+24.75,
+88.0
+],
+"zone": "cp_town"
+},
+"electrical_control_panel_01": {
+"maxs": [
+21.13,
+26.51,
+82.0
+],
+"mins": [
+0.38,
+-16.66,
+0.0
+],
+"size": [
+20.75,
+43.17,
+82.0
+],
+"zone": "cp_zmb"
+},
+"electrical_control_panel_02": {
+"maxs": [
+14.64,
+29.11,
+84.06
+],
+"mins": [
+-1.85,
+-24.0,
+-0.0
+],
+"size": [
+16.49,
+53.11,
+84.06
+],
+"zone": "mp_metropolis"
+},
+"equipment_computer_console_01": {
+"maxs": [
+33.61,
+91.37,
+54.41
+],
+"mins": [
+-0.66,
+0.0,
+-0.6
+],
+"size": [
+34.27,
+91.37,
+55.01
+],
+"zone": "mp_hawkwar"
+},
+"equipment_computer_console_02": {
+"maxs": [
+39.87,
+0.6,
+55.01
+],
+"mins": [
+0.0,
+-39.64,
+0.0
+],
+"size": [
+39.87,
+40.24,
+55.01
+],
+"zone": "mp_junk"
+},
+"equipment_mounted_reel_01": {
+"maxs": [
+26.5,
+22.32,
+75.65
+],
+"mins": [
+-20.95,
+-24.3,
+0.05
+],
+"size": [
+47.45,
+46.61,
+75.6
+],
+"zone": "mp_prime"
+},
+"equipment_wall_mounted_phone_01": {
+"maxs": [
+4.91,
+3.94,
+17.03
+],
+"mins": [
+0.0,
+-6.68,
+0.0
+],
+"size": [
+4.91,
+10.63,
+17.03
+],
+"zone": "mp_junk"
+},
+"equipment_wall_mounted_phone_01_white": {
+"maxs": [
+4.91,
+3.94,
+17.03
+],
+"mins": [
+0.0,
+-6.68,
+0.0
+],
+"size": [
+4.91,
+10.63,
+17.03
+],
+"zone": "mp_breakneck"
+},
+"fus_control_console_desk_01": {
+"maxs": [
+88.0,
+24.07,
+35.24
+],
+"mins": [
+-88.0,
+-24.0,
+0.0
+],
+"size": [
+176.0,
+48.07,
+35.24
+],
+"zone": "mp_junk"
+},
+"machinery_control_kiosk": {
+"maxs": [
+48.18,
+19.95,
+92.55
+],
+"mins": [
+0.18,
+-20.09,
+0.0
+],
+"size": [
+48.0,
+40.03,
+92.55
+],
+"zone": "mp_rivet"
+},
+"server_console_keyboard_03": {
+"maxs": [
+4.55,
+18.0,
+3.29
+],
+"mins": [
+-4.45,
+-18.0,
+-0.19
+],
+"size": [
+9.0,
+36.0,
+3.48
+],
+"zone": "mp_divide"
+},
+"server_console_monitor_03": {
+"maxs": [
+3.74,
+15.14,
+9.62
+],
+"mins": [
+-3.62,
+-15.06,
+-8.11
+],
+"size": [
+7.35,
+30.2,
+17.73
+],
+"zone": "mp_breakneck"
+},
+"server_console_sitting_01": {
+"maxs": [
+34.1,
+23.32,
+56.66
+],
+"mins": [
+0.0,
+-23.48,
+0.0
+],
+"size": [
+34.1,
+46.8,
+56.66
+],
+"zone": "mp_breakneck"
+},
+"sov_desk_phone_01": {
+"maxs": [
+7.26,
+4.46,
+7.75
+],
+"mins": [
+-9.25,
+-5.56,
+0.01
+],
+"size": [
+16.52,
+10.02,
+7.73
+],
+"zone": "mp_geneva"
+},
+"surveillance_rack_server": {
+"maxs": [
+13.67,
+17.73,
+6.35
+],
+"mins": [
+-13.67,
+-19.9,
+-6.35
+],
+"size": [
+27.34,
+37.63,
+12.7
+],
+"zone": "mp_frontier"
+},
+"zmb_tv_crt_01": {
+"maxs": [
+15.0,
+13.18,
+21.43
+],
+"mins": [
+-13.5,
+-10.65,
+0.0
+],
+"size": [
+28.5,
+23.83,
+21.43
+],
+"zone": "cp_zmb"
+}
+}

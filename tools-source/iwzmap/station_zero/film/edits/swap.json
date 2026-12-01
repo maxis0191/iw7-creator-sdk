@@ -1,0 +1,55 @@
+{
+ "section": "swap",
+ "about": "Racin' Stripes, Bon Voyages and Tuff 'Nuff: the plat section's three perk moves, applied before the rooms they stand in are removed",
+ "ops": [
+  {
+   "verb": "move_machine",
+   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500 (west section, 1 Dec: Bon Voyages goes straight to the Parlour's north wall bay, not back to the generator room) (S-X, 2 Dec: moved out of plat.json into its own section `swap`, applied before `east`: the east section's remove_room generator_room takes Racin' Stripes standing at (2630, 2900) with the room, so the swap had to happen first)",
+   "machines": [
+    {
+     "kind": "perk_machine_run",
+     "from": [
+      2630.0,
+      2900.0,
+      -320.0
+     ],
+     "to": [
+      -1900.0,
+      2382.0,
+      -320.0
+     ],
+     "yaw": 270.0
+    },
+    {
+     "kind": "perk_machine_voyage",
+     "from": [
+      -1900.0,
+      2382.0,
+      -320.0
+     ],
+     "to": [
+      -2250.0,
+      3362.0,
+      -384.0
+     ],
+     "yaw": 270.0,
+     "zone": "parlour"
+    },
+    {
+     "kind": "perk_machine_tough",
+     "from": [
+      1100.0,
+      2370.0,
+      -320.0
+     ],
+     "to": [
+      1500.0,
+      2370.0,
+      -320.0
+     ],
+     "yaw": 270.0
+    }
+   ]
+  }
+ ]
+}
