@@ -50,8 +50,8 @@ def apply(m, BH):
         for y in BH.COLS_Y:
             clear.append((x - 36.0, y - 36.0, x + 36.0, y + 36.0))
     clear += [(4780.0, 1960.0, 4990.0, BH.IY1),                                   # the north vent's pocket and its way out (a crate wall closed it)
-              (3860.0, 850.0, 3944.0, 1006.0), (4696.0, 850.0, 4790.0, 1006.0),        # the pits' stair exits (props on them stopped the climb)
-              (3860.0, 1842.0, 3944.0, 1998.0), (4696.0, 1842.0, 4790.0, 1998.0)]
+              (3810.0, 850.0, 3944.0, 1006.0), (4696.0, 850.0, 4840.0, 1006.0), (4130.0, 1990.0, 4290.0, 2104.0),        # the pits' stair exits (props on them stopped the climb)
+              (3810.0, 1842.0, 3944.0, 1998.0), (4696.0, 1842.0, 4840.0, 1998.0)]
     clear += [(4250.0, BH.IY1 - 80.0, 4880.0, BH.IY1), (4760.0, BH.IY0, 5080.0, BH.IY0 + 70.0), (5070.0, 1060.0, 5190.0, 1250.0)]
     placed = []
     n = [0, 0, 0]
@@ -73,7 +73,7 @@ def apply(m, BH):
         BH.place(m, model, x, y, z=z, yaw=rng.uniform(0, 360) if yaw is None else yaw, clip=True if (big and p['maxs'][2] - p['mins'][2] > 14.0) else None, id=BH.nid('barn_dn'))
         placed.append((x, y, r))
         if p['maxs'][2] - p['mins'][2] > 3.0:       # the nav cells that form on a prop's own collision float above the floor (NAV_FLOATING): none over a prop
-            B.nav_exclude(m, [x - r * 1.15 - 4.0, y - r * 1.15 - 4.0, FZ + 3.0, x + r * 1.15 + 4.0, y + r * 1.15 + 4.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
+            B.nav_exclude(m, [x - r * 1.3 - 8.0, y - r * 1.3 - 8.0, FZ + 3.0, x + r * 1.3 + 8.0, y + r * 1.3 + 8.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
         n[0 if big else 1] += 1
         return True
 

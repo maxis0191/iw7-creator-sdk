@@ -113,7 +113,11 @@ def shell(m):
     # whatever of the base stands in the room's footprint or the doorway (probe: the doorway cell column x 3488..3520 had no navigation with the base's geometry)
     B.replace(m, box=[3470.0, 1200.0, -420.0, 3540.0, 1600.0, -90.0], what=['render', 'collision', 'nav', 'props'], clip=True, id='barn_d13_base_clear')
     holes = [PIT['S'], PIT['N'], CHANNEL]
-    B.floor(m, [IX0, IY0, IX1, IY1], FZ, MAT['floor'], thick=8.0, holes=holes, id='barn_floor')
+    # the floor in pieces without a seam in the open: the west and the east slab whole, the middle strip between the pits (a band cut across the whole width left a seam
+    # face along every hole edge: the studio route walk of a zombie leaving a pit stopped against it)
+    px0, px1 = PIT['S'][0], PIT['S'][2]
+    for k, rc in enumerate(([IX0, IY0, px0, IY1], [px1, IY0, IX1, IY1], [px0, IY0, CHANNEL[0], PIT['S'][1]], [CHANNEL[2], IY0, px1, PIT['S'][1]], [px0, PIT['S'][3], px1, PIT['N'][1]], [px0, PIT['N'][3], px1, IY1])):
+        B.floor(m, rc, FZ, MAT['floor'], thick=8.0, id='barn_floor' if k == 0 else 'barn_floor_%d' % k)
     # walls: collision + render faces; D13 / D15 / D14 in them
     B.wall(m, [X0, Y0, -408.0, X0 + WT, Y1, TOP], MAT['brick'], axis='y', openings=[(D13[0], D13[1], -408.0, D13[2])], id='barn_wall_w')
     B.box(m, [X0, D13[0], -408.0, X0 + WT, D13[1], FZ], MAT['conc'], id='barn_sill_d13')
