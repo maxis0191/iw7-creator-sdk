@@ -14,6 +14,7 @@
 //     studs, clocks (origins), knifes, ticks (sounds played), alias (the one used, "" when the zone has none: the pulse still runs and is counted), last (clocks of the last knife)
 // Every knife prints "[IWZ level] ZSTUD ...". A level notify "iwz_zero_stud" is sent per knife (a later package hooks the quest on it).
 // Self-contained (no call into another module or the level script by path).
+// Test entry (lab sessions only, dvar "gamelab" set): dvar iwz_test_zstud 1 counts as the melee button held.
 
 init()
 {
@@ -100,6 +101,9 @@ zstud_players()
 zstud_watch()
 {
     held = self meleebuttonpressed();
+    // test entry (lab sessions only, dvar "gamelab" set, as modules/quest.gsc): dvar iwz_test_zstud 1 = the melee button held (a headless bot cannot swing)
+    if ( getdvar( "gamelab" ) != "" && getdvarint( "iwz_test_zstud" ) == 1 )
+        held = 1;
     was = isdefined( self.iwz_zs_held ) && self.iwz_zs_held;
     self.iwz_zs_held = held;
     if ( !held || was )
