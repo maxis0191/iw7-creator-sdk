@@ -210,6 +210,10 @@ def close_well_e(m):
     B.replace(m, box=[1904.0, 1600.0, -392.0, 2112.0, 1760.0, -322.0], what=['render', 'collision', 'nav', 'props'], clip=True, id='tun_well_e_old')
     B.replace(m, box=[1904.0, 1600.0, -392.0, 2112.0, 1760.0, -250.0], what=['props'], id='tun_well_e_old_props')
     B.box(m, [1904.0, 1600.0, -392.0, 2112.0, 1760.0, -320.0], CONC, layer='plat_tunnel', id='tun_well_e_fill')
+    # the deck lip in front of car 4's door (y 1566..1600) stood over the well's open foot: the strip had no cells, so car 4's door led nowhere (R7: tunnel zombies walked
+    # past it to car 3's door). The undercut is filled under the base's lip (its top and render stay) and the strip's cells are made again from the lip
+    B.box(m, [1888.0, 1566.0, -392.0, 2112.0, 1600.0, -322.0], CONC, mode='collision', layer='plat_tunnel', id='tun_well_e_lip_fill')
+    B.replace(m, box=[1888.0, 1566.0, -392.0, 2112.0, 1600.0, -300.0], what=['nav'], id='tun_well_e_lip_nav')
     import plat_west as W
     z = -319.6
     HB.put(m, W.PLATFORM, P.quad((1904.0, 1600.0, z), (2112.0, 1600.0, z), (2112.0, 1760.0, z), (1904.0, 1760.0, z)), 'tun_well_e_deck', 'plat_tunnel',
