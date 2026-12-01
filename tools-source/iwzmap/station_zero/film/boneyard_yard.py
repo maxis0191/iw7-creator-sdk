@@ -102,7 +102,6 @@ def walls(m):
     B.wall(m, [ELB_X0 - WT, YS - WT, F - 16.0, ELB_X0, NOTCH_Y, top], MAT['brick_r'], axis='y', mode='collision', id='by_wall_w2')
     B.wall(m, [ELB_X0 - WT, YS - WT, F - 16.0, XE, YS, top], MAT['brick_r'], axis='x', mode='collision', id='by_wall_s')
     B.wall(m, [XE, NOTCH_Y, F - 16.0, XE + WT, YN + WT, top], MAT['brick_r'], axis='y', mode='collision', id='by_wall_e')
-    B.wall(m, [XE, NOTCH_Y, F - 16.0, XPORT + 2.0, NOTCH_Y + WT, -100.0], MAT['brick_r'], axis='x', mode='collision', id='by_wall_strip_n2')
     # the portal: the pit's west end, y 1200..1600, with the opening of the track's channel (D8); the render faces: the platform side and the tunnel side
     B.wall(m, [XPORT, 1200.0, F - 16.0, XPORT + WT, 1600.0, 0.0], MAT['brick_r'], axis='y', openings=[(D8[0], D8[1], D8[2], D8[3])], mode='collision', id='by_portal')
     B.floor(m, [XPORT, D8[0], XPORT + WT, D8[1]], F, MAT['concrete_d'], id='by_floor_portal')
@@ -115,7 +114,7 @@ def walls(m):
             lo, hi = max(lo, F), min(hi, CC)
             K.soup.add(mat, P.wall_face(axis, plane, a0, a1, lo, hi, fc, openings=ops))
     # the portal's two faces
-    K.soup.add(MAT['brick_w'], P.wall_face('y', XPORT + WT - 0.5, 1200.0, 1600.0, F, 0.0, +1, openings=[(D8[0], D8[1], D8[2], D8[3])]))
+    K.soup.add(MAT['brick_w'], P.wall_face('y', XPORT + WT + 0.5, 1200.0, 1600.0, F, 0.0, +1, openings=[(D8[0], D8[1], D8[2], D8[3])]))
     K.soup.add(MAT['brick_w'], P.wall_face('y', XPORT + 0.5, PT.Y0, PT.Y1, F, ROOF, -1, openings=[(D8[0], D8[1], D8[2], D8[3])]))
     # the portal's reveal: jambs and a steel lintel in the opening (render)
     K.rbox([XPORT - 1.0, D8[0] - 12.0, F, XPORT + WT + 1.0, D8[0], D8[3] + 14.0], MAT['steel_d'], c=1.0)
@@ -424,9 +423,9 @@ def east_wall(m):
     """the east wall of the camp: Sour Grudges at (-3040, 2200), the shotgun buy at (-3006, 1800), pipes and the water main; cables"""
     K.layer(m, 'dress')
     # a water main along the east wall at z -300 with two valves and a drip stain
-    C.W.pipe_h(K, 'y', XE - 10.0, 1600.0, 2570.0, F + 84.0, 3.0, mat='rust', collars=True)
+    C.W.pipe_h(K, 'y', XE - 10.0, 1600.0, 2570.0, F + 122.0, 3.0, mat='rust', collars=True)
     for y in (1700.0, 2050.0, 2420.0):
-        K.soup.add(MAT['redp'], lathe(XE - 10.0, y, F + 88.0, [(4.0, 0.0), (4.0, 2.0)], sides=10, axis='z'))
+        K.soup.add(MAT['redp'], lathe(XE - 10.0, y, F + 125.0, [(4.0, 0.0), (4.0, 2.0)], sides=10, axis='z'))
     K.place(m, 'zom_machinery_generator_portable_01', XE - 22.0, 2330.0, yaw=180.0, z=F, id='by_generator', clip=True)
     K.place(m, 'p7_shelf_industrial_gray_48', XE - 22.0, 1910.0, yaw=180.0, z=F, id='by_shelf_e', clip=True)
     for k, (mdl, x, y, z) in enumerate((('container_cardboard_chinese_01', XE - 22.0, 1904.0, F + 36.0), ('p7_box_cardboard_c_closed', XE - 22.0, 1920.0, F + 36.0))):
@@ -489,6 +488,33 @@ def strip_dress(m):
     K.place(m, 'cp_disco_street_barricade', -2490.0, 1300.0, yaw=90.0, z=F, id='by_strip_barricade', clip=True)
     K.place(m, 'sign_wet_floor', -2530.0, 1340.0, yaw=200.0, z=F, id='by_strip_sign', layer='by_dress')
     B.decal(m, material='w/concrete_stain_01_dec_wet', at=(-2760.0, 1228.0, F + 60.0), normal=(0.0, 1.0, 0.0), size=(120.0, 70.0), layer='by_dress', id='by_stain_s') if False else None
+
+
+def decals(m):
+    """stock stain decals on the floors and walls and our own paint splatters under the booth and the trestles"""
+    K.layer(m, 'dress')
+    R = NC.rng(1986)
+    n = 0
+    for k in range(22):
+        x, y = R.uniform(XW + 40.0, XE - 40.0), R.uniform(1650.0, YN - 40.0)
+        mat = ('w/dirt_water_stain_01', 'w/asphalt_flooring_stain_01', 'w/sov_scuff_marks_01', 'w/sdf_decal_grunge_oil_stain_01')[k % 4]
+        s_ = R.uniform(70.0, 150.0)
+        B.decal(m, material=mat, at=(x, y, F), normal=(0, 0, 1), size=(s_, s_ * R.uniform(0.6, 1.0)), rot=R.uniform(0, 360), layer='by_dress', id='by_dec_%d' % k)
+        n += 1
+    for k in range(10):
+        x, y = R.uniform(XPORT + 40.0, XE - 20.0), R.uniform(1230.0, 1420.0)
+        B.decal(m, material=('w/dirt_water_stain_01', 'w/asphalt_flooring_stain_01')[k % 2], at=(x, y, F), normal=(0, 0, 1), size=(90.0, 70.0), rot=R.uniform(0, 360), layer='by_dress', id='by_dec_s%d' % k)
+        n += 1
+    for k, (x, y, nm, rgb) in enumerate(((-3720.0, 1680.0, 'splat_hrt', (28, 92, 62)), (-3690.0, 1640.0, 'splat_cream', (232, 220, 184)), (-3760.0, 1710.0, 'splat_mag', (220, 40, 140)),
+                                          (-3480.0, 1700.0, 'splat_cream', (232, 220, 184)), (-3250.0, 1708.0, 'splat_hrt', (28, 92, 62)), (-3350.0, 1740.0, 'splat_cyan', (30, 205, 225)),
+                                          (-3300.0, 1630.0, 'splat_mag', (220, 40, 140)), (-3560.0, 1660.0, 'splat_cyan', (30, 205, 225)))):
+        B.decal(m, image=C.splat_png(nm, rgb, seed=k + 3), at=(x, y, F), normal=(0, 0, 1), size=(50.0 + 6.0 * (k % 3), 50.0), rot=R.uniform(0, 360), layer='by_dress', id='by_splat_%d' % k)
+        n += 1
+    # soot over the fire circle's ceiling and drips down the walls
+    B.decal(m, material='w/dirt_water_stain_01', at=(-3460.0, 2050.0, CC), normal=(0, 0, -1), size=(170.0, 170.0), rot=20.0, layer='by_dress', id='by_soot_fire')
+    for k, (x, z) in enumerate(((-3200.0, F + 190.0), (-3620.0, F + 210.0), (-3050.0, F + 230.0))):
+        B.decal(m, material='w/dirt_water_stain_01', at=(x, YN - 0.5, z), normal=(0, -1, 0), size=(90.0, 120.0), layer='by_dress', id='by_wallstain_%d' % k)
+    REPORT['decals'] = n + 4
 
 
 def lights(m):
@@ -572,6 +598,7 @@ def build(m, A=None):
                   (-3650.0, 1670.0, 100.0), (-3040.0, 2510.0, 80.0), (-3700.0, 1830.0, 40.0), (-3150.0, 2420.0, 40.0)])
     litter_camp(m)
     strip_dress(m)
+    decals(m)
     lights(m)
     gameplay(m)
     cameras(m)

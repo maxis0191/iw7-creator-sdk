@@ -84,7 +84,7 @@ def hatch_and_vent(m):
     K.soup.add(MAT['steel'], lathe(vx, vy + 4.0, F + 54.0, [(9.0, 0.0), (9.0, CS - (F + 54.0))], sides=14, axis='z'))
     K.soup.add(MAT['steel_d'], lathe(vx, vy + 4.0, CS - 8.0, [(12.0, 0.0), (12.0, 3.0)], sides=14, axis='z'))
     K.clip(m, [vx - 26.0, vy - 42.0, F, vx + 26.0, vy + 16.0, F + 56.0], id='sh_vent_clip', layer='sh_joinery')
-    B.sign(m, text=copy_get('sh_vent', 'CRANK 40 TURNS A MINUTE - ONE MAN PER HOUR'), at=(vx, Y1 - 0.4, F + 70.0), normal=(0.0, -1.0, 0.0), size=(80.0, 9.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
+    B.sign(m, text=copy_get('sh_vent', 'CRANK 40 TURNS A MINUTE - ONE MAN PER HOUR'), at=(vx, Y1 - 0.4, F + 70.0), normal=(0.0, -1.0, 0.0), size=(96.0, 24.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
            background=[0.95, 0.9, 0.7], layer='sh_joinery', id='sh_sign_vent')
     # the escape hatch in the north-west corner: a steel ladder to a round hatch in the ceiling (closed, wheel on it)
     hx, hy = -3760.0, Y1 - 40.0
@@ -179,16 +179,18 @@ def lobby(m):
 def posters(m):
     """the wall of yellowing instruction posters on the west wall (x -3800), the one that quotes Vayle (page 2) framed beside the heavy shotgun"""
     K.layer(m, 'joinery')
-    pts = [(4040.0, 'sh_poster_a', 'IN THE EVENT OF AN ATTACK - GO TO SHELTER'), (4100.0, 'sh_poster_b', 'SEAL ALL DOORS - TURN OFF THE VENTILATOR'), (4160.0, 'sh_poster_c', 'DO NOT EAT UNSEALED FOOD'),
-           (4400.0, 'sh_poster_d', 'KEEP CALM - KEEP COUNT'), (4460.0, 'sh_poster_e', 'LIGHTS OUT AT TEN'), (4520.0, 'sh_poster_f', 'ONE FAMILY ONE BUNK')]
+    pts = [(4020.0, 'sh_poster_a', 'ON THE SIREN - SEAL THE BLAST DOOR'), (4120.0, 'sh_poster_b', 'DO NOT OPEN THE DOOR FOR ANY KNOCKING'), (4440.0, 'sh_poster_d', 'KEEP SILENCE IN THE BUNKS'),
+           (4540.0, 'sh_poster_e', 'WAIT FOR THE ALL-CLEAR'), (4640.0, 'sh_poster_f', 'REMAIN BELOW 14 DAYS')]
     for y, nm, d in pts:
-        B.sign(m, text=copy_get(nm, d), at=(X0 + 0.5, y, F + 112.0 + (sum(map(ord, nm)) % 3) * 4.0), normal=(1.0, 0.0, 0.0), size=(38.0, 52.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+        B.sign(m, text=copy_get(nm, d), at=(X0 + 0.5, y, F + 110.0 + (sum(map(ord, nm)) % 3) * 3.0), normal=(1.0, 0.0, 0.0), size=(96.0, 60.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
                background=[0.93, 0.85, 0.6], layer='sh_joinery', id=nm)
-    # Vayle's page: a framed paper on the wall between the buy and the bunks, with a lamp
-    B.sign(m, text=copy_get('sh_vayle', 'PLANNERS NOTE: THE TUNNEL WAS FOUND IN 1893 - J. VAYLE - 2'), at=(X0 + 0.5, 4280.0, F + 108.0), normal=(1.0, 0.0, 0.0), size=(46.0, 62.0), font='georgia',
+    B.sign(m, text=copy_get('sh_poster_c', 'FALLOUT DUST KILLS - LEAVE COATS OUTSIDE'), at=(X0 + 0.5, 3760.0, F + 128.0), normal=(1.0, 0.0, 0.0), size=(96.0, 60.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_c')
+    # Vayle's page: a framed paper on the wall between the posters and the vent spawner, with a lamp
+    B.sign(m, text=copy_get('sh_vayle', 'PLANNERS NOTE - THE TUNNEL WAS FOUND IN 1893 - J. VAYLE'), at=(X0 + 0.5, 4290.0, F + 110.0), normal=(1.0, 0.0, 0.0), size=(140.0, 60.0), font='georgia',
            color=[0.18, 0.1, 0.05], background=[0.9, 0.82, 0.58], layer='sh_joinery', id='sh_poster_vayle')
-    K.rbox([X0 + 0.2, 4254.0, F + 74.0, X0 + 1.4, 4258.0, F + 140.0], MAT['wood'], c=0.2)
-    K.rbox([X0 + 0.2, 4302.0, F + 74.0, X0 + 1.4, 4306.0, F + 140.0], MAT['wood'], c=0.2)
+    K.rbox([X0 + 0.2, 4216.0, F + 76.0, X0 + 1.4, 4220.0, F + 144.0], MAT['wood'], c=0.2)
+    K.rbox([X0 + 0.2, 4360.0, F + 76.0, X0 + 1.4, 4364.0, F + 144.0], MAT['wood'], c=0.2)
     B.marker(m, 'vayle_page', (X0 + 12.0, 4280.0, F + 108.0), name='vayle_page_2', yaw=0.0, layer='sh_joinery', id='sh_marker_vayle')
     K.place(m, 'zmb_male_female_signs_01_rusty_male_lod0', X0 + 2.0, 3830.0, yaw=0.0, z=F + 120.0, id='sh_sign_man', layer='sh_dress')
     # the capacity plate over the door: SHELTER 7, 60 persons

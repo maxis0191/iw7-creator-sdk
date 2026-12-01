@@ -129,3 +129,32 @@ def prism_yz(x0, x1, pts):
         tris.append([cB, Bq[i], Bq[j]])
         tris += P.quad(A[i], A[j], Bq[j], Bq[i])
     return P._outward(tris, [(x0 + x1) / 2.0, sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n])
+
+
+def splat_png(name, rgb, seed=1, size=128):
+    """a paint splatter picture with alpha (a big drop, spatter and runs), our own: B.decal(image=...)"""
+    from PIL import Image, ImageDraw, ImageFilter
+    import random
+    os.makedirs(DATA, exist_ok=True)
+    p = os.path.join(DATA, name + '.png')
+    if os.path.isfile(p):
+        return p
+    R = random.Random(seed)
+    im = Image.new('L', (size, size), 0)
+    d = ImageDraw.Draw(im)
+    c = size / 2.0
+    d.ellipse([c - 26, c - 22, c + 26, c + 22], fill=255)
+    for _ in range(26):
+        a = R.uniform(0, 6.283)
+        r = R.uniform(20, 56)
+        rr = R.uniform(1.5, 6.0)
+        x, y = c + r * math.cos(a), c + r * math.sin(a)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=255)
+    for _ in range(3):
+        x = c + R.uniform(-18, 18)
+        d.rectangle([x - 1.5, c, x + 1.5, c + R.uniform(30, 58)], fill=255)
+    im = im.filter(ImageFilter.GaussianBlur(1.1)).point(lambda v: 255 if v > 150 else int(v * 1.6))
+    out = Image.new('RGBA', (size, size), tuple(rgb) + (0,))
+    out.putalpha(im)
+    out.save(p)
+    return p
