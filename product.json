@@ -752,7 +752,6 @@
     "tools-source/iwzmap/station_zero/film/plat_base.py",
     "tools-source/iwzmap/station_zero/film/plat_dress.py",
     "tools-source/iwzmap/station_zero/film/plat_items.py",
-    "tools-source/iwzmap/station_zero/film/plat_mural_art.py",
     "tools-source/iwzmap/station_zero/film/plat_train.py",
     "tools-source/iwzmap/station_zero/film/plat_west.py",
     "tools-source/iwzmap/station_zero/film/shell_hall.py",
