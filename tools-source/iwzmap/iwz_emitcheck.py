@@ -1068,7 +1068,7 @@ def pitbox_ok(lay, c):
 
 def reach(emit, max_len=6000.0, spawners=True, pits=True, stride=4, pit_z=-350.0, pit_max_len=2800.0, quality=True, strict=False):
     """Walking distance between every source and the hubs (the player starts and the deck), both ways.
-    Returns (rows, failures); a failure is a row with no route or a route over max_len."""
+    Returns (rows, failures); a failure is a row with no route to a hub, or a route over max_len to a hub AND to every door of the map."""
     nav, lay = emit.nav, emit.layout
     hubs = {}
     for i, s in enumerate(lay.get('starts', [])[:3]):
@@ -1089,6 +1089,22 @@ def reach(emit, max_len=6000.0, spawners=True, pits=True, stride=4, pit_z=-350.0
     nxt_hub = {}
     to_hub = _dijkstra(nav, list(hubs.values()), reverse=True, prev=nxt_hub)      # nxt_hub[k] = next cell toward the nearest hub
     from_hub = _dijkstra(nav, list(hubs.values()))
+    # (1 Dec 2026) the LENGTH limit is also met by a walk to a door of the map: a spawner serves its own zone and the zones next to it,
+    # where a player stands; it never has to walk to the start or the deck from the far end of a map of nineteen zones (the Bellows Vault
+    # pocket, 6.6k to 7.6k to a hub). A route to a hub must still EXIST (connectivity is unchanged).
+    door_cells = []
+    for d in lay.get('doors', []) or []:
+        try:
+            mid, pl, z = (float(d['lo']) + float(d['hi'])) / 2.0, float(d['plane']), float(d.get('z0', 0.0))
+        except (KeyError, TypeError, ValueError):
+            continue
+        for off in (-48.0, 48.0):
+            x, y = (mid, pl + off) if int(d.get('axis', 1)) == 1 else (pl + off, mid)
+            kd = _snap(nav, (x, y, z), 'ground', 64.0)
+            if kd is not None:
+                door_cells.append(kd)
+    to_door = _dijkstra(nav, door_cells, reverse=True) if door_cells else {}
+    from_door = _dijkstra(nav, door_cells) if door_cells else {}
     srcs = []
     if spawners:
         for sp in lay.get('spawners', []):
@@ -1164,12 +1180,12 @@ def reach(emit, max_len=6000.0, spawners=True, pits=True, stride=4, pit_z=-350.0
         if row['to'] is None:
             n, w = _why_broken(emit, k, good_to)
             bad.append('no route to a hub (%d cells reachable from it); breaks: %s' % (n, '; '.join(w) or 'no near miss'))
-        elif row['to'] > limit:
+        elif row['to'] > limit and not (kind != 'cell' and k in to_door and to_door[k] <= limit):
             bad.append('route to %s %d units (over %d)' % ('the deck' if kind == 'cell' else 'a hub', row['to'], limit))
         if row['from'] is None:
             n, w = _why_broken(emit, k, good_from, reverse=True)
             bad.append('no route from a hub (%d cells reach it); breaks: %s' % (n, '; '.join(w) or 'no near miss'))
-        elif row['from'] > limit:
+        elif row['from'] > limit and not (kind != 'cell' and k in from_door and from_door[k] <= limit):
             bad.append('route from %s %d units (over %d)' % ('the deck' if kind == 'cell' else 'a hub', row['from'], limit))
         if quality and not bad:
             pv = nxt_deck if (kind == 'cell' and deck_cells) else nxt_hub

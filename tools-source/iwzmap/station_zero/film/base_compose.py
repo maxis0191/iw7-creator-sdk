@@ -851,6 +851,10 @@ def main(argv=None):
     ap.add_argument('--post-models', default=None)
     ap.add_argument('--only', default=None, help='stop after this section')
     a = ap.parse_args(argv)
+    # paths written into the base (fx.place, audio.layout_spec) are taken from these: always absolute (1 Dec 2026: a relative --out made a
+    # base the compile refused)
+    a.root, a.out = os.path.abspath(a.root), os.path.abspath(a.out)
+    a.post_models = os.path.abspath(a.post_models) if a.post_models else None
     env = {'POST_MODELS': a.post_models} if a.post_models else {}
     try:
         rep = compose(a.root, a.out, a.edits, a.extra, env, a.only)
