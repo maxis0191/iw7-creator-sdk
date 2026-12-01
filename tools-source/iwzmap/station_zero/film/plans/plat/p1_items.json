@@ -1,0 +1,122 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "p1_items",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "szperks",
+  "szaccept"
+ ],
+ "about": "ITEMS: Racin' Stripes at its new Platform A West place (refuses before power, bought after) and the east deck sub-machine gun wall buy at 1250. Not run by the worker.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "call",
+   "fn": "szp_setup",
+   "args": [
+    "i_setup"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "run_nopower",
+   "kind": "perk_machine_run",
+   "near": [
+    -1900,
+    2382,
+    -320
+   ],
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "run",
+   "kind": "perk_machine_run",
+   "near": [
+    -1900,
+    2382,
+    -320
+   ],
+   "s": 4
+  },
+  {
+   "do": "use",
+   "name": "smg",
+   "kind": "iw7_ump45_zml",
+   "near": [
+    2060,
+    2384,
+    -256
+   ],
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szp_state",
+   "args": [
+    "i_end"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:i_setup.module",
+   "eq": 1,
+   "why": "the perk module runs in the map"
+  },
+  {
+   "do": "expect",
+   "that": "use:run_nopower.spent",
+   "eq": 0,
+   "why": "Racin' Stripes at its Platform A West place refuses before the power"
+  },
+  {
+   "do": "expect",
+   "that": "probe:power.power",
+   "eq": 1,
+   "why": "power on"
+  },
+  {
+   "do": "expect",
+   "that": "use:run.perks1",
+   "eq": 1,
+   "why": "Racin' Stripes bought at (-1900, 2382) is active"
+  },
+  {
+   "do": "expect",
+   "that": "use:run.spent",
+   "gt": 0,
+   "why": "it was paid for"
+  },
+  {
+   "do": "expect",
+   "that": "use:smg.spent",
+   "eq": 1250,
+   "why": "the east deck's sub-machine gun sells at 1250 (bible zone 9)"
+  }
+ ]
+}

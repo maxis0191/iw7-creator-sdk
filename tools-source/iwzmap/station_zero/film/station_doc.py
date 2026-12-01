@@ -33,6 +33,8 @@ import esc_hall  # noqa: E402
 import plat_west  # noqa: E402
 import plat_train  # noqa: E402
 import plat_dress  # noqa: E402
+import plat_items  # noqa: E402
+import plat_tunnel  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -107,6 +109,11 @@ def _post_props(m, base):
 
 
 def build(base=BASE, name=NAME):
+    import plat_base
+    bad = plat_base.problems(base)
+    if bad:
+        raise SystemExit('station_doc: the base %s is not derived for Platform A (%s). Derive it first: python -B plat_base.py --src <base> --out <derived base> '
+                         '(film/plans/plat/base.sh then plat_base.py, as film/plans/plat/r_final.sh does)' % (base, '; '.join(bad)))
     m, done, missing = arcade_doc.build(name=name, base=base)      # the shell's recipe is the map's settings block
     if missing:
         raise SystemExit('station_doc: goods modules missing: %s' % ', '.join(missing))
@@ -118,10 +125,12 @@ def build(base=BASE, name=NAME):
     plat = plat_west.build(m)                                       # P1: Platform A (shell, columns, light, cameras)
     train = plat_train.build(m)                                     # T1: the 23:47 (car 4, inside light, the bottle, train cameras)
     dress = plat_dress.build(m)                                     # P2: Platform A's places, litter, decals and six spawners
+    items = plat_items.build(m, base)                               # ITEMS: zone 8/9 gameplay contents (SMG wall buy, ceiling spawner, zero stud and clock markers, Party Car, mural 1)
+    tunnel = plat_tunnel.build(m)                                   # the east tunnel mouth, the cess, the roller door (worker TUNNEL)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'zone_visions': zv, 'post_kit': post}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'zone_visions': zv, 'post_kit': post}
 
 
 def main(argv=None):
@@ -129,6 +138,7 @@ def main(argv=None):
     ap.add_argument('--out', default=OUT)
     ap.add_argument('--base', default=BASE)
     ap.add_argument('--look', action='store_true')
+    ap.add_argument('--look-section', action='append', default=[], help='also write <doc>_<section>: the lit vision = the grade of that section (zone_visions), for its own frames')
     a = ap.parse_args(argv)
     m, rep = build(a.base)
     st = settings_report(m)
@@ -144,6 +154,13 @@ def main(argv=None):
         m.path = None
         m.save(lk)
         out['look'] = lk
+    for sec in a.look_section:
+        m2, _ = build(a.base)
+        zone_visions.look_copy(m2, sec)
+        lk = a.out.rstrip('/\\') + '_' + sec
+        os.makedirs(lk, exist_ok=True)
+        m2.save(lk)
+        out['look_' + sec] = lk
     print(json.dumps(out, indent=1, default=str))
 
 
