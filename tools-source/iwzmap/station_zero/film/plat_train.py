@@ -52,6 +52,15 @@ BOTTLE = 'misc_bottle_wine_01'
 FLUO = 'iwz_fluo_subway_broken'
 
 
+LIGHT_Y = {True: 1640.0, False: 1330.0}            # the lighting origin of a car lies outside its body on its open (door) side: +y on the platform, -y on the cess
+LIGHT_Z = -250.0                                   # window height
+
+
+def light_origin(n):
+    """smodels.txt `light=x,y,z` of car n (1..6): the compiler samples the light grid there instead of at the bounds mid-point, which lies inside the closed body (dark)"""
+    return (CARS_ALL[n - 1], LIGHT_Y[YAWS[n - 1] == 0.0], LIGHT_Z)
+
+
 # ------------------------------------------------------------------------------------------------------------------ the base
 def base_rows(lay, smodels_lines, build_json):
     """the three base cars become the silver model: smodels lines, layout `decor` / `kit_models` / `train_spec.cars[*].model`; build.json `kit.dumps.train` gets the
@@ -69,6 +78,10 @@ def base_rows(lay, smodels_lines, build_json):
         if w and w[0] in (OLD, NEW, NEW2, NEW3):
             lines[i] = ln.replace(w[0], pick(w[1]), 1)
             rep['smodels'] += 1
+            near = [n for n in (1, 2, 3) if abs(float(w[1]) - CARS_ALL[n - 1]) < 1.0]
+            if near and not any(t.startswith('light=') for t in w[8:]):
+                lines[i] += ' light=%g,%g,%g' % light_origin(near[0])
+                rep['light_origin'] = rep.get('light_origin', 0) + 1
     for d in lay.get('decor') or []:
         if d.get('model') in (OLD, NEW, NEW2, NEW3):
             d['model'] = pick(d['origin'][0])
@@ -324,7 +337,7 @@ def car4(m, c=CARS_ALL[3]):
         if CARS_ALL[n - 1] not in CARS:
             continue
         if n >= 4:
-            B.prop(m, CAR_MODEL[n] if OPEN_MODELS else NEW, (CARS_ALL[n - 1], Y, RAIL_Z), yaw=YAWS[n - 1], layer='train_dress', id='train_car%d' % n)
+            B.prop(m, CAR_MODEL[n] if OPEN_MODELS else NEW, (CARS_ALL[n - 1], Y, RAIL_Z), yaw=YAWS[n - 1], layer='train_dress', id='train_car%d' % n, light_origin=light_origin(n))
             REPORT['car%d_boxes' % n] = car_clip(m, n)
         REPORT['sill%d' % n] = sill(m, n)
         spawner(m, n)
