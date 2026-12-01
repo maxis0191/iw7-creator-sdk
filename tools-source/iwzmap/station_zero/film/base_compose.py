@@ -139,6 +139,8 @@ class Base:
         self.dir = out
         self.section = None
         self.touched = {}                  # (kind, content) -> section
+        self.moved = {}                    # (kind, content after the move) -> section that moved it: a removal never takes these rows
+        self.audio_watch = []              # (path in the audio spec, zone, section): lists a remove_room pruned; none may be left empty when the section ends
         self.rep = {}
         self._text = {}
         self._json = {}
@@ -204,7 +206,17 @@ class Base:
         self.touched[key] = self.section
 
     def mark(self, kind, content):
-        self.touched[(kind, content if isinstance(content, str) else _canon(content))] = self.section
+        key = (kind, content if isinstance(content, str) else _canon(content))
+        self.touched[key] = self.section
+        self.moved[key] = self.section
+
+    def kept(self, kind, content, report=None):
+        """the section that moved this row (it stays when a removal selects it), else None; the keeper is listed in `report` as 'kept: moved here by <section>'"""
+        key = (kind, content if isinstance(content, str) else _canon(content))
+        sec = self.moved.get(key)
+        if sec is not None and report is not None:
+            report.append('kept: moved here by %s: %s' % (sec, key[1][:100]))
+        return sec
 
     def check_claimed(self, kind, content):
         key = (kind, content if isinstance(content, str) else _canon(content))
@@ -241,11 +253,14 @@ def v_remove_box(b, op):
     t = op.get('table') or op.get('kind')
     where, keep = op.get('where') or {}, op.get('keep') or []
     gone = 0
+    kept = []                                        # rows a move put here: never removed
     if t == 'ents':
         def blk(mo):
             nonlocal gone
             s = mo.group(0)
             if selected(ent_fields(s), where, keep):
+                if b.kept('ents', s.strip(), kept):
+                    return s
                 b.claim('ents', s.strip())
                 gone += 1
                 return ''
@@ -265,6 +280,9 @@ def v_remove_box(b, op):
                 except ValueError:
                     pass
             if w and selected(r, where, keep):
+                if b.kept(t, ln, kept):
+                    out.append(ln)
+                    continue
                 b.claim(t, ln)
                 gone += 1
             else:
@@ -274,14 +292,14 @@ def v_remove_box(b, op):
         f = op.get('file', 'cp_iwz.gsc')
         needles = op['contains'] if isinstance(op['contains'], list) else [op['contains']]
         lines = b.text(f).split('\n')
-        kept = []
+        keepl = []
         for ln in lines:
             if any(n in ln for n in needles):
                 b.claim('gsc', ln.strip())
                 gone += 1
             else:
-                kept.append(ln)
-        b.put_text(f, '\n'.join(kept))
+                keepl.append(ln)
+        b.put_text(f, '\n'.join(keepl))
     else:
         lay = b.layout
         rows = lay.get(t)
@@ -290,19 +308,22 @@ def v_remove_box(b, op):
                 b.note('remove_box', table=t, removed=0)
                 return
             raise EditError('remove_box: layout.json has no table %r' % t)
-        kept = []
+        stay = []
         for r in rows:
             if isinstance(r, dict) and selected(r, where, keep):
+                if b.kept(t, r, kept):
+                    stay.append(r)
+                    continue
                 b.claim(t, r)
                 gone += 1
             else:
-                kept.append(r)
-        lay[t] = kept
+                stay.append(r)
+        lay[t] = stay
         if t == 'lights':
             recount_groups(lay)
     if 'expect' in op and gone != op['expect']:
         raise EditError('remove_box %s: expected %d rows, found %d (%s)' % (t, op['expect'], gone, op.get('note', '')))
-    b.note('remove_box', table=t, removed=gone)
+    b.note('remove_box', table=t, removed=gone, **({'kept': kept} if kept else {}))
 
 
 def _walk(obj, path):
@@ -842,6 +863,24 @@ def find_edit(edits_dir, name):
     raise EditError('no edit file for section %r in %s' % (name, edits_dir))
 
 
+def check_audio_lists(b, section):
+    """after a section: no audio anchor list a remove_room of THIS section emptied may still be empty (the generated script would hold `( )` and not compile)"""
+    mine = [w for w in b.audio_watch if w[2] == section]
+    if not mine or not b.has('audio_layout.json'):
+        return
+    spec = json.loads(b.text('audio_layout.json'))
+    for path, zone, sec in mine:
+        cur = spec
+        try:
+            for k in path.split('.'):
+                cur = cur[int(k)] if isinstance(cur, list) else cur[k]
+        except (KeyError, IndexError, ValueError, TypeError):
+            continue
+        if cur == []:
+            raise EditError('section %s: remove_room %s left the audio layout list %r EMPTY (the generated script would not compile); name an anchor again with set_audio path %r' % (sec, zone, path, path))
+    b.audio_watch = [w for w in b.audio_watch if w[2] != section]
+
+
 def compose(root, out, edits_dir=EDITS_DIR, extra=(), env=None, only=None):
     env = dict(env or {})
     env.setdefault('POST_MODELS', os.environ.get('SZ_POST_MODELS', DEFAULT_POST_MODELS))
@@ -860,6 +899,7 @@ def compose(root, out, edits_dir=EDITS_DIR, extra=(), env=None, only=None):
             if v is None:
                 raise EditError('section %s: unknown verb %r' % (b.section, op['verb']))
             v(b, op)
+        check_audio_lists(b, b.section)
     b.flush()
     if b.cuts:
         with open(b.path('cuts.json'), 'w', encoding='utf-8') as f:

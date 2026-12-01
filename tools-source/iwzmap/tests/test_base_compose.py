@@ -181,7 +181,8 @@ class Synth(unittest.TestCase):
         self.assertEqual(self.txt('triggers.txt'), '28000001 1 1 1\n28000001 3 3 3\n')
         self.assertEqual(self.txt('smodels.txt').split('\n')[:2], ['m_a 10 10 10 0 0 0 1', 'iwz_post_tube 600 600 10 0 0 0 1'])      # the Post's rows stay
         self.assertNotIn('pf_1', self.txt('scriptables.txt'))
-        self.assertEqual(rep['cuts'][0]['box'], [500.0, 500.0, 0.0, 900.0, 900.0, 100.0])
+        self.assertEqual(rep['cuts'][0]['room_box'], [500.0, 500.0, 0.0, 900.0, 900.0, 100.0])
+        self.assertEqual(rep['cuts'][0]['box'], [484.0, 484.0, -16.0, 916.0, 916.0, 116.0])       # the room's walls stand outside its box: the cut grows by the wall thickness
         self.assertTrue(os.path.isfile(os.path.join(self.t, 'out', 'cuts.json')))
         self.assertEqual(json.load(open(os.path.join(self.t, 'out', 'build.json')))['submodels']['gap_regions'], [])
 
@@ -200,12 +201,66 @@ class Synth(unittest.TestCase):
             self.run_compose()
         self.assertIn('a and b', str(cm.exception).replace('sections ', ''))
 
-    def test_remove_room_conflicts_with_a_moved_row(self):
-        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'door', 'area': 'side'}, 'to': [501, 500, 0]}]}])
+    def test_remove_room_keeps_a_row_moved_into_the_box(self):
+        # section a moves a door row (layout) and a machine (ents) into the box of `side`; b, a later section, removes the room: the moved rows stay and are reported
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'door', 'area': 'hall'}, 'to': [650, 650, 0]}]},
+                         {'verb': 'move', 'target': 'ents', 'moves': [{'where': {'name': 'perk_machine_a'}, 'near': {'at': [100, 100, 0], 'tol': 1.0}, 'to': [700, 700, 0], 'yaw': 0}]}])
         self.edits('b', [{'verb': 'remove_room', 'zone': 'side'}])
         self.order('a', 'b')
-        with self.assertRaises(C.Conflict):
+        rep = self.run_compose()
+        self.assertEqual([r['origin'] for r in self.lay()['interactions'] if r['kind'] == 'door'], [[650, 650, 0]])
+        self.assertIn('543 "700 700 0"', self.txt('ents.txt'))
+        self.assertNotIn('dog_spawner', self.txt('ents.txt'))                 # an unmoved row of the box still goes
+        kept = [x for r in rep['sections']['b'] for x in r.get('kept', [])]
+        self.assertTrue(any('moved here by a' in x for x in kept), kept)
+        self.assertEqual(len([x for x in kept if x.startswith('kept: moved here by a')]), 2)
+
+    def test_remove_room_keeps_a_row_moved_in_the_same_section_and_remove_box_too(self):
+        self.edits('a', [{'verb': 'move', 'target': 'ents', 'moves': [{'where': {'name': 'perk_machine_a'}, 'near': {'at': [100, 100, 0], 'tol': 1.0}, 'to': [700, 700, 0], 'yaw': 0}]},
+                         {'verb': 'remove_box', 'table': 'ents', 'where': {'box': [650, 650, 0, 750, 750, 10]}, 'expect': 0},
+                         {'verb': 'remove_room', 'zone': 'side'}])
+        self.order('a')
+        rep = self.run_compose()
+        self.assertIn('543 "700 700 0"', self.txt('ents.txt'))
+        self.assertTrue(any('kept: moved here by a' in x for r in rep['sections']['a'] for x in r.get('kept', [])))
+
+    def test_cut_box_grows_by_the_wall_and_stops_at_staying_rooms(self):
+        import base_rooms as R
+        room = [0, 0, 0, 100, 100, 50]
+        self.assertEqual(R.cut_box(room, []), [-16, -16, -16, 116, 116, 66])
+        self.assertEqual(R.cut_box(room, [[100, 0, 0, 200, 100, 50]])[3], 100)                        # shares the plane x 100: no growth there
+        self.assertEqual(R.cut_box(room, [[108, 0, 0, 200, 100, 50]])[3], 108)                        # a gap of 8: the cut stops at the neighbour
+        self.assertEqual(R.cut_box(room, [[100, 100, 0, 200, 200, 50]]), [-16, -16, -16, 116, 116, 66])   # touching only at an edge: not a neighbour
+        self.assertEqual(R.cut_box(room, [[0, 0, -20, 100, 100, 0]])[2], 0)                           # a room below
+
+    def _audio_base(self, anchor_zone='side'):
+        spec = os.path.join(self.t, 'spec.json')
+        json.dump({'soundscape': {'power': {'at': [{'at': [1, 2, 3], 'zone': anchor_zone}], 'hum': 'h'}}}, open(spec, 'w'))
+        bj = json.load(open(os.path.join(self.root, 'build.json')))
+        bj['audio'] = {'layout_spec': spec.replace(chr(92), '/')}
+        json.dump(bj, open(os.path.join(self.root, 'build.json'), 'w'))
+
+    def test_remove_room_refuses_to_leave_an_audio_list_empty(self):
+        self._audio_base()
+        self.edits('a', [{'verb': 'remove_room', 'zone': 'side'}])
+        self.order('a')
+        with self.assertRaises(C.EditError) as cm:
             self.run_compose()
+        self.assertIn('soundscape.power.at', str(cm.exception))
+        self.assertIn('section a', str(cm.exception))
+
+    def test_audio_list_named_again_by_set_audio_passes(self):
+        self._audio_base()
+        self.edits('a', [{'verb': 'remove_room', 'zone': 'side'}, {'verb': 'set_audio', 'path': 'soundscape.power.at', 'value': [{'at': [9, 9, 9], 'zone': 'hall'}]}])
+        self.order('a')
+        self.run_compose()
+        self.assertEqual(json.load(open(os.path.join(self.t, 'out', 'audio_layout.json')))['soundscape']['power']['at'][0]['zone'], 'hall')
+
+    def test_audio_list_of_another_room_untouched(self):
+        self._audio_base('hall')
+        self.edits('a', [{'verb': 'remove_room', 'zone': 'side'}])
+        self.order('a')
+        self.run_compose()
 
     def test_same_section_may_touch_a_row_twice(self):
         self.edits('a', [{'verb': 'set', 'table': 'interactions', 'where': {'kind': 'perk_machine_a'}, 'fields': {'yaw': 1}},
