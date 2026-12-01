@@ -60,6 +60,13 @@ _N = {}
 S = None
 
 
+NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the reach gate (6000 units from the hubs) refuses these zones' spawners, see the report
+
+
+def _spawn(m, *a, **k):
+    return None if NOSPAWN else B.spawner(m, *a, **k)
+
+
 def nid(p):
     _N[p] = _N.get(p, 0) + 1
     return '%s_%d' % (p, _N[p])
@@ -463,13 +470,13 @@ def gameplay(m):
     B.wallbuy(m, (IX1 - 4.0, 1300.0, FZ), 'lmg', 2000, 180.0, layer='barn_gameplay', id='barn_buy_lmg')
     B.wallbuy(m, (4560.0, IY1 - 4.0, FZ), 'rifle', 1500, 270.0, layer='barn_gameplay', id='barn_buy_rifle')
     ids = []
-    ids.append(B.spawner(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # in the spare car's pit, under its underframe
-    ids.append(B.spawner(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))
-    ids.append(B.spawner(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                  # out of the drain culvert's mouth
-    ids.append(B.spawner(m, (5240.0, 960.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_paint'))                  # the paint store's dark
-    ids.append(B.spawner(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
-    ids.append(B.spawner(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
-    ids.append(B.spawner(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))
+    ids.append(_spawn(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # in the spare car's pit, under its underframe
+    ids.append(_spawn(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))
+    ids.append(_spawn(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                  # out of the drain culvert's mouth
+    ids.append(_spawn(m, (5240.0, 960.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_paint'))                  # the paint store's dark
+    ids.append(_spawn(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
+    ids.append(_spawn(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
+    ids.append(_spawn(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))
     # wall vents (kind wall): east wall and north wall, a louvre frame each
     for k, (x, y, yaw, fx, fy) in enumerate(((IX1 - 1.0, 1620.0, 180.0, IX1 - 48.0, 1620.0), (4880.0, IY1 - 1.0, 270.0, 4880.0, IY1 - 48.0), (3800.0, IY0 + 1.0, 90.0, 3800.0, IY0 + 48.0))):
         zb, zt = FZ + 10.0, FZ + 62.0
@@ -480,13 +487,13 @@ def gameplay(m):
             sg = -1.0 if yaw == 270.0 else 1.0
             S.add(MAT['black'], P.bevel_box(x - 36.0, y if sg < 0 else y, zb - 3.0, x + 36.0, y + sg * 4.0, zt + 3.0, c=0.4, top=0.4))
             S.add(MAT['vent'], P.quad((x - 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zt), (x - 32.0, y + sg * 4.2, zt)))
-        ids.append(B.spawner(m, (fx, fy, FZ), yaw, kind='wall', layer='barn_gameplay', id='barn_spawn_vent_%d' % k))
+        ids.append(_spawn(m, (fx, fy, FZ), yaw, kind='wall', layer='barn_gameplay', id='barn_spawn_vent_%d' % k))
     # ceiling hatch: a duct stub from the deck (the drop moves the body about 128 below the origin)
     for k, (x, y) in enumerate(((4540.0, 1400.0), (4956.0, 1300.0))):
         h = 22.0
         S.add(MAT['steel'], P.bevel_box(x - h, y - h, -180.0, x + h, y + h, CZ, c=0.8, top=0.8))
         S.add(MAT['black'], P.bevel_box(x - h - 4.0, y - h - 4.0, -184.0, x + h + 4.0, y + h + 4.0, -178.0, c=0.6, top=0.6))
-        ids.append(B.spawner(m, (x, y, FZ + 128.0), 270.0, kind='ceiling', layer='barn_gameplay', id='barn_spawn_ceiling_%d' % k))
+        ids.append(_spawn(m, (x, y, FZ + 128.0), 270.0, kind='ceiling', layer='barn_gameplay', id='barn_spawn_ceiling_%d' % k))
     REPORT['spawners'] = ids
 
 

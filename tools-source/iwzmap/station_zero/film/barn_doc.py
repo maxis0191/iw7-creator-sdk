@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 DATA = r'C:\studio-data\sz\film\station'
 BARN_DATA = os.path.join(DATA, 'barn')
-KEEP = ('zone_visions',)
+KEEP = ('zone_visions', 'train_dress')       # train_dress: cars 5 and 6 stand in the tunnel and carry the collision of the base's car cells
 
 
 def light(src, base=None, name='sz_barn'):

@@ -37,6 +37,13 @@ S = None
 _N = {}
 
 
+NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the reach gate (6000 units from the hubs) refuses these zones' spawners, see the report
+
+
+def _spawn(m, *a, **k):
+    return None if NOSPAWN else B.spawner(m, *a, **k)
+
+
 def nid(p):
     _N[p] = _N.get(p, 0) + 1
     return '%s_%d' % (p, _N[p])
@@ -71,11 +78,14 @@ def shell(m):
     B.box(m, [POOL[0] + 120.0 - 8.0, POOL[3], FLOOR - 8.0, POOL[2] + 8.0, POOL[3] + 8.0, CAT], MAT['brick'], id='sump_lip_n')
     for (x0, x1_, a, b, t) in ((POOL[0] - 8.0, POOL[0], POOL[1], gap_w[0], 'w1'), (POOL[0] - 8.0, POOL[0], gap_w[1], POOL[3], 'w2'),
                                (POOL[2], POOL[2] + 8.0, POOL[1], gap_e[0], 'e1'), (POOL[2], POOL[2] + 8.0, gap_e[1], POOL[3], 'e2')):
-        B.box(m, [x0, a, FLOOR - 8.0, x1_, b, CAT], MAT['brick'], id='sump_lip_' + t)
+        B.box(m, [x0, a, FLOOR - 8.0, x1_, b, CAT], MAT['brick'], mode='render', id='sump_lip_' + t)
     B.box(m, [POOL[0] - 8.0, POOL[3], FLOOR - 8.0, POOL[0] + 120.0, POOL[3] + 8.0, CAT], MAT['brick'], id='sump_lip_n_w')
     # flights: the pool floor up to the catwalk (west: climbs toward -x; east: toward +x)
     B.stair(m, (POOL[0] + 2 * 32.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_w', id='sump_flight_w')
     B.stair(m, (POOL[2] - 2 * 32.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_e', id='sump_flight_e')
+    # the cells beside the foot of each flight link into the stair's side wall across its end (LINK_BLOCKED, as the tunnel's cess flight): no walking place, no navigation there
+    for k, (x0, y0) in enumerate(((3680.0, -128.0), (3680.0, 0.0), (4480.0, 288.0), (4480.0, 416.0))):
+        B.nav_exclude(m, [x0, y0, FLOOR - 16.0, x0 + 32.0, y0 + 32.0, FLOOR + 16.0], layer='sump_shell', id='sump_flight_foot_excl_%d' % k)
     # the landing's flight: from the north catwalk (-384) up to the landing (-320), climbing toward -x
     B.stair(m, (3636.0 + 4 * 24.0, 752.0, CAT), 180.0, 4, 16.0, 24.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
     REPORT['shell'] = {'pool': list(POOL), 'catwalk': CAT, 'floor': FLOOR, 'water': WATER}
@@ -231,16 +241,16 @@ def gameplay(m):
     m.use('sump_gameplay')
     B.wallbuy(m, (IX0 + 4.0, 300.0, CAT), 'heavy', 2000, 0.0, layer='sump_gameplay', id='sump_buy_heavy')
     ids = []
-    ids.append(B.spawner(m, (4000.0, -340.0, CAT), 90.0, layer='sump_gameplay', id='sump_spawn_culvert'))        # walks out of the culvert mouth
-    ids.append(B.spawner(m, (4000.0, 120.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_a'))        # out of the water
-    ids.append(B.spawner(m, (3900.0, 520.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_b'))
-    ids.append(B.spawner(m, (4460.0, -100.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_c'))
+    ids.append(_spawn(m, (4000.0, -340.0, CAT), 90.0, layer='sump_gameplay', id='sump_spawn_culvert'))        # walks out of the culvert mouth
+    ids.append(_spawn(m, (4000.0, 120.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_a'))        # out of the water
+    ids.append(_spawn(m, (3900.0, 520.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_b'))
+    ids.append(_spawn(m, (4460.0, -100.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_c'))
     # pump housings: wall vents behind the pumps on the east wall
     for k, y in enumerate((140.0, 460.0)):
         x = IX1 - 1.0
         S.add(MAT['black'], P.bevel_box(x - 4.0, y - 36.0, CAT + 10.0, x, y + 36.0, CAT + 66.0, c=0.4, top=0.4))
         S.add(MAT['vent'], P.quad((x - 4.2, y - 32.0, CAT + 13.0), (x - 4.2, y + 32.0, CAT + 13.0), (x - 4.2, y + 32.0, CAT + 63.0), (x - 4.2, y - 32.0, CAT + 63.0)))
-        ids.append(B.spawner(m, (IX1 - 48.0, y, CAT), 180.0, kind='wall', layer='sump_gameplay', id='sump_spawn_vent_%d' % k))
+        ids.append(_spawn(m, (IX1 - 48.0, y, CAT), 180.0, kind='wall', layer='sump_gameplay', id='sump_spawn_vent_%d' % k))
     REPORT['spawners'] = ids
 
 

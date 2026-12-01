@@ -35,6 +35,8 @@ import plat_train  # noqa: E402
 import plat_dress  # noqa: E402
 import plat_items  # noqa: E402
 import plat_tunnel  # noqa: E402
+import barn_hall  # noqa: E402
+import sump_hall  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -126,11 +128,14 @@ def build(base=BASE, name=NAME):
     train = plat_train.build(m)                                     # T1: the 23:47 (car 4, inside light, the bottle, train cameras)
     dress = plat_dress.build(m)                                     # P2: Platform A's places, litter, decals and six spawners
     items = plat_items.build(m, base)                               # ITEMS: zone 8/9 gameplay contents (SMG wall buy, ceiling spawner, zero stud and clock markers, Party Car, mural 1)
+    plat_tunnel.BARN = True                                          # D13 is a real door into the Car Barn (S-B)
     tunnel = plat_tunnel.build(m)                                   # the east tunnel mouth, the cess, the roller door (worker TUNNEL)
+    barn = barn_hall.build(m)                                       # S-B: the Car Barn (zone 11), D13 D14 D15
+    sump = sump_hall.build(m)                                       # S-B: the Sump (zone 14)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'zone_visions': zv, 'post_kit': post}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'zone_visions': zv, 'post_kit': post}
 
 
 def main(argv=None):
