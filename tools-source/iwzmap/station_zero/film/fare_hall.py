@@ -44,6 +44,7 @@ RZ = 404.0                                         # its ceiling
 PIERS = [(3300.0, 70.0), (3750.0, 62.0), (4200.0, 62.0)]        # y centre, half width: wheel, Baker's Dozens, Double Takes (the base's rows, x 382, front facing west)
 PIER_X0, PIER_X1 = 406.0, 484.0
 REPORT = {}
+NORTH = os.environ.get('SZ_NORTH', '1') == '1'        # the Transit Police Post and the Cordon (north_post.py, north_cordon.py) exist: D1 and D5 are open doorways, not plugs
 
 MAT = {
     'tile': 'w/dt_tile_ceramic_white', 'tile_dmg': 'w/dt_tile_ceramic_white_dmg', 'dark': 'w/fac_tile_black_01', 'floor': 'w/stone_marble_tile_checker_01',
@@ -174,10 +175,11 @@ def shell(m):
     B.ceiling(m, [X0, Y0, X1, Y1], H, MAT['slab'], holes=[list(BAY)], id='fare_slab')
     B.ceiling(m, list(BAY), RZ, MAT['slab'], id='fare_slab_bay')
     B.wall(m, [400.0, Y0 - WT, 0.0, X1, Y0, H], MAT['tile'], axis='x', id='fare_wall_south_annex')
-    B.wall(m, [XE, YS, 0.0, X1, Y1, H], MAT['tile'], axis='y', openings=[AWIN], id='fare_wall_east')
+    B.wall(m, [XE, YS, 0.0, X1, Y1, H], MAT['tile'], axis='y', openings=[AWIN] + ([(D5[0], D5[1], D5[2], D5[3])] if NORTH else []), id='fare_wall_east')
     B.wall(m, [X0, YN, 0.0, X1, Y1, H], MAT['tile'], axis='x', openings=[(D1[0], D1[1], D1[2], D1[3])], id='fare_wall_north')
     # D1 closed: a rubble plug in the doorway (the Cordon's stair is that section's job), boards across it
-    solid(m, [D1[0], YN, 0.0, D1[1], Y1, D1[3]], MAT['slab'], id='fare_d1_plug')
+    if not NORTH:
+        solid(m, [D1[0], YN, 0.0, D1[1], Y1, D1[3]], MAT['slab'], id='fare_d1_plug')
     # ---- the layered tile faces, 0.5 proud of the walls: foot grime painted
     foot = {'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0}
     south = P.wall_face('x', YS + 0.5, XW, XE, 0.0, H, +1, openings=[D3])
@@ -735,22 +737,26 @@ def door_d5(m):
     rbox([XE - 0.2, y0 - 6.0, 0.0, X1 - 4.0, y0, D5[3] + 6.0], MAT['steel2'])
     rbox([XE - 0.2, y1, 0.0, X1 - 4.0, y1 + 6.0, D5[3] + 6.0], MAT['steel2'])
     rbox([XE - 0.2, y0, D5[3], X1 - 4.0, y1, D5[3] + 6.0], MAT['steel2'])
-    rbox([X1 - 8.0, y0, 0.0, X1 - 4.0, y1, D5[3]], MAT['steel'], c=0.8)
-    B.clip(m, [X1 - 8.0, y0, 0.0, X1 - 4.0, y1, D5[3]], layer='fare_joinery', id='fare_d5_clip')
-    for k in range(5):
-        rbox([X1 - 9.0, y0 + 8.0, 20.0 + 40.0 * k, X1 - 7.8, y1 - 8.0, 26.0 + 40.0 * k], MAT['steel2'])
+    if not NORTH:                                    # with the Post built the doorway is open (D5's door is Studio's, north_post.gameplay)
+        rbox([X1 - 8.0, y0, 0.0, X1 - 4.0, y1, D5[3]], MAT['steel'], c=0.8)
+        B.clip(m, [X1 - 8.0, y0, 0.0, X1 - 4.0, y1, D5[3]], layer='fare_joinery', id='fare_d5_clip')
+        for k in range(5):
+            rbox([X1 - 9.0, y0 + 8.0, 20.0 + 40.0 * k, X1 - 7.8, y1 - 8.0, 26.0 + 40.0 * k], MAT['steel2'])
     solid(m, [XE - 18.0, y0 + 12.0, 0.0, XE, y0 + 52.0, 42.0], MAT['wood'], clip_h=44.0, id='fare_d5_bench') if False else None
     B.sign(m, text='TRANSIT POLICE', at=(XE - 0.8, (y0 + y1) / 2.0, D5[3] + 20.0), normal=(-1.0, 0.0, 0.0), size=(150.0, 20.0), font='bahnschrift', color=[0.9, 0.93, 1.0],
            background=[0.05, 0.1, 0.25], emissive=0.35, layer='fare_joinery', id='fare_d5_sign')
     # D1: boards across the plug, the canopy sign over it
     for k, (z, tilt) in enumerate(((52.0, 4.0), (118.0, -3.0), (178.0, 5.0))):
-        rbox([D1[0] - 10.0, YN - 3.0 - k * 0.3, z, D1[1] + 10.0, YN - 1.0 - k * 0.3, z + 14.0], MAT['wood2'])
-    place(m, 'me_corrugated_metal8x8_holes', -200.0, YN - 3.0, yaw=0.0, z=48.0, scale=1.0, id='fare_d1_sheet_a', layer='fare_joinery')     # the plug's corrugated cover (these two models are also D3's shutter: the kit carries them)
-    place(m, 'arch_rollup_door_bottom_dmg', -96.0, YN - 8.0, yaw=90.0, z=0.0, scale=1.0, id='fare_d1_bar', layer='fare_joinery')
+        if not NORTH:
+            rbox([D1[0] - 10.0, YN - 3.0 - k * 0.3, z, D1[1] + 10.0, YN - 1.0 - k * 0.3, z + 14.0], MAT['wood2'])
+    if not NORTH:
+        place(m, 'me_corrugated_metal8x8_holes', -200.0, YN - 3.0, yaw=0.0, z=48.0, scale=1.0, id='fare_d1_sheet_a', layer='fare_joinery')     # the plug's corrugated cover (these two models are also D3's shutter: the kit carries them)
+        place(m, 'arch_rollup_door_bottom_dmg', -96.0, YN - 8.0, yaw=90.0, z=0.0, scale=1.0, id='fare_d1_bar', layer='fare_joinery')
     B.sign(m, text='STATION 0', at=((D1[0] + D1[1]) / 2.0, YN - 0.6, 262.0), normal=(0.0, -1.0, 0.0), size=(300.0, 40.0), font='bahnschrift', color=[1.0, 0.82, 0.4], background=[0.07, 0.05, 0.03],
            emissive=0.6, layer='fare_joinery', id='fare_d1_sign')
     for k, dx in enumerate((-140.0, 0.0, 140.0)):
-        place(m, 'cp_disco_street_barricade', (D1[0] + D1[1]) / 2.0 + dx, YN - 40.0, yaw=0.0 if k != 1 else 8.0, clip=40.0, id='fare_d1_barricade_%d' % k, layer='fare_joinery') if 'cp_disco_street_barricade' in PARTS else None
+        if not NORTH:
+            place(m, 'cp_disco_street_barricade', (D1[0] + D1[1]) / 2.0 + dx, YN - 40.0, yaw=0.0 if k != 1 else 8.0, clip=40.0, id='fare_d1_barricade_%d' % k, layer='fare_joinery') if 'cp_disco_street_barricade' in PARTS else None
 
 
 # ================================================================================================ the annex: banquet, band, wall buys
