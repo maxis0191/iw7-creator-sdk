@@ -539,7 +539,9 @@ def vaults(m):
 
 
 # ================================================================================================ P1: light
-TUBES = {1852.0: ('LdLLdLLLL', 'xLdxodxdL'), 2148.0: ('LxLdxoLLd', 'LxdxLdoxL')}
+TUBES = {1660.0: ('xLxdxLxLx', 'LxLLxLdLx'), 1852.0: ('LdLLdLLLL', 'xLdxodxdL'), 2148.0: ('LxLdxoLLd', 'LxdxLdoxL')}
+EDGE_ROWS = {1660.0}                               # R9: a row over the platform edge (blind review 23: the train side a black mass, the deck by the edge dark; studio light gave the
+                                                   # car side 0 direct light): baked only (no runtime slot), it feeds the lightmap of the edge and the light grid the cars sample
 HERO = {(1852.0, 7), (2148.0, 6), (1852.0, 10)}      # R3: a working tube with a stronger, narrower spot: the clock and the zero stud, the arch threshold, car 1's door
 WARM_K = range(5, 9)                               # the gala area (x -896..-128) is lit warm (3800 K), the rest cool (5600 K)      # per row: west bays 0..8, east bays 9..17 (L live, o one bulb, d damaged, x off)
 TUBE_MODEL = {'L': 'me_lightfluohang_on', 'o': 'me_lightfluohang_onebulb', 'd': 'me_lightfluohang_damaged', 'x': 'me_lightfluohang'}
@@ -573,6 +575,15 @@ def lights(m):
                 f = 1.0 if ch == 'L' else 0.35
                 hero = (y, k) in HERO and ch == 'L'
                 col = warm if k in WARM_K else cool
+                if y in EDGE_ROWS:
+                    B.light(m, (x, y, TUBE_Z - 7.0), color=col, radius=TUBE_R, intensity=round(TUBE_I * f * VARY[k % 9], 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
+                            inner=TUBE_CONE[0], outer=TUBE_CONE[1], zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)
+                    B.light(m, (x, y, TUBE_Z + 1.0), color=col, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
+                            inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)
+                    if ch == 'L':
+                        live['west' if x < 0 else 'east'] += 1
+                    k_id += 1
+                    continue
                 B.light(m, (x, y, TUBE_Z - 7.0), color=col, radius=TUBE_R * (1.15 if hero else 1.0), intensity=round(TUBE_I * f * (1.7 if hero else VARY[k % 9]), 3), group='emergency', type='spot', dir=[0.0, 0.0, -1.0],
                         inner=17.0 if hero else TUBE_CONE[0], outer=36.0 if hero else TUBE_CONE[1], runtime=True, bake='bounce', shadows=True if (hero or (k in WARM_K and ch == 'L')) else None, zone='platform_a', layer='plat_lights', id='plat_tube_%d_l' % k_id)      # R4: the heroes and the warm gala tubes cast shadows (they hang ~40 below the ribs)
                 B.light(m, (x, y, TUBE_Z + 1.0), color=col, radius=300.0, intensity=round(UP_I * f, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
