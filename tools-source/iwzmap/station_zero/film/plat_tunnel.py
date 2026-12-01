@@ -9,7 +9,7 @@ another at x 3000, with a rubble heap in it and no navigation (the base's `pit` 
   (b) builds the tunnel x 2400..3500 as world geometry: brick walls, a dark concrete roof rounded into them (radius 56, springing -184, flat crown -128), steel ribs every 128,
       the floor (concrete strips and a gravel track bed), collision as clip boxes (floor slab, two walls, roof, the door's back);
   (c) continues the track to x 3500: `iwz_track_256` rows (third rail as the base's rows);
-  (d) the cess: a raised walkway on the south side, top -320, y 1216..1407, x 2524..3500, a kerb and a yellow edge line, four steps of 16 (the stock stair construction: step solids,
+  (d) the cess: a raised walkway on the south side, top -320, y 1216..1407, x 2592..3500, a kerb and a yellow edge line, four steps of 16 (the stock stair construction: step solids,
       the exporter adds the clip ramp) from the pit floor at its west end;
   (e) the roller door at x 3500 (closed, a stock shutter material, guides, hood), a signal head with a red lens at the far end;
   (f) zone `tunnel_e` (open link to platform_a), baked bulkhead lamps on the south wall (two lit), cable runs, dressing, three spawners (cess ground, track-bed ground, wall vent), cameras.
@@ -33,8 +33,9 @@ YC = (Y0 + Y1) / 2.0
 FZ = -384.0                              # the floor
 SPRING, CROWN, RAD = -184.0, -128.0, 56.0   # walls to -184, a quarter round of 56, a flat roof at -128
 CESS_Z, CESS_Y1 = -320.0, 1407.0         # the cess: top, north edge (y 1407..1424 stays pit floor beside the track bed, 14.5 clear of the cars' y 1421.5)
-STEP_X0, STEPS, RISE, RUN = 2460.0, 4, 16.0, 16.0
-CESS_X0 = STEP_X0 + STEPS * RUN          # 2524
+STEP_X0, STEPS, RISE, RUN = 2464.0, 4, 16.0, 32.0      # treads 32 wide on the lattice (2464 = 77 x 32): one navigation cell a tread, 16 apart (the link rule is 18)
+CESS_X0 = STEP_X0 + STEPS * RUN          # 2592
+STEP_W = 160.0                           # the flight is 160 wide (y 1216..1376): at the full 191 the north side wall left one navigation link crossing collision (LINK_BLOCKED at x 2432..2464, y 1376..1408)
 DOOR_X = 3500.0
 RAIL_Y = 1488.0
 BRICK, ROOF, STEEL, STEEL_D = 'w/frag_brick_worn', 'w/clk_concrete_bunker_dark', 'w/metal_painted_grey_03', 'w/metal_painted_02_dark'
@@ -214,7 +215,7 @@ def close_well_e(m):
 # ------------------------------------------------------------------------------------------------ the cess
 def cess(m):
     m.use('plat_tunnel')
-    B.stair(m, (STEP_X0, (Y0 + CESS_Y1) / 2.0, FZ), 0.0, STEPS, RISE, RUN, CESS_MAT, width=CESS_Y1 - Y0, name='tunnel_cess_steps', layer='plat_tunnel', id='tun_cess_steps')
+    B.stair(m, (STEP_X0, Y0 + STEP_W / 2.0, FZ), 0.0, STEPS, RISE, RUN, CESS_MAT, width=STEP_W, name='tunnel_cess_steps', layer='plat_tunnel', id='tun_cess_steps')
     B.box(m, [CESS_X0, Y0, FZ, X1, CESS_Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_cess_slab')
     S = P.Soup()
     # the kerb: a bevelled nosing along the north edge, 0.4 proud of the top; the edge's face in curb concrete; a worn yellow line 12 in from the edge
@@ -226,7 +227,7 @@ def cess(m):
         x = STEP_X0 + RUN * k
         S.add(YELLOW, P.quad((x, Y0, FZ + RISE * (k + 1) + 0.5), (x + 3.0, Y0, FZ + RISE * (k + 1) + 0.5), (x + 3.0, CESS_Y1, FZ + RISE * (k + 1) + 0.5), (x, CESS_Y1, FZ + RISE * (k + 1) + 0.5)))
     HB.put_soup(m, S, 'tun_cess_trim', 'plat_tunnel')
-    REPORT['cess'] = {'top': CESS_Z, 'y': [Y0, CESS_Y1], 'x': [CESS_X0, X1], 'steps': {'at': [STEP_X0, (Y0 + CESS_Y1) / 2.0, FZ], 'n': STEPS, 'rise': RISE, 'run': RUN}}
+    REPORT['cess'] = {'top': CESS_Z, 'y': [Y0, CESS_Y1], 'x': [CESS_X0, X1], 'steps': {'at': [STEP_X0, Y0 + STEP_W / 2.0, FZ], 'width': STEP_W, 'n': STEPS, 'rise': RISE, 'run': RUN}}
 
 
 # ------------------------------------------------------------------------------------------------ the roller door and the signal
@@ -296,8 +297,8 @@ def dressing(m):
     B.prop(m, 'equipment_industrial_toolbox_01', (3330.0, 1238.0, CESS_Z + 0.003), yaw=90.0, layer='plat_tunnel_dress', id='tun_toolbox')
     B.fixture(m, 'lantern', (3330.0, 1238.0, CESS_Z + 11.94), 0.0, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel_dress', id='tun_lantern')
     B.prop(m, 'construction_hardhat', (3288.0, 1252.0, CESS_Z), yaw=30.0, layer='plat_tunnel_dress', id='tun_hardhat')
-    B.prop(m, 'traffic_cone_sml_01', (2546.0, 1228.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_0')
-    B.prop(m, 'traffic_cone_sml_01', (2546.0, 1392.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_1')
+    B.prop(m, 'traffic_cone_sml_01', (2618.0, 1228.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_0')
+    B.prop(m, 'traffic_cone_sml_01', (2618.0, 1392.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_1')
     B.prop(m, 'bucket_plastic', (3112.0, 1396.0, CESS_Z), layer='plat_tunnel_dress', id='tun_bucket')
     # track debris: rubble on the track bed's edges, a tyre, a bag (stock heaps), clear of the car footprints' lines only by being at the bed's rim
     rub = ((2470.0, 1430.0, 20.0), (2478.0, 1546.0, 100.0), (2958.0, 1431.0, 60.0), (3004.0, 1548.0, 150.0), (3412.0, 1432.0, 10.0))
@@ -340,7 +341,7 @@ def spawners(m):
 
 
 CAMS = [('tunnel_mouth', (2200.0, 1300.0, -322.0), 0.0, 0.0),          # from the pit, eye height, into the tunnel
-        ('tunnel_cess', (2500.0, 1311.0, -258.0), 0.0, 1.0),           # on the cess at its steps, looking east
+        ('tunnel_cess', (2610.0, 1311.0, -258.0), 0.0, 1.0),           # on the cess at its steps, looking east
         ('tunnel_door', (3300.0, 1311.0, -258.0), 0.0, 1.0)]          # at the roller door
 
 
