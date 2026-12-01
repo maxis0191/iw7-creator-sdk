@@ -190,6 +190,42 @@ def remove_room(b, op):
                     f.write(chr(10).join(keep_l))
                 b.json('build.json')['fx']['place'] = b.path('fx_place.txt').replace(chr(92), '/')
                 rep['files']['fx_place.txt'] = dropped
+    asp = (((b.json('build.json').get('audio') or {}).get('layout_spec')) if b.has('build.json') else None)
+    if asp:                                                      # the audio layout names zones (emitters, scatter, far sounds, PA, power banks): a pruned copy in the base
+        import os
+        src = asp.replace('{sdk}', C.SDK.replace(chr(92), '/'))
+        if os.path.isfile(src):
+            spec = json.load(open(src, encoding='utf-8'))
+            n = [0]
+
+            def prune(o):
+                if isinstance(o, dict):
+                    if zone in o and isinstance(o[zone], (dict, str)) and 'zone' not in o:
+                        o.pop(zone)
+                        n[0] += 1
+                    for k in list(o):
+                        o[k] = prune(o[k])
+                    return o
+                if isinstance(o, list):
+                    out = []
+                    for v in o:
+                        if v == zone or (isinstance(v, dict) and v.get('zone') == zone):
+                            n[0] += 1
+                            continue
+                        had = isinstance(v, dict) and bool(v.get('zones'))
+                        v2 = prune(v)
+                        if had and not v2.get('zones'):
+                            n[0] += 1
+                            continue
+                        out.append(v2)
+                    return out
+                return o
+            spec = prune(spec)
+            if n[0]:
+                with open(b.path('audio_layout.json'), 'w', encoding='utf-8', newline='') as f:
+                    json.dump(spec, f, indent=1)
+                b.json('build.json')['audio']['layout_spec'] = b.path('audio_layout.json').replace(chr(92), '/')
+                rep['files']['audio_layout.json'] = n[0]
     mods = [m for m in lay.get('modules') or [] if m]
     if mods:
         b.flush()
