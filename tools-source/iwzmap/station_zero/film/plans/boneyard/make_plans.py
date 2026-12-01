@@ -34,7 +34,7 @@ def doors():
     s += [{'do': 'call', 'fn': 'g1_zone', 'args': ['z_boneyard', 'boneyard'], 's': 1}, {'do': 'expect', 'that': 'probe:z_boneyard.defined', 'eq': 1, 'why': "the Boneyard's zone is a spawn volume of the map"},
           {'do': 'expect', 'that': 'probe:z_boneyard.active', 'eq': 1, 'why': 'buying D8 activates the Boneyard'}]
     s += door_block('d9', 'y', 2592.0, -3640.0, -3528.0, [-3584.0, 2650.0, FB + 24.0], 1250, (-3584.0, 2660.0, FB + Z0, 270.0), 'D9', z=FB + 24.0)
-    s += door_block('d7', 'x', -2992.0, 3852.0, 3948.0, [-2930.0, 3900.0, 24.0], 1250, (-2925.0, 3900.0, Z0, 180.0), 'D7', z=24.0)
+    s += door_block('d7', 'x', -2992.0, 3836.0, 3964.0, [-2930.0, 3900.0, 24.0], 1250, (-2925.0, 3900.0, Z0, 180.0), 'D7', z=24.0)
     s += [{'do': 'call', 'fn': 'g1_zone', 'args': ['z_shelter7', 'shelter7'], 's': 1}, {'do': 'expect', 'that': 'probe:z_shelter7.defined', 'eq': 1, 'why': "Shelter 7's zone is a spawn volume of the map"},
           {'do': 'expect', 'that': 'probe:z_shelter7.active', 'eq': 1, 'why': 'buying D7 activates Shelter 7'}]
     return plan('by_doors', 'S-Y: D7, D8 and D9 (1250 each): closed, the hull stops; bought, the price is spent and the hull passes; the zones are active.', ['doorprobe', 'g1probe'], s)
@@ -69,8 +69,8 @@ def boneyard():
 
 
 def shelter():
-    ga = [('z_vent_a', (-3500.0, 4150.0, 80.0)), ('z_vent_b', (-3300.0, 4450.0, 80.0)), ('z_vent_c', (-3650.0, 4560.0, 80.0)), ('z_bunk_a', (-3700.0, 4480.0, FS + Z0)), ('z_bunk_b', (-3100.0, 4420.0, FS + Z0))]
-    gb = [('z_bunk_c', (-3700.0, 4060.0, FS + Z0)), ('z_bunk_d', (-3100.0, 4090.0, FS + Z0)), ('z_hatch', (-3730.0, 4640.0, FS + Z0)), ('z_wall_w', (-3746.0, 4340.0, FS + Z0)), ('z_wall_e', (-3054.0, 4250.0, FS + Z0))]
+    ga = [('z_vent_a', (-3500.0, 4150.0, 80.0)), ('z_vent_b', (-3300.0, 4450.0, 80.0)), ('z_vent_c', (-3650.0, 4560.0, 80.0)), ('z_bunk_a', (-3700.0, 4480.0, FS + Z0)), ('z_bunk_b', (-3140.0, 4300.0, FS + Z0))]
+    gb = [('z_bunk_c', (-3700.0, 4060.0, FS + Z0)), ('z_bunk_d', (-3140.0, 4120.0, FS + Z0)), ('z_hatch', (-3730.0, 4640.0, FS + Z0)), ('z_wall_w', (-3746.0, 4340.0, FS + Z0)), ('z_wall_e', (-3054.0, 4540.0, FS + Z0))]
     return [reach('by_reach_c', 'S-Y: Shelter 7, part 1 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), ga, 80),
             reach('by_reach_d', 'S-Y: Shelter 7, part 2 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), gb, 80)]
 

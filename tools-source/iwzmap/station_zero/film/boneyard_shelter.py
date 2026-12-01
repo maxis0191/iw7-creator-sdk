@@ -3,7 +3,7 @@ r"""boneyard_shelter: Shelter 7 (bible zone 5), the 1961 civil-defence fallout s
     called by station_doc.build:  boneyard_shelter.build(m)
 
 Box x -3800..-3000, y 3700..4700, floor -96, ceiling +120. West of the Underpass Arcade: the Arcade's west wall (x -3000..-2984) holds the blast door (opening y 3852..3948, z 0..112,
-the leaf wound up into the wall's head by arcade_shell.west_end; D7 is the stock priced door in the opening); a stair of 12 steps (rise 8, run 16, 96 wide) goes down west from the
+the leaf wound up into the wall's head by arcade_shell.west_end; D7 is the stock priced door in the opening); a stair of 12 steps (rise 8, run 16, 160 wide) goes down west from the
 sill to the floor at x -3192. Plan: the lobby at the south (wheel on the south wall, the supply locker and the radio table on the west), two rows of steel bunks along y (x -3560 and
 -3240, 8 a row), cracker tins stacked to the ceiling and ration crates in the north-west, a hand-cranked ventilator on the north wall, water drums in the north-east, the escape hatch
 (NW corner), the instruction posters on the west wall (Vayle page 2 among them), the heavy shotgun on the west wall. Coordinates: yaw 0 = +x, 90 = +y.
@@ -26,7 +26,7 @@ LAYERS = ('sh_shell', 'sh_joinery', 'sh_dress', 'sh_lights', 'sh_gameplay', 'sh_
 F, CS = -96.0, 120.0
 X0, X1, Y0, Y1 = -3800.0, -3000.0, 3700.0, 4700.0
 WT = 16.0
-DOOR = (3852.0, 3948.0, 0.0, 112.0)             # the Arcade wall's opening: y range, z range
+DOOR = (3836.0, 3964.0, 0.0, 112.0)             # the Arcade wall's opening: y range, z range
 STAIR_X0 = -3192.0                              # the foot of the stair (floor level); it climbs east to the sill at x -3000
 ROW_X = (-3560.0, -3240.0)
 BUNK_Y = [4010.0 + 84.0 * k for k in range(8)]
@@ -43,13 +43,13 @@ def shell(m):
     B.wall(m, [X0 - WT, Y1, F - 16.0, X1 + WT, Y1 + WT, top], MAT['paint_c'], axis='x', mode='collision', id='sh_wall_n')
     B.wall(m, [X0 - WT, Y0, F - 16.0, X0, Y1, top], MAT['paint_c'], axis='y', mode='collision', id='sh_wall_w')
     # east: the Arcade's own wall holds y 3752..4300 and the needle-drop fill the rest above the Arcade's floor; ours closes the shelter below and beside it
-    B.wall(m, [X1, Y0, F - 16.0, X1 + WT, Y1, top], MAT['paint_c'], axis='y', mode='collision', id='sh_wall_e')
+    B.wall(m, [X1, Y0, F - 16.0, X1 + WT, Y1, top], MAT['paint_c'], axis='y', openings=[(DOOR[0], DOOR[1], 0.0, DOOR[3])], mode='collision', id='sh_wall_e')
     B.floor(m, [X1, DOOR[0], X1 + WT, DOOR[1]], 0.0, MAT['concrete_d'], id='sh_floor_door')
     # the stair down from the sill: 12 treads
-    B.stair(m, (STAIR_X0, 3900.0, F), 0.0, 12, 8.0, 16.0, MAT['concrete_d'], width=96.0, name='sh_ramp', layer='sh_shell', id='sh_ramp')
+    B.stair(m, (STAIR_X0, 3900.0, F), 0.0, 12, 8.0, 16.0, MAT['concrete_d'], width=160.0, name='sh_ramp', layer='sh_shell', id='sh_ramp')
     # wall faces: pale green to 84, cream above, the two end walls and the long walls; a dark skirting, a stencilled stripe at 84
     dado = F + 84.0
-    for axis, plane, a0, a1, fc, ops in (('x', Y0 + 0.5, X0, X1, +1, []), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, []), ('y', X1 - 0.5, Y0, Y1, -1, [])):
+    for axis, plane, a0, a1, fc, ops in (('x', Y0 + 0.5, X0, X1, +1, []), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, []), ('y', X1 - 0.5, Y0, Y1, -1, [(DOOR[0], DOOR[1], 0.0, DOOR[3])])):
         K.soup.add(GREEN, P.wall_face(axis, plane, a0, a1, F, dado, fc, openings=ops))
         K.soup.add(PAINT, P.wall_face(axis, plane, a0, a1, dado + 4.0, CS, fc, openings=ops))
     for (a, b) in (((X0, Y0), (X1, Y0)), ((X1, Y1), (X0, Y1)), ((X0, Y1), (X0, Y0)), ((X1, Y0), (X1, Y1))):
@@ -127,7 +127,7 @@ def stores(m):
     # ration crates: stock ammo crates and cardboard cartons stacked two high west of the ventilator
     for k, (mdl, x, y, z, yw) in enumerate((('ammo_crate_01_dust', -3600.0, Y1 - 52.0, F, 0.0), ('ammo_crate_01_dust', -3566.0, Y1 - 52.0, F, 4.0), ('ammo_crate_01_dust', -3600.0, Y1 - 52.0, F + 30.0, 2.0),
                                             ('com_cardboardbox02', -3500.0, Y1 - 50.0, F, 0.0), ('com_cardboardbox02', -3500.0, Y1 - 50.0, F + 26.0, 8.0), ('p7_box_cardboard_a_closed', -3470.0, Y1 - 52.0, F, 0.0),
-                                            ('p7_crate_wood_01_short', -3720.0, Y1 - 88.0, F, 20.0), ('ch_crate64x64', -3650.0, Y1 - 100.0, F, 0.0), ('p7_crate_wood_01_short', -3720.0, Y1 - 88.0, F + 31.0, 70.0))):
+                                            ('p7_crate_wood_01_short', -3200.0, Y1 - 60.0, F, 20.0), ('ch_crate64x64', -3260.0, Y1 - 52.0, F, 0.0), ('p7_crate_wood_01_short', -3200.0, Y1 - 60.0, F + 31.0, 70.0))):
         K.place(m, mdl, x, y, yaw=yw, z=z, id='sh_ration_%d' % k, clip=(z == F) or None)
     # water drums in the north-east, painted blue, with taps (authored), a cup on a hook
     for k, (x, y) in enumerate(((-3040.0, Y1 - 30.0), (-3070.0, Y1 - 58.0), (-3100.0, Y1 - 28.0), (-3040.0, Y1 - 86.0), (-3130.0, Y1 - 52.0))):
@@ -179,19 +179,21 @@ def lobby(m):
 def posters(m):
     """the wall of yellowing instruction posters on the west wall (x -3800), the one that quotes Vayle (page 2) framed beside the heavy shotgun"""
     K.layer(m, 'joinery')
-    pts = [(4020.0, 'sh_poster_a', 'ON THE SIREN - SEAL THE BLAST DOOR'), (4120.0, 'sh_poster_b', 'DO NOT OPEN THE DOOR FOR ANY KNOCKING'), (4440.0, 'sh_poster_d', 'KEEP SILENCE IN THE BUNKS'),
-           (4540.0, 'sh_poster_e', 'WAIT FOR THE ALL-CLEAR'), (4640.0, 'sh_poster_f', 'REMAIN BELOW 14 DAYS')]
+    pts = [(3990.0, 'sh_poster_a', 'ON THE SIREN - SEAL THE BLAST DOOR'), (4150.0, 'sh_poster_b', 'DO NOT OPEN THE DOOR FOR ANY KNOCKING'), (4578.0, 'sh_poster_d', 'KEEP SILENCE IN THE BUNKS')]
     for y, nm, d in pts:
-        B.sign(m, text=copy_get(nm, d), at=(X0 + 0.5, y, F + 110.0 + (sum(map(ord, nm)) % 3) * 3.0), normal=(1.0, 0.0, 0.0), size=(96.0, 60.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+        B.sign(m, text=copy_get(nm, d), at=(X0 + 0.5, y, F + 110.0), normal=(1.0, 0.0, 0.0), size=(230.0, 112.0) if nm == 'sh_poster_d' else (150.0, 86.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
                background=[0.93, 0.85, 0.6], layer='sh_joinery', id=nm)
-    B.sign(m, text=copy_get('sh_poster_c', 'FALLOUT DUST KILLS - LEAVE COATS OUTSIDE'), at=(X0 + 0.5, 3760.0, F + 128.0), normal=(1.0, 0.0, 0.0), size=(96.0, 60.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+    B.sign(m, text=copy_get('sh_poster_c', 'FALLOUT DUST KILLS - LEAVE COATS OUTSIDE'), at=(X0 + 0.5, 3760.0, F + 130.0), normal=(1.0, 0.0, 0.0), size=(110.0, 66.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
            background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_c')
-    # Vayle's page: a framed paper on the wall between the posters and the vent spawner, with a lamp
-    B.sign(m, text=copy_get('sh_vayle', 'PLANNERS NOTE - THE TUNNEL WAS FOUND IN 1893 - J. VAYLE'), at=(X0 + 0.5, 4290.0, F + 110.0), normal=(1.0, 0.0, 0.0), size=(140.0, 60.0), font='georgia',
+    B.sign(m, text=copy_get('sh_poster_e', 'WAIT FOR THE ALL-CLEAR'), at=(X1 - 0.5, 4060.0, F + 140.0), normal=(-1.0, 0.0, 0.0), size=(190.0, 100.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_e')
+    B.sign(m, text=copy_get('sh_poster_f', 'REMAIN BELOW 14 DAYS'), at=(X1 - 0.5, 4240.0, F + 140.0), normal=(-1.0, 0.0, 0.0), size=(150.0, 86.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_f')
+    B.sign(m, text=copy_get('sh_vayle', 'PLANNERS NOTE - THE TUNNEL WAS FOUND IN 1893 - J. VAYLE'), at=(X0 + 0.5, 4350.0, F + 110.0), normal=(1.0, 0.0, 0.0), size=(240.0, 72.0), font='georgia',
            color=[0.18, 0.1, 0.05], background=[0.9, 0.82, 0.58], layer='sh_joinery', id='sh_poster_vayle')
-    K.rbox([X0 + 0.2, 4216.0, F + 76.0, X0 + 1.4, 4220.0, F + 144.0], MAT['wood'], c=0.2)
-    K.rbox([X0 + 0.2, 4360.0, F + 76.0, X0 + 1.4, 4364.0, F + 144.0], MAT['wood'], c=0.2)
-    B.marker(m, 'vayle_page', (X0 + 12.0, 4280.0, F + 108.0), name='vayle_page_2', yaw=0.0, layer='sh_joinery', id='sh_marker_vayle')
+    K.rbox([X0 + 0.2, 4226.0, F + 76.0, X0 + 1.4, 4230.0, F + 144.0], MAT['wood'], c=0.2)
+    K.rbox([X0 + 0.2, 4462.0, F + 76.0, X0 + 1.4, 4466.0, F + 144.0], MAT['wood'], c=0.2)
+    B.marker(m, 'vayle_page', (X0 + 12.0, 4350.0, F + 108.0), name='vayle_page_2', yaw=0.0, layer='sh_joinery', id='sh_marker_vayle')
     K.place(m, 'zmb_male_female_signs_01_rusty_male_lod0', X0 + 2.0, 3830.0, yaw=0.0, z=F + 120.0, id='sh_sign_man', layer='sh_dress')
     # the capacity plate over the door: SHELTER 7, 60 persons
     B.sign(m, text=copy_get('sh_door', 'SHELTER 7 - CIVIL DEFENCE - 60 PERSONS'), at=(X1 - 0.5, 3900.0, F + 190.0), normal=(-1.0, 0.0, 0.0), size=(92.0, 12.0), font='bahnschrift', color=[0.05, 0.05, 0.05],
@@ -245,13 +247,26 @@ def dressing(m):
     C.W.ring_flat(K.soup, -3400.0, 3742.0, F + 0.3, 56.0, 58.0, 0.5, MAT['hazard'])
 
 
+def decals(m):
+    K.layer(m, 'dress')
+    R = NC.rng(1963)
+    for k in range(18):
+        x, y = R.uniform(X0 + 40.0, X1 - 40.0), R.uniform(Y0 + 40.0, Y1 - 40.0)
+        s_ = R.uniform(60.0, 120.0)
+        B.decal(m, material=('w/dirt_water_stain_01', 'w/asphalt_flooring_stain_01', 'w/sov_scuff_marks_01')[k % 3], at=(x, y, F), normal=(0, 0, 1), size=(s_, s_ * 0.7), rot=R.uniform(0, 360), layer='sh_dress', id='sh_dec_%d' % k)
+    for k, (x, z) in enumerate(((-3300.0, CS - 1.0),)):
+        B.decal(m, material='w/dirt_water_stain_01', at=(x, 4200.0, z), normal=(0, 0, -1), size=(160.0, 160.0), layer='sh_dress', id='sh_dec_ceil_%d' % k)
+    for k, y in enumerate((3800.0, 4150.0, 4500.0)):
+        B.decal(m, material='w/dirt_water_stain_01', at=(X1 - 0.5, y, F + 120.0), normal=(-1, 0, 0), size=(80.0, 110.0), layer='sh_dress', id='sh_dec_wall_%d' % k)
+
+
 def lights(m):
     K.layer(m, 'lights')
     # bare bulbs in the aisles (yellow), on the power; a hand lamp on the radio table and a red lamp over the stair (the dark state)
     for k, (x, y) in enumerate(((-3400.0, 3860.0), (-3400.0, 4100.0), (-3400.0, 4340.0), (-3400.0, 4580.0), (-3700.0, 4200.0), (-3100.0, 4200.0), (-3700.0, 4560.0), (-3100.0, 4560.0))):
         B.fixture(m, 'bare_bulb', (x, y, CS), 0.0, kelvin=2300, intensity=0.9, radius=1.0, group='power', bake='baked', zone='shelter7', layer='sh_lights', id='sh_bulb_%d' % k)
     B.fixture(m, 'lantern', (-3770.0, 3770.0, F + 31.0), 0.0, kelvin=2100, intensity=1.0, radius=1.0, bake='baked', zone='shelter7', layer='sh_lights', id='sh_hand_lamp')
-    B.fixture(m, 'emergency_wall', (X1 - 1.0, 3880.0, F + 170.0), 180.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_door')
+    B.fixture(m, 'emergency_wall', (X1 - 1.0, 3815.0, F + 170.0), 180.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_door')
     B.fixture(m, 'emergency_wall', (-3400.0, Y1 - 1.0, F + 160.0), 270.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_vent')
     B.fixture(m, 'exit_sign', (-3760.0, Y1 - 1.0, F + 140.0), 270.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_exit_hatch')
     B.fixture(m, 'caged_bar', (-3700.0, 4040.0, CS), 0.0, group='power', bake='baked', zone='shelter7', layer='sh_lights', id='sh_cage_a')
@@ -269,12 +284,12 @@ def gameplay(m):
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('sh_spawn_vent_a', (-3500.0, 4150.0, CS), 270.0, 'ceiling'), ('sh_spawn_vent_b', (-3300.0, 4450.0, CS), 270.0, 'ceiling'), ('sh_spawn_vent_c', (-3650.0, 4560.0, CS), 270.0, 'ceiling'),
-          ('sh_spawn_bunk_a', (-3700.0, 4480.0, F), 0.0, 'ground'), ('sh_spawn_bunk_b', (-3100.0, 4420.0, F), 180.0, 'ground'), ('sh_spawn_bunk_c', (-3700.0, 4060.0, F), 0.0, 'ground'),
-          ('sh_spawn_bunk_d', (-3100.0, 4090.0, F), 180.0, 'ground'), ('sh_spawn_hatch', (-3730.0, 4640.0, F), 270.0, 'ground'),
-          ('sh_spawn_wall_w', (X0 + 54.0, 4340.0, F), 0.0, 'wall'), ('sh_spawn_wall_e', (X1 - 54.0, 4250.0, F), 180.0, 'wall')]
+          ('sh_spawn_bunk_a', (-3700.0, 4480.0, F), 0.0, 'ground'), ('sh_spawn_bunk_b', (-3140.0, 4300.0, F), 180.0, 'ground'), ('sh_spawn_bunk_c', (-3700.0, 4060.0, F), 0.0, 'ground'),
+          ('sh_spawn_bunk_d', (-3140.0, 4120.0, F), 180.0, 'ground'), ('sh_spawn_hatch', (-3730.0, 4640.0, F), 270.0, 'ground'),
+          ('sh_spawn_wall_w', (X0 + 54.0, 4340.0, F), 0.0, 'wall'), ('sh_spawn_wall_e', (X1 - 54.0, 4540.0, F), 180.0, 'wall')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='sh_gameplay', id=idn)
-    for (x0, y0, x1, y1) in ((X0 + 0.3, 4320.0, X0 + 1.4, 4360.0), (X1 - 1.4, 4230.0, X1 - 0.3, 4270.0)):
+    for (x0, y0, x1, y1) in ((X0 + 0.3, 4320.0, X0 + 1.4, 4360.0), (X1 - 1.4, 4520.0, X1 - 0.3, 4560.0)):
         K.rbox([x0, y0, F + 4.0, x1, y1, F + 50.0], MAT['black'], c=0.3)
     for (x, y) in ((-3500.0, 4150.0), (-3300.0, 4450.0), (-3650.0, 4560.0)):
         K.rbox([x - 12.0, y - 12.0, CS - 1.0, x + 12.0, y + 12.0, CS], MAT['black'], c=0.2)
@@ -302,6 +317,7 @@ def build(m, A=None):
     lobby(m)
     posters(m)
     dressing(m)
+    decals(m)
     lights(m)
     gameplay(m)
     cameras(m)

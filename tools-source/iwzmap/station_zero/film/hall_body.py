@@ -141,7 +141,7 @@ def build(A, m):
     B.floor(m, [X0, Y0, X1, Y1], 0.0, A.MAT['floor'], mode='collision', id='hall_floor')
     B.ceiling(m, [X0, Y0, X1, Y1], H, A.MAT['slab'], id='hall_slab')
     B.wall(m, [X0, Y0, 0.0, X1, YS, H], A.MAT['tile'], axis='x', id='wall_south')
-    B.wall(m, [X0, YS, 0.0, XW, Y1, H], A.MAT['tile'], axis='y', openings=[(3852.0, 3948.0, 0.0, 112.0)], id='wall_west')
+    B.wall(m, [X0, YS, 0.0, XW, Y1, H], A.MAT['tile'], axis='y', openings=[(3836.0, 3964.0, 0.0, 112.0)], id='wall_west')
     B.wall(m, [XE, YS, 0.0, X1, Y1, H], A.MAT['tile'], axis='y', openings=[(A.DOOR_Y0, A.DOOR_Y1, 0.0, A.DOOR_Z)], id='wall_east')
     A.bx(m, 'fill_west_end', [X0, Y1, 0.0, A.UNITS['needle_drop'][0], A.YB, H], A.MAT['tile'])
     for a, b in (('needle_drop', 'copy_stop'), ('copy_stop', 'hole_nine'), ('hole_nine', 'heel_key')):
@@ -178,7 +178,7 @@ def build(A, m):
     n_mesh += 1
     # ---- the walls: layered tile face with the foot's grime, 0.5 proud
     south = P.wall_face('x', YS + 0.5, XW, XE, 0.0, G, +1)
-    west = P.wall_face('y', XW + 0.5, YS, A.BULK_Y, 0.0, G, +1, openings=[(3852.0, 3948.0, 0.0, 112.0)])
+    west = P.wall_face('y', XW + 0.5, YS, A.BULK_Y, 0.0, G, +1, openings=[(3836.0, 3964.0, 0.0, 112.0)])
     east = P.wall_face('y', XE - 0.5, YS, A.BULK_Y, 0.0, G, -1, openings=[(A.DOOR_Y0, A.DOOR_Y1, 0.0, A.DOOR_Z)])
     put(m, WALL_FIELD, south + west + east, 'hall_walls_render', blend={'paint': [{'type': 'foot', 'height': 10.0, 'falloff': 52.0, 'layer': 1}], 'z0': 0.0})
     # R5: the ticket hall's side of the hall's east end: the base's black charcoal dado and dark tile filled the left third of arc_directory as a detail-less slab; the
@@ -188,7 +188,7 @@ def build(A, m):
     n_mesh += 1
     # ---- the courses and the kerb (stock plain tile, bevelled)
     soup = P.Soup()
-    west_skip, east_skip = [(3852.0 - 16.0, 3948.0 + 16.0)], [(A.DOOR_Y0 - 14.0, A.DOOR_Y1 + 14.0)]
+    west_skip, east_skip = [(3836.0 - 16.0, 3964.0 + 16.0)], [(A.DOOR_Y0 - 14.0, A.DOOR_Y1 + 14.0)]
     runs = [('s', [((XW, YS), (XE, YS))]),
             ('w', [((XW, b), (XW, a)) for a, b in spans(YS, A.BULK_Y, west_skip)]),
             ('e', [((XE, a), (XE, b)) for a, b in spans(YS, A.BULK_Y, east_skip)])]

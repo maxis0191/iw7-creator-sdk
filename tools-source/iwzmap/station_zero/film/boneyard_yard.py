@@ -103,7 +103,8 @@ def walls(m):
     B.wall(m, [ELB_X0 - WT, YS - WT, F - 16.0, XE, YS, top], MAT['brick_r'], axis='x', mode='collision', id='by_wall_s')
     B.wall(m, [XE, NOTCH_Y, F - 16.0, XE + WT, YN + WT, top], MAT['brick_r'], axis='y', mode='collision', id='by_wall_e')
     # the portal: the pit's west end, y 1200..1600, with the opening of the track's channel (D8); the render faces: the platform side and the tunnel side
-    B.wall(m, [XPORT, 1200.0, F - 16.0, XPORT + WT, 1600.0, 0.0], MAT['brick_r'], axis='y', openings=[(D8[0], D8[1], D8[2], D8[3])], mode='collision', id='by_portal')
+    B.wall(m, [XPORT, 1200.0, F - 16.0, XPORT + WT, 2416.0, 0.0], MAT['brick_r'], axis='y', openings=[(D8[0], D8[1], D8[2], D8[3])], mode='collision', id='by_portal')
+    B.replace(m, box=[-2500.0, 1392.0, -400.0, -2318.0, 1584.0, -200.0], what=['props'], layer='by_shell', id='by_clear_portal_mouth')
     B.floor(m, [XPORT, D8[0], XPORT + WT, D8[1]], F, MAT['concrete_d'], id='by_floor_portal')
     # brick faces, wainscot of soot and a lime-wash band at the top; the room side of each wall
     face = [(F, F + 60.0, MAT['brick_w']), (F + 60.0, F + 250.0, MAT['brick_r']), (F + 250.0, CC, MAT['brick_w'])]
@@ -325,8 +326,8 @@ def paint_shop(m):
     K.rbox([bx0, by1 - 2.0, F + 6.0, bx1, by1 - 1.0, F + 100.0], MAT['canvas'], c=0.4)
     K.rbox([bx1 - 2.0, by0, F + 6.0, bx1 - 1.0, by1, F + 100.0], MAT['canvas'], c=0.4)
     K.rbox([bx0, by0, F + 100.0, bx1, by1, F + 102.0], MAT['canvas'], c=0.6)
-    K.clip(m, [bx1 - 3.0, by0, F, bx1, by1, F + 100.0], id='by_booth_clip_e', layer='by_joinery')
-    K.clip(m, [bx0, by1 - 3.0, F, bx1, by1, F + 100.0], id='by_booth_clip_n', layer='by_joinery')
+    B.nav_exclude(m, [bx1 - 8.0, by0, F, bx1 + 6.0, by1, F + 100.0], layer='by_joinery', id='by_booth_nav_e')
+    B.nav_exclude(m, [bx0, by1 - 8.0, F, bx1, by1 + 6.0, F + 100.0], layer='by_joinery', id='by_booth_nav_n')
     for k, (rgb, nm) in enumerate(((PAINT['hrt'], 'hrt'), (PAINT['cream'], 'cream'), (PAINT['mag'], 'mag'))):
         mm = C.own_material(m, 'by_over_' + nm, rgb, gloss=0.3, layer='by_dress')
         a = k * 30.0
@@ -387,7 +388,7 @@ def bedding(m):
         pass
     K.rbox([-3796.0, 2287.0, F + 88.0, -3642.0, 2289.0, F + 89.0], MAT['rubber'], c=0.2)
     K.rbox([-3643.0, 2286.0, F, -3639.0, 2290.0, F + 90.0], MAT['steel_d'], c=0.3)
-    K.clip(m, [-3643.0, 2286.0, F, -3639.0, 2290.0, F + 60.0], id='by_washing_post_clip', layer='by_joinery')
+    B.nav_exclude(m, [-3650.0, 2280.0, F, -3632.0, 2298.0, F + 60.0], layer='by_joinery', id='by_washing_post_nav')
     for k, x in enumerate((-3760.0, -3720.0, -3680.0)):
         K.place(m, 'me_hanging_clothes_sweater_brown', x, 2288.0, z=F + 38.0 + (k % 2) * 3.0, yaw=0.0, id='by_wash_%d' % k, layer='by_dress')
 
@@ -477,13 +478,13 @@ def strip_dress(m):
     for x in (-2960.0, -2860.0, -2760.0, -2660.0, -2560.0, -2470.0):
         K.rbox([x - 1.0, 1224.0, F + 170.0, x + 1.0, 1227.0, F + 204.0], MAT['steel_d'], c=0.2)
     # the roof fall under the spawner: a heap of brick and slab, the hole above (a dark box in the roof with hanging cables)
-    K.place(m, 'cp_town_dirt_pile_01', -2860.0, 1330.0, yaw=20.0, z=F, id='by_fall_pile', clip=True)
+    K.place(m, 'cp_town_dirt_pile_01', -2860.0, 1330.0, yaw=20.0, z=F, id='by_fall_pile', layer='by_dress')
     K.place(m, 'debris_concrete_rubble_sm_11', -2890.0, 1310.0, yaw=60.0, z=F, id='by_fall_a', layer='by_dress')
     K.place(m, 'com_asphalt_rubble_debris_01', -2830.0, 1350.0, yaw=210.0, z=F, id='by_fall_b', layer='by_dress')
     K.rbox([-2900.0, 1290.0, ROOF - 0.5, -2820.0, 1380.0, ROOF + 0.3], MAT['black'], c=0.2)
     for k, (dx, dy) in enumerate(((-2890.0, 1300.0), (-2860.0, 1370.0), (-2830.0, 1320.0))):
         K.rbox([dx - 0.6, dy - 0.6, ROOF - 40.0 - 14.0 * k, dx + 0.6, dy + 0.6, ROOF], MAT['black'], c=0.1)
-    K.place(m, 'com_wheelbarrow', -2720.0, 1260.0, yaw=70.0, z=F, id='by_barrow', clip=True)
+    K.place(m, 'com_wheelbarrow', -2720.0, 1260.0, yaw=70.0, z=F, id='by_barrow', layer='by_dress')
     K.place(m, 'cp_disco_trash_pile_01', -2640.0, 1560.0, yaw=0.0, z=F, id='by_strip_trash', layer='by_dress')
     K.place(m, 'cp_disco_street_barricade', -2490.0, 1300.0, yaw=90.0, z=F, id='by_strip_barricade', clip=True)
     K.place(m, 'sign_wet_floor', -2530.0, 1340.0, yaw=200.0, z=F, id='by_strip_sign', layer='by_dress')
@@ -522,7 +523,7 @@ def lights(m):
     # strip: two cage bulkheads (the Cordon crew's), amber, one dead (model only)
     B.fixture(m, 'bulkhead', (-2560.0, PT.Y0 + 0.5, F + 190.0), 90.0, kelvin=2200, intensity=0.9, radius=1.2, group='emergency', bake='baked', zone='boneyard', layer='by_lights', id='by_bulkhead_a')
     B.fixture(m, 'bulkhead', (-2940.0, PT.Y0 + 0.5, F + 190.0), 90.0, kelvin=2000, intensity=0.8, radius=1.2, group='emergency', bake='baked', zone='boneyard', layer='by_lights', id='by_bulkhead_b')
-    B.fixture(m, 'emergency_wall', (XPORT + 1.0, 1560.0, F + 150.0), 180.0, group='emergency', bake='baked', zone='boneyard', layer='by_lights', id='by_emergency_portal')
+    B.fixture(m, 'emergency_wall', (-2540.0, PT.Y1 - 0.5, F + 150.0), 270.0, group='emergency', bake='baked', zone='boneyard', layer='by_lights', id='by_emergency_portal')
     # the stolen lamps: three strings of bulbs: carriage to the west wall, across the fire circle, along the mural wall
     for k, (a, b, z) in enumerate((((-3500.0, 1580.0, F + 175.0), (-3150.0, 1580.0, F + 175.0), 0), ((-3780.0, 2050.0, F + 200.0), (-3200.0, 2050.0, F + 205.0), 0), ((-3790.0, 1770.0, F + 215.0), (-3790.0, 2000.0, F + 215.0), 0))):
         mid = [(a[i] + b[i]) / 2.0 for i in range(3)]
@@ -553,7 +554,7 @@ def gameplay(m):
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('by_spawn_track_a', (-2760.0, 1488.0, F), 180.0, 'ground'), ('by_spawn_strip_s', (-2960.0, 1300.0, F), 0.0, 'ground'),
-          ('by_spawn_car_w', (-3560.0, 1380.0, F), 0.0, 'ground'), ('by_spawn_car_e', (-3110.0, 1500.0, F), 180.0, 'ground'),
+          ('by_spawn_car_w', (-3560.0, 1380.0, F), 0.0, 'ground'), ('by_spawn_car_e', (-3110.0, 1500.0, F), 0.0, 'ground'),
           ('by_spawn_camp_a', (-3700.0, 1830.0, F), 0.0, 'ground'), ('by_spawn_camp_b', (-3150.0, 2420.0, F), 270.0, 'ground'),
           ('by_spawn_wall_w', (XW + 54.0, 2150.0, F), 0.0, 'wall'), ('by_spawn_wall_e', (XE - 54.0, 2030.0, F), 180.0, 'wall'), ('by_spawn_wall_n', (-3100.0, YN - 54.0, F), 270.0, 'wall'),
           ('by_spawn_roof', (-2860.0, 1340.0, ROOF), 270.0, 'ceiling')]
@@ -581,6 +582,16 @@ def build(m, A=None):
     K.layer(m, 'shell')
     # the old west stub of the base's tunnel (x -4000..-3600, y 1376..1584) is outside the removed room's box: cut here (render, collision, navigation)
     B.replace(m, box=[-4010.0, 1370.0, -420.0, -3600.0, 1585.0, -60.0], what=['render', 'collision', 'nav'], layer='by_shell', id='by_cut_stub')
+    # the platform sections' own props that stand in D8's mouth (the check's DOOR_MOUTH_BLOCKED): removed from the document, they are other layers' objects
+    gone = []
+    for o in m.query(box=[-2498.0, 1392.0, -400.0, -2318.0, 1584.0, -150.0], kind='prop'):
+        if not m.layer_of(o['id']).startswith('by_'):
+            gone.append(o['id'])
+    for i in gone:
+        m.remove(i)
+    REPORT['mouth_props_removed'] = gone
+    # what the base left of its old north-south leg (a wall near x -3600 whose triangles' centres lie outside the removed room's box): the whole camp footprint is cut
+    B.replace(m, box=[-3810.0, 1560.0, -420.0, -2990.0, 2610.0, -20.0], what=['render', 'collision', 'nav'], layer='by_shell', id='by_cut_camp')
     floors(m)
     lining_strip(m)
     walls(m)

@@ -705,7 +705,7 @@ def south_wall(m):
 def west_end(m):
     """the Shelter 7 blast door, closed: a steel frame in the west wall, the leaf, the hand wheel (zone 5 comes later)"""
     m.use('south')
-    y0, y1, zt = 3852.0, 3948.0, 112.0
+    y0, y1, zt = 3836.0, 3964.0, 112.0
     lift = 112.0                       # S-Y (D7): the leaf is wound up into the wall's head (a stock priced door stands in the opening, boneyard_shelter.py); the hand wheel sits on the wall beside the door
     bx(m, 'blast_leaf', [X0, y0, lift, XW - 6.0, y1, zt + lift], MAT['steel'])
     for nm, b in (('jamb_s', [XW - 8.0, y0 - 16.0, 0.0, XW + 6.0, y0, zt + 16.0]), ('jamb_n', [XW - 8.0, y1, 0.0, XW + 6.0, y1 + 16.0, zt + 16.0]),
