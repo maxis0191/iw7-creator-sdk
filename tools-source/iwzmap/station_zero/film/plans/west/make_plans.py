@@ -24,7 +24,29 @@ ZP = -384.0
 _spec = importlib.util.spec_from_file_location('north_plans', os.path.join(HERE, '..', 'north', 'make_plans.py'))
 N = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(N)
-plan, tp, door_block, walk_both = N.plan, N.tp, N.door_block, N.walk_both
+plan, tp, walk_both = N.plan, N.tp, N.walk_both
+
+
+def door_block(tag, axis, plane, lo, hi, struct, price, player_in, label, z=20.0):
+    """north's door check with the trace height a parameter (the Parlour and Vault floors are at -384, north's lanes ran at z 20)"""
+    s = []
+    lanes = [lo + (hi - lo) * f for f in (0.25, 0.5, 0.75)]
+    if axis == 'y':
+        closed = [[l, plane - 40, z, l, plane + 40, z] for l in lanes]
+    else:
+        closed = [[plane - 40, l, z, plane + 40, l, z] for l in lanes]
+    s += tp(*player_in)
+    s.append({'do': 'trace', 'name': '%s_closed' % tag, 'hull': True, 'points': closed})
+    for i in range(3):
+        s.append({'do': 'expect', 'that': 'trace:%s_closed_%d.hit' % (tag, i), 'eq': 1, 'why': 'closed %s stops the hull (lane %d)' % (label, i)})
+    s.append({'do': 'use', 'name': '%s_buy' % tag, 'kind': 'debris_%d' % price, 'near': struct})
+    s.append({'do': 'expect', 'that': 'use:%s_buy.found' % tag, 'eq': 1, 'why': '%s has a purchase struct' % label})
+    s.append({'do': 'expect', 'that': 'use:%s_buy.spent' % tag, 'eq': price, 'why': '%s costs %d' % (label, price)})
+    s.append({'do': 'wait', 's': 1})
+    s.append({'do': 'trace', 'name': '%s_open' % tag, 'hull': True, 'points': closed})
+    for i in range(3):
+        s.append({'do': 'expect', 'that': 'trace:%s_open_%d.hit' % (tag, i), 'eq': 0, 'why': 'bought %s lets the hull through (lane %d)' % (label, i)})
+    return s
 
 
 def doors():
@@ -32,7 +54,7 @@ def doors():
     s += door_block('d6', 'x', -1208.0, 3216.0, 3392.0, [-1138.0, 3304.0, 24.0], 1250, (-1130.0, 3304.0, Z0, 180.0), 'D6')
     s += [{'do': 'call', 'fn': 'g1_zone', 'args': ['z_breach', 'breach'], 's': 1}, {'do': 'expect', 'that': 'probe:z_breach.defined', 'eq': 1, 'why': "the Breach's zone is a spawn volume of the map"},
           {'do': 'expect', 'that': 'probe:z_breach.active', 'eq': 1, 'why': 'buying D6 activates the Breach'}]
-    s += door_block('d10', 'x', -3808.0, 2654.0, 2846.0, [-3738.0, 2750.0, ZP + 24.0], 1500, (-3730.0, 2750.0, ZP + Z0, 180.0), 'D10')
+    s += door_block('d10', 'x', -3808.0, 2654.0, 2846.0, [-3738.0, 2750.0, ZP + 24.0], 1500, (-3730.0, 2750.0, ZP + Z0, 180.0), 'D10', z=ZP + 24.0)
     s += [{'do': 'call', 'fn': 'g1_zone', 'args': ['z_vault', 'vault'], 's': 1}, {'do': 'expect', 'that': 'probe:z_vault.defined', 'eq': 1, 'why': "the Vault's zone is a spawn volume of the map"},
           {'do': 'expect', 'that': 'probe:z_vault.active', 'eq': 1, 'why': 'buying D10 activates the Vault'}]
     return plan('w1_doors', 'W1: D6 (1250) and D10 (1500): closed, the hull stops; bought, the price is spent and the hull passes; the zones are active.', ['doorprobe', 'g1probe'], s)

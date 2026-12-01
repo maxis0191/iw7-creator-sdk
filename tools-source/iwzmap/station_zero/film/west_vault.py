@@ -279,7 +279,7 @@ def gameplay(m):
 
 def cameras(m):
     K.layer(m, 'cams')
-    cams = [('west_vault_door', (-3840.0, 2750.0, F + 62.0), 160.0, 6.0), ('west_vault_lever', (-4250.0, 2600.0, F + 62.0), 270.0 - 180.0, 4.0), ('west_vault_wheel', (-3860.0, 3050.0, F + 62.0), 180.0, 10.0),
+    cams = [('west_vault_door', (-3840.0, 2750.0, F + 62.0), 160.0, 6.0), ('west_vault_lever', (-4250.0, 2600.0, F + 62.0), 270.0, 4.0), ('west_vault_wheel', (-3860.0, 3050.0, F + 62.0), 180.0, 10.0),
             ('west_vault_organ', (-4000.0, 3300.0, F + 62.0), 200.0, 14.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
