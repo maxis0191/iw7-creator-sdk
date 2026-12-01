@@ -74,9 +74,11 @@ def apply(m, BH):
             return False
         BH.place(m, model, x, y, z=z, yaw=rng.uniform(0, 360) if yaw is None else yaw, clip=True if (big and p['maxs'][2] - p['mins'][2] > 14.0) else None, id=BH.nid('barn_dn'))
         placed.append((x, y, r))
-        if big and p['maxs'][2] - p['mins'][2] > 14.0:       # the prop has a collision box (clip): the nav cells that form on its top float above the floor (NAV_FLOATING): none over it. A rotated box reaches 0.71 of its longest side from the centre (r is 0.42 of it)
-            h = r * 1.8 + 6.0
-            B.nav_exclude(m, [x - h, y - h, FZ + 3.0, x + h, y + h, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
+        if big and p['maxs'][2] - p['mins'][2] > 14.0:       # the prop has a collision box (clip): the navigation makes cells on its top, floating over the floor (NAV_FLOATING). An exclusion
+            # volume holds a cell whose z is within 16 of its range (naverode.PAD_Z): from FZ + 17 it holds the cells ON props and never the floor cells (z = FZ). 32 wide margin: a cell is 32,
+            # a cell that overlaps the top by a little is cut to a sliver that stays; a box turned 45 degrees reaches 0.71 of its longest side (r is 0.42 of it)
+            h = r * 1.7 + 32.0
+            B.nav_exclude(m, [x - h, y - h, FZ + 17.0, x + h, y + h, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
         n[0 if big else 1] += 1
         return True
 

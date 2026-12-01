@@ -129,9 +129,9 @@ def shell(m):
     B.ceiling(m, [IX0, IY0, IX1, IY1], CZ, MAT['roof'], thick=8.0, id='barn_roof')
     # the zone below the room's floor: the pit floors
     for k, (x0, y0, x1, y1) in PIT.items():
-        B.box(m, [x0 - 8.0, y0 - 8.0, PZ - 8.0, x1 + 8.0, y1 + 8.0, PZ], MAT['conc'], id='barn_pit_%s_floor' % k.lower())
-    B.box(m, [CHANNEL[0] - 8.0, CHANNEL[1], PZ - 8.0, CHANNEL[2] + 8.0, CHANNEL[3] + 8.0, PZ], MAT['conc'], id='barn_channel_floor')
-    B.box(m, [D15_GRATE[0] - 8.0, Y0, PZ - 8.0, D15_GRATE[1] + 8.0, Y0 + WT, PZ], MAT['conc'], id='barn_culvert_floor')
+        B.floor(m, [x0 - 8.0, y0 - 8.0, x1 + 8.0, y1 + 8.0], PZ, MAT['conc'], thick=8.0, id='barn_pit_%s_floor' % k.lower())     # a floor, not a box: the navigation makes cells only in the regions of floors and stairs
+    B.floor(m, [CHANNEL[0] - 8.0, CHANNEL[1], CHANNEL[2] + 8.0, CHANNEL[3] + 8.0], PZ, MAT['conc'], thick=8.0, id='barn_channel_floor')
+    B.floor(m, [D15_GRATE[0] - 8.0, Y0, D15_GRATE[1] + 8.0, Y0 + WT], PZ, MAT['conc'], thick=8.0, id='barn_culvert_floor')
     REPORT['shell'] = {'inner': [IX0, IY0, IX1, IY1], 'floor': FZ, 'roof': CZ}
 
 
@@ -210,8 +210,6 @@ def pits(m):
         for j, xx in enumerate((x0 + 200.0, x0 + 420.0, x0 + 620.0)):
             B.decal(m, material='w/dirt_stain_water_drips_01', at=(xx, y1 - 0.2, PZ + 20.0), normal=(0, -1, 0), size=(60.0, 44.0), rot=0.0, id=nid('barn_pit_drip'))
     # the cell beside the north pit's west flight links across its side wall (LINK_BLOCKED); cells over crate tops float (NAV_FLOATING): no walking place there
-    B.nav_exclude(m, [4224.0, 1088.0, FZ + 20.0, 4352.0, 1184.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_1')
-    B.nav_exclude(m, [4736.0, 1056.0, FZ + 10.0, 4768.0, 1088.0, FZ + 140.0], layer='barn_pits', id='barn_float_excl_2')
     # the drain channel between pit S and the south wall, with a lip at the wall and the culvert
     B.box(m, [CHANNEL[0] - 8.0, CHANNEL[1], PZ, CHANNEL[0], CHANNEL[3], FZ], MAT['pit'], id='barn_chan_w')
     B.box(m, [CHANNEL[2], CHANNEL[1], PZ, CHANNEL[2] + 8.0, CHANNEL[3], FZ], MAT['pit'], id='barn_chan_e')
