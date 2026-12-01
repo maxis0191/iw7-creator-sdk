@@ -18,6 +18,7 @@ import re
 import shutil
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:/studio'))
 DATA = r'C:\studio-data\sz\film\station\plat'
 BOX = (-2400.0, 1200.0, -400.0, 2400.0, 2400.0, 16.0)
@@ -137,6 +138,17 @@ def main(argv=None):
     with open(bp, 'w', encoding='utf-8', newline='') as f:
         json.dump(bj, f, indent=1 if braw.startswith('{' + chr(10) + ' ') else None, separators=None if braw.startswith('{' + chr(10) + ' ') else (',', ':'))
     rep['train_base_rows'] = trep
+    # the train's navigation cells (aisles, door bays, regions): plat_train.base_nav lays them on the lattice as the generator did for car 1; navgraph.bin is rewritten from them
+    pp = os.path.join(a.out, 'plan.json')
+    plan, nrep = plat_train.base_nav(json.load(open(pp, encoding='utf-8')))
+    import mapgen
+    cells = {(c[0], c[1]): c[2] for c in plan['cells']}
+    corners = {(c[0], c[1]): tuple(c[2]) for c in plan['cell_corners']}
+    with open(os.path.join(a.out, 'navgraph.bin'), 'wb') as f:
+        f.write(mapgen.nav_graph(cells, 32, None, corners)[0])
+    with open(pp, 'w', encoding='utf-8') as f:
+        json.dump(plan, f)
+    rep['train_nav_cells'] = nrep
     pretty = raw.startswith('{' + chr(10) + ' ')
     with open(p, 'w', encoding='utf-8', newline='') as f:
         json.dump(lay, f, indent=1 if pretty else None, separators=None if pretty else (',', ':'))

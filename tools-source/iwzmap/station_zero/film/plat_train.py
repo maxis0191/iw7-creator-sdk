@@ -41,6 +41,7 @@ HOLE_Y, HOLE_Z0, HOLE_Z1 = (1462.0, 1514.0), -320.3, -205.0      # the gangway d
 SLOT_Y = (1548.0, 1566.0)                          # the sill plate on the platform side (the car's collision ends 1550.3, the deck edge 1566)
 TEMPLATE = os.path.join(HERE, 'plat_car_boxes.json')                        # car-local x of the one open bay on the +y side
 REPORT = {}
+LIGHT_I = 1.0                                     # intensity of the five baked inside omnis a car (radius 120)
 RUNTIME_INSIDE = True                             # True: two runtime omnis per car (the R3 glow, black side); False: shipped
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
 K3800 = (1.0, 0.86, 0.68)                         # about 3800 K
@@ -233,18 +234,67 @@ def spawner(m, n):
     return B.spawner(m, (c + 114.0, 2 * Y - 1498.0, -320.0), 270.0, layer='train_dress', id='train_spawn_c%d' % n)
 
 
+def base_nav(plan):
+    """the navigation of the train, as the base generator wrote car 1's (plan.json cells of the aisle and the door bay, regions, adjacency): navgen cannot make cells in these
+    cars (the floor strip between the seat boxes is 32 wide, the generator keeps 15 + 8 from every edge), so the cells are laid on the lattice here, in the derived base:
+    aisle cells (row 46, z -320.41) over each car's interior and its open ends, two door-bay columns by two rows from the aisle to the sill. -> (plan, report). Pure."""
+    plan = copy.deepcopy(plan)
+    # the pit under a car is not walkable (the base's nav-only blocker keeps cars 1-3 clear; car 4.. stand over the track's cells): those cells go, a lattice cell holds one height
+    gone = set()
+    for c in CARS:
+        for r in plan['cells']:
+            x, y = (r[0] + 0.5) * 32, (r[1] + 0.5) * 32
+            if c - 268.0 <= x <= c + 268.0 and 1421.5 <= y <= 1554.5 and r[2] < -330.0:
+                gone.add((r[0], r[1]))
+    plan['cells'] = [r for r in plan['cells'] if (r[0], r[1]) not in gone]
+    plan['cell_corners'] = [r for r in plan['cell_corners'] if (r[0], r[1]) not in gone]
+    have = {(c[0], c[1]) for c in plan['cells']}
+    rep = {'pit_cells_removed': len(gone)}
+    names = {r['name'] for r in plan['regions']}
+    adj = {tuple(a) for a in plan['adj']}
+    prev = None
+    for n in range(1, 7):
+        c, yaw = CARS_ALL[n - 1], YAWS[n - 1]
+        if CARS_ALL[n - 1] not in CARS:
+            continue
+        west_open, east_open = 'w' in OPEN_END[n], 'e' in OPEN_END[n]
+        lo = c - (288.0 if west_open else 216.0)             # an open end reaches into the next car: the joint's centres belong to both
+        hi = c + (288.0 if east_open else 216.0)
+        an, dn = 'car_aisle_%d' % (n - 1), 'car_door_%d' % (n - 1)
+        rows = []
+        for i in range(int(lo // 32) - 1, int(hi // 32) + 2):
+            if lo <= (i + 0.5) * 32 <= hi and (i, 46) not in have:
+                rows.append([i, 46, -320.41, an])
+        bx0, bx1 = (c + DOOR_BAY[0], c + DOOR_BAY[1]) if yaw == 0.0 else (c - DOOR_BAY[1], c - DOOR_BAY[0])
+        js = (47, 48) if yaw == 0.0 else (45, 44)
+        for i in range(int(bx0 // 32) - 1, int(bx1 // 32) + 2):
+            if bx0 <= (i + 0.5) * 32 <= bx1:
+                for j in js:
+                    if (i, j) not in have:
+                        rows.append([i, j, -320.41, dn])
+        for r in rows:
+            have.add((r[0], r[1]))
+        plan['cells'] += rows
+        if an not in names:
+            plan['regions'].append({'name': an, 'zone': 'platform_a', 'rect': [lo, 1472, hi, 1504]})
+            plan['regions'].append({'name': dn, 'zone': 'platform_a', 'rect': [bx0, 1504, bx1, 1566] if yaw == 0.0 else [bx0, 1408, bx1, 1472]})
+        for pair in ((an, dn),) + (((dn, 'deck_mid'),) if yaw == 0.0 else ()) + (((prev, an),) if prev else ()):
+            if tuple(pair) not in adj and pair[::-1] not in adj:
+                adj.add(tuple(pair))
+                plan['adj'].append(list(pair))
+        rep['car%d' % n] = len(rows)
+        prev = an
+    return plan, rep
+
+
 def cuts(m):
-    """the base cars' gangways: the end bulkheads of cars 1-3 cut at the doorway (collision only), the navigation of car 1's east end to the last car regenerated from the
-    collision, the under-body kept free of cells (the base's nav-only blocker, as exclusion volumes)"""
-    joints = ((1, 2), (2, 3), (3, 4))
-    for k, (n1, n2) in enumerate(joints):
+    """the base cars' gangways: the end bulkheads of cars 1-3 cut at the doorway (collision only; the cut leaves no top, so a steel floor plate caps each joint) and the under-body
+    kept free of cells (the base's nav-only blocker, as exclusion volumes: car 4's pit cells are the base's)"""
+    for k, (n1, n2) in enumerate(((1, 2), (2, 3), (3, 4))):
         x0 = CARS_ALL[n1 - 1] + 224.0
-        x1 = CARS_ALL[n2 - 1] - 224.0 + 0.0 if n2 <= 3 else CARS_ALL[n1 - 1] + 270.0
-        if n2 <= 3:
-            x1 = CARS_ALL[n2 - 1] - 268.0 + 44.0
+        x1 = CARS_ALL[n2 - 1] - 268.0 + 44.0 if n2 <= 3 else CARS_ALL[n1 - 1] + 270.0
         B.replace(m, box=[x0, HOLE_Y[0], HOLE_Z0, x1, HOLE_Y[1], HOLE_Z1], what=['collision'], clip=True, layer='train_dress', id='train_gangway_cut_%d' % (k + 1))
-    lastx = [c for c in CARS if c < 2400][-1]
-    B.replace(m, box=[686.0, 1421.5, -322.41, lastx + 268.0, 1568.0, -166.31], what=['nav'], layer='train_dress', id='train_nav_cars')
+        B.box(m, [x0, HOLE_Y[0], -322.4, x1, HOLE_Y[1], -320.4], 'w/metal_painted_grey_03', mode='both', layer='train_dress', id='train_gangway_plate_%d' % (k + 1))
     for c in CARS:
         B.nav_exclude(m, [c - 268.0, 1421.5, -400.0, c + 268.0, 1554.5, -345.0], layer='train_dress', id='train_underbody_%d' % int(c))
 
@@ -283,15 +333,15 @@ def bottle(m):
 
 
 def lights(m):
-    """each car lit from inside (round 2): three warm-white (4000 K) omnis per car, at the centre and both thirds, z -235, radius 300, intensity 1.0, shadows=False.
+    """each car lit from inside (round 2): five warm-white (4000 K) omnis per car, every 100 units along the aisle, z -235, radius 120 (inside the car), intensity LIGHT_I, shadows=False.
     BAKED, group `emergency` (no runtime slot): a stock model (the car) is lit by the light grid, which the bake fills from baked lights, and a baked light also
     lights the platform through the windows; an engine runtime light would light the model per pixel but costs a slot per light (18 of them) and leaves no bounce.
     The base's own rows (car 1: three, cars 2 and 3: one each, 0.22..0.3) stay."""
     m.use('train_lights')
     added = []
     for ci, c in enumerate(CARS):
-        for tag, dx in (('w', -170.0), ('c', 0.0), ('e', 170.0)):
-            B.light(m, (c + dx, Y, -235.0), color=K4000, radius=300.0, intensity=1.0, group='emergency', shadows=False, layer='train_lights',
+        for tag, dx in (('a', -200.0), ('b', -100.0), ('c', 0.0), ('d', 100.0), ('e', 200.0)):      # radius 120: the baked omnis stay inside the car (the baker's occluders skip a model over 200 units: a radius 300 lit the pit wall at y 1200)
+            B.light(m, (c + dx, Y, -235.0), color=K4000, radius=120.0, intensity=LIGHT_I, group='emergency', shadows=False, layer='train_lights',
                     id='train_light_c%d%s' % (ci + 1, tag))
             added.append((ci + 1, tag, c + dx))
     # R3: the car glows from inside: two RUNTIME omnis per car (unnamed: no network record; the engine lights the stock models per pixel and the light spills through the windows
