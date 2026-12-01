@@ -12,7 +12,7 @@ python -B $FILM/station_doc.py --out $S/doc --base $S/base > $S/${R}_doc_build.j
 python -m studio check $S/doc > $S/${R}_check.json 2> $S/${R}_check.err || true
 python -m studio live stop $S/doc > $S/${R}_live_stop.json 2>&1 || true
 time python -m studio bake $S/doc --final > $S/${R}_bake_final.json 2> $S/${R}_bake_final.err || { echo BAKE_FAILED; exit 1; }
-CAMS=plat_arch,plat_west_long,plat_east_long,plat_cab,plat_edge,plat_pit,plat_wall_n,plat_perk,plat_tunnel_w,plat_across,plat_kiosk,plat_clock,plat_gala,train_cab,train_side,train_in,train_head,esc_foot_up,esc_foot_lmg,esc_top
+CAMS=plat_arch,plat_west_long,plat_east_long,plat_cab,plat_edge,plat_pit,plat_wall_n,plat_perk,plat_tunnel_w,plat_across,plat_kiosk,plat_clock,plat_gala,train_cab,train_side,train_in,train_head,esc_foot_up,esc_foot_lmg,esc_top,tunnel_mouth,tunnel_cess,tunnel_door,train_gangway,train_cess
 python -B $FILM/light_measure.py shoot $S/${R}_frames $S/doc --cams $CAMS --states on > $S/${R}_shoot.log 2>&1
 python - <<'PY'
 import sys, shutil, os
