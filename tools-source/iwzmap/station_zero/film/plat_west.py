@@ -569,9 +569,6 @@ def lights(m):
             kinds[ch] += 1
             for dx in (-22.0, 22.0):                                           # two rods up to the crown of the jack arch
                 rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
-            if ch in 'xd':          # M3: a dead or damaged tube still has a faint baked fill on the vault (a bay with no light read as a dark stripe next to a lit one)
-                B.light(m, (x, y, TUBE_Z + 1.0), color=cool, radius=300.0, intensity=round(UP_I * 0.45, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
-                        inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)
             if ch in 'Lo':
                 f = 1.0 if ch == 'L' else 0.35
                 hero = (y, k) in HERO and ch == 'L'
