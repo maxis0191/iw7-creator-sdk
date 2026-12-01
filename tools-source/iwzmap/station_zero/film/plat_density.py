@@ -256,9 +256,9 @@ def door_bays():
     n = 0
     for (b0, b1) in BAYS:
         for side, bx in ((-1, b0 - 46.0), (1, b1 + 46.0)):
-            n += cluster(bx, 1655.0, [(LUG, 2), (COAT, 2, {'scale': (0.6, 0.8)}), (GLASS, 1), (BOTTLE, 1, {'mode': 'lie'}), (SHARD, 1), (PAPER, 3), (CUP, 1), (SMOKE, 2), (SHOE, 1)],
+            n += cluster(bx, 1655.0, [(LUG, 2), (COAT, 1, {'scale': (0.6, 0.8)}), (GLASS, 1), (BOTTLE, 1, {'mode': 'lie'}), (PAPER, 2), (CUP, 1), (SMOKE, 1), (SHOE, 1)],
                          spread=22.0, stretch=1.5, tag='bay')
-        n += cluster((b0 + b1) / 2.0, 1648.0, [(PAPER, 2), (SMOKE, 1), (SHOE, 1), (CUP, 1), (LEAF, 2)], spread=22.0, stretch=1.6, tag='bayfront')
+        n += cluster((b0 + b1) / 2.0, 1648.0, [(PAPER, 1), (SMOKE, 1), (SHOE, 1), (LEAF, 1)], spread=22.0, stretch=1.6, tag='bayfront')
     D.REPORT['dn_bays'] = n
     return n
 
@@ -267,17 +267,17 @@ def queue_lines():
     n = 0
     for (x0, y0, x1, y1, k) in ((560.0, 1704.0, 840.0, 1738.0, 6), (1680.0, 1700.0, 1900.0, 1745.0, 5), (1030.0, 2180.0, 1260.0, 2140.0, 6), (-1560.0, 1800.0, -1400.0, 1860.0, 5), (-120.0, 2110.0, -40.0, 2210.0, 4)):
         n += pole_line(x0, y0, x1, y1, k)
-        n += cluster((x0 + x1) / 2.0, (y0 + y1) / 2.0, [(PAPER, 3), (CUP, 1), (COAT, 1, {'scale': (0.6, 0.8)})], spread=40.0, rot=math.degrees(math.atan2(y1 - y0, x1 - x0)), stretch=1.8, tag='poles_lit')
+        n += cluster((x0 + x1) / 2.0, (y0 + y1) / 2.0, [(PAPER, 2), (CUP, 1)], spread=40.0, rot=math.degrees(math.atan2(y1 - y0, x1 - x0)), stretch=1.8, tag='poles_lit')
     return n
 
 
 def spills():
     """champagne that was not drunk: bottles lying and standing, glasses, shards, cups, a stain"""
     n = 0
-    for (x, y) in ((540.0, 2232.0), (905.0, 2095.0), (1180.0, 1790.0), (1465.0, 2215.0), (1720.0, 1810.0), (1960.0, 2150.0), (2230.0, 1760.0), (640.0, 2310.0), (1330.0, 1950.0), (-1380.0, 2120.0),
-                   (-860.0, 1840.0), (-1800.0, 2260.0), (-2150.0, 2020.0)):
+    for (x, y) in ((540.0, 2232.0), (905.0, 2095.0), (1180.0, 1790.0), (1465.0, 2215.0), (1960.0, 2150.0), (2230.0, 1760.0), (-1380.0, 2120.0),
+                   (-1800.0, 2260.0)):
         spill(x, y, rng.uniform(40, 70), 'w/dirt_water_stain_01')
-        n += cluster(x, y, [(BOTTLE, 2, {'mode': 'lie'}), (BOTTLE, 1), (GLASS, 3), (GLASS, 2, {'mode': 'lie'}), (SHARD, 3), (CUP, 1), (PAPER, 2), (SMOKE, 1)], spread=18.0, tag='spill')
+        n += cluster(x, y, [(BOTTLE, 1, {'mode': 'lie'}), (BOTTLE, 1), (GLASS, 2), (GLASS, 1, {'mode': 'lie'}), (SHARD, 2), (CUP, 1), (PAPER, 1)], spread=18.0, tag='spill')
     return n
 
 
@@ -285,17 +285,17 @@ def column_feet():
     """at the feet of the six columns: bags, cups, ends, a bottle, a shoe, papers on a ring 30..54 round the column"""
     n = 0
     for x in (-1920.0, -1280.0, -768.0, 256.0, 1024.0, 1792.0):
-        n += cluster(x, 2000.0, [(LUG, 1), (CUP, 2), (SMOKE, 2), (BOTTLE, 1, {'mode': 'lie'}), (SHOE, 1), (PAPER, 3), (LEAF, 2), (SNACK, 1)], ring=(30.0, 56.0), tag='colfoot')
+        n += cluster(x, 2000.0, [(LUG, 1), (CUP, 1), (SMOKE, 1), (BOTTLE, 1, {'mode': 'lie'}), (SHOE, 1), (PAPER, 2), (LEAF, 1)], ring=(30.0, 56.0), tag='colfoot')
     return n
 
 
 def bench_feet():
     n = 0
     for bx in (-2048.0, -1024.0, 64.0, 1300.0):
-        n += cluster(bx, 2312.0, [(LUG, 1), (CUP, 2), (SMOKE, 2), (SNACK, 2), (BOTTLE, 1, {'mode': 'lie'}), (PAPER, 2), (GLASS, 1)], spread=34.0, stretch=2.4, tag='benchfoot',
+        n += cluster(bx, 2312.0, [(LUG, 1), (CUP, 1), (SMOKE, 1), (SNACK, 1), (BOTTLE, 1, {'mode': 'lie'}), (PAPER, 2)], spread=34.0, stretch=2.4, tag='benchfoot',
                      ok=lambda x, y: D.inside_deck(x, y, 4.0) and y < 2326.0)
     for (x, y) in ((-1100.0, 1930.0), (-1100.0, 2070.0), (640.0, 1930.0), (640.0, 2070.0)):             # the column-line benches
-        n += cluster(x, y, [(LUG, 1), (CUP, 1), (SMOKE, 2), (COAT, 1, {'scale': (0.6, 0.8)}), (PAPER, 2), (SHOE, 1)], spread=30.0, stretch=2.0, tag='benchfoot2')
+        n += cluster(x, y, [(LUG, 1), (CUP, 1), (SMOKE, 1), (PAPER, 2)], spread=30.0, stretch=2.0, tag='benchfoot2')
     return n
 
 
@@ -303,9 +303,9 @@ def north_wall():
     """drifts of leaves and papers at the north wall's foot, a spilled bin here and there"""
     n = 0
     okn = lambda x, y: D.inside_deck(x, y, 4.0) and y > 2336.0
-    for x in (420.0, 760.0, 1160.0, 1700.0, 1960.0, 2200.0, 2370.0, -1620.0, -1000.0, -280.0, -2330.0, -1480.0):
-        n += cluster(x, 2378.0, [(LEAF, 5), (PAPER, 3), (NEWS, 1), (CUP, 2), (SNACK, 1), (BAG, 1), (SMOKE, 1), (GLASS, 1)], spread=26.0, stretch=2.8, ok=okn, tag='northdrift')
-    for x in (560.0, 1010.0, 1420.0, 1840.0, 2290.0, -1560.0, -830.0, -2000.0):
+    for x in (420.0, 1160.0, 1700.0, 2200.0, -1620.0, -1000.0, -2330.0, -280.0):
+        n += cluster(x, 2378.0, [(LEAF, 3), (PAPER, 2), (NEWS, 1), (CUP, 1), (SNACK, 1), (BAG, 1)], spread=26.0, stretch=2.8, ok=okn, tag='northdrift')
+    for x in (560.0, 1840.0, 2290.0, -830.0, -2000.0):
         n += bin_overflow(x, 2372.0)
     return n
 
@@ -327,8 +327,8 @@ def party():
     """what the party left on the floor: balloons, gifts, a bouquet, glasses, hats and ribbons"""
     n = 0
     S = P.Soup()
-    for (x, y) in ((470.0, 2090.0), (860.0, 1900.0), (1260.0, 2290.0), (1580.0, 1880.0), (2050.0, 1950.0), (2310.0, 2200.0), (-1250.0, 1700.0), (-1620.0, 1700.0), (-700.0, 2250.0), (-1780.0, 2070.0)):
-        n += cluster(x, y, [(BALL, 3, {'scale': (0.9, 1.1)}), (GIFT, 1), (GLASS, 2), (SHARD, 1), (PAPER, 2), (CUP, 1)], spread=26.0, tag='party')
+    for (x, y) in ((470.0, 2090.0), (860.0, 1900.0), (1260.0, 2290.0), (1580.0, 1880.0), (2050.0, 1950.0), (-1250.0, 1700.0), (-700.0, 2250.0), (-1780.0, 2070.0)):
+        n += cluster(x, y, [(BALL, 2, {'scale': (0.9, 1.1)}), (GIFT, 1), (GLASS, 1), (PAPER, 1)], spread=26.0, tag='party')
         streamers(S, x, y, n=3, length=140.0)
         for k in range(4):
             hx, hy = x + rng.gauss(0, 30), y + rng.gauss(0, 30)
@@ -342,8 +342,8 @@ def party():
 def coats():
     """coats and bags that fell where people ran"""
     n = 0
-    for (x, y) in ((760.0, 1980.0), (1450.0, 1760.0), (1850.0, 1700.0), (2150.0, 2090.0), (610.0, 1800.0), (-1500.0, 1700.0), (-380.0, 2000.0), (-2020.0, 2160.0), (-1270.0, 2200.0)):
-        n += cluster(x, y, [(COAT, 3, {'scale': (0.6, 0.85)}), (LUG, 2), (SHOE, 1), (PAPER, 2), (GLASS, 1), (SMOKE, 1)], spread=24.0, tag='coats')
+    for (x, y) in ((760.0, 1980.0), (1450.0, 1760.0), (2150.0, 2090.0), (610.0, 1800.0), (-1500.0, 1700.0), (-2020.0, 2160.0)):
+        n += cluster(x, y, [(COAT, 2, {'scale': (0.6, 0.85)}), (LUG, 1), (SHOE, 1), (PAPER, 2), (SMOKE, 1)], spread=24.0, tag='coats')
     return n
 
 
@@ -357,9 +357,8 @@ def under_duct_and_smg():
 
 def west_gaps():
     n = 0
-    for (x, y) in ((-2270.0, 1880.0), (-2230.0, 2230.0), (-1700.0, 1960.0), (-1560.0, 2300.0), (-1170.0, 2210.0), (-980.0, 1760.0), (-560.0, 1680.0), (-250.0, 1740.0), (-1880.0, 2330.0),
-                   (-720.0, 2320.0)):
-        n += cluster(x, y, [(LUG, 1), (COAT, 2, {'scale': (0.6, 0.8)}), (BOTTLE, 1, {'mode': 'lie'}), (GLASS, 2), (SHARD, 1), (PAPER, 3), (CUP, 2), (SMOKE, 1), (LEAF, 1), (BALL, 1)], spread=26.0, tag='west')
+    for (x, y) in ((-2270.0, 1880.0), (-2230.0, 2230.0), (-1700.0, 1960.0), (-1560.0, 2300.0), (-1170.0, 2210.0), (-980.0, 1760.0), (-250.0, 1740.0), (-1880.0, 2330.0)):
+        n += cluster(x, y, [(LUG, 1), (COAT, 1, {'scale': (0.6, 0.8)}), (BOTTLE, 1, {'mode': 'lie'}), (GLASS, 1), (PAPER, 2), (CUP, 1), (SMOKE, 1), (BALL, 1)], spread=26.0, tag='west')
     return n
 
 
@@ -368,10 +367,10 @@ def pit():
     spawners' squares (plat_dress.keep) and under the mural only below 40"""
     ok = lambda x, y: -2300.0 < x < 2380.0 and 1206.0 < y < 1418.0
     n = 0
-    for x in range(-2200, 2400, 190):
+    for x in range(-2200, 2400, 330):
         x += rng.uniform(-40, 40)
         y = rng.choice((1226.0, 1252.0, 1290.0, 1350.0, 1398.0))
-        n += cluster(x, y, [(RUBBLE, 2), (BEAM, 1), (BOTTLE, 1, {'mode': 'lie'}), (PAPER, 2), (CUP, 1), (LUG, 1 if rng.random() < 0.3 else 0), (SMOKE, 1), (SHARD, 1)], spread=22.0, stretch=1.8,
+        n += cluster(x, y, [(RUBBLE, 1), (BEAM, 1), (BOTTLE, 1, {'mode': 'lie'}), (PAPER, 2), (CUP, 1), (LUG, 1 if rng.random() < 0.3 else 0)], spread=22.0, stretch=1.8,
                      ok=ok, tag='pit', floor=PIT_Z)
     return n
 

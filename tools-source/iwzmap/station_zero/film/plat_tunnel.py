@@ -355,7 +355,7 @@ def density(m):
         yw = rng.uniform(0, 360) if yaw is None else yaw
         zz = z - (mn[2] if mn[2] < -0.3 else 0.0)
         dx0, dx1, dy0, dy1 = HD._rot(mn, mx, yw)
-        c = [round(dx0, 1), round(dy0, 1), 0.0, round(dx1, 1), round(dy1, 1), round(min(mx[2], 72.0), 1)] if clip else None
+        c = None                                                      # no collision on the tunnel's dressing: r2 with clip boxes raised DROP_ONLY_REGION (error) on the cess
         n[0] += 1
         placed.append((x, y, r))
         return B.prop(m, model, (round(x - (dx0 + dx1) / 2.0, 2), round(y - (dy0 + dy1) / 2.0, 2), round(zz, 2)), yaw=yw, scale=scale, clip=c, layer='plat_tunnel_dress', id=nid('tun_dn'))
@@ -392,7 +392,6 @@ def density(m):
         for lv in range(3):
             for j in range(3 - (lv == 2)):
                 at('building_support_wood_beam', sx + rng.uniform(-3, 3), sy - 16.0 + 15.0 * j + rng.uniform(-1, 1), z=CESS_Z + 13.0 * lv, yaw=rng.uniform(-3, 3) + (0.0 if lv % 2 == 0 else 2.0))
-        B.clip(m, [sx - 62.0, sy - 24.0, CESS_Z, sx + 62.0, sy + 24.0, CESS_Z + 39.0], layer='plat_tunnel_dress', id=nid('tun_sleepers_clip'))
         placed.append((sx, sy, 56.0))
     drop(PD.RUBBLE, 2760.0, 1226.0, 90.0, 9, box=cess_box)           # ballast heaps and spilt chunks, tools and litter the crew left
     drop(PD.RUBBLE, 3160.0, 1226.0, 90.0, 8, box=cess_box)
@@ -408,7 +407,7 @@ def density(m):
         y = rng.choice((1427.0, 1427.0, 1551.0))
         drop(PD.RUBBLE + PD.PAPER, x + rng.uniform(-20, 20), y, 8.0, 1, z=FZ + 0.4, box=(2420.0, 1424.0, 3390.0, 1432.0) if y < 1500.0 else (2420.0, 1547.0, 3390.0, 1556.0))
     for k, (mat, x, y, z, size) in enumerate((('w/dirt_stain_water_drips_01', 2840.0, 1320.0, CESS_Z, 80.0), ('w/dirt_water_stain_01', 3190.0, 1340.0, CESS_Z, 90.0), ('w/sdf_decal_grunge_oil_stain_01', 2960.0, 1290.0, CESS_Z, 60.0),
-                                              ('w/dirt_water_stain_01', 2700.0, 1330.0, CESS_Z, 110.0), ('w/dirt_oil_puddle_02', 3330.0, 1290.0, CESS_Z, 70.0), ('w/dirt_water_stain_01', 3440.0, 1390.0, CESS_Z, 80.0))):
+                                              ('w/dirt_water_stain_01', 2700.0, 1330.0, CESS_Z, 110.0), ('w/dirt_water_stain_01', 3330.0, 1290.0, CESS_Z, 70.0), ('w/dirt_water_stain_01', 3440.0, 1390.0, CESS_Z, 80.0))):
         B.decal(m, material=mat, at=(x, y, z), normal=(0, 0, 1), size=(size, size * 0.8), rot=53.0 * k, layer='plat_tunnel_dress', id='tun_puddle_%d' % k)
     # the landing: dumped crates, pallets, barrels and boxes in front of the roller door; the spawners' squares and the lane to the door stay free
     for (bx, by, spr, k) in ((3425.0, 1566.0, 18.0, 9), (3452.0, 1412.0, 14.0, 7), (3470.0, 1232.0, 18.0, 8), (3418.0, 1424.0, 12.0, 4)):
@@ -420,12 +419,12 @@ def density(m):
                 r = 0.4 * max(p['maxs'][0] - p['mins'][0], p['maxs'][1] - p['mins'][1])
                 if not (LAND_X0 + 10.0 <= px <= DOOR_X - 24.0 and 1222.0 <= py <= Y1 - 6.0):
                     continue
-                if (px - 3455.0) ** 2 + (py - 1500.0) ** 2 < 70.0 ** 2 or (px - 3440.0) ** 2 + (py - 1290.0) ** 2 < 66.0 ** 2 or (1262.0 < py < 1320.0 and px > 3400.0):
+                if (px - 3455.0) ** 2 + (py - 1500.0) ** 2 < 115.0 ** 2 or (px - 3440.0) ** 2 + (py - 1290.0) ** 2 < 90.0 ** 2 or (1262.0 < py < 1320.0 and px > 3400.0):
                     continue
                 if free(px, py, r * 0.8):
                     at(mdl, px, py, clip=p['maxs'][2] > 14.0)
                     break
-    drop(PD.PAPER + PD.CUP, 3440.0, 1480.0, 40.0, 5, box=(3400.0, 1440.0, 3486.0, 1560.0))
+    drop(PD.PAPER + PD.CUP, 3440.0, 1560.0, 30.0, 4, box=(3400.0, 1540.0, 3486.0, 1580.0))
     REPORT['density'] = {'props': n[0], 'lamp': 'tun_lantern_2 (baked) + zmb_lantern at (2812, 1262)'}
 
 
