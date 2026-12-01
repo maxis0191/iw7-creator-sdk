@@ -32,16 +32,13 @@ RECORDS = {'wheel': {'at': [4560.0, 40.0, CAT], 'yaw': 180.0, 'note': 'east catw
            'heavy_buy': {'at': [3524.0, 300.0, CAT], 'yaw': 0.0, 'cost': 2000},
            'mural_2': {'at': [4050.0, IY0 + 1.0, -330.0], 'note': 'inside the culvert mouth (south wall): the Zero Kings (art package)'},
            'live_rail_places': ['hot-stick on the valve rack (3640, 560)'], 'skate_wheel_trophy_3': {'at': [4140.0, -250.0, WATER]}}
-MAT = dict(BH.MAT, water='w/me_decal_water_puddle_reflection', wet='w/metal_painted_01_black', grate='w/metal_grate_expanded_panel', deck='w/metal_grate_expanded_panel')
+MAT = dict(BH.MAT, water='w/cp_disco_sewage_running_water', wet='w/metal_painted_01_black', grate='w/metal_grate_expanded_panel', deck='w/metal_grate_expanded_panel')
 S = None
 _N = {}
 
 
-NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the reach gate (6000 units from the hubs) refuses these zones' spawners, see the report
-
-
 def _spawn(m, *a, **k):
-    return None if NOSPAWN else B.spawner(m, *a, **k)
+    return B.spawner(m, *a, **k)
 
 
 def _box(x0, y0, z0, x1, y1, z1, **k):
@@ -85,13 +82,13 @@ def shell(m):
         B.box(m, [x0, a, FLOOR - 8.0, x1_, b, CAT], MAT['brick'], mode='render', id='sump_lip_' + t)
     B.box(m, [POOL[0] - 8.0, POOL[3], FLOOR - 8.0, POOL[0] + 120.0, POOL[3] + 8.0, CAT], MAT['brick'], id='sump_lip_n_w')
     # flights: the pool floor up to the catwalk (west: climbs toward -x; east: toward +x)
-    B.stair(m, (POOL[0] + 2 * 32.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_w', id='sump_flight_w')
-    B.stair(m, (POOL[2] - 2 * 32.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 2, 16.0, 32.0, MAT['conc'], width=128.0, name='sump_flight_e', id='sump_flight_e')
+    B.stair(m, (POOL[0] + 4 * 16.0, (gap_w[0] + gap_w[1]) / 2.0, FLOOR), 180.0, 4, 8.0, 16.0, MAT['conc'], width=128.0, name='sump_flight_w', id='sump_flight_w')
+    B.stair(m, (POOL[2] - 4 * 16.0, (gap_e[0] + gap_e[1]) / 2.0, FLOOR), 0.0, 4, 8.0, 16.0, MAT['conc'], width=128.0, name='sump_flight_e', id='sump_flight_e')
     # the cells beside the foot of each flight link into the stair's side wall across its end (LINK_BLOCKED, as the tunnel's cess flight): no walking place, no navigation there
     for k, (x0, y0) in enumerate(((3680.0, -128.0), (3680.0, 0.0), (4480.0, 288.0), (4480.0, 416.0))):
         B.nav_exclude(m, [x0, y0, FLOOR - 16.0, x0 + 32.0, y0 + 32.0, FLOOR + 16.0], layer='sump_shell', id='sump_flight_foot_excl_%d' % k)
     # the landing's flight: from the north catwalk (-384) up to the landing (-320), climbing toward -x
-    B.stair(m, (3636.0 + 4 * 24.0, 752.0, CAT), 180.0, 4, 16.0, 24.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
+    B.stair(m, (3636.0 + 8 * 16.0, 752.0, CAT), 180.0, 8, 8.0, 16.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
     REPORT['shell'] = {'pool': list(POOL), 'catwalk': CAT, 'floor': FLOOR, 'water': WATER}
 
 

@@ -5,17 +5,6 @@
  "unconverted": [
   {
    "verb": "set",
-   "what": "door_hook_list",
-   "value": [
-    "debris_750",
-    "debris_1000",
-    "debris_1250",
-    "debris_1500"
-   ],
-   "why": "D15 (1500): the base's cp_iwz.gsc hook list stops at debris_1250 (cp_iwz3.gsc template has debris_1500); the section builds D15 at the price the build accepts, see the report"
-  },
-  {
-   "verb": "set",
    "what": "wheel_positions",
    "value": [
     {
@@ -69,9 +58,6 @@
    ],
    "yaw": 270.0,
    "note": "Quickies: the base has NO Quickies machine (perk_machine_run is Racin' Stripes, moved to Platform A West by plat.json). It must be a NEW machine ('add machine' has no verb yet): the spot is kept clear in the hall (north wall east of D14, 120 round)."
-  },
-  "d15_price": {
-   "note": "D15 is built at 1250 (stand-in): the level script's hook list stops at debris_1250; the bible price 1500 needs debris_1500 (cp_iwz3.gsc template). barn_hall.D15_PRICE"
   }
  }
 }

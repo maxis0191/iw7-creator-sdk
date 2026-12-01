@@ -33,12 +33,12 @@ D13 = (1240.0, 1560.0, -150.0)                       # y from, y to, lintel
 D15_CAT = (3524.0, 3636.0, -190.0)                   # the catwalk door at floor level: x from, x to, lintel
 D15_GRATE = (4096.0, 4224.0, -264.0)                 # the drain culvert: x from, x to, lintel (sill -384)
 D15_PRICE_BIBLE = 1500
-D15_PRICE = int(os.environ.get('BARN_D15_PRICE', D15_PRICE_BIBLE))           # 1500 (bible). The base's hook list stops at debris_1250 until the west worker's edits/doors.json lands: until then build with BARN_D15_PRICE=1250 (named stand-in)
+D15_PRICE = D15_PRICE_BIBLE                                      # 1500: edits/doors.json adds the debris_1500 and debris_2000 hooks
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
        'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
 PIT = {'S': (3936.0, 864.0, 4704.0, 992.0), 'N': (3936.0, 1856.0, 4704.0, 1984.0)}   # x0 y0 x1 y1, floor PZ
-PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 32.0, 4, 16.0
+PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 16.0, 8, 8.0               # the stock construction (02-WORLD section 6): risers of 8, runs of 16, 64 of fall
 CHANNEL = (4096.0, Y0 + WT, 4224.0, PIT['S'][1])     # the pit's drain to D15's grate
 CAR = {'origin': (4300.0, 928.0, -258.0), 'yaw': 0.0, 'x': (4033.0, 4567.0), 'y': (861.5, 994.5)}     # the spare car on its four jacks (model origin = rail top)
 COLS_X = [3804.0 + 288.0 * k for k in range(5)]
@@ -61,11 +61,8 @@ _N = {}
 S = None
 
 
-NOSPAWN = bool(os.environ.get('BARN_NOSPAWN'))    # frames-only variant: the reach gate (6000 units from the hubs) refuses these zones' spawners, see the report
-
-
 def _spawn(m, *a, **k):
-    return None if NOSPAWN else B.spawner(m, *a, **k)
+    return B.spawner(m, *a, **k)
 
 
 def _box(x0, y0, z0, x1, y1, z1, **k):
