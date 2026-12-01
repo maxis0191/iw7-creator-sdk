@@ -1,0 +1,352 @@
+r"""plat_tunnel: Platform A's east tunnel mouth and the cess (worker TUNNEL, 1 Dec 2026; bible 02-WORLD zone 9).
+
+    called by station_doc.build after plat_dress.build:  plat_tunnel.build(m)
+
+The base has a dead-end throat x 2400..3000, y 1216..1584 (layout `throats[0]`: floor -384, walls to -184, rounded to a flat roof at -128), closed by a wall at x 2410 and
+another at x 3000, with a rubble heap in it and no navigation (the base's `pit` region ends at x 2400). This layer:
+  (a) removes both closing walls, the side walls and the roof of the old throat (render, collision, nav, clipped at the box; the pit-end wall pieces and the header above the
+      mouth, at x 2400, stay: they are the portal) and the rubble heap (props);
+  (b) builds the tunnel x 2400..3500 as world geometry: brick walls, a dark concrete roof rounded into them (radius 56, springing -184, flat crown -128), steel ribs every 128,
+      the floor (concrete strips and a gravel track bed), collision as clip boxes (floor slab, two walls, roof, the door's back);
+  (c) continues the track to x 3500: `iwz_track_256` rows (third rail as the base's rows);
+  (d) the cess: a raised walkway on the south side, top -320, y 1216..1407, x 2524..3500, a kerb and a yellow edge line, four steps of 16 (the stock stair construction: step solids,
+      the exporter adds the clip ramp) from the pit floor at its west end;
+  (e) the roller door at x 3500 (closed, a stock shutter material, guides, hood), a signal head with a red lens at the far end;
+  (f) zone `tunnel_e` (open link to platform_a), baked bulkhead lamps on the south wall (two lit), cable runs, dressing, three spawners (cess ground, track-bed ground, wall vent), cameras.
+Coordinates as plat_west: yaw 0 = +x, 90 = +y; eye = floor + 62.
+"""
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
+from studio import build as B  # noqa: E402
+import shellparts as P  # noqa: E402
+import hall_body as HB  # noqa: E402
+
+REPORT = {}
+X0, X1 = 2400.0, 3500.0                  # the tunnel; x 2400 is the portal (pit-end wall pieces and the header, kept)
+Y0, Y1 = 1216.0, 1584.0                  # the lining's faces
+YC = (Y0 + Y1) / 2.0
+FZ = -384.0                              # the floor
+SPRING, CROWN, RAD = -184.0, -128.0, 56.0   # walls to -184, a quarter round of 56, a flat roof at -128
+CESS_Z, CESS_Y1 = -320.0, 1407.0         # the cess: top, north edge (y 1407..1424 stays pit floor beside the track bed, 14.5 clear of the cars' y 1421.5)
+STEP_X0, STEPS, RISE, RUN = 2460.0, 4, 16.0, 16.0
+CESS_X0 = STEP_X0 + STEPS * RUN          # 2524
+DOOR_X = 3500.0
+RAIL_Y = 1488.0
+BRICK, ROOF, STEEL, STEEL_D = 'w/frag_brick_worn', 'w/clk_concrete_bunker_dark', 'w/metal_painted_grey_03', 'w/metal_painted_02_dark'
+CONC, CONC_D, CURB, GRAVEL, YELLOW = 'w/concrete_wall_painted_01', 'w/concrete_wall_12_lined_dirty', 'w/concrete_curb_dry_01', 'w/frag_gravel_chunks', 'w/metal_painted_scratched_yellow'
+FLOOR_MAT, CESS_MAT = 'w/concrete_tiles_01', 'w/concrete_01'
+SHUTTER, BLACK, RED = 'w/cp_disco_metal_door_rollup_01', 'w/metal_painted_01_black', 'w/metal_painted_01_red'
+TRACK = 'iwz_track_256'
+TRACK_X = (2976.0, 3232.0, 3488.0)       # tile centres (the base's rows end at 2720: tiles are centred, 256 long)
+LAYERS = ('plat_tunnel', 'plat_tunnel_gameplay', 'plat_tunnel_dress')
+_N = {}
+
+
+def nid(p):
+    _N[p] = _N.get(p, 0) + 1
+    return '%s_%d' % (p, _N[p])
+
+
+# ------------------------------------------------------------------------------------------------ kit
+def _kit(m):
+    """the track tile is a base-kit model (the `train` dump roots): not in the Store's index, so the document names it as the train agent does for the silver car"""
+    s = m.settings
+    cm = list(s.get('custom_models') or [])
+    if TRACK not in cm:
+        cm.append(TRACK)
+    s['custom_models'] = cm
+    b = dict(s.get('build') or {})
+    kit = dict(b.get('kit') or {})
+    models = list(kit.get('models') or [])
+    if 'train:' + TRACK not in models:
+        models.append('train:' + TRACK)
+    kit['models'] = models
+    b['kit'] = kit
+    s['build'] = b
+    m._rev += 1
+
+
+# ------------------------------------------------------------------------------------------------ cross-section
+def _section(lo_s=FZ, lo_n=FZ, n=8):
+    """the lining's cross-section as a polyline of (y, z), south wall foot to north wall foot: the wall up to the springing, the quarter round, the flat roof, the other side"""
+    pts = [(Y0, lo_s), (Y0, SPRING)]
+    for i in range(1, n + 1):
+        a = math.pi - (math.pi / 2.0) * i / n
+        pts.append((Y0 + RAD + RAD * math.cos(a), SPRING + RAD * math.sin(a)))
+    for i in range(0, n):
+        a = (math.pi / 2.0) * (1.0 - i / float(n))
+        pts.append((Y1 - RAD + RAD * math.cos(a), SPRING + RAD * math.sin(a)))
+    pts.append((Y1, SPRING))
+    pts.append((Y1, lo_n))
+    out = []
+    for p in pts:
+        if not out or abs(out[-1][0] - p[0]) > 1e-6 or abs(out[-1][1] - p[1]) > 1e-6:
+            out.append(p)
+    return out
+
+
+def _toward_axis(tris):
+    """every triangle faces the tunnel's axis (the lining's inside)"""
+    out = []
+    for t in tris:
+        n = P._cross(P._sub(t[1], t[0]), P._sub(t[2], t[0]))
+        c = [(t[0][i] + t[1][i] + t[2][i]) / 3.0 for i in range(3)]
+        w = (0.0, YC - c[1], -260.0 - c[2])
+        if P._dot(n, w) < 0.0:
+            t = [t[0], t[2], t[1]]
+        out.append([[round(v, 3) for v in p] for p in t])
+    return out
+
+
+def _face(tris, d):
+    """every triangle faces direction d (a rib's end faces)"""
+    out = []
+    for t in tris:
+        n = P._cross(P._sub(t[1], t[0]), P._sub(t[2], t[0]))
+        if P._dot(n, d) < 0.0:
+            t = [t[0], t[2], t[1]]
+        out.append([[round(v, 3) for v in p] for p in t])
+    return out
+
+
+def _extrude(pts, xa, xb):
+    tris = []
+    for (ya, za), (yb, zb) in zip(pts, pts[1:]):
+        tris += P.quad((xa, ya, za), (xb, ya, za), (xb, yb, zb), (xa, yb, zb))
+    return tris
+
+
+def _offset(pts, d):
+    """the polyline moved inward by d along its vertex normals"""
+    out = []
+    for i, (y, z) in enumerate(pts):
+        a = pts[max(i - 1, 0)]
+        b = pts[min(i + 1, len(pts) - 1)]
+        tx, tz = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(tx, tz) or 1.0
+        nx, nz = -tz / L, tx / L
+        if nx * (YC - y) + nz * (-260.0 - z) < 0.0:
+            nx, nz = -nx, -nz
+        out.append((y + nx * d, z + nz * d))
+    return out
+
+
+def lining(m):
+    S = P.Soup()
+    # brick walls to the springing (the cess slab hides the south wall's foot)
+    S.add(BRICK, P.wall_face('x', Y0, X0, X1, FZ, SPRING, +1))
+    S.add(BRICK, P.wall_face('x', Y1, X0, X1, FZ, SPRING, -1))
+    # the roof: the quarter rounds and the flat, one surface
+    ring = _section()
+    S.add(ROOF, _toward_axis(_extrude([(Y0, SPRING)] + [p for p in ring if p[1] > SPRING + 1e-6] + [(Y1, SPRING)], X0, X1)))
+    # a concrete springing course where the brick ends, steel ribs on the section every 128
+    S.add(CONC_D, _toward_axis(_extrude(_offset([(Y0, SPRING - 6.0), (Y0, SPRING)], 1.5), X0, X1)))
+    S.add(CONC_D, _toward_axis(_extrude(_offset([(Y1, SPRING), (Y1, SPRING - 6.0)], 1.5), X0, X1)))
+    ribs = [2464.0 + 128.0 * k for k in range(9)]
+    base = _section(lo_s=CESS_Z, lo_n=FZ)
+    inner = _offset(base, 3.0)
+    for x in ribs:
+        xa, xb = x - 4.0, x + 4.0
+        t = _toward_axis(_extrude(inner, xa, xb))
+        ends = []
+        for (p0, p1), (q0, q1) in zip(zip(base, base[1:]), zip(inner, inner[1:])):
+            for xx, dx in ((xa, -1.0), (xb, 1.0)):
+                ends += _face(P.quad((xx, p0[0], p0[1]), (xx, p1[0], p1[1]), (xx, q1[0], q1[1]), (xx, q0[0], q0[1])), (dx, 0.0, 0.0))
+        S.add(STEEL_D, t + ends)
+    # the end wall at the door: brick below, the roof's section above, a fan from the centre of the (convex) section
+    end = []
+    c = (DOOR_X - 0.5, YC, -256.0)
+    full = _section()
+    for a, b in zip(full, full[1:]):
+        end.append([c, (DOOR_X - 0.5, a[0], a[1]), (DOOR_X - 0.5, b[0], b[1])])
+    end.append([c, (DOOR_X - 0.5, full[-1][0], full[-1][1]), (DOOR_X - 0.5, full[0][0], full[0][1])])
+    S.add(BRICK, _face(end, (-1.0, 0.0, 0.0)))
+    n = HB.put_soup(m, S, 'tun_lining', 'plat_tunnel')
+    REPORT['lining'] = {'ribs': len(ribs), 'mesh_objects': n, 'tris': S.count(), 'section_points': len(ring)}
+
+
+# ------------------------------------------------------------------------------------------------ floor, collision, track
+def floor_and_solids(m):
+    S = P.Soup()
+    z = FZ + 0.4
+    for ya, yb in ((Y0, 1424.0), (1552.0, Y1)):
+        S.add(FLOOR_MAT, P.quad((X0, ya, z), (X1, ya, z), (X1, yb, z), (X0, yb, z)))
+    S.add(GRAVEL, P.quad((X0, 1424.0, z + 0.1), (X1, 1424.0, z + 0.1), (X1, 1552.0, z + 0.1), (X0, 1552.0, z + 0.1)))
+    HB.put_soup(m, S, 'tun_floor', 'plat_tunnel')
+    # collision: the floor as a clip slab (the new floor the navigation reads: the base's navigation ends at x 2400), the two walls, the roof, the door's back
+    B.clip(m, [X0, Y0, FZ - 8.0, X1, Y1, FZ], layer='plat_tunnel', id='tun_floor_clip')
+    B.clip(m, [X0 + 4.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 8.0, Y0, -100.0], layer='plat_tunnel', id='tun_wall_s_clip')
+    B.clip(m, [X0 + 4.0, Y1, FZ - 8.0, DOOR_X + 8.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_wall_n_clip')
+    B.clip(m, [X0 + 4.0, Y0, CROWN, DOOR_X + 8.0, Y1, -100.0], layer='plat_tunnel', id='tun_roof_clip')
+    B.clip(m, [DOOR_X - 2.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 12.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_door_back_clip')
+    for k, x in enumerate(TRACK_X):
+        B.prop(m, TRACK, (x, RAIL_Y, -368.0), yaw=0.0, layer='plat_tunnel', id='tun_track_%d' % k)
+    REPORT['floor'] = {'x': [X0, X1], 'track_tiles': list(TRACK_X), 'ballast': [1424.0, 1552.0], 'material': [FLOOR_MAT, GRAVEL]}
+
+
+def remove_old(m):
+    m.use('plat_tunnel')
+    B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision', 'nav'], clip=True, id='tun_old_throat')
+    B.replace(m, box=[2840.0, 1280.0, -392.0, 2944.0, 1500.0, -376.0], what=['props'], id='tun_old_rubble')
+    REPORT['removed'] = {'box': [X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], 'what': 'the closing walls x 2410 and x 3000, the throat walls and roof, the rubble heaps'}
+
+
+# ------------------------------------------------------------------------------------------------ the cess
+def cess(m):
+    m.use('plat_tunnel')
+    B.stair(m, (STEP_X0, (Y0 + CESS_Y1) / 2.0, FZ), 0.0, STEPS, RISE, RUN, CESS_MAT, width=CESS_Y1 - Y0, name='tunnel_cess_steps', layer='plat_tunnel', id='tun_cess_steps')
+    B.box(m, [CESS_X0, Y0, FZ, X1, CESS_Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_cess_slab')
+    S = P.Soup()
+    # the kerb: a bevelled nosing along the north edge, 0.4 proud of the top; the edge's face in curb concrete; a worn yellow line 12 in from the edge
+    S.add(CURB, P.bevel_box(CESS_X0, CESS_Y1 - 7.0, CESS_Z - 3.0, X1, CESS_Y1 + 0.4, CESS_Z + 0.4, c=0.2, top=0.6))
+    S.add(CURB, P.box(CESS_X0, CESS_Y1, FZ + 0.5, X1, CESS_Y1 + 0.5, CESS_Z - 3.0, skip=('x0', 'x1', 'y0', 'z0', 'z1')))
+    S.add(YELLOW, P.quad((CESS_X0, CESS_Y1 - 22.0, CESS_Z + 0.5), (X1, CESS_Y1 - 22.0, CESS_Z + 0.5), (X1, CESS_Y1 - 17.0, CESS_Z + 0.5), (CESS_X0, CESS_Y1 - 17.0, CESS_Z + 0.5)))
+    # the step nosings in yellow: the first and last tread of the flight
+    for k in (0, STEPS - 1):
+        x = STEP_X0 + RUN * k
+        S.add(YELLOW, P.quad((x, Y0, FZ + RISE * (k + 1) + 0.5), (x + 3.0, Y0, FZ + RISE * (k + 1) + 0.5), (x + 3.0, CESS_Y1, FZ + RISE * (k + 1) + 0.5), (x, CESS_Y1, FZ + RISE * (k + 1) + 0.5)))
+    HB.put_soup(m, S, 'tun_cess_trim', 'plat_tunnel')
+    REPORT['cess'] = {'top': CESS_Z, 'y': [Y0, CESS_Y1], 'x': [CESS_X0, X1], 'steps': {'at': [STEP_X0, (Y0 + CESS_Y1) / 2.0, FZ], 'n': STEPS, 'rise': RISE, 'run': RUN}}
+
+
+# ------------------------------------------------------------------------------------------------ the roller door and the signal
+def door(m):
+    S = P.Soup()
+    dx = DOOR_X
+    op0, op1, top = 1240.0, 1560.0, -150.0
+    # the surround: concrete jambs and a lintel
+    S.add(CONC, P.box(dx - 16.0, Y0, FZ, dx, op0, -128.0, skip=('x1',)))
+    S.add(CONC, P.box(dx - 16.0, op1, FZ, dx, Y1, -128.0, skip=('x1',)))
+    S.add(CONC, P.box(dx - 16.0, op0, top, dx, op1, -128.0, skip=('x1',)))
+    # the shutter, in its guides: the panel, slats every 8, the bottom bar, the hood
+    S.add(SHUTTER, P.box(dx - 7.0, op0, FZ, dx - 4.0, op1, top, skip=('x1', 'z0', 'z1', 'y0', 'y1')))
+    z = FZ + 14.0
+    while z < top - 4.0:
+        S.add(STEEL_D, P.box(dx - 7.6, op0 + 1.0, z, dx - 7.0, op1 - 1.0, z + 1.4, skip=('x1', 'y0', 'y1')))
+        z += 8.0
+    S.add(YELLOW, P.box(dx - 8.5, op0, FZ, dx - 4.0, op1, FZ + 7.0, skip=('x1', 'z0', 'y0', 'y1')))
+    S.add(STEEL, P.box(dx - 14.0, op0 - 9.0, FZ, dx - 7.0, op0, top, skip=('x1', 'z0')))
+    S.add(STEEL, P.box(dx - 14.0, op1, FZ, dx - 7.0, op1 + 9.0, top, skip=('x1', 'z0')))
+    S.add(STEEL_D, P.bevel_box(dx - 19.0, op0 - 9.0, top - 1.0, dx - 5.0, op1 + 9.0, top + 21.0, c=1.0, top=1.0))
+    S.add(BLACK, P.box(dx - 8.0, 1396.0, -296.0, dx - 7.0, 1404.0, -288.0, skip=('x1',)))                    # a padlock hasp on the bar
+    # the signal head on the north wall: a post plate, the head, a hood over the lens
+    S.add(STEEL_D, P.box(3468.0, 1558.0, -270.0, 3492.0, Y1, -206.0, skip=('y1',)))
+    S.add(BLACK, P.box(3463.0, 1560.0, -262.0, 3468.0, 1582.0, -214.0, skip=('x0',)))
+    S.add(BLACK, P.box(3458.0, 1558.0, -216.0, 3468.0, 1584.0, -212.0))
+    HB.put_soup(m, S, 'tun_door', 'plat_tunnel')
+    B.fixture(m, 'emergency_wall', (3463.0, 1571.0, -238.0), 180.0, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_signal_red')
+    REPORT['door'] = {'x': dx, 'opening': [op0, op1, FZ, top], 'material': SHUTTER, 'back': 'a solid slab behind it (the depot is not built)',
+                      'signal': {'origin': [3463.0, 1571.0, -238.0], 'lens': 'clk_emergency_light_solo_on (red) + its baked light'}}
+
+
+# ------------------------------------------------------------------------------------------------ light
+def lights(m):
+    m.use('plat_tunnel')
+    xs = [2520.0 + 240.0 * k for k in range(5)]
+    lit = (1, 4)
+    for k, x in enumerate(xs):
+        if k in lit:
+            B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.55, radius=2.2, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
+        else:
+            B.prop(m, 'cs_cargoship_wall_light_off', (x, Y0, -258.0), yaw=180.0, layer='plat_tunnel', id='tun_lamp_%d_off' % k)
+    REPORT['lights'] = {'lamps_x': xs, 'lit': [xs[i] for i in lit], 'kind': 'cs_cargoship_wall_light, baked, 2700 K, no shadows', 'signal_lens': 'red, baked at the lens'}
+
+
+# ------------------------------------------------------------------------------------------------ dressing
+def dressing(m):
+    m.use('plat_tunnel_dress')
+    S = P.Soup()
+    # cable runs on the south wall: a steel tray with four cables on straps, over the lamps
+    S.add(STEEL, P.box(X0 + 6.0, Y0, -222.0, X1 - 24.0, Y0 + 3.5, -216.0, skip=('y0', 'x0', 'x1')))
+    for k, (zz, mat) in enumerate(((-221.0, BLACK), (-219.2, BLACK), (-217.4, RED), (-215.8, STEEL_D))):
+        S.add(mat, P.box(X0 + 6.0, Y0 + 3.5, zz - 0.7, X1 - 24.0, Y0 + 5.1, zz + 0.7, skip=('y0', 'x0', 'x1')))
+    x = X0 + 30.0
+    while x < X1 - 30.0:
+        S.add(STEEL_D, P.box(x - 1.5, Y0, -226.0, x + 1.5, Y0 + 6.2, -211.0, skip=('y0',)))
+        x += 64.0
+    # a second, thin run on the north wall at the springing: signal cable in conduit
+    S.add(STEEL_D, P.box(X0 + 6.0, Y1 - 3.0, -196.0, X1 - 24.0, Y1, -192.0, skip=('y1', 'x0', 'x1')))
+    S.add(BLACK, P.box(X0 + 6.0, Y1 - 4.4, -195.0, X1 - 24.0, Y1 - 3.0, -193.0, skip=('y1', 'x0', 'x1')))
+    HB.put_soup(m, S, 'tun_cables', 'plat_tunnel_dress')
+    for k in range(8):                                                                   # the stock hose run on the north wall, 128 a piece
+        B.prop(m, 'beacon_hose_straight_128_gray', (X0 + 76.0 + 128.0 * k, Y1 - 7.0, -218.0), yaw=0.0, layer='plat_tunnel_dress', id='tun_hose_%d' % k)
+    for k, wx in enumerate((2660.0, 3180.0)):                                            # cables hang from the tray
+        B.prop(m, 'hanging_wires_01_multicolored', (wx, Y0 + 8.0, -216.0), yaw=0.0, layer='plat_tunnel_dress', id='tun_wires_%d' % k)
+    # on the cess: a tool box with a lantern on it, a hard hat, cones at the steps, a bucket
+    B.prop(m, 'equipment_industrial_toolbox_01', (3330.0, 1238.0, CESS_Z + 0.003), yaw=90.0, layer='plat_tunnel_dress', id='tun_toolbox')
+    B.fixture(m, 'lantern', (3330.0, 1238.0, CESS_Z + 11.94), 0.0, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel_dress', id='tun_lantern')
+    B.prop(m, 'construction_hardhat', (3288.0, 1252.0, CESS_Z), yaw=30.0, layer='plat_tunnel_dress', id='tun_hardhat')
+    B.prop(m, 'traffic_cone_sml_01', (2546.0, 1228.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_0')
+    B.prop(m, 'traffic_cone_sml_01', (2546.0, 1392.0, CESS_Z), layer='plat_tunnel_dress', id='tun_cone_1')
+    B.prop(m, 'bucket_plastic', (3112.0, 1396.0, CESS_Z), layer='plat_tunnel_dress', id='tun_bucket')
+    # track debris: rubble on the track bed's edges, a tyre, a bag (stock heaps), clear of the car footprints' lines only by being at the bed's rim
+    rub = ((2470.0, 1430.0, 20.0), (2478.0, 1546.0, 100.0), (2958.0, 1431.0, 60.0), (3004.0, 1548.0, 150.0), (3412.0, 1432.0, 10.0))
+    for k, (x, y, yw) in enumerate(rub):
+        B.prop(m, 'debris_concrete_rubble_sm_11', (x, y, FZ + 7.6 * 1.3), yaw=yw, scale=1.3, layer='plat_tunnel_dress', id='tun_rubble_%d' % k)
+    B.prop(m, 'com_junktire', (3040.0, 1560.0, FZ + 12.06), angles=[0.0, 30.0, 90.0], layer='plat_tunnel_dress', id='tun_tyre')
+    # puddles and stains in the ballast and on the cess (stock decals)
+    for k, (mat, x, y, z, size) in enumerate((('w/dirt_stain_water_drips_01', 2620.0, 1450.0, FZ, 90.0), ('w/dirt_water_stain_01', 2780.0, 1520.0, FZ, 120.0), ('w/dirt_water_stain_01', 3120.0, 1470.0, FZ, 100.0),
+                                              ('w/asphalt_flooring_stain_01', 3300.0, 1520.0, FZ, 130.0), ('w/sdf_decal_grunge_oil_stain_01', 2700.0, 1300.0, CESS_Z, 70.0),
+                                              ('w/dirt_water_stain_01', 3050.0, 1330.0, CESS_Z, 110.0), ('w/sov_scuff_marks_01', 2880.0, 1350.0, CESS_Z, 120.0), ('w/dirt_water_stain_01', 2480.0, 1280.0, FZ, 100.0))):
+        B.decal(m, material=mat, at=(x, y, z), normal=(0, 0, 1), size=(size, size), rot=37.0 * k, layer='plat_tunnel_dress', id='tun_stain_%d' % k)
+    REPORT['dress'] = {'cable_tray': True, 'hose_run': 8, 'rubble': len(rub), 'decals': 8}
+
+
+# ------------------------------------------------------------------------------------------------ gameplay
+def spawners(m):
+    m.use('plat_tunnel_gameplay')
+    S = P.Soup()
+    ids = []
+    # the cess spawn: rubble and cut cable at the door's foot, the dark of the depot behind it
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3472.0, 1262.0, CESS_Z + 7.6 * 1.6), yaw=70.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_0')
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3480.0, 1318.0, CESS_Z + 7.6 * 1.3), yaw=190.0, scale=1.3, layer='plat_tunnel_gameplay', id='tun_spawn_cess_rubble_1')
+    B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1290.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess_wires')
+    ids.append(B.spawner(m, (3440.0, 1290.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess'))
+    # the track-bed spawn: ballast heaps and a torn bag against the door
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3476.0, 1452.0, FZ + 7.6 * 1.8), yaw=20.0, scale=1.8, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_0')
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3478.0, 1524.0, FZ + 7.6 * 1.6), yaw=250.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_1')
+    B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, FZ), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
+    B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1488.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_wires')
+    ids.append(B.spawner(m, (3450.0, RAIL_Y, FZ), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
+    # the wall vent on the cess wall at x 2900: a black frame, the stock vent grille, two bars; the floor point 48 out on the cess
+    x, zb, zt = 2900.0, CESS_Z + 6.0, CESS_Z + 46.0
+    S.add(BLACK, P.bevel_box(x - 34.0, Y0, zb - 3.0, x + 34.0, Y0 + 2.4, zt + 3.0, c=0.4, top=0.4))
+    S.add('w/metal_vent_02', P.quad((x - 30.0, Y0 + 2.6, zb), (x + 30.0, Y0 + 2.6, zb), (x + 30.0, Y0 + 2.6, zt), (x - 30.0, Y0 + 2.6, zt)))
+    for xx in (x - 31.0, x + 31.0):
+        S.add(STEEL, P.box(xx - 1.0, Y0 + 2.4, zb - 3.0, xx + 1.0, Y0 + 3.2, zt + 3.0))
+    HB.put_soup(m, S, 'tun_vent_src', 'plat_tunnel_gameplay')
+    ids.append(B.spawner(m, (x, Y0 + 48.0, CESS_Z), 90.0, kind='wall', layer='plat_tunnel_gameplay', id='tun_spawn_vent'))
+    REPORT['spawners'] = {'ids': ids, 'cess': [3440.0, 1290.0, CESS_Z], 'bed': [3450.0, RAIL_Y, FZ], 'vent': [x, Y0 + 48.0, CESS_Z]}
+
+
+CAMS = [('tunnel_mouth', (2200.0, 1300.0, -322.0), 0.0, 0.0),          # from the pit, eye height, into the tunnel
+        ('tunnel_cess', (2500.0, 1311.0, -258.0), 0.0, 1.0),           # on the cess at its steps, looking east
+        ('tunnel_door', (3300.0, 1311.0, -258.0), 0.0, 1.0)]          # at the roller door
+
+
+def build(m, A=None):
+    for ly in LAYERS:
+        m.add_layer(ly)
+    _kit(m)
+    m.use('plat_tunnel')
+    remove_old(m)
+    B.zone(m, 'tunnel_e', [X0, 1200.0, -400.0, X1, 1600.0, -80.0], probe=[0.34, 0.36, 0.35, 0.6], layer='plat_tunnel', id='zone_tunnel_e')
+    B.link(m, 'platform_a', 'tunnel_e', layer='plat_tunnel', id='link_platform_a_tunnel_e')
+    B.marker(m, 'zone_vision', (3000.0, 1300.0, -380.0), name='cp_zmb_ghost_path', layer='plat_tunnel', id='zone_vision_plat_tunnel_e')       # the `plat` section vision (zone_visions.SECTIONS)
+    lining(m)
+    floor_and_solids(m)
+    cess(m)
+    door(m)
+    lights(m)
+    dressing(m)
+    spawners(m)
+    m.use('plat_cams')
+    for nm, eye, yaw, pitch in CAMS:
+        B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
+    REPORT['cameras'] = [c[0] for c in CAMS]
+    return {'layers': list(LAYERS), 'report': REPORT}
