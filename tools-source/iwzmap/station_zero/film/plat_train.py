@@ -24,11 +24,22 @@ OLD, NEW = 'iwz_t7e_subway_car_a', 'iwz_t7e_subway_car_silver'
 NEW2 = 'iwz_t7e_subway_car_silver_b'              # isolation round: the shell at gloss alpha 0.15 (car 1)
 NEW3 = 'iwz_t7e_subway_car_silver_c'              # the grime and chip overlays fully transparent (car 2); cars 3 and 4: the R3 car, car 3 without its runtime inside omnis
 SILVER_ROOT = '{runtime}/iwz-stage2/train/port/silver_v1'
+SILVER2_ROOT = '{runtime}/iwz-stage2/train/port/silver_v2'
+OPEN_MODELS = True                                # True: the open-end models (gangways); False: the closed silver car everywhere (validates without silver_v2)
+TUNNEL_CARS = False                               # True: cars 5 and 6 in the east tunnel (needs claude/sz-platform-b-tunnel merged)
 BANZAI_ROOT = '{runtime}/iwz-stage2/train/port/banzai_v5'
 RAIL_Z, Y = -356.31, 1488.0
-CARS = [465.5, 999.5, 1533.5, 2067.5]            # origins; a car spans c -267 .. c +267 (the clip c -268 .. c +268), 534 apart
+CARS_ALL = [465.5, 999.5, 1533.5, 2067.5, 2601.5, 3135.5]
+YAWS = [0.0, 0.0, 0.0, 0.0, 180.0, 180.0]
+CAR_MODEL = {1: 'iwz_t7e_subway_car_silver_open_e', 2: 'iwz_t7e_subway_car_silver_open', 3: 'iwz_t7e_subway_car_silver_open',
+             4: 'iwz_t7e_subway_car_silver_open', 5: 'iwz_t7e_subway_car_silver_open', 6: 'iwz_t7e_subway_car_silver_open_e'}
+OPEN_END = {1: 'e', 2: 'we', 3: 'we', 4: 'we', 5: 'we', 6: 'w'}      # WORLD ends that are open: w = west, e = east
+CARS = CARS_ALL[:6] if TUNNEL_CARS else CARS_ALL[:4]            # origins; a car spans c -267 .. c +267 (the clip c -268 .. c +268), 534 apart
 HALF_X, HALF_Y = 268.0, 66.5
-DOOR_BAY = (-158.0, -70.0)                        # car-local x of the one open bay on the +y side
+DOOR_BAY = (-158.0, -70.0)
+HOLE_Y, HOLE_Z0, HOLE_Z1 = (1462.0, 1514.0), -320.3, -205.0      # the gangway doorway: the aisle's width, from the floor up to a lintel
+SLOT_Y = (1548.0, 1566.0)                          # the sill plate on the platform side (the car's collision ends 1550.3, the deck edge 1566)
+TEMPLATE = os.path.join(HERE, 'plat_car_boxes.json')                        # car-local x of the one open bay on the +y side
 REPORT = {}
 RUNTIME_INSIDE = True                             # True: two runtime omnis per car (the R3 glow, black side); False: shipped
 MAT = {'black': 'w/metal_painted_01_black', 'yellow': 'w/metal_painted_scratched_yellow', 'red': 'w/metal_painted_01_red', 'chrome': 'w/metal_chrome_trim_03'}
@@ -46,7 +57,11 @@ def base_rows(lay, smodels_lines, build_json):
     lay, lines, bj = copy.deepcopy(lay), list(smodels_lines), copy.deepcopy(build_json)
     rep = {'smodels': 0, 'decor': 0, 'train_spec': 0, 'kit_models': 0, 'dump_root_added': False}
     def pick(x):
-        return NEW                                   # shipped: the R3 car on all four (the isolation variants silver_b / silver_c stay in the dump root)
+        if OPEN_MODELS:
+            for i, c in enumerate(CARS_ALL[:3]):
+                if abs(float(x) - c) < 1.0:
+                    return CAR_MODEL[i + 1]
+        return NEW                                   # the R3 car (the isolation variants silver_b / silver_c stay in the dump root)
     for i, ln in enumerate(lines):
         w = ln.split()
         if w and w[0] in (OLD, NEW, NEW2, NEW3):
@@ -61,6 +76,11 @@ def base_rows(lay, smodels_lines, build_json):
             c['model'] = pick(c['origin'][0])
             rep['train_spec'] += 1
     km = lay.get('kit_models')
+    if isinstance(km, list) and OPEN_MODELS:
+        for n in sorted(set(CAR_MODEL.values())):
+            if n not in km:
+                km.append(n)
+                rep['kit_models'] += 1
     if isinstance(km, list):
         if OLD in km:
             km[km.index(OLD)] = NEW
@@ -75,6 +95,9 @@ def base_rows(lay, smodels_lines, build_json):
         at = [i for i, r in enumerate(train) if str(r).replace('\\', '/').rstrip('/').endswith('banzai_v5')]
         train.insert(at[0] + 1 if at else 0, SILVER_ROOT)
         rep['dump_root_added'] = True
+    if OPEN_MODELS and SILVER2_ROOT not in train:
+        train.insert(train.index(SILVER_ROOT) + 1, SILVER2_ROOT)
+        rep['dump_root_v2_added'] = True
     rep['train_roots'] = list(train)
     return lay, lines, bj, rep
 
@@ -85,20 +108,21 @@ def _kit(m):
     from the `train` dump roots"""
     s = m.settings
     cm = list(s.get('custom_models') or [])
-    for n in (NEW, FLUO):
+    names = [NEW, FLUO] + (sorted(set(CAR_MODEL.values())) if OPEN_MODELS else [])
+    for n in names:
         if n not in cm:
             cm.append(n)
     s['custom_models'] = cm
     b = dict(s.get('build') or {})
     kit = dict(b.get('kit') or {})
     models = list(kit.get('models') or [])
-    for n in (NEW, FLUO):
+    for n in names:
         if 'train:' + n not in models:
             models.append('train:' + n)
     kit['models'] = models
     d = {z: list(r) for z, r in (kit.get('dumps') or {}).items()}
     tr = d.setdefault('train', [])
-    for r in (BANZAI_ROOT, SILVER_ROOT):
+    for r in (BANZAI_ROOT, SILVER_ROOT) + ((SILVER2_ROOT,) if OPEN_MODELS else ()):
         if r not in tr:
             tr.append(r)
     kit['dumps'] = d
@@ -107,32 +131,148 @@ def _kit(m):
     m._rev += 1
 
 
-def car4(m, c=CARS[3]):
+def _cut(box, hole):
+    """box minus hole -> up to 6 boxes (x0, y0, z0, x1, y1, z1)"""
+    if any(hole[i] >= box[i + 3] or hole[i + 3] <= box[i] for i in range(3)):
+        return [tuple(box)]
+    out, b = [], list(box)
+    for ax in range(3):
+        if hole[ax] > b[ax]:
+            o = list(b)
+            o[ax + 3] = hole[ax]
+            out.append(tuple(o))
+            b[ax] = hole[ax]
+        if hole[ax + 3] < b[ax + 3]:
+            o = list(b)
+            o[ax] = hole[ax + 3]
+            out.append(tuple(o))
+            b[ax + 3] = hole[ax + 3]
+    return out
+
+
+def template():
+    """the car's collision as boxes (car-local x, world y and z of a yaw-0 car), grouped back from the base's `col_walls` (8 wall segments a box) of car 2: derive_template"""
+    import json
+    return [tuple(b) for b in json.load(open(TEMPLATE, encoding='utf-8'))]
+
+
+def derive_template(plan_json, out=TEMPLATE, c=999.5):
+    """re-derive plat_car_boxes.json from a base's plan.json `col_walls` (car 2 of the base: origin x 999.5); the box file of the port's generator is lost"""
+    import json
+    cw = json.load(open(plan_json))['col_walls']
+
+    def chunk(ch):
+        es, z = {}, set()
+        for w in ch:
+            k = tuple(sorted([(w[0], w[1]), (w[2], w[3])]))
+            es[k] = es.get(k, 0) + 1
+            z.add((w[4], w[5]))
+        if len(es) != 4 or any(v != 2 for v in es.values()) or len(z) != 1:
+            return None
+        xs = {q[0] for k in es for q in k}
+        ys = {q[1] for k in es for q in k}
+        if len(xs) != 2 or len(ys) != 2:
+            return None
+        zz = list(z)[0]
+        return (min(xs), min(ys), zz[0], max(xs), max(ys), zz[1])
+    i, boxes = 0, []
+    while i < len(cw):
+        b = chunk(cw[i:i + 8]) if i + 8 <= len(cw) else None
+        if b:
+            boxes.append(b)
+            i += 8
+        else:
+            i += 1
+    sel = sorted({tuple(round(v - c if k in (0, 3) else v, 1) for k, v in enumerate(b)) for b in boxes
+                  if b[0] >= c - 268.5 and b[3] <= c + 268.5 and b[1] >= 1421 and b[4] <= 1555})
+    json.dump([list(b) for b in sel], open(out, 'w'), separators=(',', ':'))
+    return len(sel)
+
+
+def _xf(b, c, yaw):
+    """a car-local box -> world (yaw 0: a shift; yaw 180: a half turn about (c, Y))"""
+    if yaw == 0.0:
+        return (b[0] + c, b[1], b[2], b[3] + c, b[4], b[5])
+    return (c - b[3], 2 * Y - b[4], b[2], c - b[0], 2 * Y - b[1], b[5])
+
+
+def car_clip(m, n):
+    """car n (4..6): its own clip set (the template; the open ends cut at the gangway doorway), id train_car<n>_<k>: no single solid, no invisible face in a doorway"""
+    c, yaw = CARS_ALL[n - 1], YAWS[n - 1]
+    holes = []
+    for end in OPEN_END[n]:                           # world end -> local end (a half turned car has them swapped)
+        loc = end if yaw == 0.0 else ('e' if end == 'w' else 'w')
+        e = 'e' if (loc == 'e') else 'w'
+        holes.append((224.0, HOLE_Y[0], HOLE_Z0, 270.0, HOLE_Y[1], HOLE_Z1) if e == 'e' else (-270.0, HOLE_Y[0], HOLE_Z0, -224.0, HOLE_Y[1], HOLE_Z1))
+    k = 0
+    for b in template():
+        parts = [b]
+        for h in holes:
+            parts = [q for p in parts for q in _cut(p, h)]
+        for p in parts:
+            B.clip(m, _xf(p, c, yaw), layer='train_dress', id='train_car%d_%d' % (n, k))
+            k += 1
+    return k
+
+
+def sill(m, n):
+    """the visible steel sill plate of car n's door bay (render and collision): it fills the slot between the car's side and the platform edge (cars 1-4) or the cess edge (5-6)"""
+    c, yaw = CARS_ALL[n - 1], YAWS[n - 1]
+    if yaw == 0.0:
+        x0, x1, (y0, y1) = c + DOOR_BAY[0], c + DOOR_BAY[1], SLOT_Y
+    else:
+        x0, x1, y0, y1 = c - DOOR_BAY[1], c - DOOR_BAY[0], 1406.0, 1428.0
+    B.box(m, [x0, y0, -322.4, x1, y1, -320.4], 'w/metal_painted_grey_03', mode='both', layer='train_dress', id='train_car%d_sill' % n)
+    return [x0, y0, x1, y1]
+
+
+def spawner(m, n):
+    c, yaw = CARS_ALL[n - 1], YAWS[n - 1]
+    if yaw == 0.0:
+        return B.spawner(m, (c - 114.0, 1498.0, -320.0), 90.0, layer='train_dress', id='train_spawn_c%d' % n)
+    return B.spawner(m, (c + 114.0, 2 * Y - 1498.0, -320.0), 270.0, layer='train_dress', id='train_spawn_c%d' % n)
+
+
+def cuts(m):
+    """the base cars' gangways: the end bulkheads of cars 1-3 cut at the doorway (collision only), the navigation of car 1's east end to the last car regenerated from the
+    collision, the under-body kept free of cells (the base's nav-only blocker, as exclusion volumes)"""
+    joints = ((1, 2), (2, 3), (3, 4))
+    for k, (n1, n2) in enumerate(joints):
+        x0 = CARS_ALL[n1 - 1] + 224.0
+        x1 = CARS_ALL[n2 - 1] - 224.0 + 0.0 if n2 <= 3 else CARS_ALL[n1 - 1] + 270.0
+        if n2 <= 3:
+            x1 = CARS_ALL[n2 - 1] - 268.0 + 44.0
+        B.replace(m, box=[x0, HOLE_Y[0], HOLE_Z0, x1, HOLE_Y[1], HOLE_Z1], what=['collision'], clip=True, layer='train_dress', id='train_gangway_cut_%d' % (k + 1))
+    lastx = [c for c in CARS if c < 2400][-1]
+    B.replace(m, box=[686.0, 1421.5, -322.41, lastx + 268.0, 1568.0, -166.31], what=['nav'], layer='train_dress', id='train_nav_cars')
+    for c in CARS:
+        B.nav_exclude(m, [c - 268.0, 1421.5, -400.0, c + 268.0, 1554.5, -345.0], layer='train_dress', id='train_underbody_%d' % int(c))
+
+
+def car4(m, c=CARS_ALL[3]):
+    """cars 1-4 (and 5-6 with TUNNEL_CARS): gangway cuts, navigation, own clip sets of the prop cars, sills, spawners; car 4's cordon and tubes"""
     m.use('train_dress')
-    B.prop(m, NEW, (c, Y, RAIL_Z), yaw=0.0, layer='train_dress', id='train_car4')
-    box = [c - HALF_X, Y - HALF_Y, -384.0, c + HALF_X, Y + HALF_Y - 0.0, -166.31]
-    B.clip(m, box, layer='train_dress', id='train_car4_solid')
-    # car 4 is a solid (no nav, no interior collision): its platform-side door bay must not read open behind an invisible face. Its doors are shut:
-    # a steel lower leaf, a glass upper pane (the lit interior shows through) and a header, flush with the car face (y 1554.5) where the clip stands
-    dx0, dx1, fy = c + DOOR_BAY[0], c + DOOR_BAY[1], Y + HALF_Y
-    B.box(m, [dx0, fy - 1.2, -323.0, dx1, fy - 0.2, -262.0], 'w/metal_painted_grey_03', mode='render', layer='train_dress', id='train_car4_door_leaf')
-    B.box(m, [dx0, fy - 1.0, -262.0, dx1, fy - 0.4, -206.0], 'w/glass_clear_generic_01', mode='render', layer='train_dress', id='train_car4_door_glass')
-    B.box(m, [dx0, fy - 1.2, -206.0, dx1, fy - 0.2, -196.0], 'w/metal_painted_grey_03', mode='render', layer='train_dress', id='train_car4_door_header')
-    B.box(m, [(dx0 + dx1) / 2.0 - 0.6, fy - 1.4, -323.0, (dx0 + dx1) / 2.0 + 0.6, fy - 0.1, -196.0], 'w/metal_painted_01_black', mode='render', layer='train_dress', id='train_car4_door_seam')
-    REPORT['car4'] = {'origin': [c, Y, RAIL_Z], 'span_x': [c - 267.0, c + 267.0], 'clip': box,
-                      'source': 'plan.json blockers car 2 [731.5, 1421.5, 1267.5, 1554.5, -384, -322.41] + [.., -320.41, -166.31], +534 in x (one box -384..-166.31)',
-                      'east_wall_gap': 2400.0 - (c + 267.0), 'corridor_door': 'd_platform_corridor x 2400, y 1704..1896: on the deck, y > 1554.5: clear'}
-    # the cordon of the door bay (the base's cars 1 to 3 have the same: two posts, a red and a chrome tape)
+    cuts(m)
+    for n in range(1, 7):
+        if CARS_ALL[n - 1] not in CARS:
+            continue
+        if n >= 4:
+            B.prop(m, CAR_MODEL[n] if OPEN_MODELS else NEW, (CARS_ALL[n - 1], Y, RAIL_Z), yaw=YAWS[n - 1], layer='train_dress', id='train_car%d' % n)
+            REPORT['car%d_boxes' % n] = car_clip(m, n)
+        REPORT['sill%d' % n] = sill(m, n)
+        spawner(m, n)
+    REPORT['cars'] = [CARS_ALL.index(x) + 1 for x in CARS]
+    # the cordon of car 4's door bay (the base's cars 1 to 3 have the same: two posts, a red and a chrome tape)
     x0, x1 = c + DOOR_BAY[0] - 8.0, c + DOOR_BAY[1] + 8.0
     for k, px in enumerate((x0, x1)):
         B.box(m, [px - 6.0, 1576.0, -320.0, px + 6.0, 1588.0, -318.0], MAT['black'], layer='train_dress', id='train_car4_post_base_%d' % k)
         B.box(m, [px - 2.0, 1580.0, -320.0, px + 2.0, 1584.0, -278.0], MAT['yellow'], layer='train_dress', id='train_car4_post_%d' % k)
     B.box(m, [x0, 1581.5, -285.0, x1, 1582.5, -282.0], MAT['red'], mode='render', layer='train_dress', id='train_car4_tape_red')
     B.box(m, [x0, 1581.5, -303.0, x1, 1582.5, -300.0], MAT['chrome'], mode='render', layer='train_dress', id='train_car4_tape_chrome')
-    REPORT['car4']['cordon_posts_x'] = [x0, x1]
-    # the visible fixtures of the cars 2 and 3: a broken tube each side of the centre
-    for k, dx in enumerate((-120.0, 120.0)):
-        B.prop(m, FLUO, (c + dx, Y, -205.01), angles=[0.0, 90.0, 0.0], layer='train_dress', id='train_car4_tube_%d' % k)
+    REPORT['car4'] = {'cordon_posts_x': [x0, x1]}
+    for cc in [x for x in CARS if x >= c]:
+        for k, dx in enumerate((-120.0, 120.0)):
+            B.prop(m, FLUO, (cc + dx, Y, -205.01), angles=[0.0, 90.0, 0.0], layer='train_dress', id='train_car%d_tube_%d' % (CARS_ALL.index(cc) + 1, k))
 
 
 def bottle(m):
@@ -179,6 +319,7 @@ CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end
         ('train_head', (20.0, 1488.0, -322.0), 0.0, -30.0),        # the headsign over the cab door
         ('train_side_c1', (466.0, 1700.0, -258.0), 260.0, 6.0), ('train_side_c2', (1000.0, 1700.0, -258.0), 260.0, 6.0),     # isolation round: the same view at each car's door bay
         ('train_side_c3', (1534.0, 1700.0, -258.0), 260.0, 6.0), ('train_side_c4', (2068.0, 1700.0, -258.0), 260.0, 6.0),
+        ('train_gangway', (1119.0, 1488.0, -262.0), 0.0, 0.0), ('train_cess', (2450.0, 1385.0, -262.0), 0.0, 0.0),
         ('train_bottle_cam', (130.0, 1496.0, -322.0), 0.0, 4.0)]       # the bottle on the coupler, close         # inside car 1, down its aisle toward the cab
 
 
