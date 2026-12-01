@@ -1,0 +1,62 @@
+# Station Zero: finishing the map (lead plan, 1 Dec 2026)
+
+The owner's order of 1 Dec 2026: "Finish map". This page is the plan; `PLAN.md` keeps the state.
+
+## 1. Where it stands (inventory of 1 Dec, bible `02-WORLD.md`)
+
+Built and merged on `claude/sz-film` (one Studio document, sections at the bible's coordinates):
+
+| Zone | Section doc | Last blind score (stock) |
+|---|---|---|
+| Fare Hall | F1-FARE-HALL.md | 6.4 to 6.7 (7.3 to 7.9) |
+| Underpass Arcade | A2, A3A, A3B | 7.3 to 7.4 (7.5) |
+| Escalator Hall | E1-ESCALATOR-HALL.md | 5.90 (7.70) |
+| Platform A West and East, the 23:47 (six walkable cars), east tunnel mouth | P1-PLATFORM-A.md | 5.74 (7.52) |
+| Terminus (Pack-a-Punch) | T1-TERMINUS.md | not reviewed |
+| Capsule Post (fast travel) | 03-TRANSPORT.md sections 10-12 | not reviewed |
+
+Not started (13 of the bible's 19 zones): the Cordon, Transit Police Post, Shelter 7, the Breach, Staff Stair and Dock, Lodestar
+Exchange, Bellows Vault, the Parlour, the Boneyard, Signal Cabin, Converter Hall, Car Barn, the Sump. Five base rooms still stand in
+their footprints (`stair_b` = Breach, `platform_b` = Parlour, `service_tunnel` = Boneyard, `generator_room` = Converter Hall,
+`control_room` = Exchange; `maint_corridor` sits under the Signal Cabin).
+
+## 2. Definition of done (the map, not every system of the bible)
+
+1. All 19 zones exist at the bible's boxes and heights, joined by the 17 doors at the bible's prices, with the four loops and the
+   three pockets of `02-WORLD.md` section 3; no base room of the old generator map is left visible.
+2. Every zone carries its bible gameplay (perks, wall buys, wheel positions, traps that exist, power breaker in the Converter Hall,
+   Capsule Post hatches at PLAZA, EXCHANGE, BARN, PARLOUR with the lever in the Bellows Vault, the Terminus trip), spawners walked out of
+   believable places, navigation that zombies use (stock rounds reach the player in every zone).
+3. Look: every new zone at least at the level of the built ones (blind score 6.0 or more against the same anchors), then one
+   whole-map quality pass toward stock; the bar of `QUALITY-BAR.md` part C stays the target, not the gate of this pass.
+4. Whole-map proof: acceptance batch of every zone, real rounds 1 to 20 through the map, a soak, the network lab with eight players,
+   records and memory inside budget, then the official-client gate before any deploy (owner rule).
+
+Not part of "the map" (own packages, some in other sessions): the Night Inspector and the Rollers, new wonder weapons, the Tab
+page, emotes, voice lines (frozen by the owner), camos.
+
+## 3. The tool first: one base from all sections (T0)
+
+Every section so far wrote its own base script that starts from the previous one (`fare_base.py` -> `esc_base.py` -> `plat_base.py`,
+then the Post's overlay). Sections built in parallel would fight over that chain, and the root base cannot be regenerated (lost train
+inputs, `RESTORE-RUNTIME.md`). T0 makes it declarative: each section owns a `base_edits` file (remove light rows / power fixtures /
+gameplay rows in a box, move or add a perk, wall buy, wheel, door, spawner, module, power switch) and one command composes the station
+base from the root emitted base and every section's edits in a fixed order, refusing two sections that edit the same row. Proof: the
+composed base equals today's `post_base`+P1 base byte for byte for every file the build reads.
+
+## 4. Sections (each: its own module files, its base edits, its acceptance plans, frames, one blind review)
+
+| Wave | Worker | Zones | Replaces | Notes |
+|---|---|---|---|---|
+| 1 | S-W | the Breach, the Parlour, the Bellows Vault | `stair_b`, `platform_b` | D6 from the Fare Hall, D10; the Breach ramp to the Parlour; Bon Voyages back to the Parlour; the lever moves to the Vault (with the Post worker) |
+| 1 | S-E | Signal Cabin, Converter Hall | `maint_corridor`, `generator_room` | D11, D12; the power breaker moves into the Converter Hall; cabin at -160 with its window on the platform |
+| 1 | S-N | Transit Police Post, the Cordon | (new) | D1, D2, D5 open; the Cordon at +192 above the Fare Hall entrance stair |
+| 2 | S-X | Lodestar Exchange, Staff Stair and Dock | `control_room` | D16, D17 |
+| 2 | S-B | Car Barn, the Sump | (new) | D13 from the tunnel, D14, D15 |
+| 2 | S-Y | the Boneyard, Shelter 7 | `service_tunnel` | D7, D8, D9 |
+| 3 | P | Capsule Post re-placed at the bible's four hatches; tubes rerouted | | after waves 1-2 |
+| 3 | Q | whole-map quality pass (light, density, decals, the train's black side) | | |
+| 3 | Z | whole-map proof (section 2.4) | | |
+
+About four workers at once. Each section worker reads first: its zones in `02-WORLD.md` section 4, `F1-FARE-HALL.md` and
+`E1-ESCALATOR-HALL.md` (how a section is built and reviewed here), `QUALITY-BAR.md`, `WORKER-RULES.md` in `C:\studio-data\sz\film`.
