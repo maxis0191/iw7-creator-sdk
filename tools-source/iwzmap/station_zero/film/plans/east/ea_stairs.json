@@ -1,0 +1,192 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_stairs",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "EA: the cabin flight (20 treads, rise 8 run 16, 320 long) and the hall flight (the same, along the west wall of the hall) walked both ways by zombies, doors open. The hall flight starts from the cabin: zombies of the cabin north spawner reach a player at the hall flight foot through D12, the landing and the flight (real spawners at both ends: a placed zombie takes the nearest spawner entry).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2440.0,
+    1800.0,
+    -319.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "cab_down",
+   "at": [
+    2880.0,
+    1790.0,
+    -160.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "cab_down",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:cab_down.reached",
+   "eq": 2,
+   "why": "cab: two zombies from the head come down the flight to the player at the foot"
+  },
+  {
+   "do": "kill",
+   "tag": "cab_down"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2880.0,
+    1790.0,
+    -159.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "cab_up",
+   "at": [
+    2490.0,
+    1800.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "cab_up",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:cab_up.reached",
+   "eq": 2,
+   "why": "cab: two zombies from the foot climb the flight to the player at the head"
+  },
+  {
+   "do": "kill",
+   "tag": "cab_up"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3096.0,
+    2760.0,
+    -319.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "hall_down",
+   "at": [
+    2600.0,
+    2330.0,
+    -160.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "hall_down",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:hall_down.reached",
+   "eq": 2,
+   "why": "hall: two zombies from the head come down the flight to the player at the foot"
+  },
+  {
+   "do": "kill",
+   "tag": "hall_down"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3100.0,
+    2300.0,
+    -159.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "hall_up",
+   "at": [
+    3500.0,
+    2420.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "hall_up",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:hall_up.reached",
+   "eq": 2,
+   "why": "hall: two zombies from the foot climb the flight to the player at the head"
+  },
+  {
+   "do": "kill",
+   "tag": "hall_up"
+  }
+ ]
+}

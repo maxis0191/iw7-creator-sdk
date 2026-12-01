@@ -40,6 +40,8 @@ import north_cordon  # noqa: E402
 import west_breach  # noqa: E402
 import west_parlour  # noqa: E402
 import west_vault  # noqa: E402
+import east_cabin  # noqa: E402
+import east_hall  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -151,18 +153,21 @@ def build(base=BASE, name=NAME):
     wbr = west_breach.build(m)                                       # S-W: the Breach (D6), the ramp from the Fare Hall's west wall
     wpa = west_parlour.build(m)                                      # S-W: the Parlour (D10), the Capsule Post's OLD_STATION hatch
     wbv = west_vault.build(m)                                        # S-W: the Bellows Vault (the lever)
+    ecab = east_cabin.build(m)                                      # S-E: the Signal Cabin (D11, D12), replaces maint_corridor; the platform's east end wall is rebuilt there
+    ehall = east_hall.build(m)                                      # S-E: the Converter Hall (D12, D16, power breaker), replaces generator_room
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
-    if os.environ.get('SZ_BAKE_TEXEL'):                                 # a lab build whose atlas does not fit at the map's texel (west section, 1 Dec 2026): `SZ_BAKE_TEXEL=10` bakes coarser, for frames only
+    tx = os.environ.get('SZ_BAKE_TEXEL')                              # opt-in, default unset: a coarser texel for DRAFT frames while the map's lightmap atlas is full (LM1 packs it properly); named in every report that uses it
+    if tx:
         b = dict(m.settings.get('build') or {})
         bk = dict(b.get('bake') or {})
-        bk['texel'] = float(os.environ['SZ_BAKE_TEXEL'])
+        bk['texel'] = float(tx)
         b['bake'] = bk
         m.settings['build'] = b
         m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):

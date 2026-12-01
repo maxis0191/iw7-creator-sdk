@@ -31,7 +31,7 @@ BEHIND = 10.0           # a pocket pipe ends this far behind the wall face, insi
 HATCHES = [
     ('HALL', 'fare_annex', (984, 4430, 0), 180),                  # Fare Hall, east wall, between the news stand and the palm (checked in frames)
     ('OLD_STATION', 'parlour', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
-    ('GENERATOR', 'generator_room', (2860, 2400, -320), 90),     # south wall, east of the ribbed pilaster, west of the corridor arch
+    ('GENERATOR', 'converter_hall', (3372, 2216, -320), 90),     # S-E: the Converter Hall's south wall (inner face y 2216), x 3372 (2488 + 116 + 3 x 256: the lane's pieces end on the elbows); the pocket (3372, 1892) lies in the void between the cabin, the tunnel and the Car Barn
     ('SIGNALS', 'control_room', (3320, 4000, -320), 270),        # north wall, east of the network map
 ]
 LEVER = ('BELLOWS', 'vault', (-4250, 2400, -384), 90)           # the Bellows Vault's south wall (west section, W1-WEST.md), facing north into the hall

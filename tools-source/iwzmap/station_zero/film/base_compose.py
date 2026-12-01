@@ -710,6 +710,34 @@ def v_add_module(b, op):
     b.note('add_module', module=name, written=done)
 
 
+def v_set_audio(b, op):
+    """set one value of the audio layout spec (the base's pruned copy `audio_layout.json`, else a copy of the SDK's spec named by build.json audio.layout_spec): `path` a dotted path
+    (`soundscape.power.at`), `value` the new JSON. A `remove_room` that took the room a soundscape anchor named leaves the anchor list empty (the generated script then holds `( )`
+    and does not compile): the section that replaces the room names the anchor again here."""
+    name = 'audio_layout.json'
+    if b.has(name):
+        spec = json.loads(b.text(name))
+    else:
+        asp = (b.json('build.json').get('audio') or {}).get('layout_spec')
+        src = (asp or '').replace('{sdk}', SDK.replace(chr(92), '/'))
+        if not src or not os.path.isfile(src):
+            raise EditError('set_audio: no audio layout spec to edit')
+        spec = json.load(open(src, encoding='utf-8'))
+    cur = spec
+    keys = op['path'].split('.')
+    for k in keys[:-1]:
+        cur = cur[int(k)] if isinstance(cur, list) else cur[k]
+    last = keys[-1]
+    if isinstance(cur, list):
+        cur[int(last)] = op['value']
+    else:
+        cur[last] = op['value']
+    b.claim('audio', op['path'])
+    b.put_text(name, json.dumps(spec, indent=1))
+    b.json('build.json')['audio']['layout_spec'] = b.path(name).replace(chr(92), '/')
+    b.note('set_audio', path=op['path'])
+
+
 def v_set_lighting_room(b, op):
     rows = b.text('lighting.txt').split('\n')
     hit = None
@@ -774,7 +802,7 @@ def v_remove_room(b, op):
 
 
 VERBS = {'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'move_machine': v_move_machine, 'move_starts': v_move_starts, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
-         'add_module': v_add_module, 'set_lighting_room': v_set_lighting_room, 'post_overlay': v_post_overlay, 'swap_train': v_swap_train, 'remove_room': v_remove_room}
+         'add_module': v_add_module, 'set_lighting_room': v_set_lighting_room, 'set_audio': v_set_audio, 'post_overlay': v_post_overlay, 'swap_train': v_swap_train, 'remove_room': v_remove_room}
 
 
 # ----------------------------------------------------------------------------------------------------------------------- the composition
