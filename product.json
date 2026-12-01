@@ -758,6 +758,8 @@
     "tools-source/iwzmap/station_zero/film/plans/t1_trip.json",
     "tools-source/iwzmap/station_zero/film/plat_base.py",
     "tools-source/iwzmap/station_zero/film/plat_car_boxes.json",
+    "tools-source/iwzmap/station_zero/film/plat_density.py",
+    "tools-source/iwzmap/station_zero/film/plat_density_parts.json",
     "tools-source/iwzmap/station_zero/film/plat_dress.py",
     "tools-source/iwzmap/station_zero/film/plat_items.py",
     "tools-source/iwzmap/station_zero/film/plat_train.py",

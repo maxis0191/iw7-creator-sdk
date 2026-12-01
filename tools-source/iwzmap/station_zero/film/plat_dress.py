@@ -927,6 +927,8 @@ def build(m):
     npit = pit(m)
     nd = decals(m)
     floor_life(m)
+    import plat_density
+    REPORT['density'] = plat_density.build(m, sys.modules[__name__])
     contact(m)
     kinds = {}
     for o in m.objects():

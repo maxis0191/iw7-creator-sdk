@@ -241,6 +241,20 @@ def mural(m, png=None):
     REPORT['mural'] = {'size': [x1 - x0, z1 - z0], 'face_y': y, 'picture': png, 'pixels': [w, h], 'material': mat, 'lit_by': 'plat_pit_lamp_2 and _3 (bulkheads at x -1450 and -700, z -250)'}
 
 
+# ------------------------------------------------------------------------------------------------ cameras (worker DENSITY): where the things of this module are looked at
+CAMS = [('party_car', (3345.0, 1488.0, -258.0), 180.0, 2.0),               # inside car 6 (floor -320.41) at its east end, looking west along the aisle
+        ('plat_mural', (-1075.0, 1412.0, -322.0), 270.0, -9.0),            # from the pit floor strip (z -384 + 62) at the track side, to mural 1 on the far wall (y 1200)
+        ('plat_smg', (2040.0, 2200.0, -258.0), 90.0, 3.0),                  # the east deck's SMG wall buy at (2060, 2384) with its chalk mark
+        ('plat_duct', (1960.0, 2090.0, -258.0), 102.5, -38.0)]             # up at the east ceiling spawner's duct at (1920, 2270)
+
+
+def cameras(m):
+    m.use('plat_cams')
+    for nm, eye, yaw, pitch in CAMS:
+        B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
+    REPORT['cameras'] = [c[0] for c in CAMS]
+
+
 # ------------------------------------------------------------------------------------------------ build
 def build(m, base=None):
     for lay in LAYERS:
@@ -250,6 +264,7 @@ def build(m, base=None):
     markers(m, base)
     party_car(m)
     mural(m)
+    cameras(m)
     return {'layers': list(LAYERS), 'report': REPORT}
 
 

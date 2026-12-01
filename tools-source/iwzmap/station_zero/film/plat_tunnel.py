@@ -334,6 +334,101 @@ def dressing(m):
     REPORT['dress'] = {'cable_tray': True, 'hose_run': 8, 'rubble': len(rub), 'decals': 8}
 
 
+
+# ------------------------------------------------------------------------------------------------ density (worker DENSITY): the maintenance crew's things, the dumped crates at the door
+def density(m):
+    """the tunnel's stock dressing: cable drums, tool boxes, a trolley, sleepers stacked, ballast heaps, a signal cable trough along the south wall's foot, a lamp on the cess, puddles,
+    and the landing in front of the roller door with dumped crates. The cess lane (y 1268..1380) and the spawners' squares stay free; stock models with a dump, small litter without collision"""
+    import random
+    import plat_density as PD
+    import fare_hall as F
+    import hall_dress as HD
+    rng = random.Random(1984)
+    m.use('plat_tunnel_dress')
+    n = [0]
+    placed = []
+
+    def at(model, x, y, z=CESS_Z, yaw=None, scale=1.0, clip=False):
+        p = F.PARTS[model]
+        mn, mx = [v * scale for v in p['mins']], [v * scale for v in p['maxs']]
+        r = 0.4 * max(mx[0] - mn[0], mx[1] - mn[1])
+        yw = rng.uniform(0, 360) if yaw is None else yaw
+        zz = z - (mn[2] if mn[2] < -0.3 else 0.0)
+        dx0, dx1, dy0, dy1 = HD._rot(mn, mx, yw)
+        c = [round(dx0, 1), round(dy0, 1), 0.0, round(dx1, 1), round(dy1, 1), round(min(mx[2], 72.0), 1)] if clip else None
+        n[0] += 1
+        placed.append((x, y, r))
+        return B.prop(m, model, (round(x - (dx0 + dx1) / 2.0, 2), round(y - (dy0 + dy1) / 2.0, 2), round(zz, 2)), yaw=yw, scale=scale, clip=c, layer='plat_tunnel_dress', id=nid('tun_dn'))
+
+    def free(x, y, r):
+        return not any((x - a) ** 2 + (y - b) ** 2 < (r + c) ** 2 for a, b, c in placed)
+
+    def drop(pool, x, y, spread, k, z=CESS_Z, box=None, **kw):
+        for _ in range(k):
+            for _t in range(14):
+                px, py = x + rng.gauss(0, spread), y + rng.gauss(0, spread * 0.6)
+                if box and not (box[0] <= px <= box[2] and box[1] <= py <= box[3]):
+                    continue
+                mdl = pool if isinstance(pool, str) else rng.choice(pool)
+                p = F.PARTS[mdl]
+                r = 0.4 * max(p['maxs'][0] - p['mins'][0], p['maxs'][1] - p['mins'][1])
+                if free(px, py, r * 0.7):
+                    at(mdl, px, py, z=z, **kw)
+                    break
+    cess_box = (CESS_X0 + 8.0, Y0 + 6.0, X1 - 30.0, 1262.0)         # the south wall's foot band of the cess, clear of the walk lane (y 1268..1380)
+    for k in range(5):                                               # the signal cable trough: stock hose lengths along the wall's foot, 128 each
+        at('beacon_hose_straight_128_gray', 2680.0 + 128.0 * k + rng.uniform(-6, 6), 1224.0 + rng.uniform(-2, 3), z=CESS_Z + 0.2, yaw=rng.uniform(-3, 3))
+    for x in (3000.0, 3290.0):                                       # lengths left loose at the lane's edge
+        at('beacon_hose_straight_128_gray', x, 1254.0, z=CESS_Z + 0.2, yaw=rng.uniform(-14, 14))
+    for x, y in ((2652.0, 1236.0), (2996.0, 1236.0), (3200.0, 1240.0)):  # cable drums
+        at('cable_spool_pmars_01', x, y, yaw=rng.uniform(0, 360), clip=True)
+    for x, y in ((2790.0, 1244.0), (3120.0, 1244.0)):
+        at('wire_spool_02', x, y, yaw=rng.uniform(0, 360), clip=True)
+    for mdl, x, y in (('equipment_industrial_toolbox_01', 2742.0, 1236.0), ('toolbox_small01_iw6', 3066.0, 1232.0), ('dns_toolbox_small_iw6', 2858.0, 1230.0), ('veh_parts_large_toolbox', 3262.0, 1234.0)):
+        at(mdl, x, y, yaw=rng.uniform(0, 360))
+    at('crr_industrial_cart_sm', 2950.0, 1246.0, yaw=88.0, clip=True)           # a trolley left on the cess
+    at('equipment_moving_dolly_01', 3200.0, 1296.0, yaw=200.0)
+    for sx, sy in ((2610.0, 1238.0), (3320.0, 1236.0)):              # sleepers stacked: 3 layers of 3, two stacks against the wall
+        for lv in range(3):
+            for j in range(3 - (lv == 2)):
+                at('building_support_wood_beam', sx + rng.uniform(-3, 3), sy - 16.0 + 15.0 * j + rng.uniform(-1, 1), z=CESS_Z + 13.0 * lv, yaw=rng.uniform(-3, 3) + (0.0 if lv % 2 == 0 else 2.0))
+        B.clip(m, [sx - 62.0, sy - 24.0, CESS_Z, sx + 62.0, sy + 24.0, CESS_Z + 39.0], layer='plat_tunnel_dress', id=nid('tun_sleepers_clip'))
+        placed.append((sx, sy, 56.0))
+    drop(PD.RUBBLE, 2760.0, 1226.0, 90.0, 9, box=cess_box)           # ballast heaps and spilt chunks, tools and litter the crew left
+    drop(PD.RUBBLE, 3160.0, 1226.0, 90.0, 8, box=cess_box)
+    drop(PD.BEAM, 2900.0, 1232.0, 160.0, 4, box=cess_box)
+    drop(PD.CUP + PD.SMOKE + PD.SNACK, 3000.0, 1250.0, 120.0, 9, box=(CESS_X0, Y0 + 6.0, X1 - 30.0, 1300.0))
+    drop(PD.PAPER, 2900.0, 1280.0, 170.0, 8, box=(CESS_X0, 1230.0, X1 - 30.0, 1380.0))
+    drop(['equipment_aid_tool_bag_01', 'zmb_bucket_01_rusty', 'bucket_plastic'], 3050.0, 1244.0, 160.0, 4, box=cess_box)
+    for x, y in ((2590.0, 1380.0), (2700.0, 1384.0), (3380.0, 1384.0)):    # cones at the kerb
+        at('traffic_cone_sml_01', x, y, yaw=0.0)
+    at('zmb_lantern', 2812.0, 1262.0, yaw=0.0)                         # a lamp on the cess: a stock lantern, lit (baked, as the one by the door)
+    B.fixture(m, 'lantern', (2812.0, 1262.0, CESS_Z + 11.94), 0.0, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel_dress', id='tun_lantern_2')
+    for x in range(2480, 3380, 90):                                  # the track bed's rim: debris spilt by the cars (clear of the cars' footprints)
+        y = rng.choice((1427.0, 1427.0, 1551.0))
+        drop(PD.RUBBLE + PD.PAPER, x + rng.uniform(-20, 20), y, 8.0, 1, z=FZ + 0.4, box=(2420.0, 1424.0, 3390.0, 1432.0) if y < 1500.0 else (2420.0, 1547.0, 3390.0, 1556.0))
+    for k, (mat, x, y, z, size) in enumerate((('w/dirt_stain_water_drips_01', 2840.0, 1320.0, CESS_Z, 80.0), ('w/dirt_water_stain_01', 3190.0, 1340.0, CESS_Z, 90.0), ('w/sdf_decal_grunge_oil_stain_01', 2960.0, 1290.0, CESS_Z, 60.0),
+                                              ('w/dirt_water_stain_01', 2700.0, 1330.0, CESS_Z, 110.0), ('w/dirt_oil_puddle_02', 3330.0, 1290.0, CESS_Z, 70.0), ('w/dirt_water_stain_01', 3440.0, 1390.0, CESS_Z, 80.0))):
+        B.decal(m, material=mat, at=(x, y, z), normal=(0, 0, 1), size=(size, size * 0.8), rot=53.0 * k, layer='plat_tunnel_dress', id='tun_puddle_%d' % k)
+    # the landing: dumped crates, pallets, barrels and boxes in front of the roller door; the spawners' squares and the lane to the door stay free
+    for (bx, by, spr, k) in ((3425.0, 1566.0, 18.0, 9), (3452.0, 1412.0, 14.0, 7), (3470.0, 1232.0, 18.0, 8), (3418.0, 1424.0, 12.0, 4)):
+        for _ in range(k):
+            for _t in range(16):
+                px, py = bx + rng.gauss(0, spr), by + rng.gauss(0, spr)
+                mdl = rng.choice(PD.CRATE + PD.BOX + ['com_pallet', 'com_barrel_black', 'com_barrel_tan_rust', 'p7_crate_wood_01_tall', 'com_pallet_2'])
+                p = F.PARTS[mdl]
+                r = 0.4 * max(p['maxs'][0] - p['mins'][0], p['maxs'][1] - p['mins'][1])
+                if not (LAND_X0 + 10.0 <= px <= DOOR_X - 24.0 and 1222.0 <= py <= Y1 - 6.0):
+                    continue
+                if (px - 3455.0) ** 2 + (py - 1500.0) ** 2 < 70.0 ** 2 or (px - 3440.0) ** 2 + (py - 1290.0) ** 2 < 66.0 ** 2 or (1262.0 < py < 1320.0 and px > 3400.0):
+                    continue
+                if free(px, py, r * 0.8):
+                    at(mdl, px, py, clip=p['maxs'][2] > 14.0)
+                    break
+    drop(PD.PAPER + PD.CUP, 3440.0, 1480.0, 40.0, 5, box=(3400.0, 1440.0, 3486.0, 1560.0))
+    REPORT['density'] = {'props': n[0], 'lamp': 'tun_lantern_2 (baked) + zmb_lantern at (2812, 1262)'}
+
+
 # ------------------------------------------------------------------------------------------------ gameplay
 def spawners(m):
     m.use('plat_tunnel_gameplay')
@@ -363,7 +458,8 @@ def spawners(m):
 
 CAMS = [('tunnel_mouth', (2200.0, 1300.0, -322.0), 0.0, 0.0),          # from the pit, eye height, into the tunnel
         ('tunnel_cess', (2610.0, 1311.0, -258.0), 0.0, 1.0),           # on the cess at its steps, looking east
-        ('tunnel_door', (3300.0, 1311.0, -258.0), 0.0, 1.0)]          # at the roller door
+        ('tunnel_door', (3290.0, 1250.0, -258.0), 15.0, 3.0),          # stepped back, 15 degrees off the axis: the landing, the cess edge and car 6's end
+        ('tunnel_landing', (2700.0, 1260.0, -258.0), 6.0, 2.0)]        # on the cess at x 2700, looking east to the landing
 
 
 def build(m, A=None):
@@ -382,6 +478,7 @@ def build(m, A=None):
     door(m)
     lights(m)
     dressing(m)
+    density(m)
     spawners(m)
     m.use('plat_cams')
     for nm, eye, yaw, pitch in CAMS:
