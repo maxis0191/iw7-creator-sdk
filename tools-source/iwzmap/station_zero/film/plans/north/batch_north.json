@@ -1,0 +1,35 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "n1_doors",
+   "plan": "n1_doors.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_stairs",
+   "plan": "n1_stairs.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_post",
+   "plan": "n1_post.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_cordon",
+   "plan": "n1_cordon.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  },
+  {
+   "name": "n1_buys",
+   "plan": "n1_buys.json",
+   "usermap": "C:/studio-data/sz/film/station/north/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/north/plans/lib"
+  }
+ ]
+}

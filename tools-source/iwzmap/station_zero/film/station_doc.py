@@ -35,6 +35,8 @@ import plat_train  # noqa: E402
 import plat_dress  # noqa: E402
 import plat_items  # noqa: E402
 import plat_tunnel  # noqa: E402
+import north_post  # noqa: E402
+import north_cordon  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -127,10 +129,12 @@ def build(base=BASE, name=NAME):
     dress = plat_dress.build(m)                                     # P2: Platform A's places, litter, decals and six spawners
     items = plat_items.build(m, base)                               # ITEMS: zone 8/9 gameplay contents (SMG wall buy, ceiling spawner, zero stud and clock markers, Party Car, mural 1)
     tunnel = plat_tunnel.build(m)                                   # the east tunnel mouth, the cess, the roller door (worker TUNNEL)
+    npost = north_post.build(m)                                      # S-N: the Transit Police Post (D5), after the Fare Hall it opens onto
+    ncord = north_cordon.build(m)                                    # S-N: the Cordon (D1, D2), the plaza above the Fare Hall's entrance stair and the Post's hoist stair
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'zone_visions': zv, 'post_kit': post}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'zone_visions': zv, 'post_kit': post}
 
 
 def main(argv=None):

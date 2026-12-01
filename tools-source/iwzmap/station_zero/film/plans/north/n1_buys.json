@@ -1,0 +1,168 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "N1: the four wall buys of the north section sell at the bible prices: pistol 500 and carbine 500 on the Cordon facade, rifle 1500 and shotgun 1000 in the Post armoury.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -760.0,
+    4654.0,
+    193.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "pistol",
+   "kind": "iw7_revolver_zm",
+   "near": [
+    -760.0,
+    4606.0,
+    256.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:pistol.found",
+   "eq": 1,
+   "why": "the pistol wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:pistol.spent",
+   "eq": 500,
+   "why": "the pistol sells at 500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    620.0,
+    4654.0,
+    193.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "carbine",
+   "kind": "iw7_m1c_zm",
+   "near": [
+    620.0,
+    4606.0,
+    256.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:carbine.found",
+   "eq": 1,
+   "why": "the carbine wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:carbine.spent",
+   "eq": 500,
+   "why": "the carbine sells at 500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1620.0,
+    3670.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "rifle",
+   "kind": "iw7_m4_zm",
+   "near": [
+    1620.0,
+    3622.0,
+    64.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:rifle.found",
+   "eq": 1,
+   "why": "the rifle wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:rifle.spent",
+   "eq": 1500,
+   "why": "the rifle sells at 1500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1740.0,
+    3670.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "shotgun",
+   "kind": "iw7_sonic_zmr",
+   "near": [
+    1740.0,
+    3622.0,
+    64.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.found",
+   "eq": 1,
+   "why": "the shotgun wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.spent",
+   "eq": 1000,
+   "why": "the shotgun sells at 1000"
+  }
+ ]
+}
