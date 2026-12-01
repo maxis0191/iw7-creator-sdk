@@ -1,0 +1,71 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "ea_doors",
+   "plan": "ea_doors.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_stairs",
+   "plan": "ea_stairs.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_cab_a",
+   "plan": "ea_cab_a.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_cab_b",
+   "plan": "ea_cab_b.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_hall_a",
+   "plan": "ea_hall_a.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_hall_b",
+   "plan": "ea_hall_b.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_hall_c",
+   "plan": "ea_hall_c.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_buys",
+   "plan": "ea_buys.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_power",
+   "plan": "ea_power.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_route_a",
+   "plan": "ea_route_a.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  },
+  {
+   "name": "ea_route_c",
+   "plan": "ea_route_c.json",
+   "usermap": "C:/studio-data/sz/film/station/east/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/east/plans/lib"
+  }
+ ]
+}

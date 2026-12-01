@@ -1,0 +1,96 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "EA: the marksman rifle (1500, cabin landing south wall) and the shotgun (1250, hall north wall) sell at the bible prices.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2880.0,
+    1760.0,
+    -159.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "marksman",
+   "kind": "iw7_m1c_zm",
+   "near": [
+    2880.0,
+    1718.0,
+    -96.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:marksman.found",
+   "eq": 1,
+   "why": "the marksman wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:marksman.spent",
+   "eq": 1500,
+   "why": "the marksman sells at 1500"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3960.0,
+    2936.0,
+    -319.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "shotgun",
+   "kind": "iw7_sonic_zmr",
+   "near": [
+    3960.0,
+    2978.0,
+    -256.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.found",
+   "eq": 1,
+   "why": "the shotgun wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:shotgun.spent",
+   "eq": 1250,
+   "why": "the shotgun sells at 1250"
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_route_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "EA: leg 1 of the shortest way to power: zombies from the platform east end (2250, 2000) come through D11 and up the cabin flight to a player at the desk.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2600.0,
+    2100.0,
+    -159.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_plat",
+   "at": [
+    2250.0,
+    2000.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_plat",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_plat.reached",
+   "eq": 2,
+   "why": "zombies of the platform spawner reach the player in the cabin through D11 and the flight"
+  }
+ ]
+}

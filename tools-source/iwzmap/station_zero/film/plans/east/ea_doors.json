@@ -1,0 +1,498 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_doors",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "doorprobe",
+  "g1probe"
+ ],
+ "about": "EA: D11 (1000), D12 (1250) and D16 (1250): closed, the hull stops; bought, the price is spent and the hull passes; the zones are active. Struct places 70 units from the plane on the first zone side, z floor + 24.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    2330.0,
+    1800.0,
+    -319.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d11_closed",
+   "hull": true,
+   "points": [
+    [
+     2368.0,
+     1756.0,
+     -300.0,
+     2448.0,
+     1756.0,
+     -300.0
+    ],
+    [
+     2368.0,
+     1800.0,
+     -300.0,
+     2448.0,
+     1800.0,
+     -300.0
+    ],
+    [
+     2368.0,
+     1844.0,
+     -300.0,
+     2448.0,
+     1844.0,
+     -300.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_closed_0.hit",
+   "eq": 1,
+   "why": "closed D11 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_closed_1.hit",
+   "eq": 1,
+   "why": "closed D11 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_closed_2.hit",
+   "eq": 1,
+   "why": "closed D11 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d11_buy",
+   "kind": "debris_1000",
+   "near": [
+    2338.0,
+    1800.0,
+    -296.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d11_buy.found",
+   "eq": 1,
+   "why": "D11 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d11_buy.spent",
+   "eq": 1000,
+   "why": "D11 costs 1000"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d11_open",
+   "hull": true,
+   "points": [
+    [
+     2368.0,
+     1756.0,
+     -300.0,
+     2448.0,
+     1756.0,
+     -300.0
+    ],
+    [
+     2368.0,
+     1800.0,
+     -300.0,
+     2448.0,
+     1800.0,
+     -300.0
+    ],
+    [
+     2368.0,
+     1844.0,
+     -300.0,
+     2448.0,
+     1844.0,
+     -300.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_open_0.hit",
+   "eq": 0,
+   "why": "bought D11 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_open_1.hit",
+   "eq": 0,
+   "why": "bought D11 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d11_open_2.hit",
+   "eq": 0,
+   "why": "bought D11 lets the hull through (lane 2)"
+  },
+  {
+   "do": "call",
+   "fn": "g1_zone",
+   "args": [
+    "z_cab",
+    "signal_cabin"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_cab.defined",
+   "eq": 1,
+   "why": "zone signal_cabin is a spawn volume of the map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_cab.active",
+   "eq": 1,
+   "why": "buying D11 activates the Signal Cabin"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2940.0,
+    2296.0,
+    -159.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d12_closed",
+   "hull": true,
+   "points": [
+    [
+     2960.0,
+     2256.0,
+     -140.0,
+     3040.0,
+     2256.0,
+     -140.0
+    ],
+    [
+     2960.0,
+     2296.0,
+     -140.0,
+     3040.0,
+     2296.0,
+     -140.0
+    ],
+    [
+     2960.0,
+     2336.0,
+     -140.0,
+     3040.0,
+     2336.0,
+     -140.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_closed_0.hit",
+   "eq": 1,
+   "why": "closed D12 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_closed_1.hit",
+   "eq": 1,
+   "why": "closed D12 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_closed_2.hit",
+   "eq": 1,
+   "why": "closed D12 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d12_buy",
+   "kind": "debris_1250",
+   "near": [
+    2930.0,
+    2296.0,
+    -136.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d12_buy.found",
+   "eq": 1,
+   "why": "D12 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d12_buy.spent",
+   "eq": 1250,
+   "why": "D12 costs 1250"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d12_open",
+   "hull": true,
+   "points": [
+    [
+     2960.0,
+     2256.0,
+     -140.0,
+     3040.0,
+     2256.0,
+     -140.0
+    ],
+    [
+     2960.0,
+     2296.0,
+     -140.0,
+     3040.0,
+     2296.0,
+     -140.0
+    ],
+    [
+     2960.0,
+     2336.0,
+     -140.0,
+     3040.0,
+     2336.0,
+     -140.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_open_0.hit",
+   "eq": 0,
+   "why": "bought D12 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_open_1.hit",
+   "eq": 0,
+   "why": "bought D12 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d12_open_2.hit",
+   "eq": 0,
+   "why": "bought D12 lets the hull through (lane 2)"
+  },
+  {
+   "do": "call",
+   "fn": "g1_zone",
+   "args": [
+    "z_hall",
+    "converter_hall"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_hall.defined",
+   "eq": 1,
+   "why": "zone converter_hall is a spawn volume of the map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_hall.active",
+   "eq": 1,
+   "why": "buying D12 activates the Converter Hall"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3096.0,
+    3100.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d16_closed",
+   "hull": true,
+   "points": [
+    [
+     3052.0,
+     3152.0,
+     -300.0,
+     3052.0,
+     3232.0,
+     -300.0
+    ],
+    [
+     3096.0,
+     3152.0,
+     -300.0,
+     3096.0,
+     3232.0,
+     -300.0
+    ],
+    [
+     3140.0,
+     3152.0,
+     -300.0,
+     3140.0,
+     3232.0,
+     -300.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_closed_0.hit",
+   "eq": 1,
+   "why": "closed D16 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_closed_1.hit",
+   "eq": 1,
+   "why": "closed D16 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_closed_2.hit",
+   "eq": 1,
+   "why": "closed D16 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d16_buy",
+   "kind": "debris_1250",
+   "near": [
+    3096.0,
+    3122.0,
+    -296.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d16_buy.found",
+   "eq": 1,
+   "why": "D16 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d16_buy.spent",
+   "eq": 1250,
+   "why": "D16 costs 1250"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d16_open",
+   "hull": true,
+   "points": [
+    [
+     3052.0,
+     3152.0,
+     -300.0,
+     3052.0,
+     3232.0,
+     -300.0
+    ],
+    [
+     3096.0,
+     3152.0,
+     -300.0,
+     3096.0,
+     3232.0,
+     -300.0
+    ],
+    [
+     3140.0,
+     3152.0,
+     -300.0,
+     3140.0,
+     3232.0,
+     -300.0
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_open_0.hit",
+   "eq": 0,
+   "why": "bought D16 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_open_1.hit",
+   "eq": 0,
+   "why": "bought D16 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d16_open_2.hit",
+   "eq": 0,
+   "why": "bought D16 lets the hull through (lane 2)"
+  },
+  {
+   "do": "call",
+   "fn": "g1_zone",
+   "args": [
+    "z_ctl",
+    "control_room"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_ctl.defined",
+   "eq": 1,
+   "why": "zone control_room is a spawn volume of the map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_ctl.active",
+   "eq": 1,
+   "why": "buying D16 activates the control room (the Exchange to come)"
+  }
+ ]
+}

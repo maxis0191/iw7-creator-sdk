@@ -1,0 +1,169 @@
+{
+ "section": "east",
+ "ops": [
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_grudge",
+   "from": [
+    3350.0,
+    3182.0,
+    -320.0
+   ],
+   "to": [
+    4160.0,
+    2900.0,
+    -320.0
+   ],
+   "yaw": 180.0,
+   "zone": "converter_hall",
+   "why": "Sour Grudges stays in the Converter Hall for now (east wall); its bible place, the Boneyard, comes later. The new place is outside the old generator_room box (x > 3800) so remove_room does not take it."
+  },
+  {
+   "verb": "move",
+   "table": "interactions",
+   "moves": [
+    {
+     "where": {
+      "kind": "generator"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2420.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2236.0,
+      -270.0
+     ],
+     "yaw": 90.0,
+     "expect": 1
+    }
+   ],
+   "note": "the main power breaker: the map's power switch (interaction), now on the south wall of the Converter Hall, x 4090, outside the old generator_room box"
+  },
+  {
+   "verb": "move",
+   "table": "models",
+   "moves": [
+    {
+     "where": {
+      "targetname": "iwz_power_switch"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2404.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2220.0,
+      -270.0
+     ],
+     "yaw": 90.0,
+     "expect": 1
+    }
+   ]
+  },
+  {
+   "verb": "move",
+   "target": "ents",
+   "moves": [
+    {
+     "where": {
+      "name": "generator"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2420.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2236.0,
+      -270.0
+     ]
+    },
+    {
+     "where": {
+      "targetname": "iwz_power_switch"
+     },
+     "near": {
+      "at": [
+       3500.0,
+       2404.0,
+       -270.0
+      ],
+      "tol": 1.0
+     },
+     "to": [
+      4090.0,
+      2220.0,
+      -270.0
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "remove_room",
+   "zone": "maint_corridor",
+   "doors": [
+    "d_platform_corridor"
+   ]
+  },
+  {
+   "verb": "remove_room",
+   "zone": "generator_room",
+   "doors": [
+    "d_generator_control"
+   ]
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_deadeye",
+   "from": [
+    3570.0,
+    3650.0,
+    -320.0
+   ],
+   "to": [
+    2968.0,
+    2060.0,
+    -160.0
+   ],
+   "yaw": 180.0,
+   "zone": "signal_cabin",
+   "why": "Deadeye Dewdrops: bible zone 10, the Signal Cabin (east wall, west-facing). Applied AFTER the two remove_room ops: its new place lies inside the old maint_corridor box and remove_room sweeps ents blocks by origin."
+  },
+  {
+   "verb": "set_audio",
+   "path": "soundscape.power.at",
+   "value": [
+    {
+     "at": [
+      3340.0,
+      2905.0,
+      -230.0
+     ],
+     "zone": "converter_hall",
+     "offset": [
+      -40,
+      0,
+      60
+     ]
+    }
+   ],
+   "note": "the power hum's anchor stood on the old room's generator decor (removed with the room): G-2 of the Converter Hall"
+  }
+ ],
+ "about": "S-E (Signal Cabin, Converter Hall). NEEDS plat.json's Bon Voyages move (to (2630, 2900) in generator_room) replaced by the west section's move to its Parlour BEFORE this section in ORDER: remove_room generator_room sweeps rows another section already edited (Conflict). The draft builds of this section used a copy of plat.json whose voyage move went to (-2800, 3200, -384)."
+}

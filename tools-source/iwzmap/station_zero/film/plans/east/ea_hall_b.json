@@ -1,0 +1,110 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "ea_hall_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "EA: the Converter Hall, part 2 of 3. A player stands between the cages (3800, 2460); two zombies from each of three spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    3800.0,
+    2460.0,
+    -319.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_trench",
+   "at": [
+    3400.0,
+    2485.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_trench",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_louvre_e",
+   "at": [
+    4176.0,
+    2400.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_louvre_e",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_louvre_n",
+   "at": [
+    3600.0,
+    2976.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_louvre_n",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_trench.reached",
+   "eq": 2,
+   "why": "zombies from z_trench reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_louvre_e.reached",
+   "eq": 2,
+   "why": "zombies from z_louvre_e reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_louvre_n.reached",
+   "eq": 2,
+   "why": "zombies from z_louvre_n reach the player"
+  }
+ ]
+}
