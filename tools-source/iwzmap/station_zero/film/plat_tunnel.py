@@ -384,7 +384,7 @@ def density(m):
         at('cable_spool_pmars_01', x, y, yaw=rng.uniform(0, 360), clip=True)
     for x, y in ((2790.0, 1244.0), (3120.0, 1244.0)):
         at('wire_spool_02', x, y, yaw=rng.uniform(0, 360), clip=True)
-    for mdl, x, y in (('equipment_industrial_toolbox_01', 2742.0, 1236.0), ('toolbox_small01_iw6', 3066.0, 1232.0), ('dns_toolbox_small_iw6', 2858.0, 1230.0), ('veh_parts_large_toolbox', 3262.0, 1234.0)):
+    for mdl, x, y in (('equipment_industrial_toolbox_01', 2742.0, 1236.0), ('toolbox_small01_iw6', 3066.0, 1232.0), ('dns_toolbox_small_iw6', 2858.0, 1230.0), ('toolbox_small01_iw6', 3262.0, 1234.0)):
         at(mdl, x, y, yaw=rng.uniform(0, 360))
     at('crr_industrial_cart_sm', 2950.0, 1246.0, yaw=88.0, clip=True)           # a trolley left on the cess
     at('equipment_moving_dolly_01', 3200.0, 1296.0, yaw=200.0)

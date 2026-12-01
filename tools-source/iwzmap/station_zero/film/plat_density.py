@@ -36,7 +36,7 @@ CARS = (465.5, 999.5, 1533.5, 2067.5)
 BAYS = [(c - 158.0, c - 70.0) for c in CARS]                       # car-local x of each door bay -> world x (cars 1-4, yaw 0)
 
 # ------------------------------------------------------------------------------------------------ pools (stock models with a dump: cp_zmb / cp_disco / cp_rave / cp_town)
-LUG = ['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_luxury_bag_01_blue', 'misc_duffelbag_01', 'misc_duffelbag_02', 'misc_duffelbag_03', 'cp_disco_equipment_duffle_bag_01']
+LUG = ['misc_luxury_bag_01', 'misc_luxury_bag_02', 'misc_luxury_bag_03', 'misc_luxury_bag_01_blue', 'misc_duffelbag_01', 'misc_duffelbag_02', 'cp_disco_equipment_duffle_bag_01']
 COAT = ['clothing_jumpsuit_ground_tangled_dirty', 'p7_debris_clothing_pants_01', 'p7_debris_clothing_pants_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_clothes_womens_crumpled_01_blouse',
         'p7_clothes_womens_crumpled_01_skirt', 'p7_debris_clothing_tshirts_01', 'p7_debris_clothing_tshirts_02', 'p7_debris_clothing_tshirts_01_dirty']
 GLASS = ['p7_glassware_wine_01', 'kitchen_glass01_wine', 'p7_cup_glass_tumbler', 'p7_cup_glass']
