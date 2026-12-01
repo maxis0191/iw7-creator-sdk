@@ -108,6 +108,20 @@ def _post_props(m, base):
     return n
 
 
+def _base_cuts(m, base):
+    """T0: the rooms base_compose.py removed from the base (`remove_room`, listed in <base>/cuts.json): one Studio `replace` layer per room cuts its render, collision and navigation
+    from the base's geometry at emit (the base's rows and entity blocks of the room are already gone from its files)"""
+    cp = os.path.join(base, 'cuts.json')
+    if not os.path.isfile(cp):
+        return []
+    import studio.build as SB
+    cuts = json.load(open(cp, encoding='utf-8'))['cuts']
+    m.use('room_cuts')
+    for c in cuts:
+        SB.replace(m, box=c['box'], what=c['what'], layer='room_cuts', id=c['id'])
+    return [c['id'] for c in cuts]
+
+
 def build(base=BASE, name=NAME):
     import plat_base
     bad = plat_base.problems(base)
@@ -128,9 +142,10 @@ def build(base=BASE, name=NAME):
     items = plat_items.build(m, base)                               # ITEMS: zone 8/9 gameplay contents (SMG wall buy, ceiling spawner, zero stud and clock markers, Party Car, mural 1)
     tunnel = plat_tunnel.build(m)                                   # the east tunnel mouth, the cess, the roller door (worker TUNNEL)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
+    cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'zone_visions': zv, 'post_kit': post}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):

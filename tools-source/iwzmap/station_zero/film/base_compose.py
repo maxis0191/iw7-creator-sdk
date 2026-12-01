@@ -1,0 +1,698 @@
+r"""base_compose: ONE station base from the root emitted base and every section's declared edits (T0, 1 Dec 2026).
+
+    python base_compose.py --root <root emitted base> --out <composed base> [--edits <dir>] [--extra <edit file>]... [--post-models <port root>] [--only <section>]
+
+Before T0 the base was a chain of per-section scripts, each starting from the previous output (fare_base -> esc_base -> sz_post_place overlay -> plat_base).
+Sections built in parallel fought over that chain. Now each section owns ONE edit file `edits/<section>.json` (or `.py` with a dict `EDITS`):
+
+    {"section": "fare", "ops": [ {"verb": "remove_box", ...}, {"verb": "move", ...}, ... ]}
+
+`edits/ORDER` lists the sections in the fixed order they are applied (one name a line, `#` comments). The composer copies the root, applies every op of
+every section in that order on an in-memory model of the base files, writes the files once and `compose_report.json` (per section: what each op removed,
+moved, set or added). Pure and re-runnable: the output folder is rebuilt from the root every time.
+
+A row another section already edited is never touched: the composer raises Conflict naming both sections (rows are known by their content, so the check
+survives the Capsule Post overlay, which rewrites the files).
+
+The verbs (selectors: `where` = a dict of tests ANDed: a field name = a value, or one of zone, box [x0,y0,z0,x1,y1,z1], box_xy [x0,y0,x1,y1],
+near {at:[x|null,y|null,z|null], tol, strict}, has <field>, name_prefix, model_glob [globs], not {..}, any [{..}]):
+
+  remove_box     rows of a table (layout.json list, ents, smodels, gsc_lines, scriptables) that match `where` and no `keep` exception; lights recount light_groups
+  set            fields of rows (`table`, `where`, `fields`), or one value by `path` ("quest.trap_third_rail_volume.box[3]", "zones.platform_a.probe[0:3]")
+  rezone         rows of a table whose zone is `from_zone` and whose origin lies outside `outside_box` take the zone whose box holds them
+  move           rows of one table (`table`, `moves`: [{where, near, to|delta, yaw, zone, expect}]), decided on the untouched rows first (swaps are safe);
+                 `target` "ents" / "scriptables" / "views" for the entity blocks, the stock scriptable rows and the lab views of the same machine
+  add_ents       entity blocks appended to ents.txt
+  gsc_insert     lines inserted after a line of a script (`anchor`), or `gsc_replace` one text by another
+  add_module     a module of the SDK (modules/<name>.gsc, opt-in): listed in layout.json, written with the markers, started by the level script after `after`
+  set_lighting_room   the colour of the lighting.txt room row of one box
+  post_overlay   the Capsule Post (sz_post_place.overlay) with its models port root
+  swap_train     the base cars become the silver model and their navigation is laid (plat_train.base_rows, base_nav)
+  remove_room    a whole base room: every row, entity, light, door, spawner, volume and table line of the zone, and a geometry cut (render, collision, nav, props)
+                 recorded in cuts.json for station_doc.py (Studio's replace layer does the cut)
+"""
+import argparse
+import copy
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SDK = os.path.abspath(os.path.join(HERE, '..', '..'))                  # tools-source/iwzmap
+for _p in (HERE, SDK):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+if os.environ.get('STUDIO_ROOT', r'C:/studio') not in sys.path:
+    sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:/studio'))
+
+EDITS_DIR = os.path.join(HERE, 'edits')
+DEFAULT_POST_MODELS = r'C:/studio-data/sz/film/post/int3/models/port'
+BLK = re.compile(r'[{][^{}]*[}](?:\r?\n)?')
+ENT_KEYS = {'classname': '157', 'targetname': '822', 'model': '497', 'origin': '543', 'angles': '65', 'name': '638', 'linkname': '636', 'target': '820'}
+RESERVED = ('box', 'box_xy', 'near', 'has', 'name_prefix', 'not', 'any', 'model_glob')
+
+
+class Conflict(Exception):
+    pass
+
+
+class EditError(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------------------------------------------------- selectors
+def _inbox(o, b):
+    return b[0] <= o[0] <= b[3] and b[1] <= o[1] <= b[4] and b[2] <= o[2] <= b[5]
+
+
+def match(row, w):
+    """does `row` (a dict) pass every test of `w`"""
+    for k, v in (w or {}).items():
+        if k == 'box':
+            o = row.get('origin')
+            ok = o is not None and _inbox(o, v)
+        elif k == 'box_xy':
+            o = row.get('origin')
+            ok = o is not None and v[0] <= o[0] <= v[2] and v[1] <= o[1] <= v[3]
+        elif k == 'near':
+            o = row.get('origin')
+            tol = float(v.get('tol', 1.0))
+            ok = o is not None and all(a is None or ((abs(float(o[i]) - float(a)) < tol) if v.get('strict') else (abs(float(o[i]) - float(a)) <= tol)) for i, a in enumerate(v['at']))
+        elif k == 'has':
+            ok = bool(row.get(v))
+        elif k == 'name_prefix':
+            ok = str(row.get('name', '')).startswith(v)
+        elif k == 'model_glob':
+            ok = any(fnmatch.fnmatchcase(str(row.get('model', '')), g) for g in v)
+        elif k == 'not':
+            ok = not match(row, v)
+        elif k == 'any':
+            ok = any(match(row, s) for s in v)
+        else:
+            ok = row.get(k) == v
+        if not ok:
+            return False
+    return True
+
+
+def selected(row, where, keep):
+    return match(row, where) and not any(match(row, k) for k in (keep or []))
+
+
+def ent_fields(block):
+    """the readable fields of an ents.txt block: classname, targetname, model, origin [x, y, z] (None when unreadable), angles, name, linkname, target + the raw numeric keys"""
+    d = dict(re.findall(r'(\d+) "([^"]*)"', block))
+    row = {n: d.get(k) for n, k in ENT_KEYS.items()}
+    row.update(d)
+    try:
+        row['origin'] = [float(v) for v in d['543'].split()]
+        if len(row['origin']) != 3:
+            row['origin'] = None
+    except (KeyError, ValueError):
+        row['origin'] = None
+    return row
+
+
+def _canon(row):
+    return json.dumps(row, sort_keys=True, separators=(',', ':'))
+
+
+def _fmt3(o):
+    return '%g %g %g' % tuple(o)
+
+
+# ----------------------------------------------------------------------------------------------------------------------- the base
+class Base:
+    """a base emit folder in memory: files are read when a verb asks, written once by flush(); every row a verb edits is registered under its section"""
+
+    def __init__(self, root, out):
+        if os.path.isdir(out):
+            shutil.rmtree(out)
+        shutil.copytree(root, out)
+        self.dir = out
+        self.section = None
+        self.touched = {}                  # (kind, content) -> section
+        self.rep = {}
+        self._text = {}
+        self._json = {}
+        self._dirty = set()
+        self.cuts = []
+
+    # files
+    def path(self, name):
+        return os.path.join(self.dir, name)
+
+    def text(self, name):
+        if name not in self._text:
+            with open(self.path(name), encoding='utf-8', newline='') as f:
+                self._text[name] = f.read()
+        return self._text[name]
+
+    def put_text(self, name, s):
+        self._text[name] = s
+        self._dirty.add(name)
+
+    def has(self, name):
+        return name in self._text or os.path.isfile(self.path(name))
+
+    def json(self, name):
+        """a json file, parsed once; the caller mutates it, it is written back by flush()"""
+        if name not in self._json:
+            self._json[name] = json.loads(self.text(name))
+        self._dirty.add(name)
+        return self._json[name]
+
+    @property
+    def layout(self):
+        return self.json('layout.json')
+
+    def flush(self):
+        for name in sorted(self._dirty):
+            if name in self._json:
+                with open(self.path(name), 'w', encoding='utf-8', newline='') as f:
+                    if name in ('layout.json', 'build.json'):
+                        json.dump(self._json[name], f, separators=(',', ':'))
+                    else:
+                        json.dump(self._json[name], f)
+            else:
+                with open(self.path(name), 'w', encoding='utf-8', newline='') as f:
+                    f.write(self._text[name])
+        self._dirty.clear()
+
+    def reload(self):
+        self._text.clear()
+        self._json.clear()
+        self._dirty.clear()
+
+    # report
+    def note(self, verb, **kw):
+        self.rep.setdefault(self.section, []).append(dict(verb=verb, **kw))
+
+    # the conflict check: a row is known by its content
+    def claim(self, kind, content, what=''):
+        key = (kind, content if isinstance(content, str) else _canon(content))
+        other = self.touched.get(key)
+        if other is not None and other != self.section:
+            raise Conflict('sections %s and %s both edit the %s row %s' % (other, self.section, kind, key[1][:160] + (' ' + what if what else '')))
+        self.touched[key] = self.section
+
+    def mark(self, kind, content):
+        self.touched[(kind, content if isinstance(content, str) else _canon(content))] = self.section
+
+    def check_claimed(self, kind, content):
+        key = (kind, content if isinstance(content, str) else _canon(content))
+        other = self.touched.get(key)
+        if other is not None and other != self.section:
+            raise Conflict('sections %s and %s both edit the %s row %s' % (other, self.section, kind, key[1][:160]))
+
+    def table(self, name):
+        lay = self.layout
+        return lay.get(name) if name in lay else []
+
+
+def recount_groups(lay):
+    g = {'emergency': 0, 'power': 0, 'flicker': 0}
+    for x in lay['lights']:
+        g[x.get('group', 'power')] = g.get(x.get('group', 'power'), 0) + 1
+    lay['light_groups'] = g
+    return g
+
+
+def _explain(b, table, where):
+    """why a move found nothing: rows of the table that pass `where` but belong to another section already"""
+    out = []
+    for r in b.table(table):
+        if isinstance(r, dict) and match(r, where):
+            o = b.touched.get((table, _canon(r)))
+            if o and o != b.section:
+                out.append('%s already edited it (section %s)' % (_canon(r)[:120], o))
+    return '; '.join(out)
+
+
+# ----------------------------------------------------------------------------------------------------------------------- verbs
+def v_remove_box(b, op):
+    t = op.get('table') or op.get('kind')
+    where, keep = op.get('where') or {}, op.get('keep') or []
+    gone = 0
+    if t == 'ents':
+        def blk(mo):
+            nonlocal gone
+            s = mo.group(0)
+            if selected(ent_fields(s), where, keep):
+                b.claim('ents', s.strip())
+                gone += 1
+                return ''
+            return s
+        b.put_text('ents.txt', BLK.sub(blk, b.text('ents.txt')))
+    elif t in ('smodels', 'scriptables'):
+        name = t + '.txt'
+        nl = '\r\n' if '\r\n' in b.text(name) else '\n'
+        rows = b.text(name).split(nl)
+        out = []
+        for ln in rows:
+            w = ln.split()
+            r = {'model': w[0] if w else ''}
+            if len(w) >= 4:
+                try:
+                    r['origin'] = [float(v) for v in w[1:4]] if t == 'smodels' else [float(v) for v in w[2:5]]
+                except ValueError:
+                    pass
+            if w and selected(r, where, keep):
+                b.claim(t, ln)
+                gone += 1
+            else:
+                out.append(ln)
+        b.put_text(name, nl.join(out))
+    elif t == 'gsc_lines':
+        f = op.get('file', 'cp_iwz.gsc')
+        needles = op['contains'] if isinstance(op['contains'], list) else [op['contains']]
+        lines = b.text(f).split('\n')
+        kept = []
+        for ln in lines:
+            if any(n in ln for n in needles):
+                b.claim('gsc', ln.strip())
+                gone += 1
+            else:
+                kept.append(ln)
+        b.put_text(f, '\n'.join(kept))
+    else:
+        lay = b.layout
+        rows = lay.get(t)
+        if rows is None:
+            if op.get('optional'):
+                b.note('remove_box', table=t, removed=0)
+                return
+            raise EditError('remove_box: layout.json has no table %r' % t)
+        kept = []
+        for r in rows:
+            if isinstance(r, dict) and selected(r, where, keep):
+                b.claim(t, r)
+                gone += 1
+            else:
+                kept.append(r)
+        lay[t] = kept
+        if t == 'lights':
+            recount_groups(lay)
+    if 'expect' in op and gone != op['expect']:
+        raise EditError('remove_box %s: expected %d rows, found %d (%s)' % (t, op['expect'], gone, op.get('note', '')))
+    b.note('remove_box', table=t, removed=gone)
+
+
+def _walk(obj, path):
+    """-> (container, key) of a path like quest.trap.box[3] or zones.platform_a.probe[0:3]"""
+    parts = re.findall(r'[^.\[\]]+|\[[^\]]*\]', path)
+    cur = obj
+    for p in parts[:-1]:
+        cur = cur[int(p[1:-1])] if p.startswith('[') else cur[p]
+    last = parts[-1]
+    if last.startswith('['):
+        k = last[1:-1]
+        return cur, (slice(*[int(v) if v else None for v in k.split(':')]) if ':' in k else int(k))
+    return cur, last
+
+
+def v_set(b, op):
+    lay = b.layout
+    if 'path' in op:
+        try:
+            cont, key = _walk(lay, op['path'])
+            cur = cont[key]
+        except (KeyError, IndexError, TypeError):
+            if op.get('optional'):
+                b.note('set', path=op['path'], set=0)
+                return
+            raise EditError('set: no path %s in layout.json' % op['path'])
+        if op.get('optional') and not cur:
+            b.note('set', path=op['path'], set=0)
+            return
+        b.claim('path', op['path'])
+        if 'delta' in op:
+            cont[key] = [v if d == 0 else v + d for v, d in zip(cur, op['delta'])]
+        else:
+            cont[key] = op['value']
+        b.note('set', path=op['path'], set=1)
+        return
+    t = op['table']
+    n = 0
+    for r in lay.get(t) or []:
+        if isinstance(r, dict) and match(r, op.get('where')):
+            b.claim(t, r)
+            r.update(copy.deepcopy(op['fields']))
+            b.mark(t, r)
+            n += 1
+    if 'expect' in op and n != op['expect']:
+        raise EditError('set %s: expected %d rows, found %d' % (t, op['expect'], n))
+    b.note('set', table=t, rows=n)
+
+
+def v_rezone(b, op):
+    lay = b.layout
+    n = 0
+    for r in lay.get(op['table']) or []:
+        if r.get('zone') == op['from_zone'] and not _inbox(r['origin'], op['outside_box']):
+            for zn, zv in (lay.get('zones') or {}).items():
+                bx = zv.get('box')
+                if zn != op['from_zone'] and bx and _inbox(r['origin'], bx):
+                    r['zone'] = zn                  # a label, not an edit: the row is not claimed (a later section may remove or move it)
+                    n += 1
+                    break
+    b.note('rezone', table=op['table'], rows=n)
+
+
+def _target(o, m):
+    """the new origin of a move: `to` (nulls keep the old axis) or `delta`"""
+    if 'to' in m:
+        return [o[i] if m['to'][i] is None else m['to'][i] for i in range(3)]
+    d = m['delta']
+    return [o[i] if d[i] == 0 else o[i] + d[i] for i in range(3)]
+
+
+def v_move(b, op):
+    tgt = op.get('target', 'layout')
+    if tgt == 'layout':
+        return _move_rows(b, op)
+    if tgt == 'ents':
+        return _move_ents(b, op)
+    if tgt == 'scriptables':
+        return _move_scriptables(b, op)
+    if tgt == 'views':
+        return _move_views(b, op)
+    raise EditError('move: unknown target %r' % tgt)
+
+
+def _move_rows(b, op):
+    t = op['table']
+    rows = b.layout.get(t) or []
+    plan = []
+    for m in op['moves']:
+        w = dict(m.get('where') or {})
+        if 'near' in m:
+            w['near'] = m['near']
+        hit = [r for r in rows if isinstance(r, dict) and match(r, w)]
+        exp = m.get('expect', 1)
+        if len(hit) != exp:
+            why = _explain(b, t, m.get('where') or {})
+            raise EditError('move %s %s: expected %d rows, found %d%s' % (t, json.dumps(m.get('where')), exp, len(hit), (' (' + why + ')') if why else ''))
+        plan.append((m, hit))
+    seen = {}
+    for m, hit in plan:                                                  # a row two moves would take is a mistake of the edit file
+        for r in hit:
+            if id(r) in seen:
+                raise EditError('move %s: two moves match the same row %s' % (t, _canon(r)[:120]))
+            seen[id(r)] = m
+    n = 0
+    for m, hit in plan:
+        for r in hit:
+            b.claim(t, r)
+            r['origin'] = _target(r['origin'], m)
+            if 'yaw' in m:
+                r['yaw'] = m['yaw']
+            if m.get('zone'):
+                r['zone'] = m['zone']
+            b.mark(t, r)
+            n += 1
+    b.note('move', table=t, rows=n)
+
+
+def _move_ents(b, op):
+    n = [0]
+    pend = []
+    text = b.text('ents.txt')
+
+    def blk(mo):
+        s = mo.group(0)
+        f = ent_fields(s)
+        for m in op['moves']:
+            w = dict(m.get('where') or {})
+            if 'near' in m:
+                w['near'] = m['near']
+            if f['origin'] is not None and match(f, w):
+                b.claim('ents', s.strip())
+                new = _target(f['origin'], m)
+                s2 = s.replace('543 "%s"' % f['543'], '543 "%s"' % _fmt3(new))
+                if 'yaw' in m:
+                    s2 = re.sub(r'65 "[^"]*"', '65 "0 %g 0"' % m['yaw'], s2)
+                b.mark('ents', s2.strip())
+                n[0] += 1
+                pend.append(m)
+                return s2
+        return s
+    b.put_text('ents.txt', BLK.sub(blk, text))
+    for m in op['moves']:
+        exp = m.get('expect')
+        if exp is not None and sum(1 for p in pend if p is m) != exp:
+            raise EditError('move ents %s: expected %d blocks, found %d' % (json.dumps(m.get('where')), exp, sum(1 for p in pend if p is m)))
+    b.note('move', target='ents', blocks=n[0])
+
+
+def _move_scriptables(b, op):
+    rows = b.text('scriptables.txt').split('\n')
+    n = 0
+    for i, ln in enumerate(rows):
+        w = ln.split()
+        if len(w) != 6:
+            continue
+        for m in op['moves']:
+            if w[0] == m['name'] and all(abs(float(w[2 + k]) - float(m['near'][k])) <= 1.0 for k in range(3)):
+                b.claim('scriptables', ln)
+                rows[i] = '%s %s %g %g %g %g' % (w[0], w[1], m['to'][0], m['to'][1], m['to'][2], m['yaw'])
+                b.mark('scriptables', rows[i])
+                n += 1
+    b.put_text('scriptables.txt', '\n'.join(rows))
+    b.note('move', target='scriptables', rows=n)
+
+
+def _move_views(b, op):
+    v = b.layout.get('views') or {}
+    pend = []
+    for key in ('interact', 'fp'):                                       # decided on the untouched rows first (two machines swap places)
+        for row in v.get(key) or []:
+            for m in op['moves']:
+                if len(row) >= 5 and [float(c) for c in row[:5]] == [float(c) for c in m['from']]:
+                    pend.append((row, m['to']))
+    for row, new in pend:
+        b.claim('view', row[:5])
+        row[:5] = new
+        b.mark('view', row[:5])
+    b.note('move', target='views', rows=len(pend))
+
+
+def v_add_ents(b, op):
+    etxt = b.text('ents.txt')
+    nl = '\r\n' if '\r' in etxt else '\n'
+    blocks = ''
+    for e in op['blocks']:
+        lines = ['{', '157 "%s"' % e['classname']]
+        if e.get('targetname'):
+            lines.append('822 "%s"' % e['targetname'])
+        lines += ['497 "%s"' % e['model'], '543 "%s"' % _fmt3(e['origin']), '65 "%s"' % _fmt3(e.get('angles', [0, 0, 0])), '}']
+        blocks += nl.join(lines) + nl
+    if not etxt.endswith(nl):
+        etxt += nl
+    for e in op['blocks']:
+        b.mark('ents', '{' + nl + '157 "%s"' % e['classname'])
+    b.put_text('ents.txt', etxt + blocks)
+    b.note('add_ents', blocks=len(op['blocks']))
+
+
+def v_gsc_insert(b, op):
+    f = op.get('file', 'cp_iwz.gsc')
+    g = b.text(f)
+    nl = '\r\n' if '\r' in g else '\n'
+    anchor = op['anchor']
+    if anchor + nl not in g:
+        raise EditError('gsc_insert: the line %r is not in %s' % (anchor, f))
+    add = nl.join(op['lines']) + nl
+    b.claim('gsc', anchor.strip())
+    b.put_text(f, g.replace(anchor + nl, anchor + nl + add, 1))
+    b.note('gsc_insert', file=f, lines=len(op['lines']))
+
+
+def v_gsc_replace(b, op):
+    f = op.get('file', 'cp_iwz.gsc')
+    g = b.text(f)
+    if op['old'] not in g:
+        raise EditError('gsc_replace: the text is not in %s: %s' % (f, op['old']))
+    b.claim('gsc', op['old'].strip())
+    b.put_text(f, g.replace(op['old'], op['new'], 1))
+    b.note('gsc_replace', file=f)
+
+
+def v_add_module(b, op):
+    import sz_modules
+    lay = b.layout
+    name = op['name']
+    if name not in (lay.get('modules') or []):
+        lay['modules'] = list(lay.get('modules') or []) + [name]
+    b.flush()
+    done = sz_modules.emit(b.path('modules'), lay.get('markers') or [], lay.get('volumes') or [], lay.get('map', 'cp_iwz'), only=[name])
+    g = b.text('cp_iwz.gsc')
+    nl = '\r\n' if '\r' in g else '\n'
+    call = sz_modules.calls([name], lay.get('map', 'cp_iwz'))[0]
+    if call.strip() not in g:
+        if op['after'] not in g:
+            raise EditError('add_module %s: the anchor %r is not in the level script' % (name, op['after']))
+        i = g.index(op['after'])
+        j = g.index('\n', i)
+        g = g[:j + 1] + call + nl + g[j + 1:]
+        b.put_text('cp_iwz.gsc', g)
+    b.note('add_module', module=name, written=done)
+
+
+def v_set_lighting_room(b, op):
+    rows = b.text('lighting.txt').split('\n')
+    hit = None
+    for i, r in enumerate(rows):
+        w = r.split()
+        if len(w) == 11 and w[0] == 'room' and [float(v) for v in w[1:7]] == [float(v) for v in op['box']]:
+            rows[i] = ' '.join(w[:7] + ['%.3f' % v for v in op['rgb']] + w[10:])
+            hit = rows[i]
+    if hit is None and not op.get('optional'):
+        raise EditError('set_lighting_room: no room row for %s' % op['box'])
+    b.put_text('lighting.txt', '\n'.join(rows))
+    b.note('set_lighting_room', row=hit)
+
+
+def v_post_overlay(b, op):
+    import sz_post_place
+    b.flush()
+    port = op['models_port']
+    for m in b.layout['markers']:
+        if m.get('kind') in ('hatch', 'post_lever', 'post_tube'):
+            b.check_claimed('markers', m)
+    tmp = b.dir.rstrip('/\\') + '__overlay'
+    rep = sz_post_place.overlay(b.dir, tmp, port)
+    shutil.rmtree(b.dir)
+    os.replace(tmp, b.dir)
+    b.reload()
+    for m in b.layout['markers']:
+        if m.get('kind') in ('hatch', 'post_lever', 'post_tube'):
+            b.mark('markers', m)
+    b.layout.setdefault('modules', [])
+    b.note('post_overlay', static_rows=rep['static_rows'], parked=len(rep['parked']))
+
+
+def v_swap_train(b, op):
+    import plat_train
+    import mapgen
+    lay = b.layout
+    sraw = b.text('smodels.txt')
+    nl = '\r\n' if '\r' in sraw else '\n'
+    lay2, slines, bj, trep = plat_train.base_rows(lay, sraw.split(nl), b.json('build.json'))
+    lay.clear()
+    lay.update(lay2)
+    b.put_text('smodels.txt', nl.join(slines))
+    bjo = b.json('build.json')
+    bjo.clear()
+    bjo.update(bj)
+    plan, nrep = plat_train.base_nav(b.json('plan.json'))
+    cells = {(c[0], c[1]): c[2] for c in plan['cells']}
+    corners = {(c[0], c[1]): tuple(c[2]) for c in plan['cell_corners']}
+    with open(b.path('navgraph.bin'), 'wb') as f:
+        f.write(mapgen.nav_graph(cells, 32, None, corners)[0])
+    pj = b.json('plan.json')
+    pj.clear()
+    pj.update(plan)
+    b.mark('train', 'cars')
+    b.note('swap_train', train_base_rows=trep, train_nav_cells=nrep)
+
+
+def v_remove_room(b, op):
+    import base_rooms
+    base_rooms.remove_room(b, op)
+
+
+VERBS = {'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
+         'add_module': v_add_module, 'set_lighting_room': v_set_lighting_room, 'post_overlay': v_post_overlay, 'swap_train': v_swap_train, 'remove_room': v_remove_room}
+
+
+# ----------------------------------------------------------------------------------------------------------------------- the composition
+def expand(o, env):
+    if isinstance(o, str):
+        return re.sub(r'\$\{(\w+)\}', lambda m: env.get(m.group(1), m.group(0)), o)
+    if isinstance(o, list):
+        return [expand(v, env) for v in o]
+    if isinstance(o, dict):
+        return {k: expand(v, env) for k, v in o.items()}
+    return o
+
+
+def load_edits(path):
+    if path.endswith('.py'):
+        import runpy
+        return runpy.run_path(path)['EDITS']
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def order_of(edits_dir):
+    out = []
+    with open(os.path.join(edits_dir, 'ORDER'), encoding='utf-8') as f:
+        for ln in f:
+            ln = ln.split('#')[0].strip()
+            if ln:
+                out.append(ln)
+    return out
+
+
+def find_edit(edits_dir, name):
+    for ext in ('.json', '.py'):
+        p = os.path.join(edits_dir, name + ext)
+        if os.path.isfile(p):
+            return p
+    raise EditError('no edit file for section %r in %s' % (name, edits_dir))
+
+
+def compose(root, out, edits_dir=EDITS_DIR, extra=(), env=None, only=None):
+    env = dict(env or {})
+    env.setdefault('POST_MODELS', os.environ.get('SZ_POST_MODELS', DEFAULT_POST_MODELS))
+    sections = [(n, find_edit(edits_dir, n)) for n in order_of(edits_dir)]
+    if only:
+        sections = sections[:[n for n, _ in sections].index(only) + 1]
+    sections += [(None, p) for p in extra]
+    b = Base(root, out)
+    ran = []
+    for name, p in sections:
+        ed = expand(load_edits(p), env)
+        b.section = ed.get('section') or name
+        ran.append(b.section)
+        for op in ed['ops']:
+            v = VERBS.get(op['verb'])
+            if v is None:
+                raise EditError('section %s: unknown verb %r' % (b.section, op['verb']))
+            v(b, op)
+    b.flush()
+    if b.cuts:
+        with open(b.path('cuts.json'), 'w', encoding='utf-8') as f:
+            json.dump({'cuts': b.cuts}, f, indent=1)
+    rep = {'root': root, 'out': out, 'order': ran, 'sections': b.rep, 'cuts': b.cuts}
+    with open(os.path.join(out, 'compose_report.json'), 'w', encoding='utf-8') as f:
+        json.dump(rep, f, indent=1)
+    return rep
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('--root', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--edits', default=EDITS_DIR)
+    ap.add_argument('--extra', action='append', default=[], help='an edit file applied after the ORDER sections (repeatable)')
+    ap.add_argument('--post-models', default=None)
+    ap.add_argument('--only', default=None, help='stop after this section')
+    a = ap.parse_args(argv)
+    env = {'POST_MODELS': a.post_models} if a.post_models else {}
+    try:
+        rep = compose(a.root, a.out, a.edits, a.extra, env, a.only)
+    except (Conflict, EditError) as e:
+        print(json.dumps({'ok': False, 'error': type(e).__name__, 'message': str(e)}))
+        return 1
+    print(json.dumps({'ok': True, 'out': a.out, 'order': rep['order'], 'ops': {k: len(v) for k, v in rep['sections'].items()}}))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

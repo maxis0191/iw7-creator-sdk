@@ -1,0 +1,10 @@
+{
+ "section": "post",
+ "ops": [
+  {
+   "verb": "post_overlay",
+   "models_port": "${POST_MODELS}",
+   "note": "the Capsule Post: hatches, bellows lever, tubes, parked entities, module, kit dump root"
+  }
+ ]
+}
