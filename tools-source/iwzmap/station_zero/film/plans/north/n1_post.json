@@ -1,0 +1,182 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_post",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "N1: the Post. A player stands in the duty room at (1560, 4020); two zombies from each of the six spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1560.0,
+    4020.0,
+    1.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_cell",
+   "at": [
+    2130.0,
+    4400.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_cell",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_vent_s",
+   "at": [
+    1880.0,
+    3670.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_vent_s",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_hatch_lobby",
+   "at": [
+    1200.0,
+    4150.0,
+    256.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_hatch_lobby",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_hatch_duty",
+   "at": [
+    1720.0,
+    3900.0,
+    256.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_hatch_duty",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_locker",
+   "at": [
+    2110.0,
+    4220.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_locker",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_drain",
+   "at": [
+    1090.0,
+    3760.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_drain",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_cell.reached",
+   "eq": 2,
+   "why": "zombies from z_cell reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_vent_s.reached",
+   "eq": 2,
+   "why": "zombies from z_vent_s reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_hatch_lobby.reached",
+   "eq": 2,
+   "why": "zombies from z_hatch_lobby reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_hatch_duty.reached",
+   "eq": 2,
+   "why": "zombies from z_hatch_duty reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_locker.reached",
+   "eq": 2,
+   "why": "zombies from z_locker reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_drain.reached",
+   "eq": 2,
+   "why": "zombies from z_drain reach the player"
+  }
+ ]
+}

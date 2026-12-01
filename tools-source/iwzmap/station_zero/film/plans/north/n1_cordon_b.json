@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_cordon_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "N1: the Cordon, part 2 of 3 (a plan holds 600 s). A player stands on the plaza at (300, 5250); two zombies from each of four spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    300.0,
+    5250.0,
+    193.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_grate_b",
+   "at": [
+    1300.0,
+    5720.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_grate_b",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_tent_b",
+   "at": [
+    -1130.0,
+    5130.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_tent_b",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_tent_a",
+   "at": [
+    1290.0,
+    5300.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_tent_a",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_canopy",
+   "at": [
+    -96.0,
+    5040.0,
+    352.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_canopy",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_grate_b.reached",
+   "eq": 2,
+   "why": "zombies from z_grate_b reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_tent_b.reached",
+   "eq": 2,
+   "why": "zombies from z_tent_b reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_tent_a.reached",
+   "eq": 2,
+   "why": "zombies from z_tent_a reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_canopy.reached",
+   "eq": 2,
+   "why": "zombies from z_canopy reach the player"
+  }
+ ]
+}

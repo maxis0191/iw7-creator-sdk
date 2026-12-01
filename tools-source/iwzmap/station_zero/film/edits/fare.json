@@ -1,0 +1,193 @@
+{
+ "section": "fare",
+ "ops": [
+  {
+   "verb": "remove_box",
+   "table": "lights",
+   "where": {
+    "zone": "ticket_hall"
+   },
+   "note": "F1: the old Fare Hall room's baked omni fill lights (light_groups recounted)"
+  },
+  {
+   "verb": "remove_box",
+   "table": "fx",
+   "where": {
+    "zone": "ticket_hall"
+   },
+   "note": "F2: the old room's trash fire"
+  },
+  {
+   "verb": "remove_box",
+   "table": "fx_placed",
+   "where": {
+    "name_prefix": "hall_"
+   },
+   "note": "F2: the hall's placed ambient kit rows"
+  },
+  {
+   "verb": "remove_box",
+   "table": "gsc_lines",
+   "contains": "iwz_fx( \"iwz_fx_0\", ( -100, 4440, 10 ), 1 );",
+   "note": "F2: its line in the level script's ambient FX table"
+  },
+  {
+   "verb": "remove_box",
+   "table": "gsc_lines",
+   "contains": "iwz_fx_def( \"hall_",
+   "note": "F6: the old hall's kit lines (hall_motes, hall_glitter, hall_cone)"
+  },
+  {
+   "verb": "remove_box",
+   "table": "ents",
+   "where": {
+    "classname": "script_model",
+    "model_glob": [
+     "mp_dart_lightfluo*",
+     "pipe_metal_painted_bend_90_lrg_blue"
+    ],
+    "box": [
+     -1200,
+     3200,
+     -50,
+     1000,
+     4600,
+     400
+    ]
+   },
+   "note": "F6: the old room's ceiling lamps and a stray pipe"
+  },
+  {
+   "verb": "add_ents",
+   "note": "F2: D3's roll shutter, shut in the doorway",
+   "blocks": [
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -648,
+      3192,
+      48
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -648,
+      3192,
+      144
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -648,
+      3192,
+      240
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -552,
+      3192,
+      48
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -552,
+      3192,
+      144
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "me_corrugated_metal8x8_holes",
+     "origin": [
+      -552,
+      3192,
+      240
+     ],
+     "angles": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "classname": "script_model",
+     "targetname": "iwz_doorshutter_pf7_auto209",
+     "model": "arch_rollup_door_bottom_dmg",
+     "origin": [
+      -600,
+      3190.5,
+      1.5
+     ],
+     "angles": [
+      0,
+      90,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "gsc_insert",
+   "anchor": "    print( \"[IWZ level] DOOR_DRESSING_REMOVED \" + blockers + \" models=\" + n );",
+   "lines": [
+    "    // F2: the door shutter (script models iwz_doorshutter_<blockers>) rises into the wall when the door is bought",
+    "    r = 0;",
+    "    foreach ( sh in getentarray( \"iwz_doorshutter_\" + blockers, \"targetname\" ) )",
+    "    {",
+    "        sh moveto( sh.origin + ( 0, 0, 240 ), 2.5, 0.4, 0.4 );",
+    "        r++;",
+    "    }",
+    "    if ( r > 0 )",
+    "        print( \"[IWZ level] DOOR_SHUTTER_RAISED \" + blockers + \" models=\" + r );"
+   ]
+  },
+  {
+   "verb": "add_module",
+   "name": "visions",
+   "after": "cp_iwz_terminus::init();",
+   "note": "F5: the zone-vision module"
+  }
+ ]
+}

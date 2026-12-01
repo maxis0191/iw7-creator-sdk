@@ -1,0 +1,267 @@
+{
+ "section": "plat",
+ "ops": [
+  {
+   "verb": "remove_box",
+   "table": "lights",
+   "where": {
+    "zone": "platform_a"
+   },
+   "keep": [
+    {
+     "box_xy": [
+      197.5,
+      1421.0,
+      1800.5,
+      1555.0
+     ]
+    },
+    {
+     "has": "cue"
+    },
+    {
+     "near": {
+      "at": [
+       -2400.0,
+       1400.0,
+       -340.0
+      ],
+      "tol": 1.0,
+      "strict": true
+     }
+    }
+   ],
+   "note": "P1: the old platform's baked lights, except the train's interior rows, the trash fire omni and every hint glow"
+  },
+  {
+   "verb": "rezone",
+   "table": "lights",
+   "from_zone": "platform_a",
+   "outside_box": [
+    -2400.0,
+    1200.0,
+    -400.0,
+    2400.0,
+    2400.0,
+    16.0
+   ],
+   "note": "a kept row outside the platform box takes the zone it stands in"
+  },
+  {
+   "verb": "set",
+   "path": "zones.platform_a.probe[0:3]",
+   "value": [
+    0.86,
+    0.9,
+    0.88
+   ],
+   "optional": true,
+   "note": "the platform's ambient room colour"
+  },
+  {
+   "verb": "set_lighting_room",
+   "box": [
+    -2464.0,
+    1136.0,
+    -464.0,
+    2464.0,
+    2464.0,
+    80.0
+   ],
+   "rgb": [
+    0.86,
+    0.9,
+    0.88
+   ],
+   "optional": true
+  },
+  {
+   "verb": "remove_box",
+   "table": "power_fixtures",
+   "where": {
+    "zone": "platform_a",
+    "box": [
+     -2400.0,
+     1200.0,
+     -400.0,
+     2400.0,
+     2400.0,
+     16.0
+    ]
+   }
+  },
+  {
+   "verb": "remove_box",
+   "table": "models",
+   "where": {
+    "targetname": "iwz_power_fixture",
+    "box": [
+     -2400.0,
+     1200.0,
+     -400.0,
+     2400.0,
+     2400.0,
+     16.0
+    ]
+   }
+  },
+  {
+   "verb": "set",
+   "path": "quest.trap_third_rail_fusebox.origin",
+   "delta": [
+    0,
+    8.0,
+    0
+   ],
+   "optional": true,
+   "note": "the Third Rail fuse box moves with the new column (+8 in y)"
+  },
+  {
+   "verb": "move",
+   "table": "models",
+   "moves": [
+    {
+     "where": {
+      "targetname": "iwz_trap_third_rail_fusebox_model"
+     },
+     "delta": [
+      0,
+      8.0,
+      0
+     ],
+     "expect": 1
+    }
+   ]
+  },
+  {
+   "verb": "move_machine",
+   "note": "ITEMS: Racin' Stripes and Bon Voyages swap places, Tuff 'Nuff moves to x 1500",
+   "machines": [
+    {
+     "kind": "perk_machine_run",
+     "from": [
+      2630.0,
+      2900.0,
+      -320.0
+     ],
+     "to": [
+      -1900.0,
+      2382.0,
+      -320.0
+     ],
+     "yaw": 270.0
+    },
+    {
+     "kind": "perk_machine_voyage",
+     "from": [
+      -1900.0,
+      2382.0,
+      -320.0
+     ],
+     "to": [
+      2630.0,
+      2900.0,
+      -320.0
+     ],
+     "yaw": 0.0,
+     "zone": "generator_room"
+    },
+    {
+     "kind": "perk_machine_tough",
+     "from": [
+      1100.0,
+      2370.0,
+      -320.0
+     ],
+     "to": [
+      1500.0,
+      2370.0,
+      -320.0
+     ],
+     "yaw": 270.0
+    }
+   ]
+  },
+  {
+   "verb": "set",
+   "path": "quest.trap_third_rail_volume.box[3]",
+   "value": 197.5,
+   "optional": true,
+   "note": "the Third Rail volume ends at the train's west end"
+  },
+  {
+   "verb": "swap_train",
+   "note": "P1b: the three cars become the silver model, their navigation is laid"
+  },
+  {
+   "verb": "remove_box",
+   "table": "ents",
+   "where": {
+    "classname": "script_model",
+    "targetname": "iwz_power_fixture",
+    "box": [
+     -2400.0,
+     1200.0,
+     -400.0,
+     2400.0,
+     2400.0,
+     16.0
+    ]
+   }
+  },
+  {
+   "verb": "move",
+   "target": "ents",
+   "moves": [
+    {
+     "where": {
+      "targetname": "iwz_trap_third_rail_fusebox"
+     },
+     "near": {
+      "at": [
+       null,
+       1975.0,
+       null
+      ],
+      "tol": 0.01,
+      "strict": true
+     },
+     "delta": [
+      0,
+      8.0,
+      0
+     ]
+    },
+    {
+     "where": {
+      "targetname": "iwz_trap_third_rail_fusebox_model"
+     },
+     "near": {
+      "at": [
+       null,
+       1975.0,
+       null
+      ],
+      "tol": 0.01,
+      "strict": true
+     },
+     "delta": [
+      0,
+      8.0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "verb": "gsc_replace",
+   "old": "level.iwz_trap_max = ( 2600, 1600, -350 );",
+   "new": "level.iwz_trap_max = ( 197.5, 1600, -350 );"
+  },
+  {
+   "verb": "add_module",
+   "name": "zero_stud",
+   "after": "cp_iwz_visions::init();"
+  }
+ ]
+}

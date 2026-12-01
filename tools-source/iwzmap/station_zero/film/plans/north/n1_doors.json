@@ -1,0 +1,477 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_doors",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "doorprobe",
+  "g1probe"
+ ],
+ "about": "N1: D5 (1000), D1 (750) and D2 (750): closed, the hull stops; bought, the price is spent and the hull passes; the zones are active. Struct places are 70 units either side of the plane at z 24.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    930.0,
+    3796.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d5_closed",
+   "hull": true,
+   "points": [
+    [
+     952.0,
+     3748.0,
+     20,
+     1032.0,
+     3748.0,
+     20
+    ],
+    [
+     952.0,
+     3796.0,
+     20,
+     1032.0,
+     3796.0,
+     20
+    ],
+    [
+     952.0,
+     3844.0,
+     20,
+     1032.0,
+     3844.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_closed_0.hit",
+   "eq": 1,
+   "why": "closed D5 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_closed_1.hit",
+   "eq": 1,
+   "why": "closed D5 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_closed_2.hit",
+   "eq": 1,
+   "why": "closed D5 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d5_buy",
+   "kind": "debris_1000",
+   "near": [
+    922.0,
+    3796.0,
+    24.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d5_buy.found",
+   "eq": 1,
+   "why": "D5 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d5_buy.spent",
+   "eq": 1000,
+   "why": "D5 costs 1000"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d5_open",
+   "hull": true,
+   "points": [
+    [
+     952.0,
+     3748.0,
+     20,
+     1032.0,
+     3748.0,
+     20
+    ],
+    [
+     952.0,
+     3796.0,
+     20,
+     1032.0,
+     3796.0,
+     20
+    ],
+    [
+     952.0,
+     3844.0,
+     20,
+     1032.0,
+     3844.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_open_0.hit",
+   "eq": 0,
+   "why": "bought D5 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_open_1.hit",
+   "eq": 0,
+   "why": "bought D5 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d5_open_2.hit",
+   "eq": 0,
+   "why": "bought D5 lets the hull through (lane 2)"
+  },
+  {
+   "do": "call",
+   "fn": "g1_zone",
+   "args": [
+    "z_post",
+    "police_post"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_post.defined",
+   "eq": 1,
+   "why": "the Post's zone is a spawn volume of the map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_post.active",
+   "eq": 1,
+   "why": "buying D5 activates the Post"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -96.0,
+    4500.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d1_closed",
+   "hull": true,
+   "points": [
+    [
+     -200.0,
+     4552.0,
+     20,
+     -200.0,
+     4632.0,
+     20
+    ],
+    [
+     -96.0,
+     4552.0,
+     20,
+     -96.0,
+     4632.0,
+     20
+    ],
+    [
+     8.0,
+     4552.0,
+     20,
+     8.0,
+     4632.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_closed_0.hit",
+   "eq": 1,
+   "why": "closed D1 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_closed_1.hit",
+   "eq": 1,
+   "why": "closed D1 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_closed_2.hit",
+   "eq": 1,
+   "why": "closed D1 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d1_buy",
+   "kind": "debris_750",
+   "near": [
+    -96.0,
+    4522.0,
+    24.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d1_buy.found",
+   "eq": 1,
+   "why": "D1 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d1_buy.spent",
+   "eq": 750,
+   "why": "D1 costs 750"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d1_open",
+   "hull": true,
+   "points": [
+    [
+     -200.0,
+     4552.0,
+     20,
+     -200.0,
+     4632.0,
+     20
+    ],
+    [
+     -96.0,
+     4552.0,
+     20,
+     -96.0,
+     4632.0,
+     20
+    ],
+    [
+     8.0,
+     4552.0,
+     20,
+     8.0,
+     4632.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_open_0.hit",
+   "eq": 0,
+   "why": "bought D1 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_open_1.hit",
+   "eq": 0,
+   "why": "bought D1 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d1_open_2.hit",
+   "eq": 0,
+   "why": "bought D1 lets the hull through (lane 2)"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1496.0,
+    4500.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d2_closed",
+   "hull": true,
+   "points": [
+    [
+     1448.0,
+     4552.0,
+     20,
+     1448.0,
+     4632.0,
+     20
+    ],
+    [
+     1496.0,
+     4552.0,
+     20,
+     1496.0,
+     4632.0,
+     20
+    ],
+    [
+     1544.0,
+     4552.0,
+     20,
+     1544.0,
+     4632.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_closed_0.hit",
+   "eq": 1,
+   "why": "closed D2 stops the hull (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_closed_1.hit",
+   "eq": 1,
+   "why": "closed D2 stops the hull (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_closed_2.hit",
+   "eq": 1,
+   "why": "closed D2 stops the hull (lane 2)"
+  },
+  {
+   "do": "use",
+   "name": "d2_buy",
+   "kind": "debris_750",
+   "near": [
+    1496.0,
+    4522.0,
+    24.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:d2_buy.found",
+   "eq": 1,
+   "why": "D2 has a purchase struct"
+  },
+  {
+   "do": "expect",
+   "that": "use:d2_buy.spent",
+   "eq": 750,
+   "why": "D2 costs 750"
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "d2_open",
+   "hull": true,
+   "points": [
+    [
+     1448.0,
+     4552.0,
+     20,
+     1448.0,
+     4632.0,
+     20
+    ],
+    [
+     1496.0,
+     4552.0,
+     20,
+     1496.0,
+     4632.0,
+     20
+    ],
+    [
+     1544.0,
+     4552.0,
+     20,
+     1544.0,
+     4632.0,
+     20
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_open_0.hit",
+   "eq": 0,
+   "why": "bought D2 lets the hull through (lane 0)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_open_1.hit",
+   "eq": 0,
+   "why": "bought D2 lets the hull through (lane 1)"
+  },
+  {
+   "do": "expect",
+   "that": "trace:d2_open_2.hit",
+   "eq": 0,
+   "why": "bought D2 lets the hull through (lane 2)"
+  },
+  {
+   "do": "call",
+   "fn": "g1_zone",
+   "args": [
+    "z_cord",
+    "cordon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_cord.defined",
+   "eq": 1,
+   "why": "the Cordon's zone is a spawn volume of the map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z_cord.active",
+   "eq": 1,
+   "why": "buying D1 and D2 activates the Cordon"
+  }
+ ]
+}

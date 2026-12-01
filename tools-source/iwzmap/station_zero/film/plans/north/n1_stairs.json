@@ -1,0 +1,192 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "n1_stairs",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "N1: the two flights (24 treads, rise 8 run 16, 384 long for 192 of fall) walked both ways by zombies, doors open (head side: D1 from the plaza spawner at (150, 5520), D2 from the Post lobby spawner through D2; a placed zombie takes the entry animation, the canopy and hatch ceiling spawners drop it through the floor, so those two flights use real spawners): D1 (x -304..112) and D2 (x 1400..1592).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -96.0,
+    4540.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d1_down",
+   "at": [
+    150.0,
+    5520.0,
+    193.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d1_down",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d1_down.reached",
+   "eq": 2,
+   "why": "d1: two zombies from the head come down the flight to the player at the foot"
+  },
+  {
+   "do": "kill",
+   "tag": "d1_down"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -96.0,
+    5090.0,
+    193.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d1_up",
+   "at": [
+    -96.0,
+    4620.0,
+    1.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "d1_up",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d1_up.reached",
+   "eq": 2,
+   "why": "d1: two zombies from the foot climb the flight to the player at the head"
+  },
+  {
+   "do": "kill",
+   "tag": "d1_up"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1496.0,
+    4540.0,
+    1.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d2_down",
+   "at": [
+    1496.0,
+    5110.0,
+    193.0
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "d2_down",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d2_down.reached",
+   "eq": 2,
+   "why": "d2: two zombies from the head come down the flight to the player at the foot"
+  },
+  {
+   "do": "kill",
+   "tag": "d2_down"
+  },
+  {
+   "do": "tp",
+   "at": [
+    1496.0,
+    5090.0,
+    193.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d2_up",
+   "at": [
+    1090.0,
+    3760.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d2_up",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d2_up.reached",
+   "eq": 2,
+   "why": "d2: two zombies from the foot climb the flight to the player at the head"
+  },
+  {
+   "do": "kill",
+   "tag": "d2_up"
+  }
+ ]
+}

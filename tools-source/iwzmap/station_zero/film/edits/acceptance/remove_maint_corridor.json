@@ -1,0 +1,42 @@
+{
+ "section": "acceptance_remove_maint_corridor",
+ "ops": [
+  {
+   "verb": "remove_room",
+   "zone": "maint_corridor",
+   "doors": [
+    "d_platform_corridor"
+   ],
+   "note": "T0 acceptance: the base room maint_corridor and its door leave"
+  },
+  {
+   "verb": "remove_box",
+   "table": "spawners",
+   "where": {
+    "any": [
+     {
+      "zone": "generator_room"
+     },
+     {
+      "zone": "control_room"
+     }
+    ]
+   },
+   "note": "the corridor was the only way into generator_room and control_room (the reach gate says 12 spawners have no route): a section that removes it must reconnect them or drop their spawners; the acceptance drops them"
+  },
+  {
+   "verb": "remove_box",
+   "table": "ents",
+   "where": {
+    "any": [
+     {
+      "targetname": "generator_room_spawner"
+     },
+     {
+      "targetname": "control_room_spawner"
+     }
+    ]
+   }
+  }
+ ]
+}

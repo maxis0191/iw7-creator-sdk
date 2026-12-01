@@ -44,6 +44,41 @@ gameplay rows in a box, move or add a perk, wall buy, wheel, door, spawner, modu
 base from the root emitted base and every section's edits in a fixed order, refusing two sections that edit the same row. Proof: the
 composed base equals today's `post_base`+P1 base byte for byte for every file the build reads.
 
+### Base edits (T0, built 1 Dec 2026)
+
+The command: `python -B tools-source/iwzmap/station_zero/film/base_compose.py --root <root emitted base> --out <composed base> [--extra <edit file>]...`
+(root = `C:\studio-data\sz\film\station\base`, the emit that cannot be regenerated). Each section owns ONE file
+`tools-source/iwzmap/station_zero/film/edits/<section>.json` (or `.py` with a dict `EDITS`): `{"section": "x", "ops": [ {"verb": ...}, ... ]}`.
+`edits/ORDER` is the one place that lists the sections in the order they apply (today: fare, esc, post, plat; a new section is a new line and a new file).
+The composer copies the root, applies every op in that order on an in-memory model of the base files, writes them once, and writes `compose_report.json` (per section, per op:
+rows removed, moved, set, added). It is pure: the same root and edits give the same bytes, the root is never written.
+A row that another section already edited is never touched: the composer stops with `Conflict: sections A and B both edit the <table> row {...}` (rows are known by their content,
+so the check survives the Capsule Post overlay). Today's four sections compose to the SAME BYTES as the old four-script chain (`fare_base.py`, `esc_base.py`,
+`sz_post_place.py overlay`, `plat_base.py`, which stay in the repository as the reference of that proof until the next section lands).
+
+Selectors (`where`, `keep`): a field name = a value, or `zone`, `box` [x0,y0,z0,x1,y1,z1], `box_xy` [x0,y0,x1,y1], `near` {at:[x|null,y|null,z|null], tol, strict},
+`has` <field>, `name_prefix`, `model_glob` [globs], `not` {..}, `any` [{..}]. For entity blocks of `ents.txt` the fields are `classname`, `targetname`, `model`, `origin`,
+`name` (key 638), `linkname`, `target`.
+
+| Verb | One example |
+|---|---|
+| `remove_box` | `{"verb":"remove_box","table":"lights","where":{"zone":"platform_a"},"keep":[{"has":"cue"},{"box_xy":[197.5,1421,1800.5,1555]}]}`: rows of a layout table; `table` can also be `ents`, `smodels`, `scriptables`, `gsc_lines` (`contains`). Lights recount `light_groups`. `keep` = the exceptions. |
+| `set` | `{"verb":"set","table":"stairs","where":{"zone":"stair_a"},"fields":{"steps":40},"expect":1}` or `{"verb":"set","path":"quest.trap_third_rail_volume.box[3]","value":197.5}` (`delta` moves a coordinate list; `optional` skips a missing path) |
+| `rezone` | `{"verb":"rezone","table":"lights","from_zone":"platform_a","outside_box":[...]}`: a kept row outside the box takes the zone whose box holds it |
+| `move` | `{"verb":"move","table":"interactions","moves":[{"where":{"kind":"perk_machine_run"},"near":{"at":[2630,2900,-320],"tol":1},"to":[-1900,2382,-320],"yaw":270,"expect":1}]}`. Matching is decided on the untouched rows first (two machines can swap). `"target":"ents"` moves the entity blocks of the same machine, `"scriptables"` its stock sign row, `"views"` the lab views. A perk is moved by four ops (interaction, hint light, body model, ents block) listed together in the section's file. |
+| `add_ents` | `{"verb":"add_ents","blocks":[{"classname":"script_model","targetname":"x","model":"m","origin":[0,0,0],"angles":[0,90,0]}]}` |
+| `gsc_insert` / `gsc_replace` | `{"verb":"gsc_insert","anchor":"    print( \"...\" );","lines":["    r = 0;"]}`; `{"verb":"gsc_replace","old":"( 2600, 1600, -350 )","new":"( 197.5, 1600, -350 )"}` |
+| `add_module` | `{"verb":"add_module","name":"zero_stud","after":"cp_iwz_visions::init();"}`: `modules/<name>.gsc` of the SDK written with the markers, listed in `layout.json`, started by the level script after the anchor line |
+| `set_lighting_room` | `{"verb":"set_lighting_room","box":[-2464,1136,-464,2464,2464,80],"rgb":[0.86,0.9,0.88]}` |
+| `post_overlay` | `{"verb":"post_overlay","models_port":"${POST_MODELS}"}`: the Capsule Post (`sz_post_place.overlay`); `${POST_MODELS}` = `--post-models` or `SZ_POST_MODELS` |
+| `swap_train` | `{"verb":"swap_train"}`: the base cars become the silver model and their navigation is laid (`plat_train.base_rows`, `base_nav`) |
+| `remove_room` | `{"verb":"remove_room","zone":"maint_corridor","doors":["d_platform_corridor"]}`: every row, entity block, light, door, spawner, volume (the volumes after it are renumbered, `triggers.txt` loses its line), table line, `portal:` gap region and level-script line of the room, and the props in its box except the Capsule Post's. Its render, collision and navigation are cut by the DOCUMENT: the composer writes `cuts.json` and `station_doc.py` adds one Studio `replace` layer per entry. A perk, wheel or switch still in the room goes with it: move it out first (a `move` op in an earlier section). |
+
+Build chain: `sh tools-source/iwzmap/station_zero/film/station_build.sh <data folder> [--final] [--extra <edit file>]... [--look-section <s>]` = compose -> doc -> `studio check` ->
+compile (no bake) -> bake (draft; `--final` for the release bake) -> live start (baked) -> usermap copy `<data>/um/cp_iwz` with a staleness check (the `.ff` must be newer than
+the document and the base) -> live stop. It finds the SDK from its own location and writes `<data>/logs/*.json`; it replaces the first four steps of the lead's `canon.sh`.
+Unit tests: `python -B -m unittest tests.test_base_compose` in `tools-source/iwzmap` (a synthetic base, every verb, the conflict refusal, the order, purity).
+
 ## 4. Sections (each: its own module files, its base edits, its acceptance plans, frames, one blind review)
 
 | Wave | Worker | Zones | Replaces | Notes |
@@ -60,3 +95,18 @@ composed base equals today's `post_base`+P1 base byte for byte for every file th
 
 About four workers at once. Each section worker reads first: its zones in `02-WORLD.md` section 4, `F1-FARE-HALL.md` and
 `E1-ESCALATOR-HALL.md` (how a section is built and reviewed here), `QUALITY-BAR.md`, `WORKER-RULES.md` in `C:\studio-data\sz\film`.
+
+## 5. The canonical build (the starting point of every section, 1 Dec 2026)
+
+Lead's chain `C:\studio-data\sz\film\station\canon\canon.sh` on `claude/sz-film` 3b0c6d7: fare base -> esc base -> Capsule Post overlay
+(int3 models, Neon plates) -> Platform A base -> document -> check -> compile -> final bake -> usermap -> one batch.
+
+| Measure | Value |
+|---|---|
+| usermap | `C:\studio-data\sz\film\station\canon\um\cp_iwz`, `cp_iwz.ff` 306,001,300 bytes, sha1 279d48a2554724cc |
+| final bake | 3,659 s on a machine shared with three workers' builds (22 min when alone, P1 R9) |
+| Forge batch (no cache) | 31 of 32: film acceptance 13/13, Platform A 16/16, Capsule Post routes 224/224 and rules 39/39; `cp4_input` 4/6 (the lab client drops the second 200 ms tap after a cold boot: the server logs no trigger for it; ledger `lab-press-lost-after-capture`) |
+| Capsule Post records | 24 of its budget of 24 (`T1 INIT records=24`) |
+
+Open budgets (to be measured per section and written here): snapshot records of the whole map (headroom was 58 before the Post and
+Platform A), static props per zone, bake minutes per section.
