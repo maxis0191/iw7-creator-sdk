@@ -13,7 +13,7 @@ What goes (everything that names the room or stands in its box and has no other 
   smodels.txt   the props in the box, EXCEPT the Capsule Post's (`iwz_post_*`: the tubes cross rooms)
   scriptables.txt  the doors' stock debris relocation rows
   cp_iwz.gsc, iwzmap_sz2_local.gsc   the lines that name the room or its doors (door table, links, capture views, probes)
-  build.json    the doors' `portal:` gap regions and the room's zone fill
+  build.json    the doors' `portal:` gap regions and the room's zone fill; the ambient effect list loses the room's lines (a copy `fx_place.txt` in the base)
   modules/      re-emitted (their tables hold the volumes and the markers)
 What stays in the base files and is cut by the DOCUMENT: the room's render (world.bin), collision (colmap.hkx) and navigation (plan.json cells, navgraph.bin). The composer
 writes `cuts.json` (id, zone, box, what) and station_doc.py adds one Studio `replace` layer per entry, the same cut the Fare Hall's own layers use.
@@ -168,6 +168,28 @@ def remove_room(b, op):
         zf = ((bj.get('darkness') or {}).get('lights') or {}).get('zone_fill')
         if zf:
             bj['darkness']['lights']['zone_fill'] = ','.join(x for x in zf.split(',') if not x.startswith(zone + ':'))
+    fxp = ((b.json('build.json').get('fx') or {}).get('place')) if b.has('build.json') else None
+    if fxp:                                                      # the ambient effect list names effects by position: the room's lines leave (a copy in the base: the SDK's own list stays)
+        import os
+        src = fxp.replace('{sdk}', C.SDK.replace(chr(92), '/'))
+        if os.path.isfile(src):
+            keep_l, dropped = [], 0
+            for ln in open(src, encoding='utf-8', newline='').read().split(chr(10)):
+                w = ln.split()
+                inside = False
+                if len(w) >= 5 and not ln.lstrip().startswith('#'):
+                    try:
+                        inside = _strict_in([float(v) for v in w[2:5]], box)
+                    except ValueError:
+                        pass
+                dropped += inside
+                if not inside:
+                    keep_l.append(ln)
+            if dropped:
+                with open(b.path('fx_place.txt'), 'w', encoding='utf-8', newline='') as f:
+                    f.write(chr(10).join(keep_l))
+                b.json('build.json')['fx']['place'] = b.path('fx_place.txt').replace(chr(92), '/')
+                rep['files']['fx_place.txt'] = dropped
     mods = [m for m in lay.get('modules') or [] if m]
     if mods:
         b.flush()

@@ -1,7 +1,7 @@
 #!/bin/sh
 # station_build.sh: the station's whole build chain in one command (T0, 1 Dec 2026). The SDK is the one this script lives in: no worktree path is written here.
 #
-#   sh station_build.sh <data folder> [--final] [--root <root emitted base>] [--extra <edit file>]... [--post-models <port root>] [--look-section <s>]... [--keep-going]
+#   sh station_build.sh <data folder> [--final] [--resume] [--root <root emitted base>] [--extra <edit file>]... [--post-models <port root>] [--look-section <s>]... [--keep-going]
 #
 #   compose (base_compose.py: root base + every section's edits) -> <data>/base
 #   -> doc (station_doc.py) -> <data>/doc -> studio check -> compile (live start --no-bake) -> bake (draft; --final for the release bake)
@@ -20,6 +20,8 @@ STUDIO_ROOT="${STUDIO_ROOT:-C:/studio}"
 DATA_ROOT="${STUDIO_DATA:-C:/studio-data}"
 BAKE=--draft
 KEEP=0
+RESUME=0
+SKIPCK=0
 EXTRA=""
 LOOKS=""
 POST=""
@@ -31,6 +33,9 @@ while [ $# -gt 0 ]; do
     --post-models) POST="--post-models $2"; shift ;;
     --look-section) LOOKS="$LOOKS --look-section $2"; shift ;;
     --keep-going) KEEP=1 ;;
+    --gate-allow) export IWZ_GATE_ALLOW="$2"; shift ;;      # CODE:zone,... the gate errors an edit breaks on purpose (a removed room): named, never a blanket
+    --skip-check) SKIPCK=1 ;;        # the document's studio check was read already (a lab build of an edit that breaks gates on purpose)
+    --resume) RESUME=1 ;;            # compose, doc and check were done by an earlier run of this folder (same inputs): continue at the compile
     *) echo "station_build: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -45,6 +50,7 @@ say() { echo "[station_build] $(date +%H:%M:%S) $*"; }
 fail() { echo "[station_build] FAILED at $1" >&2; exit 1; }
 git -C "$REPO" rev-parse HEAD > "$L/sdk_head.txt" 2>/dev/null
 
+if [ $RESUME -eq 0 ]; then
 say "compose: $ROOT_BASE + edits -> $D/base"
 python -B "$FILM/base_compose.py" --root "$ROOT_BASE" --out "$D/base" $EXTRA $POST > "$L/compose.json" 2> "$L/compose.err" || { cat "$L/compose.json" >&2; fail compose; }
 
@@ -53,13 +59,16 @@ say "doc"
 python -B "$FILM/station_doc.py" --out "$D/doc" --base "$D/base" $LOOKS > "$L/doc_build.json" 2> "$L/doc_build.err" || { tail -5 "$L/doc_build.err" >&2; fail doc; }
 
 say "check"
-python -m studio check "$D/doc" > "$L/check.json" 2> "$L/check.err"
-CK=$?
+CK=0
+[ $SKIPCK -eq 1 ] || python -m studio check "$D/doc" > "$L/check.json" 2> "$L/check.err"
+[ $SKIPCK -eq 1 ] || CK=$?
 if [ $CK -ne 0 ]; then
   say "studio check exit $CK (see $L/check.json)"
   [ $KEEP -eq 1 ] || fail check
 fi
 
+fi
+cd "$STUDIO_ROOT" || fail "cd studio"
 python -m studio live stop "$D/doc" > "$L/live_stop.json" 2>&1
 say "compile (no bake)"
 python -m studio live start "$D/doc" --no-bake > "$L/compile.json" 2> "$L/compile.err" || { tail -5 "$L/compile.err" >&2; fail compile; }
