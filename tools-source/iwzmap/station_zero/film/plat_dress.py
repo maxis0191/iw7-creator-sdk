@@ -856,7 +856,13 @@ def contact(m):
         if key in done:
             continue
         done.add(key)
-        B.decal(m, image=img, at=(cx, cy, FZ), normal=(0, 0, 1), size=(w * 1.45 + 8.0, d * 1.45 + 8.0), layer='plat_dress', id=nid('pd_cs'), feather=0)
+        sw, sd = w * 1.45 + 8.0, d * 1.45 + 8.0
+        while max(sw, sd) > 14.0 and not inside_deck(cx, cy, max(sw, sd) * 0.71):      # the blob must stay on the deck's face (DECAL_OVERHANG): shrink it, else drop it
+            sw, sd = sw * 0.85, sd * 0.85
+        if max(sw, sd) <= 14.0 and not inside_deck(cx, cy, max(sw, sd) * 0.71):
+            skipped['not_on_deck'] += 1
+            continue
+        B.decal(m, image=img, at=(cx, cy, FZ), normal=(0, 0, 1), size=(sw, sd), layer='plat_dress', id=nid('pd_cs'), feather=0)
         n += 1
     REPORT['contact_shadows'] = {'decals': n, 'picture': 'contact_blob.png (shared)', 'skipped': skipped}
     return n
