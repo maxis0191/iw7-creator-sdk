@@ -224,7 +224,7 @@ SLAB_GAP = 3.0                      # M2: stock saw cuts read by contrast: 3 wid
 DECK_X0, DECK_X1, DECK_Y0, DECK_Y1 = -2398.0, 2398.0, 1604.0, 2398.0
 JOINT_BACK = 'w/metal_painted_01_black'
 COPING = ('w/concrete_wall_painted_01',)                   # M2: one uniform pale concrete, joints only
-DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'strips')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
+DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'A')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
 DRAIN = 'w/metal_grate_expanded_panel'
 # keepouts of the north wall's foot for the drain: (x0, x1): the arch, the perk machine, the wall buy, the base's bin, the two ground spawners
 DRAIN_GAPS = ((-800.0, -200.0), (-1966.0, -1834.0), (-1346.0, -1154.0), (-1776.0, -1724.0), (-1664.0, -1536.0), (1536.0, 1664.0))
