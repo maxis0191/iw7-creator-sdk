@@ -15,8 +15,9 @@ What goes (everything that names the room or stands in its box and has no other 
   cp_iwz.gsc, iwzmap_sz2_local.gsc   the lines that name the room or its doors (door table, links, capture views, probes)
   build.json    the doors' `portal:` gap regions and the room's zone fill; the ambient effect list loses the room's lines (a copy `fx_place.txt` in the base)
   modules/      re-emitted (their tables hold the volumes and the markers)
-What stays in the base files and is cut by the DOCUMENT: the room's render (world.bin), collision (colmap.hkx) and navigation (plan.json cells, navgraph.bin). The composer
-writes `cuts.json` (id, zone, box, what) and station_doc.py adds one Studio `replace` layer per entry, the same cut the Fare Hall's own layers use.
+What stays in the base files and is cut by the DOCUMENT: the room's render (world.bin), collision (colmap.hkx) and navigation (plan.json cells, navgraph.bin). The cut box is the room's box grown by the wall
+thickness (16) on each side, stopped at the faces of rooms that stay (the room's own walls stand in that gap). The composer
+writes `cuts.json` (id, zone, box = the cut, room_box, what) and station_doc.py adds one Studio `replace` layer per entry, the same cut the Fare Hall's own layers use.
 A row another section edited is a Conflict (the check of base_compose.claim). Move a perk, wheel or switch out of the box BEFORE this verb to keep it.
 """
 import json
@@ -30,6 +31,26 @@ SKIP_VALUES = ('543', '65')
 
 def _strict_in(o, b):
     return b[0] <= o[0] <= b[3] and b[1] <= o[1] <= b[4] and b[2] <= o[2] <= b[5]
+
+
+WALL = 16.0     # the base's wall thickness (scenegen.WALL: the walls of a room stand in the gap outside its box edge)
+
+
+def cut_box(box, others, wall=WALL):
+    """the box of the cut: the room's box grown by the wall thickness on every side, but never past a room that stays (`others`: boxes of the zones left): on a side where a staying
+    room lies closer than `wall`, the cut stops at that room's face (0 when the two share the plane, since the wall between them is also that room's)"""
+    g = [wall] * 6
+    for o in others:
+        for ax in range(3):
+            if not all(min(box[a + 3], o[a + 3]) > max(box[a], o[a]) for a in range(3) if a != ax):
+                continue                                         # the staying room does not face this side
+            d = o[ax] - box[ax + 3]                              # staying room above the max face
+            if 0 <= d < g[ax + 3]:
+                g[ax + 3] = d
+            d = box[ax] - o[ax + 3]                              # below the min face
+            if 0 <= d < g[ax]:
+                g[ax] = d
+    return [box[0] - g[0], box[1] - g[1], box[2] - g[2], box[3] + g[3], box[4] + g[4], box[5] + g[5]]
 
 
 def remove_room(b, op):
@@ -64,22 +85,27 @@ def remove_room(b, op):
             return True
         return not r.get('zone') and isinstance(r.get('origin'), list) and len(r['origin']) == 3 and _strict_in(r['origin'], box)
 
+    kept_rep = []                                            # rows a move (this section or an earlier one) put into the room: they stay
     vol_k = next((i for i, v in enumerate(lay.get('volumes') or []) if v.get('zone') == zone or v.get('name') == zone), None)
     for t in list(lay):
         rows = lay[t]
         if t == 'zones' or not isinstance(rows, list) or not rows or not isinstance(rows[0], dict):
             continue
-        kept, n = [], 0
+        stay, n = [], 0
         for r in rows:
             if mine(t, r):
+                if b.kept(t, r, kept_rep):
+                    stay.append(r)
+                    continue
                 b.claim(t, r)
                 n += 1
             else:
-                kept.append(r)
+                stay.append(r)
         if n:
-            lay[t] = kept
+            lay[t] = stay
             rep['layout'][t] = n
     lay['zones'].pop(zone)
+    stay_boxes = [[float(v) for v in z['box']] for z in lay['zones'].values() if z.get('box')]
     if isinstance(lay.get('views'), dict) and zone in lay['views']:
         lay['views'].pop(zone)
         rep['layout']['views'] = 1
@@ -95,6 +121,8 @@ def remove_room(b, op):
         vals = [v for k, v in re.findall(r'(\d+) "([^"]*)"', s) if k not in SKIP_VALUES]
         named = any(v == zone or v.startswith(zone + '_') or v.startswith(zone + '|') or v in targets or any(t in v for t in targets) for v in vals)
         inside = f['origin'] is not None and _strict_in(f['origin'], box)
+        if (named or inside) and b.kept('ents', s.strip(), kept_rep):
+            return s
         if named or inside:
             b.claim('ents', s.strip())
             gone[0] += 1
@@ -115,7 +143,9 @@ def remove_room(b, op):
         nl = '\r\n' if '\r\n' in b.text(name) else '\n'
         out, n = [], 0
         for ln in b.text(name).split(nl):
-            if pred(ln):
+            if pred(ln) and name == 'scriptables.txt' and b.kept('scriptables', ln, kept_rep):
+                out.append(ln)
+            elif pred(ln):
                 b.claim('line:' + name, ln.strip())
                 n += 1
             else:
@@ -159,6 +189,7 @@ def remove_room(b, op):
     sub = {'table': 'smodels', 'where': {'box': box}, 'keep': keep}
     C.v_remove_box(b, sub)
     rep['files']['smodels.txt'] = b.rep[b.section][-1]['removed']
+    kept_rep.extend(b.rep[b.section][-1].get('kept', []))
     b.rep[b.section].pop()
     if b.has('build.json'):
         bj = b.json('build.json')
@@ -198,32 +229,33 @@ def remove_room(b, op):
             spec = json.load(open(src, encoding='utf-8'))
             n = [0]
 
-            def prune(o):
+            def prune(o, path=''):
                 if isinstance(o, dict):
                     if zone in o and isinstance(o[zone], (dict, str)) and 'zone' not in o:
                         o.pop(zone)
                         n[0] += 1
                     for k in list(o):
-                        o[k] = prune(o[k])
+                        o[k] = prune(o[k], path + ('.' if path else '') + k)
                     return o
                 if isinstance(o, list):
                     out = []
-                    for v in o:
+                    for i, v in enumerate(o):
                         if v == zone or (isinstance(v, dict) and v.get('zone') == zone):
                             n[0] += 1
                             continue
                         had = isinstance(v, dict) and bool(v.get('zones'))
-                        v2 = prune(v)
+                        v2 = prune(v, path + ('.' if path else '') + str(i))
                         if had and not v2.get('zones'):
                             n[0] += 1
                             continue
                         out.append(v2)
+                    if o and not out:                                    # an anchor list the room alone filled: the section must name an anchor again (set_audio) before it ends
+                        b.audio_watch.append((path, zone, b.section))
                     return out
                 return o
             spec = prune(spec)
             if n[0]:
-                with open(b.path('audio_layout.json'), 'w', encoding='utf-8', newline='') as f:
-                    json.dump(spec, f, indent=1)
+                b.put_text('audio_layout.json', json.dumps(spec, indent=1))
                 b.json('build.json')['audio']['layout_spec'] = b.path('audio_layout.json').replace(chr(92), '/')
                 rep['files']['audio_layout.json'] = n[0]
     mods = [m for m in lay.get('modules') or [] if m]
@@ -232,6 +264,10 @@ def remove_room(b, op):
         sz_modules.emit(b.path('modules'), lay.get('markers') or [], lay.get('volumes') or [], lay.get('map', 'cp_iwz'), only=mods)
         rep['files']['modules'] = mods
     left = json.dumps(lay).count(zone)
+    if kept_rep:
+        rep['kept'] = kept_rep
     rep['layout_mentions_left'] = left
-    b.cuts.append({'id': 'room_' + zone, 'zone': zone, 'box': box, 'what': ['render', 'collision', 'nav'], 'section': b.section})
+    cb = cut_box(box, stay_boxes)
+    rep['cut_box'] = cb
+    b.cuts.append({'id': 'room_' + zone, 'zone': zone, 'box': cb, 'room_box': box, 'what': ['render', 'collision', 'nav'], 'section': b.section})
     b.note('remove_room', **rep)
