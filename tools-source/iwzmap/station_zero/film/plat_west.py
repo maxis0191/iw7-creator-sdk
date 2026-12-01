@@ -56,7 +56,7 @@ WALL_TOP = -28.0
 BLUE = 'w/dt_tile_ceramic_blue_01'
 WHITE, WHITE_DMG = 'w/dt_tile_ceramic_white', 'w/dt_tile_ceramic_white_dmg'
 BLACK, ORANGE = 'w/fac_tile_black_01', 'w/ceramic_tile_01_orange'
-VAULT_MAT = 'w/plaster_wall_04_grey'
+VAULT_MAT = 'w/plaster_wall_04_grey_dark_02'      # M3: darker (value range between facets small); 16 facets per bay
 PAINT_DARK, BRICK = 'w/metal_painted_02_dark', 'w/brick_wall_14_white_painted'
 CONCRETE = 'w/concrete_wall_painted_01'
 PLATFORM = '*622n_89_91_282n'               # concrete_bare_patches_clean_03 + ceiling_waterstains1 + asphalt_flooring_stain_01 + water_puddle_footprints_02 (cp_disco: the station platform's own floor, z 286)
@@ -224,7 +224,7 @@ SLAB_GAP = 3.0                      # M2: stock saw cuts read by contrast: 3 wid
 DECK_X0, DECK_X1, DECK_Y0, DECK_Y1 = -2398.0, 2398.0, 1604.0, 2398.0
 JOINT_BACK = 'w/metal_painted_01_black'
 COPING = ('w/concrete_wall_painted_01',)                   # M2: one uniform pale concrete, joints only
-DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'A')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
+DECK_MODE = os.environ.get('PLAT_DECK_MODE', 'G')    # M2: 'strips' lays candidates A (x<-1600), B (-1600..-800), C (-800..) ; 'A' 'B' 'C' the whole deck
 DRAIN = 'w/metal_grate_expanded_panel'
 # keepouts of the north wall's foot for the drain: (x0, x1): the arch, the perk machine, the wall buy, the base's bin, the two ground spawners
 DRAIN_GAPS = ((-800.0, -200.0), (-1966.0, -1834.0), (-1346.0, -1154.0), (-1776.0, -1724.0), (-1664.0, -1536.0), (1536.0, 1664.0))
@@ -326,6 +326,23 @@ def drain(m, z):
     return nn + 1
 
 
+GRIME_MEAN = 0.12
+
+
+def _grime_masks(rects, slabs, mask, blobs, leaks, low):
+    """M3: a station dead since 1984 is not clean: stain layer at a mean of about 0.12, concentrated at the wall foot, column feet, the edge, bench feet and the wear paths (the paths mask at
+    half strength), a high noise window (few broad drifts), the per-slab tone kept; the damp layer only under the leaks and low spots"""
+    import numpy as np
+    from PIL import Image
+    st = _noise_mask(os.path.join(ART, 'floor_stain_g.png'), 11, 0.66, 0.92, 0.5, paths=mask, blobs=blobs, slabs=slabs)
+    a = np.asarray(Image.open(st), dtype=np.float64)
+    f = min(1.0, GRIME_MEAN * 255.0 / max(a.mean(), 1e-6))
+    Image.fromarray(np.clip(a * f, 0, 255).astype('uint8')).save(st)
+    REPORT_FLOOR['stain_mean'] = round(float((a * f).mean() / 255.0), 3)
+    wa = _noise_mask(os.path.join(ART, 'floor_water_g.png'), 23, 0.9, 0.95, 0.5, blobs=leaks + low, slabs=slabs)
+    return st, wa
+
+
 def _deck_variants(stain, water, pud):
     """M2 candidates over the same masks: A the pale concrete alone (no stain, no water, no puddle), B light stain (x0.5, mean about 0.13) + the water and puddles, C the M1 mix.
     DECK_MODE 'strips': A for x < -1600, B for -1600..-800, C elsewhere; 'A' 'B' 'C': the whole deck"""
@@ -366,13 +383,17 @@ def floor(m):
     feet = [(x, 2000.0, 70.0, 70.0, 0.8) for x in (-1920.0, -1280.0, -768.0, 256.0, 1024.0, 1792.0)]
     low = [(-1300.0, 1850.0, 220.0, 120.0, 0.8), (150.0, 1750.0, 200.0, 110.0, 0.7), (1250.0, 2100.0, 240.0, 120.0, 0.8), (-2100.0, 2050.0, 160.0, 120.0, 0.6)]
     wallfoot = [(x, 2372.0, 150.0, 30.0, 0.75) for x in range(-2300, 2400, 300)]
+    benchfeet = [(x, 2335.0, 110.0, 40.0, 0.6) for x in (-2048.0, -1024.0, 64.0, 1300.0)] + [(x, y, 40.0, 60.0, 0.5) for x in (-1100.0, 640.0) for y in (1940.0, 2060.0)]
     rects = slab_rects()
     tones = _slab_tones(rects)
     slabs = [(r[0], r[1], r[2], r[3], k, o) for r, (k, o) in zip(rects, tones)]
     stain = _noise_mask(os.path.join(ART, 'floor_stain.png'), 11, 0.46, 0.80, 0.9, paths=mask, blobs=feet + lipdamp + wallfoot, slabs=slabs)      # layer 2: dirt (B-floor: pulled back from a mean of 0.51, a tone per slab)
     water = _noise_mask(os.path.join(ART, 'floor_water.png'), 23, 0.52, 0.72, 0.9, blobs=leaks + low, slabs=slabs)                      # layer 1: the damp / water stains
     pud = _noise_mask(os.path.join(ART, 'floor_puddle.png'), 37, 0.66, 0.84, 0.8, blobs=[(x, y, rx * 0.5, ry * 0.5, 0.95) for (x, y, rx, ry, v) in leaks + low])    # layer 3: the wet, reflective spots inside the damp areas
-    stain, water, pud = _deck_variants(stain, water, pud)
+    if DECK_MODE == 'G':
+        stain, water = _grime_masks(rects, slabs, mask, feet + lipdamp + wallfoot + benchfeet, leaks, low)
+    else:
+        stain, water, pud = _deck_variants(stain, water, pud)
     z = Z0 + 0.4
     paint = [{'type': 'mask', 'image': stain, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 2},
              {'type': 'mask', 'image': water, 'rect': list(rect), 'axis': 'z', 'grid': 16.0, 'layer': 1},
@@ -442,7 +463,7 @@ def walls(m):
         pil += P.wall_face('x', 2391.5, cx - 18.5, cx + 18.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx - 18.5, 2391.5, 2399.5, Z0, WALL_TOP, -1)
         pil += P.wall_face('y', cx + 18.5, 2391.5, 2399.5, Z0, WALL_TOP, +1)
-    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.35, 0.0, 0.0], 'z0': Z0})
+    HB.put(m, HB.WALL_FIELD, north + west + far + pil, 'plat_walls', 'plat_shell', blend={'paint': [{'type': 'foot', 'height': 30.0, 'falloff': 140.0, 'layer': 1}, {'type': 'gradient', 'axis': 'z', 'from': -68.0, 'to': -28.0, 'w0': 0.0, 'w1': 255.0, 'layer': 1}], 'base': [0.5, 0.0, 0.0], 'z0': Z0})
     n = 1
     soup = P.Soup()
     SKIRT = [(0.2, Z0), (1.5, Z0), (1.5, Z0 + 8.5), (0.7, Z0 + 10.0), (0.2, Z0 + 10.0)]
@@ -472,7 +493,7 @@ def vaults(m):
     from PIL import ImageFilter
     edges = [(XW, RIB_E[0] - 16.0)] + [(RIB_E[k], RIB_E[k + 1] - 16.0) for k in range(18)] + [(RIB_E[18], XE)]
     tris = []
-    seg = 8
+    seg = 16
     y0, y1 = 1200.5, 2399.5
     for a, b in edges:
         xc, half = (a + b) / 2.0, (b - a) / 2.0
@@ -548,6 +569,9 @@ def lights(m):
             kinds[ch] += 1
             for dx in (-22.0, 22.0):                                           # two rods up to the crown of the jack arch
                 rods.add('w/metal_painted_01_black', P.box(x + dx - 0.6, y - 0.6, TUBE_Z, x + dx + 0.6, y + 0.6, -8.0))
+            if ch in 'xd':          # M3: a dead or damaged tube still has a faint baked fill on the vault (a bay with no light read as a dark stripe next to a lit one)
+                B.light(m, (x, y, TUBE_Z + 1.0), color=cool, radius=300.0, intensity=round(UP_I * 0.45, 3), group='emergency', type='spot', dir=[0.0, 0.0, 1.0],
+                        inner=40.0, outer=85.0, zone='platform_a', layer='plat_lights', id='plat_tube_%d_up' % k_id)
             if ch in 'Lo':
                 f = 1.0 if ch == 'L' else 0.35
                 hero = (y, k) in HERO and ch == 'L'
