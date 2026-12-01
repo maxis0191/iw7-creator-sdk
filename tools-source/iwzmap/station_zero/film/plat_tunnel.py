@@ -38,12 +38,13 @@ CESS_X0 = STEP_X0 + STEPS * RUN          # 2592
 STEP_W = 160.0                           # the flight is 160 wide (y 1216..1376): at the full 191 the north side wall left one navigation link crossing collision (LINK_BLOCKED at x 2432..2464, y 1376..1408)
 DOOR_X = 3500.0
 RAIL_Y = 1488.0
+LAND_X0 = 3392.0                         # the landing in front of the roller door: x 3392..3500 (a lattice edge: 3392 = 106 x 32; car 6 ends at 3403.5, its end is over the slab), y 1407..1584, top -320
 BRICK, ROOF, STEEL, STEEL_D = 'w/frag_brick_worn', 'w/clk_concrete_bunker_dark', 'w/metal_painted_grey_03', 'w/metal_painted_02_dark'
 CONC, CONC_D, CURB, GRAVEL, YELLOW = 'w/concrete_wall_painted_01', 'w/concrete_wall_12_lined_dirty', 'w/concrete_curb_dry_01', 'w/frag_gravel_chunks', 'w/metal_painted_scratched_yellow'
 FLOOR_MAT, CESS_MAT = 'w/concrete_tiles_01', 'w/concrete_01'
 SHUTTER, BLACK, RED = 'w/cp_disco_metal_door_rollup_01', 'w/metal_painted_01_black', 'w/metal_painted_01_red'
 TRACK = 'iwz_track_256'
-TRACK_X = (2976.0, 3232.0, 3488.0)       # tile centres (the base's rows end at 2720: tiles are centred, 256 long)
+TRACK_X = (2976.0, 3232.0)       # tile centres (the base's rows end at 2720: tiles are centred, 256 long)
 LAYERS = ('plat_tunnel', 'plat_tunnel_gameplay', 'plat_tunnel_dress')
 _N = {}
 
@@ -192,8 +193,12 @@ def floor_and_solids(m):
 
 def remove_old(m):
     m.use('plat_tunnel')
-    B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision', 'nav'], clip=True, id='tun_old_throat')
-    B.replace(m, box=[X0, 1200.0, -400.0, X1, 1600.0, -80.0], what=['nav'], id='tun_nav_region')      # Studio makes new lattice cells only inside the boxes of replace regions
+    B.replace(m, box=[X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], what=['render', 'collision'], clip=True, id='tun_old_throat')      # no 'nav': the base has none in the throat, and cars 5-6 carry base cells there
+    # three boxes, not one: cars 5 and 6 (plat_train) stand in the tunnel and carry their own base cells (aisle, door bays, z -320.4, y 1421.5..1554.5): one box over them
+    # would remove those cells. The strips beside the cars and the tunnel past car 6's end keep the region.
+    B.replace(m, box=[X0, 1200.0, -400.0, X1, 1421.5, -80.0], what=['nav'], id='tun_nav_region')
+    B.replace(m, box=[X0, 1554.5, -400.0, X1, 1600.0, -80.0], what=['nav'], id='tun_nav_region_n')
+    B.replace(m, box=[3403.5, 1421.5, -400.0, X1, 1554.5, -80.0], what=['nav'], id='tun_nav_region_e')
     B.replace(m, box=[2840.0, 1280.0, -392.0, 2944.0, 1500.0, -376.0], what=['props'], id='tun_old_rubble')
     REPORT['removed'] = {'box': [X0 + 4.0, Y0 - 11.0, FZ + 8.0, 3010.0, Y1 + 11.0, -100.0], 'what': 'the closing walls x 2410 and x 3000, the throat walls and roof, the rubble heaps'}
 
@@ -217,12 +222,22 @@ def cess(m):
     m.use('plat_tunnel')
     B.stair(m, (STEP_X0, Y0 + STEP_W / 2.0, FZ), 0.0, STEPS, RISE, RUN, CESS_MAT, width=STEP_W, name='tunnel_cess_steps', layer='plat_tunnel', id='tun_cess_steps')
     B.box(m, [CESS_X0, Y0, FZ, X1, CESS_Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_cess_slab')
+    # the landing: the cess widens in front of the roller door over the old track bed past car 6's end (car 6 ends x 3403.5): a solid slab, top flush with the cess. Nothing walks out
+    # of a pit there (the bed east of the cars had no way up); the track tile that ran here (centre 3488) is gone with it, the tunnel's dark is the spawn behind the door
+    B.box(m, [LAND_X0, CESS_Y1, FZ, X1, Y1, CESS_Z], CESS_MAT, layer='plat_tunnel', id='tun_landing')
+    # the north wall thickened over the cars' length: the strip between the cars' north side (y 1554.5) and the wall was a pocket (its only way west is the 11.5 gap between car 4
+    # and the deck lip, narrower than a player), so it is filled: a solid pier x 2400..3392, y 1556..1584 (1.5 clear of the cars), floor to the crown, in the lining's brick; its end
+    # at x 3392 stands over the landing with a low kerb at its foot
+    B.box(m, [X0, 1556.0, FZ, LAND_X0, Y1, CROWN], BRICK, layer='plat_tunnel', id='tun_north_pier')
+    S = P.Soup()
+    S.add(CURB, P.bevel_box(LAND_X0, 1556.0, CESS_Z, LAND_X0 + 5.0, Y1, CESS_Z + 4.0, c=0.4, top=0.6))
+    HB.put_soup(m, S, 'tun_pier_kerb', 'plat_tunnel')
     # the pit foot cell beside the flight's north side wall (x 2432..2464, y 1344..1376) links into the first riser across the wall's end: LINK_BLOCKED. It is no walking place (the other rows' foot cells serve the flight): no navigation there
     B.nav_exclude(m, [2432.0, 1344.0, FZ - 8.0, 2464.0, 1376.0, FZ + 8.0], layer='plat_tunnel', id='tun_steps_foot_excl')
     S = P.Soup()
     # the kerb: a bevelled nosing along the north edge, 0.4 proud of the top; the edge's face in curb concrete; a worn yellow line 12 in from the edge
-    S.add(CURB, P.bevel_box(CESS_X0, CESS_Y1 - 7.0, CESS_Z - 3.0, X1, CESS_Y1 + 0.4, CESS_Z + 0.4, c=0.2, top=0.6))
-    S.add(CURB, P.box(CESS_X0, CESS_Y1, FZ + 0.5, X1, CESS_Y1 + 0.5, CESS_Z - 3.0, skip=('x0', 'x1', 'y0', 'z0', 'z1')))
+    S.add(CURB, P.bevel_box(CESS_X0, CESS_Y1 - 7.0, CESS_Z - 3.0, LAND_X0, CESS_Y1 + 0.4, CESS_Z + 0.4, c=0.2, top=0.6))
+    S.add(CURB, P.box(CESS_X0, CESS_Y1, FZ + 0.5, LAND_X0, CESS_Y1 + 0.5, CESS_Z - 3.0, skip=('x0', 'x1', 'y0', 'z0', 'z1')))
     S.add(YELLOW, P.quad((CESS_X0, CESS_Y1 - 22.0, CESS_Z + 0.5), (X1, CESS_Y1 - 22.0, CESS_Z + 0.5), (X1, CESS_Y1 - 17.0, CESS_Z + 0.5), (CESS_X0, CESS_Y1 - 17.0, CESS_Z + 0.5)))
     # the step nosings in yellow: the first and last tread of the flight
     for k in (0, STEPS - 1):
@@ -326,11 +341,11 @@ def spawners(m):
     B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1290.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess_wires')
     ids.append(B.spawner(m, (3440.0, 1290.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_cess'))
     # the track-bed spawn: ballast heaps and a torn bag against the door
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3476.0, 1452.0, FZ + 7.6 * 1.8), yaw=20.0, scale=1.8, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_0')
-    B.prop(m, 'debris_concrete_rubble_sm_11', (3478.0, 1524.0, FZ + 7.6 * 1.6), yaw=250.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_1')
-    B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, FZ), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3476.0, 1452.0, CESS_Z + 7.6 * 1.8), yaw=20.0, scale=1.8, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_0')
+    B.prop(m, 'debris_concrete_rubble_sm_11', (3478.0, 1524.0, CESS_Z + 7.6 * 1.6), yaw=250.0, scale=1.6, layer='plat_tunnel_gameplay', id='tun_spawn_bed_rubble_1')
+    B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, CESS_Z), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
     B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1488.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_wires')
-    ids.append(B.spawner(m, (3450.0, RAIL_Y, FZ), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
+    ids.append(B.spawner(m, (3455.0, 1500.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
     # the wall vent on the cess wall at x 2900: a black frame, the stock vent grille, two bars; the floor point 48 out on the cess
     x, zb, zt = 2900.0, CESS_Z + 6.0, CESS_Z + 46.0
     S.add(BLACK, P.bevel_box(x - 34.0, Y0, zb - 3.0, x + 34.0, Y0 + 2.4, zt + 3.0, c=0.4, top=0.4))
@@ -339,7 +354,7 @@ def spawners(m):
         S.add(STEEL, P.box(xx - 1.0, Y0 + 2.4, zb - 3.0, xx + 1.0, Y0 + 3.2, zt + 3.0))
     HB.put_soup(m, S, 'tun_vent_src', 'plat_tunnel_gameplay')
     ids.append(B.spawner(m, (x, Y0 + 48.0, CESS_Z), 90.0, kind='wall', layer='plat_tunnel_gameplay', id='tun_spawn_vent'))
-    REPORT['spawners'] = {'ids': ids, 'cess': [3440.0, 1290.0, CESS_Z], 'bed': [3450.0, RAIL_Y, FZ], 'vent': [x, Y0 + 48.0, CESS_Z]}
+    REPORT['spawners'] = {'ids': ids, 'cess': [3440.0, 1290.0, CESS_Z], 'bed': [3455.0, 1500.0, CESS_Z], 'vent': [x, Y0 + 48.0, CESS_Z]}
 
 
 CAMS = [('tunnel_mouth', (2200.0, 1300.0, -322.0), 0.0, 0.0),          # from the pit, eye height, into the tunnel
