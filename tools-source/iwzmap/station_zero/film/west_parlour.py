@@ -344,7 +344,7 @@ def lights(m):
 # ------------------------------------------------------------------------------------------------ gameplay
 def gameplay(m):
     K.layer(m, 'gameplay')
-    B.zone(m, 'parlour', [X0, Y0, F - 16.0, X1, Y1, C + 6.0], layer='pa_gameplay', id='zone_parlour')
+    B.zone(m, 'parlour', [X0, Y0, F - 16.0, X1, Y1, C + 14.0], layer='pa_gameplay', id='zone_parlour')
     B.link(m, 'breach', 'parlour', layer='pa_gameplay', id='link_breach_parlour')
     B.door(m, 'd_parlour_vault', [X0 - WT, D10[0], F, X0, D10[1], D10[3]], 1500, zones=['parlour', 'vault'], layer='pa_gameplay', id='door_D10')
     B.wallbuy(m, (-3290.0, Y0 + 6.0, F), 'pistol', 1000, 90.0, layer='pa_gameplay', id='pa_buy_revolver')
