@@ -48,6 +48,7 @@ def shell(m):
     B.floor(m, [X1, MOUTH[0], X1 + WT, MOUTH[1]], F, MAT['concrete_d'], id='pa_floor_mouth')
     # old leftovers of the base room above the cut (its slab and walls over -16) are cut here too
     B.replace(m, box=[X0, Y0 + 1.0, -20.0, X1, Y1, 140.0], what=['render', 'collision', 'nav'], id='pa_cut_old_ceiling')
+    B.replace(m, box=[X0, Y0 + 1.0, -420.0, X1, Y1, -20.0], what=['render', 'collision', 'nav'], id='pa_cut_old_room')
     top = C
     bands = [(F - 20.0, DADO_TOP, MAT['green']), (DADO_TOP, DADO_TOP + 0.01, MAT['walnut']), (DADO_TOP, top, MAT['gbrick'])]
     south = P.wall_face('x', Y0 + 0.5, X0, X1, F, top, +1)
@@ -197,7 +198,7 @@ def ticket_desk(m):
            layer='pa_joinery', id='pa_ticket_b')
     K.place(m, 'p7_light_lamp_desk_vintage_01_on', -3020.0, y - 14.0, yaw=0.0, z=F + 43.0, id='pa_ticket_lamp', layer='pa_dress')
     # the back door: a walnut door in the wall behind the counter, ajar (dark leaf), the vent of the wall spawner
-    K.rbox([-2924.0, Y0 - 0.4, F, -2884.0, Y0 + 0.6, F + 100.0], MAT['black'], c=0.2)
+    K.rbox([-2924.0, Y0 + 0.1, F, -2884.0, Y0 + 0.6, F + 100.0], MAT['black'], c=0.2)
 
 
 def dispatch_desk(m):
@@ -303,7 +304,7 @@ def dressing(m):
     K.place(m, 'dub_flower_vase_set_02', -3560.0, 2760.0, z=F + 22.0, id='pa_vase', layer='pa_dress')
     K.place(m, 'couch_modern_ottoman', -3560.0, 3260.0, yaw=0.0, z=F, id='pa_ottoman_a', clip=True)
     K.place(m, 'couch_modern_ottoman', -2330.0, 2780.0, yaw=90.0, z=F, id='pa_ottoman_b', clip=True)
-    for k, (x, y, yw) in enumerate(((-3720.0, 2700.0, 10.0), (-3690.0, 2720.0, 80.0), (-2118.0, 2640.0, 0.0), (-3000.0, 3350.0, 20.0))):
+    for k, (x, y, yw) in enumerate(((-3600.0, 2640.0, 10.0), (-3570.0, 2660.0, 80.0), (-2118.0, 2640.0, 0.0), (-3000.0, 3350.0, 20.0))):
         K.place(m, 'misc_luxury_bag_0%d' % (1 + k % 3), x, y, yaw=yw, z=F, id='pa_trunk_%d' % k, clip=True)
     K.place(m, 'crate_wood_closed_iw6', -2140.0, 2690.0, yaw=20.0, z=F, id='pa_crate_a', clip=True)
     K.place(m, 'plant_potted_palm_01_s0p8', -3770.0, 3380.0, z=F, id='pa_palm_nw', clip=True)
@@ -354,12 +355,12 @@ def gameplay(m):
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('pa_spawn_parquet_a', (-3650.0, 2690.0, F), 45.0, 'ground'), ('pa_spawn_parquet_b', (-3300.0, 3300.0, F), 270.0, 'ground'), ('pa_spawn_parquet_c', (-2200.0, 2700.0, F), 135.0, 'ground'),
           ('pa_spawn_parquet_d', (-3500.0, 3340.0, F), 270.0, 'ground'), ('pa_spawn_parquet_e', (-2350.0, 3300.0, F), 270.0, 'ground'),
-          ('pa_spawn_ticket_a', (-2904.0, Y0, F), 90.0, 'wall'), ('pa_spawn_chase_n', (-3500.0, Y1, F), 270.0, 'wall'), ('pa_spawn_chase_w', (X0, 3330.0, F), 0.0, 'wall'),
-          ('pa_spawn_chase_s', (-3250.0, Y0, F), 90.0, 'wall'),
+          ('pa_spawn_ticket_a', (-2640.0, Y0 + 54.0, F), 90.0, 'wall'), ('pa_spawn_chase_n', (-3500.0, Y1 - 54.0, F), 270.0, 'wall'), ('pa_spawn_chase_w', (X0 + 54.0, 3330.0, F), 0.0, 'wall'),
+          ('pa_spawn_chase_s', (-3250.0, Y0 + 54.0, F), 90.0, 'wall'),
           ('pa_spawn_rose_a', (-3450.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_b', (-3040.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_c', (-2650.0, 3060.0, C), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='pa_gameplay', id=idn)
-    for x0, y0, x1, y1 in ((-3512.0, Y1 - 1.4, -3452.0, Y1 - 0.3), (X0 + 0.3, 3300.0, X0 + 1.4, 3360.0), (-3280.0, Y0 + 0.3, -3220.0, Y0 + 1.4)):
+    for x0, y0, x1, y1 in ((-3530.0, Y1 - 1.4, -3470.0, Y1 - 0.3), (X0 + 0.3, 3300.0, X0 + 1.4, 3360.0), (-3280.0, Y0 + 0.3, -3220.0, Y0 + 1.4), (-2670.0, Y0 + 0.3, -2610.0, Y0 + 1.4)):
         K.rbox([x0, y0, F + 4.0, x1, y1, F + 50.0], MAT['black'], c=0.3)
     REPORT['spawners'] = [s[0] for s in sp]
 

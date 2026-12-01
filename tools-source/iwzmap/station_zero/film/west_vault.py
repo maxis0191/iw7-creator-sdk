@@ -44,6 +44,8 @@ def shell(m):
     B.wall(m, [X0 - WT, Y0 - WT, F - 16.0, X1, Y0, C + 8.0], MAT['brick'], axis='x', mode='collision', id='bv_wall_s')
     B.wall(m, [X0 - WT, Y1, F - 16.0, X1, Y1 + WT, C + 8.0], MAT['brick'], axis='x', mode='collision', id='bv_wall_n')
     B.wall(m, [X0 - WT, Y0, F - 16.0, X0, Y1, C + 8.0], MAT['brick'], axis='y', mode='collision', id='bv_wall_w')
+    B.wall(m, [X1, Y0 - WT, F - 16.0, X1 + WT, 2600.0, C + 8.0], MAT['brick'], axis='y', mode='collision', id='bv_wall_e_s')       # the east wall beyond the Parlour's (y 2600..3400 is the Parlour's west wall)
+    B.wall(m, [X1, 3400.0, F - 16.0, X1 + WT, Y1 + WT, C + 8.0], MAT['brick'], axis='y', mode='collision', id='bv_wall_e_n')
     # strata of the faces: glazed brick below, riveted iron band, plaster above
     bands = [(F - 20.0, F + 150.0, MAT['brick']), (F + 150.0, F + 164.0, MAT['ironp']), (F + 164.0, C, MAT['concrete_d'])]
     strata_face(K.soup, 'x', Y0 + 0.5, X0, X1, F, C, +1, bands)
@@ -265,9 +267,9 @@ def lights(m):
 def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'vault', [X0, Y0, F - 16.0, X1 + WT, Y1, C + 14.0], layer='bv_gameplay', id='zone_vault')
-    sp = [('bv_spawn_intake', (INTAKE[0], INTAKE[1], F), 0.0, 'ground'), ('bv_spawn_sw', (-4900.0, 2500.0, F), 45.0, 'ground'), ('bv_spawn_ne', (-4150.0, 3380.0, F), 270.0, 'ground'),
-          ('bv_spawn_nw', (-4800.0, 3380.0, F), 270.0, 'ground'), ('bv_spawn_chase_n', (-4700.0, Y1, F), 270.0, 'wall'), ('bv_spawn_tube', (X0, 3470.0, F), 0.0, 'wall'),
-          ('bv_spawn_chase_w', (X0, 2600.0, F), 0.0, 'wall'), ('bv_spawn_duct', (-4300.0, 3150.0, C), 270.0, 'ceiling')]
+    sp = [('bv_spawn_intake', (INTAKE[0], INTAKE[1], F), 0.0, 'ground'), ('bv_spawn_sw', (-4700.0, 2480.0, F), 90.0, 'ground'), ('bv_spawn_ne', (-4150.0, 3380.0, F), 270.0, 'ground'),
+          ('bv_spawn_nw', (-4800.0, 3380.0, F), 270.0, 'ground'), ('bv_spawn_chase_n', (-4700.0, Y1 - 54.0, F), 270.0, 'wall'), ('bv_spawn_tube', (X0 + 54.0, 3470.0, F), 0.0, 'wall'),
+          ('bv_spawn_chase_w', (X0 + 54.0, 2600.0, F), 0.0, 'wall'), ('bv_spawn_duct', (-4300.0, 3150.0, C), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='bv_gameplay', id=idn)
     K.rbox([-4760.0, Y1 - 1.4, F + 4.0, -4700.0, Y1 - 0.3, F + 50.0], MAT['black'], c=0.3)

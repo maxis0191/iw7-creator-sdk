@@ -7,7 +7,7 @@
   "g1probe",
   "szi1"
  ],
- "about": "W1: the Breach ramp (40 treads, rise 9.6 run 16) walked both ways by zombies, D6 open: from the top landing down to a player at the foot, and from the foot up to a player at the top landing.",
+ "about": "W1: the Breach ramp (48 treads, rise 8 run 16) walked both ways by zombies, D6 open: from the top landing down to a player at the foot, and from the foot up to a player at the top landing.",
  "steps": [
   {
    "do": "waves",
@@ -23,7 +23,7 @@
   {
    "do": "tp",
    "at": [
-    -2000.0,
+    -2040.0,
     3200.0,
     -383.0
    ],
@@ -38,8 +38,8 @@
    "do": "spawn",
    "tag": "br_down",
    "at": [
-    -1250.0,
-    3040.0,
+    -1236.0,
+    3120.0,
     1.0
    ],
    "count": 2,
@@ -65,7 +65,7 @@
   {
    "do": "tp",
    "at": [
-    -1260.0,
+    -1250.0,
     3200.0,
     1.0
    ],
@@ -80,7 +80,7 @@
    "do": "spawn",
    "tag": "br_up",
    "at": [
-    -2000.0,
+    -2040.0,
     3060.0,
     -383.0
    ],

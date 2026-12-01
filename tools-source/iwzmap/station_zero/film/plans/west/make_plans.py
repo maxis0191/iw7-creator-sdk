@@ -40,8 +40,8 @@ def doors():
 
 def ramp():
     s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
-    s += walk_both('br', (-2000.0, 3200.0, ZP + Z0, 0.0), (-1260.0, 3200.0, Z0, 180.0), (-2000.0, 3060.0, ZP + Z0), (-1250.0, 3040.0, Z0), 80, 80)
-    return plan('w1_ramp', 'W1: the Breach ramp (40 treads, rise 9.6 run 16) walked both ways by zombies, D6 open: from the top landing down to a player at the foot, and from the foot up to a player at the top landing.',
+    s += walk_both('br', (-2040.0, 3200.0, ZP + Z0, 0.0), (-1250.0, 3200.0, Z0, 180.0), (-2040.0, 3060.0, ZP + Z0), (-1236.0, 3120.0, Z0), 80, 80)
+    return plan('w1_ramp', 'W1: the Breach ramp (48 treads, rise 8 run 16) walked both ways by zombies, D6 open: from the top landing down to a player at the foot, and from the foot up to a player at the top landing.',
                 ['g1probe', 'szi1'], s)
 
 
@@ -57,15 +57,15 @@ def reach(name, about, player, groups, secs=70):
 
 
 def breach():
-    g = [('z_chute_n', (-1700.0, 3398.0, -190.0)), ('z_cut_s', (-1500.0, 3002.0, -90.0)), ('z_roof', (-1560.0, 3200.0, 40.0)), ('z_foot_s', (-2000.0, 3060.0, ZP + Z0)),
-         ('z_foot_n', (-1990.0, 3290.0, ZP + Z0)), ('z_top_s', (-1250.0, 3040.0, Z0))]
+    g = [('z_chute_n', (-1700.0, 3346.0, -190.0)), ('z_cut_s', (-1500.0, 3054.0, -90.0)), ('z_roof', (-1560.0, 3200.0, 40.0)), ('z_foot_s', (-1850.0, 3070.0, -292.0)),
+         ('z_foot_n', (-1850.0, 3330.0, -292.0)), ('z_top_s', (-1236.0, 3120.0, Z0))]
     return reach('w1_breach', 'W1: the Breach. A player stands on the ramp at (-1700, 3200); two zombies from each of the six spawner places reach him.', (-1700.0, 3200.0, -190.0, 90.0), g, 60)
 
 
 def parlour():
     g = [('z_parq_a', (-3650.0, 2690.0, ZP + Z0)), ('z_parq_b', (-3300.0, 3300.0, ZP + Z0)), ('z_parq_c', (-2200.0, 2700.0, ZP + Z0)), ('z_parq_d', (-3500.0, 3340.0, ZP + Z0)),
-         ('z_parq_e', (-2350.0, 3300.0, ZP + Z0)), ('z_ticket', (-2904.0, 2602.0, ZP + Z0)), ('z_chase_n', (-3500.0, 3398.0, ZP + Z0)), ('z_chase_w', (-3798.0, 3330.0, ZP + Z0)),
-         ('z_chase_s', (-3250.0, 2602.0, ZP + Z0)), ('z_rose_a', (-3450.0, 2900.0, 60.0)), ('z_rose_b', (-3040.0, 2900.0, 60.0)), ('z_rose_c', (-2650.0, 3060.0, 60.0))]
+         ('z_parq_e', (-2350.0, 3300.0, ZP + Z0)), ('z_ticket', (-2640.0, 2654.0, ZP + Z0)), ('z_chase_n', (-3500.0, 3346.0, ZP + Z0)), ('z_chase_w', (-3746.0, 3330.0, ZP + Z0)),
+         ('z_chase_s', (-3250.0, 2654.0, ZP + Z0)), ('z_rose_a', (-3450.0, 2900.0, 60.0)), ('z_rose_b', (-3040.0, 2900.0, 60.0)), ('z_rose_c', (-2650.0, 3060.0, 60.0))]
     out = []
     for k in range(3):
         out.append(reach('w1_parlour_' + 'abc'[k], 'W1: the Parlour, part %d of 3. A player stands by the dispatch desk at (-2950, 2840); two zombies from each of four spawner places reach him.' % (k + 1),
@@ -74,8 +74,8 @@ def parlour():
 
 
 def vault():
-    g = [('z_intake', (-4620.0, 2740.0, ZP + Z0)), ('z_sw', (-4900.0, 2500.0, ZP + Z0)), ('z_ne', (-4150.0, 3380.0, ZP + Z0)), ('z_nw', (-4800.0, 3380.0, ZP + Z0)),
-         ('z_chase_n', (-4700.0, 3598.0, ZP + Z0)), ('z_tube', (-4998.0, 3470.0, ZP + Z0)), ('z_chase_w', (-4998.0, 2600.0, ZP + Z0)), ('z_duct', (-4300.0, 3150.0, 250.0))]
+    g = [('z_intake', (-4620.0, 2740.0, ZP + Z0)), ('z_sw', (-4700.0, 2480.0, ZP + Z0)), ('z_ne', (-4150.0, 3380.0, ZP + Z0)), ('z_nw', (-4800.0, 3380.0, ZP + Z0)),
+         ('z_chase_n', (-4700.0, 3546.0, ZP + Z0)), ('z_tube', (-4946.0, 3470.0, ZP + Z0)), ('z_chase_w', (-4946.0, 2600.0, ZP + Z0)), ('z_duct', (-4300.0, 3150.0, 250.0))]
     out = []
     for k in range(2):
         out.append(reach('w1_vault_' + 'ab'[k], 'W1: the Bellows Vault, part %d of 2. A player stands at the lever at (-4250, 2480); two zombies from each of four spawner places reach him.' % (k + 1),
@@ -85,7 +85,7 @@ def vault():
 
 def buys():
     s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 100000}, {'do': 'doors'}]
-    for tag, kind, x, y, z, yaw, price in (('carbine', 'iw7_m1c_zm', -1264.0, 3000.0, 0.0, 90.0, 750), ('revolver', 'iw7_revolver_zm', -3290.0, 2600.0, ZP, 90.0, 1000)):
+    for tag, kind, x, y, z, yaw, price in (('carbine', 'iw7_m1c_zm', -1450.0, 3000.0, -93.0, 90.0, 750), ('revolver', 'iw7_revolver_zm', -3290.0, 2600.0, ZP, 90.0, 1000)):
         s += tp(x, y + 48.0, z + 1.0, yaw)
         s.append({'do': 'use', 'name': tag, 'kind': kind, 'near': [x, y, z + 64.0]})
         s.append({'do': 'expect', 'that': 'use:%s.found' % tag, 'eq': 1, 'why': 'the %s wall buy is a stock interaction' % tag})
