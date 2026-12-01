@@ -7,6 +7,9 @@ szs_press( name )
     setdvar( "iwz_test_zstud", 0 );
     wait 2;
     z = level.iwz_zstud;
+    eye = self geteye();
+    ang = self getplayerangles();
+    print( "[IWZ local] GL PROBE name=" + name + "_aim eye=" + eye + " angles=" + ang + " origin=" + self.origin );
     if ( !isdefined( z ) )
     {
         print( "[IWZ local] GL PROBE name=" + name + " module=0" );
