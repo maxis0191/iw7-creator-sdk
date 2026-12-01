@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_vault_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "W1: the Bellows Vault, part 1 of 2. A player stands at the lever at (-4250, 2480); two zombies from each of four spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -4250.0,
+    2480.0,
+    -383.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_intake",
+   "at": [
+    -4620.0,
+    2740.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_intake",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_sw",
+   "at": [
+    -4700.0,
+    2480.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_sw",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_ne",
+   "at": [
+    -4150.0,
+    3380.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_ne",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_nw",
+   "at": [
+    -4800.0,
+    3380.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_nw",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_intake.reached",
+   "eq": 2,
+   "why": "zombies from z_intake reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_sw.reached",
+   "eq": 2,
+   "why": "zombies from z_sw reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_ne.reached",
+   "eq": 2,
+   "why": "zombies from z_ne reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_nw.reached",
+   "eq": 2,
+   "why": "zombies from z_nw reach the player"
+  }
+ ]
+}

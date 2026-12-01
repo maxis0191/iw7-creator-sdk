@@ -15,6 +15,7 @@
                             the script errors of the runs, as one JSON summary (T2: path length, sampled length, top speed and zones flown of each ride; exit 1 if a ride took more than 0.4 s off its 5, 9 or 13 s)
 """
 import argparse, glob, json, math, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # its sibling modules (sz_post_tubes) under `python -I`, which drops the script folder
 
 RING = ['PLAZA', 'EXCHANGE', 'BARN', 'PARLOUR']        # the 19-zone map; a layout with other hatch ids (Station Zero g27) replaces it in Lay
 DEFAULT_RING = list(RING)

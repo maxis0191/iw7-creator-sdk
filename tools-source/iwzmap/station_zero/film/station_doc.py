@@ -39,6 +39,9 @@ import barn_hall  # noqa: E402
 import sump_hall  # noqa: E402
 import north_post  # noqa: E402
 import north_cordon  # noqa: E402
+import west_breach  # noqa: E402
+import west_parlour  # noqa: E402
+import west_vault  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
@@ -150,11 +153,21 @@ def build(base=BASE, name=NAME):
     sump = sump_hall.build(m)                                       # S-B: the Sump (zone 14)
     npost = north_post.build(m)                                      # S-N: the Transit Police Post (D5), after the Fare Hall it opens onto
     ncord = north_cordon.build(m)                                    # S-N: the Cordon (D1, D2), the plaza above the Fare Hall's entrance stair and the Post's hoist stair
+    wbr = west_breach.build(m)                                       # S-W: the Breach (D6), the ramp from the Fare Hall's west wall
+    wpa = west_parlour.build(m)                                      # S-W: the Parlour (D10), the Capsule Post's OLD_STATION hatch
+    wbv = west_vault.build(m)                                        # S-W: the Bellows Vault (the lever)
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
+    if os.environ.get('SZ_BAKE_TEXEL'):                                 # a lab build whose atlas does not fit at the map's texel (west section, 1 Dec 2026): `SZ_BAKE_TEXEL=10` bakes coarser, for frames only
+        b = dict(m.settings.get('build') or {})
+        bk = dict(b.get('bake') or {})
+        bk['texel'] = float(os.environ['SZ_BAKE_TEXEL'])
+        b['bake'] = bk
+        m.settings['build'] = b
+        m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):

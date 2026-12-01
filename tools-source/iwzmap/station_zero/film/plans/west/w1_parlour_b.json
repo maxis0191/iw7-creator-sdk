@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_parlour_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "W1: the Parlour, part 2 of 3. A player stands by the dispatch desk at (-2950, 2840); two zombies from each of four spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2950.0,
+    2840.0,
+    -383.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_parq_e",
+   "at": [
+    -2350.0,
+    3300.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_parq_e",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_ticket",
+   "at": [
+    -2640.0,
+    2654.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_ticket",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chase_n",
+   "at": [
+    -3500.0,
+    3346.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chase_n",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chase_w",
+   "at": [
+    -3746.0,
+    3330.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chase_w",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_parq_e.reached",
+   "eq": 2,
+   "why": "zombies from z_parq_e reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_ticket.reached",
+   "eq": 2,
+   "why": "zombies from z_ticket reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chase_n.reached",
+   "eq": 2,
+   "why": "zombies from z_chase_n reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chase_w.reached",
+   "eq": 2,
+   "why": "zombies from z_chase_w reach the player"
+  }
+ ]
+}

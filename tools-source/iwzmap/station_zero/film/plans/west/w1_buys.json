@@ -1,0 +1,96 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "W1: the two wall buys of the west section sell at the bible prices: carbine 750 (Breach top landing) and revolver 1000 (Parlour south wall).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -1450.0,
+    3048.0,
+    -92.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "carbine",
+   "kind": "iw7_m1c_zm",
+   "near": [
+    -1450.0,
+    3000.0,
+    -29.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:carbine.found",
+   "eq": 1,
+   "why": "the carbine wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:carbine.spent",
+   "eq": 750,
+   "why": "the carbine sells at 750"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3290.0,
+    2648.0,
+    -383.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "revolver",
+   "kind": "iw7_revolver_zm",
+   "near": [
+    -3290.0,
+    2600.0,
+    -320.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:revolver.found",
+   "eq": 1,
+   "why": "the revolver wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:revolver.spent",
+   "eq": 1000,
+   "why": "the revolver sells at 1000"
+  }
+ ]
+}

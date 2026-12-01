@@ -1,0 +1,11 @@
+{
+ "section": "doors",
+ "about": "Door price hooks: the base's iwz_door_purchases() wraps the stock debris activation of the names it lists (names the game does not define are skipped by its isdefined test). It stopped at debris_1250; D10, D15 and D17 cost 1500 and the bible allows 2000. Hook names added: debris_1500, debris_2000.",
+ "ops": [
+  {
+   "verb": "gsc_replace",
+   "old": "names = [ \"debris_750\", \"debris_1000\", \"debris_1250\" ];",
+   "new": "names = [ \"debris_750\", \"debris_1000\", \"debris_1250\", \"debris_1500\", \"debris_2000\" ];"
+  }
+ ]
+}

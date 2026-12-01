@@ -1,0 +1,182 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "w1_breach",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "W1: the Breach. A player stands on the ramp at (-1700, 3200); two zombies from each of the six spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -1700.0,
+    3200.0,
+    -190.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chute_n",
+   "at": [
+    -1700.0,
+    3346.0,
+    -190.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chute_n",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_cut_s",
+   "at": [
+    -1500.0,
+    3054.0,
+    -90.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_cut_s",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_roof",
+   "at": [
+    -1560.0,
+    3200.0,
+    40.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_roof",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_foot_s",
+   "at": [
+    -1850.0,
+    3070.0,
+    -292.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_foot_s",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_foot_n",
+   "at": [
+    -1850.0,
+    3330.0,
+    -292.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_foot_n",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_top_s",
+   "at": [
+    -1236.0,
+    3120.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_top_s",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chute_n.reached",
+   "eq": 2,
+   "why": "zombies from z_chute_n reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_cut_s.reached",
+   "eq": 2,
+   "why": "zombies from z_cut_s reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_roof.reached",
+   "eq": 2,
+   "why": "zombies from z_roof reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_foot_s.reached",
+   "eq": 2,
+   "why": "zombies from z_foot_s reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_foot_n.reached",
+   "eq": 2,
+   "why": "zombies from z_foot_n reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_top_s.reached",
+   "eq": 2,
+   "why": "zombies from z_top_s reach the player"
+  }
+ ]
+}
