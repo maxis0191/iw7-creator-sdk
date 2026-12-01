@@ -1,0 +1,2 @@
+{"section": "acceptance_remove_maint_corridor", "ops": [
+ {"verb": "remove_room", "zone": "maint_corridor", "doors": ["d_platform_corridor"], "note": "T0 acceptance: the base room maint_corridor and its door leave, nothing is added"}]}

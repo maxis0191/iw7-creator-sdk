@@ -1,0 +1,238 @@
+"""station_zero/film/base_compose.py (T0): the verbs on a tiny synthetic base, the conflict refusal, the fixed order, purity. No Studio, no game."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'station_zero', 'film'))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import base_compose as C  # noqa: E402
+
+ENTS = ('{\n157 "script_model"\n822 "iwz_power_fixture"\n497 "mp_dart_lightfluo"\n543 "10 10 50"\n65 "0 0 0"\n}\n'
+        '{\n157 "script_struct"\n822 "interaction"\n638 "perk_machine_a"\n543 "100 100 0"\n65 "0 0 0"\n}\n'
+        '{\n157 "script_struct"\n822 "dog_spawner"\n543 "600 600 0"\n}\n'
+        '{\n157 "info_volume"\n822 "spawn_volume"\n543 "0 0 0"\n497 "?IWZ0"\n636 "hall"\n}\n'
+        '{\n157 "info_volume"\n822 "spawn_volume"\n543 "600 600 0"\n497 "?IWZ1"\n636 "side"\n}\n'
+        '{\n157 "info_volume"\n822 "spawn_volume"\n543 "1200 0 0"\n497 "?IWZ2"\n636 "end"\n}\n')
+GSC = 'main()\n{\n    level thread scripts\\cp\\maps\\cp_iwz\\cp_iwz_terminus::init();\n    iwz_fx( "x" );\n    level.iwz_trap_max = ( 2600, 1600, -350 );\n}\n'
+
+
+def layout():
+    return {'map': 'cp_iwz', 'modules': [], 'markers': [], 'volumes': [{'name': 'hall', 'zone': 'hall', 'box': [0, 0, 0, 500, 500, 100]}, {'name': 'side', 'zone': 'side', 'box': [500, 500, 0, 900, 900, 100]},
+                                                                           {'name': 'end', 'zone': 'end', 'box': [1100, 0, 0, 1500, 500, 100]}],
+            'zones': {'hall': {'box': [0, 0, 0, 500, 500, 100]}, 'side': {'box': [500, 500, 0, 900, 900, 100]}, 'end': {'box': [1100, 0, 0, 1500, 500, 100]}},
+            'doors': [{'name': 'd_hall_side', 'target': 'pf_1', 'zones': ['hall', 'side']}, {'name': 'd_side_end', 'target': 'pf_2', 'zones': ['side', 'end']}],
+            'lights': [{'zone': 'hall', 'origin': [10, 10, 90], 'group': 'power'}, {'zone': 'hall', 'origin': [20, 20, 90], 'group': 'emergency', 'cue': 'perk_machine_a'},
+                       {'zone': 'side', 'origin': [650, 650, 90], 'group': 'power'}, {'zone': 'end', 'origin': [1200, 100, 90], 'group': 'power'}],
+            'light_groups': {'emergency': 1, 'power': 3, 'flicker': 0},
+            'spawners': [{'zone': 'side', 'origin': [600, 600, 0]}],
+            'interactions': [{'kind': 'perk_machine_a', 'origin': [100, 100, 0], 'yaw': 0}, {'kind': 'door', 'area': 'side', 'target': 'pf_1', 'origin': [500, 500, 0]},
+                             {'kind': 'door', 'area': 'hall', 'target': 'pf_1', 'origin': [490, 500, 0]}],
+            'blockers': [{'target': 'pf_1'}, {'target': 'pf_2'}],
+            'models': [{'targetname': 'iwz_power_fixture', 'origin': [10, 10, 50], 'zone': None}],
+            'quest': {'volume': {'box': [0, 0, 0, 100, 100, 100]}}, 'views': {'interact': [[1, 2, 3, 4, 5.5]], 'fp': [], 'side': [[1]]},
+            'openings': [{'name': 'd_hall_side', 'kind': 'door', 'walls': {'hall': 1, 'side': 2}}], 'thresholds': []}
+
+
+class Synth(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.root = os.path.join(self.t, 'root')
+        os.makedirs(os.path.join(self.root, 'modules'))
+        with open(os.path.join(self.root, 'layout.json'), 'w', newline='') as f:
+            json.dump(layout(), f, indent=1)
+        for n, s in (('ents.txt', ENTS), ('cp_iwz.gsc', GSC), ('triggers.txt', '28000001 1 1 1\n28000001 2 2 2\n28000001 3 3 3\n'),
+                     ('smodels.txt', 'm_a 10 10 10 0 0 0 1\nm_b 600 600 10 0 0 0 1\niwz_post_tube 600 600 10 0 0 0 1\n'),
+                     ('scriptables.txt', 'pf_1 0 500 500 0 0\nperk_sign 0 100 100 0 0\n'), ('lighting.txt', 'ambient 1 1 1 1\nroom -64 -64 -64 564 564 164 1 1 1 1\n'),
+                     ('probes.txt', 'room -48 -48 -48 548 548 148 1 1 1 1\n'), ('build.json', '{"version":1,"submodels":{"gap_regions":["portal:d_hall_side"]}}')):
+            with open(os.path.join(self.root, n), 'w', newline='') as f:
+                f.write(s)
+        self.ed = os.path.join(self.t, 'edits')
+        os.makedirs(self.ed)
+
+    def tearDown(self):
+        shutil.rmtree(self.t, ignore_errors=True)
+
+    def edits(self, name, ops):
+        with open(os.path.join(self.ed, name + '.json'), 'w') as f:
+            json.dump({'section': name, 'ops': ops}, f)
+
+    def order(self, *names):
+        with open(os.path.join(self.ed, 'ORDER'), 'w') as f:
+            f.write('# order\n' + '\n'.join(names) + '\n')
+
+    def run_compose(self, out='out', **kw):
+        return C.compose(self.root, os.path.join(self.t, out), self.ed, **kw)
+
+    def lay(self, out='out'):
+        return json.load(open(os.path.join(self.t, out, 'layout.json')))
+
+    def txt(self, name, out='out'):
+        return open(os.path.join(self.t, out, name), newline='').read()
+
+    # one test per verb
+    def test_remove_box_keep_and_recount(self):
+        self.edits('a', [{'verb': 'remove_box', 'table': 'lights', 'where': {'zone': 'hall'}, 'keep': [{'has': 'cue'}]},
+                         {'verb': 'remove_box', 'table': 'ents', 'where': {'classname': 'script_model', 'model_glob': ['mp_dart_*'], 'box': [0, 0, 0, 50, 50, 100]}},
+                         {'verb': 'remove_box', 'table': 'gsc_lines', 'contains': 'iwz_fx('}])
+        self.order('a')
+        rep = self.run_compose()
+        lay = self.lay()
+        self.assertEqual([x['origin'][0] for x in lay['lights']], [20, 650, 1200])
+        self.assertEqual(lay['light_groups'], {'emergency': 1, 'power': 2, 'flicker': 0})
+        self.assertNotIn('mp_dart_lightfluo', self.txt('ents.txt'))
+        self.assertEqual(self.txt('ents.txt').count('{'), 5)
+        self.assertNotIn('iwz_fx(', self.txt('cp_iwz.gsc'))
+        self.assertEqual(rep['sections']['a'][0]['removed'], 1)
+
+    def test_set_path_and_fields(self):
+        self.edits('a', [{'verb': 'set', 'path': 'quest.volume.box[3]', 'value': 197.5}, {'verb': 'set', 'table': 'lights', 'where': {'zone': 'side'}, 'fields': {'zone': 'hall'}, 'expect': 1},
+                         {'verb': 'set', 'path': 'zones.hall.box[0:3]', 'value': [9, 9, 9]}, {'verb': 'set', 'path': 'nothing.here', 'value': 1, 'optional': True}])
+        self.order('a')
+        self.run_compose()
+        lay = self.lay()
+        self.assertEqual(lay['quest']['volume']['box'], [0, 0, 0, 197.5, 100, 100])
+        self.assertEqual(lay['zones']['hall']['box'][:3], [9, 9, 9])
+        self.assertEqual(lay['lights'][2]['zone'], 'hall')
+
+    def test_move_rows_ents_views_scriptables_atomic(self):
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'perk_machine_a'}, 'near': {'at': [100, 100, 0], 'tol': 1.0}, 'to': [200, 100.0, None], 'yaw': 90}]},
+                         {'verb': 'move', 'target': 'ents', 'moves': [{'where': {'name': 'perk_machine_a'}, 'near': {'at': [100, 100, 0], 'tol': 1.0}, 'to': [200, 100, 0], 'yaw': 90}]},
+                         {'verb': 'move', 'target': 'scriptables', 'moves': [{'name': 'perk_sign', 'near': [100, 100, 0], 'to': [200, 100, 0], 'yaw': 90}]},
+                         {'verb': 'move', 'target': 'views', 'moves': [{'from': [1, 2, 3, 4, 5.5], 'to': [9, 9, 9, 9, 9.5]}]}])
+        self.order('a')
+        self.run_compose()
+        lay = self.lay()
+        self.assertEqual(lay['interactions'][0]['origin'], [200, 100.0, 0])
+        self.assertEqual(lay['interactions'][0]['yaw'], 90)
+        self.assertIn('543 "200 100 0"', self.txt('ents.txt'))
+        self.assertIn('perk_sign 0 200 100 0 90', self.txt('scriptables.txt'))
+        self.assertEqual(lay['views']['interact'][0], [9, 9, 9, 9, 9.5])
+
+    def test_move_swap_is_decided_on_the_untouched_rows(self):
+        lay = layout()
+        lay['interactions'] = [{'kind': 'a', 'origin': [0, 0, 0]}, {'kind': 'b', 'origin': [10, 0, 0]}]
+        with open(os.path.join(self.root, 'layout.json'), 'w') as f:
+            json.dump(lay, f)
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'a'}, 'to': [10, 0, 0]}, {'where': {'kind': 'b'}, 'to': [0, 0, 0]}]}])
+        self.order('a')
+        self.run_compose()
+        self.assertEqual([r['origin'] for r in self.lay()['interactions']], [[10, 0, 0], [0, 0, 0]])
+
+    def test_move_expect_fails_loudly(self):
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'nothing'}, 'to': [1, 1, 1]}]}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
+    def test_add_ents_gsc_insert_replace(self):
+        self.edits('a', [{'verb': 'add_ents', 'blocks': [{'classname': 'script_model', 'targetname': 'sh', 'model': 'm', 'origin': [1, 2, 3.5], 'angles': [0, 90, 0]}]},
+                         {'verb': 'gsc_insert', 'anchor': '    iwz_fx( "x" );', 'lines': ['    // inserted']},
+                         {'verb': 'gsc_replace', 'old': '( 2600, 1600, -350 )', 'new': '( 197.5, 1600, -350 )'}])
+        self.order('a')
+        self.run_compose()
+        self.assertTrue(self.txt('ents.txt').endswith('{\n157 "script_model"\n822 "sh"\n497 "m"\n543 "1 2 3.5"\n65 "0 90 0"\n}\n'))
+        g = self.txt('cp_iwz.gsc')
+        self.assertIn('    iwz_fx( "x" );\n    // inserted\n', g)
+        self.assertIn('197.5', g)
+
+    def test_rezone_and_lighting_room(self):
+        self.edits('a', [{'verb': 'rezone', 'table': 'lights', 'from_zone': 'hall', 'outside_box': [0, 0, 0, 15, 15, 100]},
+                         {'verb': 'set_lighting_room', 'box': [-64, -64, -64, 564, 564, 164], 'rgb': [0.5, 0.25, 0.125]}])
+        self.order('a')
+        self.run_compose()
+        self.assertEqual(self.lay()['lights'][1]['zone'], 'hall')
+        self.assertIn('room -64 -64 -64 564 564 164 0.500 0.250 0.125 1', self.txt('lighting.txt'))
+
+    def test_remove_room(self):
+        self.edits('a', [{'verb': 'remove_room', 'zone': 'side', 'doors': ['d_hall_side', 'd_side_end']}])
+        self.order('a')
+        rep = self.run_compose()
+        lay = self.lay()
+        self.assertNotIn('side', lay['zones'])
+        self.assertEqual([d['name'] for d in lay['doors']], [])
+        self.assertEqual([v['name'] for v in lay['volumes']], ['hall', 'end'])
+        self.assertEqual(lay['blockers'], [])
+        self.assertEqual(len(lay['interactions']), 1)
+        self.assertEqual(lay['views'], {'interact': [[1, 2, 3, 4, 5.5]], 'fp': []})
+        e = self.txt('ents.txt')
+        self.assertNotIn('dog_spawner', e)
+        self.assertIn('497 "?IWZ0"', e)
+        self.assertIn('497 "?IWZ1"', e)                      # the volume after the room moved down by one
+        self.assertNotIn('?IWZ2', e)
+        self.assertEqual(self.txt('triggers.txt'), '28000001 1 1 1\n28000001 3 3 3\n')
+        self.assertEqual(self.txt('smodels.txt').split('\n')[:2], ['m_a 10 10 10 0 0 0 1', 'iwz_post_tube 600 600 10 0 0 0 1'])      # the Post's rows stay
+        self.assertNotIn('pf_1', self.txt('scriptables.txt'))
+        self.assertEqual(rep['cuts'][0]['box'], [500.0, 500.0, 0.0, 900.0, 900.0, 100.0])
+        self.assertTrue(os.path.isfile(os.path.join(self.t, 'out', 'cuts.json')))
+        self.assertEqual(json.load(open(os.path.join(self.t, 'out', 'build.json')))['submodels']['gap_regions'], [])
+
+    def test_remove_room_wrong_doors_refused(self):
+        self.edits('a', [{'verb': 'remove_room', 'zone': 'side', 'doors': ['d_hall_side']}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
+    # the conflict refusal, the order, purity
+    def test_two_sections_editing_one_row_conflict(self):
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'perk_machine_a'}, 'to': [5, 5, 0]}]}])
+        self.edits('b', [{'verb': 'set', 'table': 'interactions', 'where': {'kind': 'perk_machine_a'}, 'fields': {'yaw': 180}}])
+        self.order('a', 'b')
+        with self.assertRaises(C.Conflict) as cm:
+            self.run_compose()
+        self.assertIn('a and b', str(cm.exception).replace('sections ', ''))
+
+    def test_remove_room_conflicts_with_a_moved_row(self):
+        self.edits('a', [{'verb': 'move', 'table': 'interactions', 'moves': [{'where': {'kind': 'door', 'area': 'side'}, 'to': [501, 500, 0]}]}])
+        self.edits('b', [{'verb': 'remove_room', 'zone': 'side'}])
+        self.order('a', 'b')
+        with self.assertRaises(C.Conflict):
+            self.run_compose()
+
+    def test_same_section_may_touch_a_row_twice(self):
+        self.edits('a', [{'verb': 'set', 'table': 'interactions', 'where': {'kind': 'perk_machine_a'}, 'fields': {'yaw': 1}},
+                         {'verb': 'set', 'table': 'interactions', 'where': {'kind': 'perk_machine_a'}, 'fields': {'yaw': 2}}])
+        self.order('a')
+        self.run_compose()
+        self.assertEqual(self.lay()['interactions'][0]['yaw'], 2)
+
+    def test_order_file_decides_and_extra_goes_last(self):
+        self.edits('a', [{'verb': 'set', 'table': 'lights', 'where': {'zone': 'end'}, 'fields': {'group': 'a'}}])
+        self.edits('b', [{'verb': 'set', 'table': 'spawners', 'where': {'zone': 'side'}, 'fields': {'kind': 'b'}}])
+        self.order('b', 'a')
+        extra = os.path.join(self.t, 'x.json')
+        json.dump({'section': 'x', 'ops': [{'verb': 'remove_box', 'table': 'lights', 'where': {'zone': 'side'}}]}, open(extra, 'w'))
+        rep = self.run_compose(extra=[extra])
+        self.assertEqual(rep['order'], ['b', 'a', 'x'])
+        self.assertEqual([x['zone'] for x in self.lay()['lights']], ['hall', 'hall', 'end'])
+
+    def test_pure_and_rerunnable(self):
+        self.edits('a', [{'verb': 'remove_box', 'table': 'lights', 'where': {'zone': 'hall'}}])
+        self.order('a')
+        self.run_compose('o1')
+        self.run_compose('o1')
+        self.run_compose('o2')
+        for f in ('layout.json', 'ents.txt', 'cp_iwz.gsc'):
+            self.assertEqual(self.txt(f, 'o1'), self.txt(f, 'o2'))
+        self.assertIn('"zone": "hall"', open(os.path.join(self.root, 'layout.json')).read())          # the root is never written
+
+    def test_unknown_verb(self):
+        self.edits('a', [{'verb': 'nope'}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
+    def test_selectors(self):
+        row = {'zone': 'z', 'origin': [1, 2, 3], 'cue': 'x', 'name': 'hall_a', 'model': 'mp_dart_1'}
+        self.assertTrue(C.match(row, {'zone': 'z', 'box': [0, 0, 0, 5, 5, 5], 'has': 'cue', 'name_prefix': 'hall_', 'model_glob': ['mp_*']}))
+        self.assertFalse(C.match(row, {'near': {'at': [1, 2, 4], 'tol': 1.0, 'strict': True}}))
+        self.assertTrue(C.match(row, {'near': {'at': [1, None, 4], 'tol': 1.0}}))
+        self.assertTrue(C.match(row, {'any': [{'zone': 'q'}, {'cue': 'x'}], 'not': {'zone': 'q'}}))
+        self.assertTrue(C.match(row, {'box_xy': [0, 0, 2, 3]}))
+
+
+if __name__ == '__main__':
+    unittest.main()

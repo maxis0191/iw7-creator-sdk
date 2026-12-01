@@ -357,9 +357,7 @@ def v_rezone(b, op):
             for zn, zv in (lay.get('zones') or {}).items():
                 bx = zv.get('box')
                 if zn != op['from_zone'] and bx and _inbox(r['origin'], bx):
-                    b.claim(op['table'], r)
-                    r['zone'] = zn
-                    b.mark(op['table'], r)
+                    r['zone'] = zn                  # a label, not an edit: the row is not claimed (a later section may remove or move it)
                     n += 1
                     break
     b.note('rezone', table=op['table'], rows=n)
