@@ -223,7 +223,7 @@ def gameplay(m):
 
 def cameras(m):
     K.layer(m, 'cams')
-    cams = [('east_cab_window', (2900.0, 2150.0, ZC + 62.0), 180.0, 0.0), ('east_cab_frame', (2560.0, 2000.0, ZC + 62.0), 70.0, 8.0), ('east_cab_stair', (2440.0, 1800.0, ZD + 62.0), 0.0, 14.0),
+    cams = [('east_cab_window', (2900.0, 2150.0, ZC + 62.0), 180.0, 0.0), ('east_cab_frame', (2560.0, 2000.0, ZC + 62.0), 70.0, 8.0), ('east_cab_stair', (2436.0, 1800.0, ZD + 62.0), 0.0, 4.0),
             ('east_cab_d12', (2700.0, 2290.0, ZC + 62.0), 0.0, 0.0), ('east_plat_cabin_a', (1500.0, 2020.0, ZD + 62.0), 0.0, 6.0), ('east_plat_cabin_b', (700.0, 1900.0, ZD + 62.0), 0.0, 4.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)

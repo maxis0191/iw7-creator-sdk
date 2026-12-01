@@ -268,7 +268,7 @@ def lights(m):
     B.fixture(m, 'bulkhead', (3010.0, 3050.0, ZD + 180.0), 0.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_stub')
     # the arc: a violet light in each cage that comes on with the power, and a faint one over the board
     for cx, cy, tag in CAGES:
-        B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=520.0, intensity=2.6, group='power', type='omni', name='conv_arc_' + tag)
+        B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=520.0, intensity=1.4, group='power', type='omni', name='conv_arc_' + tag)
     B.light(m, (4150.0, 2540.0, ZD + 120.0), color=(0.7, 0.5, 1.0), radius=300.0, intensity=0.8, group='power', type='omni', name='conv_arc_board')
 
 
@@ -301,8 +301,8 @@ def gameplay(m):
 
 def cameras(m):
     K.layer(m, 'cams')
-    cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3640.0, 2290.0, ZD + 62.0), 90.0, 4.0),
-            ('east_hall_board', (3860.0, 2560.0, ZD + 62.0), 0.0, 2.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0)]
+    cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3560.0, 2420.0, ZD + 62.0), 60.0, 4.0),
+            ('east_hall_board', (3980.0, 2540.0, ZD + 62.0), 0.0, 2.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
