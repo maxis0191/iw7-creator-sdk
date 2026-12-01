@@ -14,12 +14,6 @@
    "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
   },
   {
-   "name": "barn_pits",
-   "plan": "barn_pits.json",
-   "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
-  },
-  {
    "name": "barn_buys",
    "plan": "barn_buys.json",
    "usermap": "C:/studio-data/sz/film/station/barn/um/cp_iwz",

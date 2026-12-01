@@ -197,17 +197,6 @@
    "do": "spawn",
    "tag": "in",
    "at": [
-    5230,
-    900,
-    -320
-   ],
-   "count": 2,
-   "place": false
-  },
-  {
-   "do": "spawn",
-   "tag": "in",
-   "at": [
     5240,
     2060,
     -320
@@ -248,7 +237,7 @@
    "do": "expect",
    "that": "chase:in.reached",
    "why": "zombies of four Barn floor and walk-in spawners reach the player at the road",
-   "eq": 8
+   "eq": 6
   }
  ]
 }

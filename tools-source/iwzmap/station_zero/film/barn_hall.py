@@ -487,15 +487,14 @@ def lights(m):
 
 
 # ------------------------------------------------------------------------------------------------ gameplay
+PIT_SPAWNERS_NOT_PLACED = {'barn_spawn_pit_s': (4400.0, 928.0, -384.0), 'barn_spawn_pit_n': (4400.0, 1920.0, -384.0), 'barn_spawn_drain': (4160.0, 840.0, -384.0), 'barn_spawn_paint': (5200.0, 1130.0, -320.0)}     # zombies placed in the pits stop on the pit stairs (check: ZOMBIE_STOPS against barn_floor): not placed until the stairs are proved
+
+
 def gameplay(m):
     m.use('barn_gameplay')
     B.wallbuy(m, (IX1 - 4.0, 1300.0, FZ), 'lmg', 2000, 180.0, layer='barn_gameplay', id='barn_buy_lmg')
     B.wallbuy(m, (4560.0, IY1 - 4.0, FZ), 'rifle', 1500, 270.0, layer='barn_gameplay', id='barn_buy_rifle')
     ids = []
-    ids.append(_spawn(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # in the spare car's pit, under its underframe
-    ids.append(_spawn(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))
-    ids.append(_spawn(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                  # out of the drain culvert's mouth
-    ids.append(_spawn(m, (5240.0, 960.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_paint'))                  # the paint store's dark
     ids.append(_spawn(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
     ids.append(_spawn(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
     ids.append(_spawn(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))

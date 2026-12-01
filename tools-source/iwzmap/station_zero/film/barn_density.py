@@ -40,8 +40,11 @@ def apply(m, BH):
               (4960.0, 1950.0, BH.IX1, BH.IY1), (5070.0, BH.IY0, BH.IX1, 1010.0),   # office, paint store
               (3540.0, 1870.0, 3920.0, 1970.0),                              # the lathe
               (BH.CAR['x'][0] - 40.0, BH.CAR['y'][0] - 40.0, BH.CAR['x'][1] + 40.0, BH.CAR['y'][1] + 40.0),
-              (4720.0, 1360.0, 4880.0, 1520.0)]                              # under the crane's hook
-    spawn_pts = [(4160.0, 840.0), (3800.0, 864.0), (5240.0, 960.0), (5240.0, 2060.0), (5000.0, 1600.0), (4560.0, 1500.0), (5236.0, 1620.0), (4880.0, 2136.0), (4540.0, 1400.0), (4956.0, 1300.0)]
+              (4720.0, 1360.0, 4880.0, 1520.0),
+              (BH.IX0, 1300.0, 5000.0, 1500.0),                              # the road, D13 to the buffer stop
+              (5100.0, 1000.0, 5280.0, 1110.0), (4990.0, 1890.0, 5170.0, 1995.0),      # the paint store's and the office's doors
+              (BH.IX0, 1600.0, BH.IX1, 1860.0)]                              # the north half's crossing: the lane between the road and the wheel bay                              # under the crane's hook
+    spawn_pts = [(4160.0, 840.0), (3800.0, 864.0), (5200.0, 1130.0), (5240.0, 2060.0), (5000.0, 1600.0), (4560.0, 1500.0), (5236.0, 1620.0), (4880.0, 2136.0), (4540.0, 1400.0), (4956.0, 1300.0)]
     # fixed things standing already: columns, racks, benches (their boxes)
     for x in BH.COLS_X:
         for y in BH.COLS_Y:
@@ -67,7 +70,7 @@ def apply(m, BH):
         BH.place(m, model, x, y, z=z, yaw=rng.uniform(0, 360) if yaw is None else yaw, clip=True if (big and p['maxs'][2] - p['mins'][2] > 14.0) else None, id=BH.nid('barn_dn'))
         placed.append((x, y, r))
         if p['maxs'][2] - p['mins'][2] > 3.0:       # the nav cells that form on a prop's own collision float above the floor (NAV_FLOATING): none over a prop
-            B.nav_exclude(m, [x - r * 1.35 - 8.0, y - r * 1.35 - 8.0, FZ + 3.0, x + r * 1.35 + 8.0, y + r * 1.35 + 8.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
+            B.nav_exclude(m, [x - r * 1.15 - 4.0, y - r * 1.15 - 4.0, FZ + 3.0, x + r * 1.15 + 4.0, y + r * 1.15 + 4.0, FZ + 140.0], layer='barn_dress', id=BH.nid('barn_dn_nx'))
         n[0 if big else 1] += 1
         return True
 
@@ -92,8 +95,7 @@ def apply(m, BH):
     band('cable', 10)
     band('cart', 12)
     # work islands round the pits' stairs, the lathe, the crane's foot, the columns: tools, litter, drums
-    for (cx, cy, s, k) in ((3910.0, 1050.0, 90.0, 14), (4740.0, 1050.0, 90.0, 14), (3910.0, 1800.0, 90.0, 14), (4740.0, 1800.0, 90.0, 14), (4300.0, 1200.0, 140.0, 20), (4300.0, 1650.0, 140.0, 20),
-                           (3950.0, 1700.0, 110.0, 12), (4560.0, 1700.0, 110.0, 12)):
+    for (cx, cy, s, k) in ((3910.0, 1050.0, 90.0, 14), (4740.0, 1050.0, 90.0, 14), (3910.0, 1800.0, 90.0, 14), (4740.0, 1800.0, 90.0, 14), (4300.0, 1130.0, 70.0, 8)):
         for _ in range(k):
             for _t in range(14):
                 if put(rng.choice(pools['tool'] + pools['crate'][:5] + pools['barrel'][:3]), cx + rng.gauss(0, s), cy + rng.gauss(0, s * 0.8), True):
