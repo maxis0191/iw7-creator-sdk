@@ -484,7 +484,7 @@ def lights(m):
 
 
 # ------------------------------------------------------------------------------------------------ gameplay
-PIT_SPAWNERS_NOT_PLACED = {'barn_spawn_pit_s': (4400.0, 928.0, -384.0), 'barn_spawn_pit_n': (4400.0, 1920.0, -384.0), 'barn_spawn_drain': (4160.0, 840.0, -384.0), 'barn_spawn_paint': (5200.0, 1130.0, -320.0)}     # zombies placed in the pits stop on the pit stairs (check: ZOMBIE_STOPS against barn_floor): not placed until the stairs are proved
+# the pits' and the paint store's spawners: placed (S-B2: the pit stairs are the stock construction, rise 8 run 16)
 
 
 def gameplay(m):
@@ -495,6 +495,10 @@ def gameplay(m):
     ids.append(_spawn(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
     ids.append(_spawn(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
     ids.append(_spawn(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))
+    ids.append(_spawn(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # out of the south inspection pit
+    ids.append(_spawn(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))                 # out of the north pit
+    ids.append(_spawn(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                 # up the drain channel into the south pit
+    ids.append(_spawn(m, (5190.0, 905.0, FZ), 90.0, layer='barn_gameplay', id='barn_spawn_paint'))                 # inside the paint store, out of its door
     # wall vents (kind wall): east wall and north wall, a louvre frame each
     for k, (x, y, yaw, fx, fy) in enumerate(((IX1 - 1.0, 1620.0, 180.0, IX1 - 48.0, 1620.0), (4880.0, IY1 - 1.0, 270.0, 4880.0, IY1 - 48.0), (3800.0, IY0 + 1.0, 90.0, 3800.0, IY0 + 48.0))):
         zb, zt = FZ + 10.0, FZ + 62.0
