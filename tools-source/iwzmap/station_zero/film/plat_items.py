@@ -243,7 +243,7 @@ def mural(m, png=None):
 
 # ------------------------------------------------------------------------------------------------ cameras (worker DENSITY): where the things of this module are looked at
 CAMS = [('party_car', (3345.0, 1488.0, -258.0), 180.0, 2.0),               # inside car 6 (floor -320.41) at its east end, looking west along the aisle
-        ('plat_mural', (-1075.0, 1412.0, -322.0), 270.0, -9.0),            # from the pit floor strip (z -384 + 62) at the track side, to mural 1 on the far wall (y 1200)
+        ('plat_mural', (-1075.0, 1412.0, -322.0), 270.0, -4.0),            # from the pit floor strip (z -384 + 62) at the track side, to mural 1 on the far wall (y 1200)
         ('plat_smg', (2040.0, 2200.0, -258.0), 90.0, 3.0),                  # the east deck's SMG wall buy at (2060, 2384) with its chalk mark
         ('plat_duct', (1960.0, 2090.0, -258.0), 102.5, -38.0)]             # up at the east ceiling spawner's duct at (1920, 2270)
 

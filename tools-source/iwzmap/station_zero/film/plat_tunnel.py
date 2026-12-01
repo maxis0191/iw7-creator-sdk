@@ -457,8 +457,8 @@ def spawners(m):
 
 CAMS = [('tunnel_mouth', (2200.0, 1300.0, -322.0), 0.0, 0.0),          # from the pit, eye height, into the tunnel
         ('tunnel_cess', (2610.0, 1311.0, -258.0), 0.0, 1.0),           # on the cess at its steps, looking east
-        ('tunnel_door', (3290.0, 1250.0, -258.0), 15.0, 3.0),          # stepped back, 15 degrees off the axis: the landing, the cess edge and car 6's end
-        ('tunnel_landing', (2700.0, 1260.0, -258.0), 6.0, 2.0)]        # on the cess at x 2700, looking east to the landing
+        ('tunnel_door', (3040.0, 1250.0, -258.0), 14.0, 3.0),          # stepped back, 15 degrees off the axis: the landing, the cess edge and car 6's end
+        ('tunnel_landing', (2640.0, 1335.0, -258.0), 4.0, 2.0)]        # on the cess at x 2700, looking east to the landing
 
 
 def build(m, A=None):
