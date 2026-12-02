@@ -60,8 +60,10 @@ python -B "$FILM/station_doc.py" --out "$D/doc" --base "$D/base" $LOOKS > "$L/do
 
 say "check"
 CK=0
-[ $SKIPCK -eq 1 ] || python -m studio check "$D/doc" > "$L/check.json" 2> "$L/check.err"
-[ $SKIPCK -eq 1 ] || CK=$?
+if [ $SKIPCK -eq 0 ]; then
+  python -m studio check "$D/doc" > "$L/check.json" 2> "$L/check.err"
+  CK=$?                            # (a `[ .. ] || CK=$?` line read the exit of the test, not of the check: every build failed here, 2 Dec 2026)
+fi
 if [ $CK -ne 0 ]; then
   say "studio check exit $CK (see $L/check.json)"
   [ $KEEP -eq 1 ] || fail check
