@@ -203,7 +203,11 @@ def put(m, model, x, y, yaw=0.0, id=None, dz=0.0, scale=1.0):
         REPORT.setdefault('skipped_in_keepout', []).append(model)
         return None
     hx = max(abs(p['mins'][0]), abs(p['maxs'][0])) * scale
-    return K.place(m, model, x, y, yaw=yaw, z=tz(x - hx * 0.7) + dz, scale=scale, id=id or K.nid('br_prop'), layer='br_dress')
+    z = tz(x - hx * 0.7) + dz
+    oid = K.place(m, model, x, y, yaw=yaw, z=z, scale=scale, id=id or K.nid('br_prop'), layer='br_dress')
+    if oid:
+        m.update(oid, light_origin=[x, y, z + 26.0])          # a low prop beside a wall sampled the dark of the step under it: black blots
+    return oid
 
 
 def slope_box(c, hl, hw, hh, mat):
@@ -373,7 +377,7 @@ def lights(m):
         y = (Y0 + Y1) / 2.0 + (-110.0 if i % 2 else 110.0)
         zl = tz(x) + 175.0
         K.rbox([x - 0.7, y - 0.7, zl, x + 0.7, y + 0.7, cz(x) - 1.0], MAT['black'], c=0.2)
-        B.fixture(m, 'bare_bulb', (x, y, zl + 8.0), 0.0, kelvin=2300 + 160 * i, intensity=1.5, radius=1.05, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_%d' % i)
+        B.fixture(m, 'bare_bulb', (x, y, zl + 8.0), 0.0, kelvin=2300 + 160 * i, intensity=2.1, radius=1.05, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_%d' % i)
     for j, (x, side) in enumerate(((-1850.0, 'n'), (-1660.0, 's'), (-1470.0, 'n'), (-1300.0, 's'))):
         y = Y1 - 2.0 if side == 'n' else Y0 + 2.0
         B.fixture(m, 'bulkhead', (x, y, tz(x) + 120.0), 270.0 if side == 'n' else 90.0, kelvin=3000, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulkhead_%d' % j)
@@ -401,7 +405,7 @@ def gameplay(m):
         B.spawner(m, at, yaw, kind=kind, layer='br_gameplay', id=idn)
     # the roof spawner (integ check: it dropped 277 from the ramp's ceiling, too far for a believable ceiling drop): the body comes out of a steel duct that hangs from the ceiling down to 140 above the treads (render only; the mouth is the spawner's origin)
     dz = fz(-1560.0) + 140.0
-    K.rbox([-1584.0, 3176.0, dz, -1536.0, 3224.0, cz(-1560.0) + 14.0], MAT['steel'], c=0.8)
+    K.rbox([-1584.0, 3176.0, dz, -1536.0, 3224.0, cz(-1560.0) + 14.0], MAT['ironp'], c=0.8)
     K.rbox([-1580.0, 3180.0, dz - 0.6, -1540.0, 3220.0, dz], MAT['black'], c=0.2)
     REPORT['spawners'] = [s[0] for s in sp]
 
