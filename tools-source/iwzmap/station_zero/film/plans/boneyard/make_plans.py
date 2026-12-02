@@ -70,7 +70,7 @@ def boneyard():
 
 def shelter():
     ga = [('z_vent_a', (-3500.0, 4150.0, 80.0)), ('z_vent_b', (-3300.0, 4450.0, 80.0)), ('z_vent_c', (-3650.0, 4560.0, 80.0)), ('z_bunk_a', (-3700.0, 4480.0, FS + Z0)), ('z_bunk_b', (-3140.0, 4300.0, FS + Z0))]
-    gb = [('z_bunk_c', (-3700.0, 4060.0, FS + Z0)), ('z_bunk_d', (-3140.0, 4120.0, FS + Z0)), ('z_hatch', (-3730.0, 4640.0, FS + Z0)), ('z_wall_w', (-3746.0, 4340.0, FS + Z0)), ('z_wall_e', (-3054.0, 4540.0, FS + Z0))]
+    gb = [('z_bunk_c', (-3700.0, 4060.0, FS + Z0)), ('z_bunk_d', (-3140.0, 4120.0, FS + Z0)), ('z_hatch', (-3700.0, 4590.0, FS + Z0)), ('z_wall_w', (-3746.0, 4340.0, FS + Z0)), ('z_wall_e', (-3054.0, 4540.0, FS + Z0))]
     return [reach('by_reach_c', 'S-Y: Shelter 7, part 1 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), ga, 80),
             reach('by_reach_d', 'S-Y: Shelter 7, part 2 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), gb, 80)]
 

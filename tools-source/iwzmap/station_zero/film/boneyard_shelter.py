@@ -296,7 +296,7 @@ def gameplay(m):
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('sh_spawn_vent_a', (-3500.0, 4150.0, CS), 270.0, 'ceiling'), ('sh_spawn_vent_b', (-3300.0, 4450.0, CS), 270.0, 'ceiling'), ('sh_spawn_vent_c', (-3650.0, 4560.0, CS), 270.0, 'ceiling'),
           ('sh_spawn_bunk_a', (-3700.0, 4480.0, F), 0.0, 'ground'), ('sh_spawn_bunk_b', (-3140.0, 4300.0, F), 180.0, 'ground'), ('sh_spawn_bunk_c', (-3700.0, 4060.0, F), 0.0, 'ground'),
-          ('sh_spawn_bunk_d', (-3140.0, 4120.0, F), 180.0, 'ground'), ('sh_spawn_hatch', (-3730.0, 4640.0, F), 270.0, 'ground'),
+          ('sh_spawn_bunk_d', (-3140.0, 4120.0, F), 180.0, 'ground'), ('sh_spawn_hatch', (-3700.0, 4590.0, F), 270.0, 'ground'),
           ('sh_spawn_wall_w', (X0 + 54.0, 4340.0, F), 0.0, 'wall'), ('sh_spawn_wall_e', (X1 - 54.0, 4540.0, F), 180.0, 'wall')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='sh_gameplay', id=idn)
