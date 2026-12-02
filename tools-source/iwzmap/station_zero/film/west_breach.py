@@ -319,8 +319,8 @@ def holes(m):
         for i in range(8):
             xx = xc + R.uniform(-60.0, 60.0)
             yy = (Y1 - R.uniform(8.0, 70.0)) if side == 'n' else (Y0 + R.uniform(8.0, 70.0))
-            K.place(m, rub[i % 2], xx, yy, yaw=R.uniform(0.0, 360.0), z=tz(xx) + 14.0 * max(0.0, 1.0 - abs(xx - xc) / 70.0), id=K.nid('br_rub'), layer='br_dress')
-        K.place(m, 'cp_town_dirt_pile_01', xc, (yw - 36.0) if side == 'n' else (yw + 36.0), yaw=90.0, z=tz(xc + 30.0), id=K.nid('br_dirt'), layer='br_dress')
+            pass
+        rubble(xc, (yw - 40.0) if side == 'n' else (yw + 40.0), 26, R, 52.0, 18.0)
 
 
 def sawhorse(x, y, yaw=0.0):
@@ -340,6 +340,16 @@ def sawhorse(x, y, yaw=0.0):
             K.rbox([x - 36.0, y - 1.5, z + zz, x + 36.0, y + 1.5, z + zz + (5.0 if zz > 25.0 else 7.0)], mt, c=0.3)
 
 
+def rubble(x, y, n, R, spread=26.0, big=14.0):
+    """loose broken stone as bevelled boxes in the lit stock surfaces (the stock rubble and dirt-pile models bake black), each on the tread under it"""
+    for i in range(n):
+        xx = x + R.uniform(-spread, spread)
+        yy = y + R.uniform(-spread * 0.7, spread * 0.7)
+        w, d, h = R.uniform(5.0, big), R.uniform(5.0, big), R.uniform(3.0, big * 0.7)
+        z0 = tz(xx - w / 2.0)
+        K.rbox([xx - w / 2.0, yy - d / 2.0, z0, xx + w / 2.0, yy + d / 2.0, z0 + h], (MAT['brick'], MAT['concrete_d'], MAT['curb'])[i % 3], c=min(1.2, h / 3.0))
+
+
 def dressing(m):
     K.layer(m, 'dress')
     R = NC.rng(1983)
@@ -347,7 +357,8 @@ def dressing(m):
     for k in range(9):
         x = R.uniform(FOOT[1] + 30.0, -1380.0)
         side = Y0 + R.uniform(36.0, 70.0) if k % 2 else Y1 - R.uniform(40.0, 74.0)
-        put(m, R.choice(rubble), x, side, yaw=R.uniform(0.0, 360.0), id=K.nid('br_spoil'))
+        if not any(r[0] <= x <= r[2] and r[1] <= side <= r[3] for r in KEEP):
+            rubble(x, side, 9, R, 24.0)
     S, N = Y0 + 60.0, Y1 - 60.0
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 10.0)
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 35.0, dz=31.0)
@@ -368,8 +379,7 @@ def dressing(m):
     put(m, 'p7_crate_wood_01_short', -1360.0, N + 2.0, 30.0)
     put(m, 'construction_hardhat', -1480.0, 3290.0, 60.0)
     put(m, 'construction_hardhat', -1935.0, 3125.0, 140.0)
-    sawhorse(-1760.0, 3150.0)
-    sawhorse(-1330.0, 3300.0, 90.0)
+    sawhorse(-1620.0, 3085.0)
     K.place(m, 'cp_disco_street_barricade_light', -2090.0, 3020.0, yaw=0.0, z=ZB, id='br_barricade_foot', clip=True)
     K.rbox([-2005.5, 3199.3, ZB + 168.0, -2004.5, 3200.7, cz(-2005.0) - 1.0], MAT['black'], c=0.1)
     K.place(m, 'ctl_light_spotlight_generator_on', -2030.0, 3290.0, yaw=90.0, z=ZB, id='br_foot_flood', layer='br_dress')
