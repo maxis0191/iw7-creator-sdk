@@ -214,12 +214,16 @@ def gameplay(m):
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('br_spawn_chute_n', (-1700.0, Y1 - 54.0, fz(-1700.0)), 270.0, 'wall'), ('br_spawn_cut_s', (-1500.0, Y0 + 54.0, fz(-1500.0)), 90.0, 'wall'),
-          ('br_spawn_roof', (-1560.0, 3200.0, cz(-1560.0)), 270.0, 'ceiling'), ('br_spawn_foot_s', (-1850.0, 3070.0, fz(-1850.0)), 90.0, 'ground'),
+          ('br_spawn_roof', (-1560.0, 3200.0, fz(-1560.0) + 140.0), 270.0, 'ceiling'), ('br_spawn_foot_s', (-1850.0, 3070.0, fz(-1850.0)), 90.0, 'ground'),
           ('br_spawn_foot_n', (-1850.0, 3330.0, fz(-1850.0)), 270.0, 'ground'), ('br_spawn_top_s', (-1236.0, 3120.0, ZT), 90.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='br_gameplay', id=idn)
     K.rbox([-1710.0, Y1 - 1.4, fz(-1700.0) + 4.0, -1650.0, Y1 - 0.3, fz(-1700.0) + 50.0], MAT['black'], c=0.3)
     K.rbox([-1530.0, Y0 + 0.3, fz(-1500.0) + 4.0, -1470.0, Y0 + 1.4, fz(-1500.0) + 50.0], MAT['black'], c=0.3)
+    # the roof spawner (integ check: it dropped 277 from the ramp's ceiling, too far for a believable ceiling drop): the body comes out of a steel duct that hangs from the ceiling down to 140 above the treads (render only; the mouth is the spawner's origin)
+    dz = fz(-1560.0) + 140.0
+    K.rbox([-1584.0, 3176.0, dz, -1536.0, 3224.0, cz(-1560.0) + 14.0], MAT['steel'] if 'steel' in MAT else MAT['concrete_d'], c=0.8)
+    K.rbox([-1580.0, 3180.0, dz - 0.6, -1540.0, 3220.0, dz], MAT['black'], c=0.2)
     REPORT['spawners'] = [s[0] for s in sp]
 
 

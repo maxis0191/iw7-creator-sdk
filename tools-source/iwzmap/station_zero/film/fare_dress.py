@@ -287,7 +287,8 @@ def furniture(F, m):
         P(m, 'cp_disco_subway_lockers_02', x, F.YS + 15.0, yaw=90.0, clip=True, id='fd_locker_%d' % i, layer='fare_joinery')
     for i, (x, y, yaw) in enumerate(((-200.0, 3420.0, 90.0), (120.0, 3420.0, 90.0), (-1000.0, 4060.0, 0.0), (-420.0, 3700.0, 0.0), (200.0, 4340.0, 90.0), (880.0, 3640.0, 0.0))):
         P(m, 'cp_disco_worn_subway_bench', x, y, yaw=yaw, clip=True, id='fd_bench_%d' % i, layer='fare_joinery')
-    for i, (x, y) in enumerate(((-1170.0, 3750.0), (-480.0, 3250.0), (30.0, 4560.0), (960.0, 3260.0), (-1000.0, 4560.0))):
+    # (the bin at (-480, 3250) closed the pocket behind the east gate line to the navigation: WALKABLE_OFF_NAV, integ check; it stands in the pocket's corner now)
+    for i, (x, y) in enumerate(((-1170.0, 3750.0), (-342.0, 3217.0), (30.0, 4560.0), (960.0, 3260.0), (-1000.0, 4560.0))):
         P(m, 'street_trashcan_metal_old_iw6_havok', x, y, clip=True, id='fd_bin_%d' % i, layer='fare_joinery')
     for i, (x, y, yaw) in enumerate(((-1170.0, 4160.0, 0.0), (972.0, 4160.0, 180.0))):
         P(m, 'cp_disco_street_news_vending_01', x, y, yaw=yaw, clip=True, id='fd_news_%d' % i, layer='fare_joinery')

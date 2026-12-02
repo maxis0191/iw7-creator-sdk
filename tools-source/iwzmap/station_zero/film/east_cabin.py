@@ -155,7 +155,7 @@ def furniture(m):
     kx, ky, kz = 2450.0, 1975.0, ZC + 23.0
     K.soup.add(MAT['alu'], EC.round_body(kx, ky, kz, [(0, 6.0), (7.0, 7.0), (12.0, 5.5), (14.0, 2.5)], n=10))                                                  # the kettle
     K.rbox([kx + 5.0, ky - 1.0, kz + 8.0, kx + 12.0, ky + 1.0, kz + 10.0], MAT['alu'], c=0.2)
-    K.place(m, 'cp_disco_worn_subway_bench', 2600.0, 1916.0, yaw=90.0, z=ZC, id='cab_bench', clip=True)
+    K.place(m, 'cp_disco_worn_subway_bench', 2600.0, 2012.0, yaw=90.0, z=ZC, id='cab_bench', clip=True)       # was y 1916: the bench's 192 long clip reached 84 into the stair shaft, an overhead solid that cut the flight's navigation to one edge cell (integ check, Forge ea_stairs 0/4)
     # Lodestar's grey control desk shoved in beside the old frame: a plain steel desk, a green screen with one line
     sx0, sx1, sy0, sy1 = 2822.0, 2902.0, 2334.0, YN
     K.solid(m, [sx0, sy0, ZC, sx1, sy1, ZC + 30.0], MAT['steel'], clip_h=ZC + 34.0, id='cab_lodestar_desk', layer='cab_joinery')
@@ -214,7 +214,7 @@ def gameplay(m):
         B.decal(m, image=plat_items.chalk_png('rifle_1500'), at=(2880.0, 1712.8, ZC + 66.0), normal=(0.0, 1.0, 0.0), size=(80.0, 40.0), layer='cab_gameplay', id='cab_chalk_marksman')
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
-    sp = [('cab_spawn_ceiling', (2650.0, 2150.0, ZT), 270.0, 'ceiling'), ('cab_spawn_cupboard', (2830.0, 1742.0, ZC), 90.0, 'wall'), ('cab_spawn_stair', (2490.0, 1800.0, ZD), 90.0, 'ground'),
+    sp = [('cab_spawn_ceiling', (2650.0, 2150.0, ZT), 270.0, 'ceiling'), ('cab_spawn_cupboard', (2830.0, 1762.0, ZC), 90.0, 'wall'), ('cab_spawn_stair', (2490.0, 1800.0, ZD + 32.0), 90.0, 'ground'),
           ('cab_spawn_north', (2600.0, 2330.0, ZC), 270.0, 'ground'), ('cab_spawn_landing', (2880.0, 1790.0, ZC), 90.0, 'ground'), ('cab_spawn_corner', (2540.0, 2290.0, ZC), 315.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='cab_gameplay', id=idn)

@@ -106,6 +106,8 @@ def walls(m):
     B.wall(m, [XPORT, 1200.0, F - 16.0, XPORT + WT, 2416.0, 0.0], MAT['brick_r'], axis='y', openings=[(D8[0], D8[1], D8[2], D8[3])], mode='collision', id='by_portal')
     B.replace(m, box=[-2500.0, 1392.0, -400.0, -2318.0, 1584.0, -200.0], what=['props'], layer='by_shell', id='by_clear_portal_mouth')
     B.floor(m, [XPORT, D8[0], XPORT + WT, D8[1]], F, MAT['concrete_d'], id='by_floor_portal')
+    # the platform's pit floor east of the portal is 16 above the Boneyard's (-368 against -384): a body walking east stops at that face (Forge by_walk d8_in 1 of 2, hull trace blocked at x -2414: AI steps are shorter than the player's). Two 8 steps, the stock stair with its ramp sheet, run up to the face
+    B.stair(m, (XPORT - 16.0, (D8[0] + D8[1]) / 2.0, F), 0.0, 2, 8.0, 16.0, MAT['concrete_d'], width=D8[1] - D8[0], name='by_portal_step', layer='by_shell', id='by_portal_step')
     # brick faces, wainscot of soot and a lime-wash band at the top; the room side of each wall
     face = [(F, F + 60.0, MAT['brick_w']), (F + 60.0, F + 250.0, MAT['brick_r']), (F + 250.0, CC, MAT['brick_w'])]
     D9s = [D9[0], D9[1]]

@@ -10,7 +10,7 @@ west x 3008 (the wall shared with the Signal Cabin, built by east_cabin: D12 at 
     cages        (3700, 2640) and (3900, 2640)  two wire cages with the mercury-arc rectifiers (authored glass bulbs, arms, a pool), violet arc lights on the power group
     switchboard  east wall x 4160..4184, y 2300..2780  eight black marble panels, brass meters, knife switches; the Flashover trap's switch (static stand-in)
     breaker      south wall (4090, 2216)        the map's power switch (the base's interaction and model, moved by edits/east.json)
-    D14          south wall x 3800..3992        the cable-way door to the Car Barn: dressed, NOT opened (D14_OPEN = False: the Car Barn section opens it, see the flag)
+    D14          south wall x 3700..3892        the cable-way door to the Car Barn: open in the wall (D14_OPEN = True), the priced door d_barn_converter (1000) is placed by barn_hall.py
     D16          y 3184, x 3008..3184           Lodestar's keypad door to the Exchange (jammed, 1250) through a vestibule; it keeps `control_room` reachable
 """
 import os
@@ -31,8 +31,8 @@ LAYERS = ('conv_shell', 'conv_joinery', 'conv_dress', 'conv_lights', 'conv_gamep
 FLOOR_MAT = MAT['floor_in']
 HX0, HX1, HY0, HY1 = 3008.0, 4184.0, 2216.0, 2984.0
 STUB = (3008.0, 2984.0, 3184.0, 3184.0)        # the D16 vestibule
-D14 = (3800.0, 3992.0, ZD, -112.0)             # south wall, x range, z range
-D14_OPEN = False                               # True: the opening is cut through the south wall and a priced Studio door joins `car_barn` (the Car Barn section owns the zone and its side)
+D14 = (3700.0, 3892.0, ZD, -140.0)             # south wall, x range, z range
+D14_OPEN = True                                # True: the opening is cut through the south wall and a priced Studio door joins `car_barn` (the Car Barn section owns the zone and its side)
 D16 = (3008.0, 3184.0, ZD, -96.0)              # x range, z range, in the control room's south wall y 3184..3200
 CAGES = ((3700.0, 2640.0, 'a'), (3900.0, 2640.0, 'b'))
 BOARD_Y0, BOARD_PANELS, PANEL_W = 2300.0, 8, 60.0
@@ -208,8 +208,9 @@ def dressing(m):
     K.rbox([3240.0, 2470.0, ZD + 0.2, 4100.0, 2500.0, ZD + 1.4], MAT['black'], c=0.2)
     for x in [3244.0 + 16.0 * k for k in range(54)]:
         K.rbox([x, 2471.0, ZD + 1.4, x + 5.0, 2499.0, ZD + 2.0], MAT['steel2'], c=0.1)
+    # (the two drums stood at x 3660..3715 in front of D14's old mouth; D14 is x 3700..3892 now and a zombie needs the mouth: Forge barn_d14, 2 of 4 came through; they stand 250 west of it)
     # cable drums, transformers on the north wall, a work bench, ladders, barrels, a trash bin: the plant's living objects
-    for nm, x, y, yaw in (('cable_spool_pmars_01', 3660.0, 2310.0, 0.0), ('cable_spool_pmars_01', 3715.0, 2330.0, 40.0), ('com_electrical_transformer', 3680.0, 2952.0, 90.0),
+    for nm, x, y, yaw in (('cable_spool_pmars_01', 3430.0, 2300.0, 0.0), ('cable_spool_pmars_01', 3490.0, 2335.0, 40.0), ('com_electrical_transformer', 3680.0, 2952.0, 90.0),
                           ('com_electrical_transformer', 3760.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('mp_dart_workbench_01', 3262.0, 2330.0, 0.0),
                           ('ladder01_large_closed', 3225.0, 2975.0, 90.0), ('com_barrel_tan_rust', 3060.0, 2900.0, 0.0), ('com_barrel_black_dirt_havok', 3085.0, 2930.0, 0.0),
                           ('fac_trash_bin', 3040.0, 2960.0, 0.0), ('equipment_oxygen_tank_01', 3780.0, 2310.0, 0.0), ('ammo_crate_01_dust', 3820.0, 2970.0, 0.0), ('p7_box_cardboard_c_closed', 3050.0, 2740.0, 20.0)):
@@ -276,8 +277,7 @@ def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'converter_hall', [3000.0, 2200.0, ZD - 16.0, 4200.0, 3200.0, ZT + 16.0], layer='conv_gameplay', id='zone_converter_hall')
     B.door(m, 'd_hall_exchange', [D16[0], 3184.0, ZD, D16[1], 3200.0, D16[3]], 1250, zones=['converter_hall', 'exchange'], layer='conv_gameplay', id='door_D16')
-    if D14_OPEN:
-        B.door(m, 'd_hall_barn', [D14[0], 2200.0, ZD, D14[1], HY0, D14[3]], 1000, zones=['converter_hall', 'car_barn'], layer='conv_gameplay', id='door_D14')
+    # D14's priced door (d_barn_converter, 1000) is placed by the Car Barn (barn_hall.py): this wall only has the opening
     B.wallbuy(m, (3960.0, HY1 - 6.0, ZD), 'shotgun', 1250, 270.0, layer='conv_gameplay', id='conv_buy_shotgun')
     try:
         import plat_items
@@ -285,12 +285,12 @@ def gameplay(m):
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
     sp = [('conv_spawn_floor_a', (3500.0, 2420.0, ZD), 90.0, 'ground'), ('conv_spawn_floor_b', (4000.0, 2800.0, ZD), 180.0, 'ground'), ('conv_spawn_floor_c', (3850.0, 2400.0, ZD), 90.0, 'ground'),
-          ('conv_spawn_trench', (3400.0, 2485.0, ZD), 0.0, 'ground'), ('conv_spawn_louvre_e', (4176.0, 2400.0, ZD), 180.0, 'wall'), ('conv_spawn_louvre_n', (3600.0, HY1 - 8.0, ZD), 270.0, 'wall'),
+          ('conv_spawn_trench', (3400.0, 2485.0, ZD), 0.0, 'ground'), ('conv_spawn_louvre_e', (HX1 - 24.0, 2880.0, ZD), 180.0, 'wall'), ('conv_spawn_louvre_n', (3600.0, HY1 - 24.0, ZD), 270.0, 'wall'),
           ('conv_spawn_ceiling_a', (3600.0, 2500.0, ZT), 270.0, 'ceiling'), ('conv_spawn_ceiling_b', (3900.0, 2760.0, ZT), 270.0, 'ceiling'), ('conv_spawn_vestibule', (3096.0, 3080.0, ZD), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='conv_gameplay', id=idn)
     # the louvres the two wall spawners come out of, and the ceiling trays' mouths
-    K.rbox([HX1 - 1.4, 2370.0, ZD + 4.0, HX1 - 0.3, 2430.0, ZD + 50.0], MAT['black'], c=0.3)
+    K.rbox([HX1 - 1.4, 2850.0, ZD + 4.0, HX1 - 0.3, 2910.0, ZD + 50.0], MAT['black'], c=0.3)
     K.rbox([3570.0, HY1 - 1.4, ZD + 4.0, 3630.0, HY1 - 0.3, ZD + 50.0], MAT['black'], c=0.3)
     for x, y in ((3600.0, 2500.0), (3900.0, 2760.0)):
         K.rbox([x - 24.0, y - 18.0, ZT - 3.0, x + 24.0, y + 18.0, ZT - 0.4], MAT['black'], c=0.4)

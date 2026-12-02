@@ -39,7 +39,7 @@
    "yaw": 0.0,
    "note": "the Capsule Post worker places it; 160 x 160 of floor clear at the west wall north of D13"
   },
-  "door_D14": "see barn_hall.D14: closed, sealed; S-E opens it with a B.door and removes the barn_dress objects named d14_*",
+  "door_D14": "see barn_hall.D14: open since 2 Dec 2026, the priced door d_barn_converter (1000) is placed by barn_hall.py",
   "workbench": [
    5120.0,
    1100.0,

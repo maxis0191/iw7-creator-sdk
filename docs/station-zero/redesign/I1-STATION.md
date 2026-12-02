@@ -189,3 +189,31 @@ Documents of earlier workers under `C:\studio-data\sz\film\` that this document 
 (`light\e1`, `e1b`, `w1`, `w2`, `w2b`, `w4`, `w5`). Still read, not superseded: `allbaked2\doc\map.json` (the recipe), `base_lit` (the shell's
 default base), `art`. Mine, removable when this lands: `station\base_before_prices`, `station\mach`, `station\mach_final` (the machine
 study), `station\final_v1`, `station\final_term_v1`.
+
+## Integration pass of 2 Dec 2026 (worker I1, branch `claude/sz-integ`)
+
+All nine sections in one document (`station_build.sh`, data `C:\studio-data\sz\film\station\integ5`). The first whole-map check (integ4) stopped the compile at the gate on two Sump
+NAV_FLOATING errors; this pass fixed what that check and the first whole-map Forge batches found. Kind of each fix: **geometry** (a clip or a solid was wrong), **dressing** (a prop stood in a
+route), **spawner** (the place sat inside a solid), **nav** (an exclusion volume), **doc** (a setting), **plan** (the test was wrong).
+
+| Finding | Cause (measured) | Fix (module, kind) |
+|---|---|---|
+| Sump NAV_FLOATING x3 | the east flight's side walls erode the 32 lattice cells beside its top into slivers whose centre lies over the pool (x < 4588) at z -384: air over the -416 floor | `sump_hall.py`, two `nav_exclude` boxes at z -392..-376 (nav) |
+| ZOMBIE_STOPS `pa_spawn_rose_c` | the ceiling spawner dropped onto the dispatch desk (`pa_dispatch_clip`) | `west_parlour.py`, spawner to y 2900 like its two siblings (spawner) |
+| `cab_spawn_cupboard` | the wall spawner's body starts 12 behind its origin, inside `cab_relay_clip` | `east_cabin.py`, origin y 1762 (spawner) |
+| `cab_spawn_stair` | the ground spawner stood 33 below the step surface | `east_cabin.py`, z -288 on its step (spawner) |
+| `conv_spawn_louvre_e/n` | the east louvre sat behind the switchboard clip; the north one was inside the wall | `east_hall.py`, y 2880 clear of the board, both origins 24 off the wall (spawner) |
+| `ss_spawn_shutter/chase` | the pallet, the cable spool and the barrel stood in front of the spawners (the first move of the spool and barrel closed the chase spawner into a navigation island: caught by the check) | `exch_stair.py`, the three props moved west of the grille's pocket (dressing) |
+| OPEN_NO_SKY (1017 cells) | the Cordon street (about 1000 cells, meant open) draws no sky; 13 cells are the top of the Parlour/Vault divide wall, 1 a stair well, 4 a 4 unit slot above the tunnel mouth | `station_doc.py`: `lighting.sky = cp_zmb` (the template's night sky, no sun, `fogMaxOpacity` 0.03 as the recipe); `plat_tunnel.py` roof clip from x 2394 (doc, geometry) |
+| READABLE_TEXT x8 | `cp_disco_birthday_flyer` carries another place's words | `hall_dress_r9.py`, `com_debris_paper_iw6_01` (dressing) |
+| MODEL_NOT_BROUGHT x2 | the stroller (mp_fallen) and wheelchair (mp_frontier) are in no kit dump: they cannot be added to the kit | `plat_dress.py`, stock cp_town `shopping_cart_iw6` and `cp_town_chair_onwheels` stand in (dressing) |
+| Breach roof spawner drop 277 | the ramp's ceiling is 290 above the treads | `west_breach.py`, a render-only duct hangs from the ceiling and the spawner sits at its mouth, 140 over the treads (drop 127 measured) (spawner + dressing) |
+| Shelter 7 stair up 0 of 2 | twelve step boxes | `boneyard_shelter.py`, the stock `B.stair` again; by_walk d7_in 2/2 |
+| Boneyard D8 far side 1 of 2 | the platform pit floor east of the portal is 16 above the Boneyard's (-368 against -384); hull trace blocked at x -2414; AI steps are lower than the player's | `boneyard_yard.py`, two 8 steps up to the face (geometry) |
+| Cabin flight, Forge `ea_stairs` 0 of 4 (found by the batch) | the bench's 192 long clip at y 1916 reached 84 into the stair shaft: an overhead solid that left one edge cell of the flight connected | `east_cabin.py`, bench to y 2012 (dressing) |
+| D14 | the two modules disagreed (3700..3892 against 3800..3992), sealed | `barn_hall.py` opening, sill, `door_D14` 1000; `east_hall.py` opening at the same x; plan `plans/barn/barn_d14.json` |
+| WALKABLE_OFF_NAV Fare Hall pocket (46 cells) | a litter bin at (-480, 3250) closed the pocket behind the gate line | `fare_dress.py`, bin moved to the corner (dressing) |
+| WALKABLE_OFF_NAV Vault (58 + 31) | an 8 unit slot between the wall and the pipes clip; a 10 unit slot between the gallery stair and the north wall | `west_vault.py` clips (geometry) |
+
+Left as reported, not changed: Shelter 7 (the north stores band and the canteen table top stand 30 to 65 above the floor: jump-up places), tunnel_e, platform_a, converter_hall and
+parlour strips (16 wide along a wall or a ledge: the erosion margin), arcade, boneyard rubble, car_barn (8 places): see the worker's report.

@@ -232,14 +232,15 @@ def dock(m):
 def dressing(m):
     K.layer(m, 'dress')
     R = NC.rng(1984 + 2)
-    K.place(m, 'com_pallet_stack', 2926.0, 3750.0, yaw=0.0, z=F, id='ss_pallet_a', clip=True)
-    K.place(m, 'cable_spool_pmars_01', 2918.0, 3968.0, yaw=0.0, z=F, id='ss_spool', clip=True)
+    K.place(m, 'com_pallet_stack', 2862.0, 3750.0, yaw=0.0, z=F, id='ss_pallet_a', clip=True)
+    # the spool and the barrel stand west of the north wall grille's pocket (x 2900..2984): in front of the grille they closed it (the chase spawner was a navigation island, integ check)
+    K.place(m, 'cable_spool_pmars_01', 2840.0, 3968.0, yaw=0.0, z=F, id='ss_spool', clip=True)
     K.place(m, 'equipment_moving_dolly_01', 2972.0, 3735.0, yaw=100.0, z=F, id='ss_dolly', clip=True)
-    K.place(m, 'com_barrel_tan_rust', 2962.0, 3972.0, yaw=0.0, z=F, id='ss_barrel_a', clip=True)
+    K.place(m, 'com_barrel_tan_rust', 2790.0, 3980.0, yaw=0.0, z=F, id='ss_barrel_a', clip=True)
     K.place(m, 'fac_trash_bin', 2888.0, 3772.0, yaw=0.0, z=F, id='ss_bin', clip=True)
     # rubbish of a shift change: paper in the bin's corner, a clipboard on the pallet's stack
     K.place(m, 'com_debris_paper_iw6_01', 2888.0, 3730.0, yaw=R.uniform(0, 360), z=F, id='ss_paper_a', layer='ss_dress')
-    K.place(m, 'hjk_clipboard_wpaper', 2926.0, 3750.0, yaw=30.0, z=F + 33.0, id='ss_clipboard', layer='ss_dress')
+    K.place(m, 'hjk_clipboard_wpaper', 2862.0, 3750.0, yaw=30.0, z=F + 33.0, id='ss_clipboard', layer='ss_dress')
     # a chalk board of the shift's loads leaning on the south wall between the bin and the plate: Lodestar's manifest of the day
     # on the stair: a dropped time card and a glove on the mid-flight tread
     K.place(m, 'office_paper_piece01_iw6', 2560.0, 3846.0, yaw=R.uniform(0, 360), z=floor_z(2560.0) + 0.5, id='ss_card_a', layer='ss_dress') if 'office_paper_piece01_iw6' in NC.PARTS else None
