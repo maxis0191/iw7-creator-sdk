@@ -1,0 +1,94 @@
+{
+ "section": "gameplay",
+ "about": "Worker G (2 Dec 2026): what film/conformance.py found missing or wrong against the bible's contents, fixed with composer verbs only. Quickies (new machine, Car Barn), the Car Barn and Sump wheel positions (7 of 7), the Parlour wheel's three lost entity blocks, the first wheel of the match (Fare Hall), Double Takes at the photo booth, the Platform A West rifle price, the two wall buys no zone of the bible lists. D3's price is in esc.json (the section that owns that row).",
+ "ops": [
+  {
+   "verb": "add_machine",
+   "kind": "perk_machine_flash",
+   "at": [4000.0, 2166.0, -320.0],
+   "yaw": 270.0,
+   "zone": "car_barn",
+   "scriptable": "perk_machine_quickies_sign",
+   "note": "Quickies in the Car Barn: the spot edits/barn.json keeps clear (north wall, east of D14, 120 round). `flash` is the stock Quickies machine of the template map: scenegen.Emitter.PERK_SCRIPTABLE['flash'] = perk_machine_quickies_sign, the interaction is perk_machine_<perk> = perk_machine_flash"
+  },
+  {
+   "verb": "add_wheel",
+   "at": [5270.0, 1560.0, -320.0],
+   "yaw": 180.0,
+   "zone": "car_barn",
+   "note": "the Car Barn's wheel position (east wall; edits/barn.json 'unconverted' wheel_positions, barn_hall.py CLEAR)"
+  },
+  {
+   "verb": "add_wheel",
+   "at": [4560.0, 40.0, -384.0],
+   "yaw": 180.0,
+   "zone": "sump",
+   "note": "the Sump's wheel position (the catwalk ring; edits/barn.json 'unconverted' wheel_positions)"
+  },
+  {
+   "verb": "add_wheel",
+   "existing": true,
+   "at": [-3250.0, 3382.0, -384.0],
+   "note": "the Parlour's wheel moved here from the old platform_b room (west.json) with its interaction and sign rows but lost its spinner, out_of_order and wheel_fx_spot blocks with that room: without the spinner struct the stock init gives it no model and without out_of_order the wheel cannot be switched off"
+  },
+  {
+   "verb": "gsc_replace",
+   "old": "set_magic_wheel_starting_location( \"platform_a\" )",
+   "new": "set_magic_wheel_starting_location( \"ticket_hall\" )",
+   "note": "the bible: the Fare Hall holds the wheel at the start of a match (02-WORLD.md section 5); the template started it on platform_a"
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_double",
+   "from": [382.0, 4200.0, 0.0],
+   "to": [-2020.0, 4280.0, 0.0],
+   "yaw": 270.0,
+   "zone": "arcade",
+   "note": "Double Takes: the first base put it in the Fare Hall; the bible says the Arcade, at the photo booth (Copy Stop, x -2042..-1998 behind the glass at y 4306): against the shop front in front of the booth, facing the hall"
+  },
+  {
+   "verb": "gsc_insert",
+   "anchor": "    table = [];",
+   "lines": ["    table[table.size] = iwz_price( ( -1250, 2384, -256 ), \"iw7_m4_zm\", 1500 );"],
+   "note": "Platform A West's rifle wall buy was the old map's, at the stock price: the bible says 1500. (Studio's merge extends this table with the layers' wall buys.)"
+  },
+  {
+   "verb": "remove_box",
+   "table": "interactions",
+   "where": {"kind": "iw7_revolver_zm", "near": {"at": [-1184, 4100, 64], "tol": 1}},
+   "expect": 1,
+   "note": "the old map's revolver buy on the Fare Hall's west wall: the bible's Fare Hall sells a shotgun (750) and a sub-machine gun (1250) only (fare_hall.py places both)"
+  },
+  {
+   "verb": "remove_box",
+   "table": "ents",
+   "where": {"name": "iw7_revolver_zm", "near": {"at": [-1184, 4100, 64], "tol": 1}},
+   "expect": 1
+  },
+  {
+   "verb": "remove_box",
+   "table": "lights",
+   "where": {"cue": "iw7_revolver_zm"},
+   "expect": 1
+  },
+  {
+   "verb": "remove_box",
+   "table": "interactions",
+   "where": {"kind": "iw7_ump45_zml", "near": {"at": [-784, 2600, -180], "tol": 1}},
+   "expect": 1,
+   "note": "the old map's sub-machine gun buy in the Escalator Hall: the bible's Escalator Hall sells one light machine gun (2000) at the foot (esc_dress.py places it)"
+  },
+  {
+   "verb": "remove_box",
+   "table": "ents",
+   "where": {"name": "iw7_ump45_zml", "near": {"at": [-784, 2600, -180], "tol": 1}},
+   "expect": 1
+  },
+  {
+   "verb": "remove_box",
+   "table": "lights",
+   "where": {"cue": "iw7_ump45_zml"},
+   "expect": 1
+  }
+ ]
+}

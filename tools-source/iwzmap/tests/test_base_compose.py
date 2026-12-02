@@ -387,6 +387,95 @@ class Synth(unittest.TestCase):
         with self.assertRaises(C.EditError):
             self.run_compose()
 
+    # add_machine / add_wheel / set_ents (gameplay worker, 2 Dec 2026)
+    def test_add_machine_stock_sign_writes_every_part(self):
+        self.edits('a', [{'verb': 'add_machine', 'kind': 'perk_machine_flash', 'at': [700, 600, 10], 'yaw': 270, 'zone': 'side', 'scriptable': 'perk_machine_quickies_sign'}])
+        self.order('a')
+        rep = self.run_compose()
+        lay = self.lay()
+        row = lay['interactions'][-1]
+        self.assertEqual((row['kind'], row['origin'], row['yaw'], row['parameters'], row['zone']), ('perk_machine_flash', [700, 600, 10], 270, 'requires_power', 'side'))
+        lt = lay['lights'][-1]
+        self.assertEqual((lt['cue'], lt['origin'], lt['zone'], lt['group']), ('perk_machine_flash', [700, 600, 50], 'side', 'emergency'))
+        self.assertEqual(lay['light_groups'], {'emergency': 2, 'power': 3, 'flicker': 0})
+        ents = self.txt('ents.txt')
+        self.assertIn('{\n157 "script_struct"\n822 "interaction"\n638 "perk_machine_flash"\n543 "700 600 10"\n65 "0 270 0"\n61049 "requires_power"\n}\n', ents)
+        self.assertTrue(self.txt('scriptables.txt').endswith('perk_machine_quickies_sign 0 700 600 10 270\n'))
+        self.assertEqual(rep['sections']['a'][0], {'verb': 'add_machine', 'kind': 'perk_machine_flash', 'interactions': 1, 'lights': 1, 'models': 0, 'ents': 1, 'scriptables': 1})
+
+    def test_add_machine_with_a_body_model_and_powered_at_start(self):
+        self.edits('a', [{'verb': 'add_machine', 'kind': 'perk_machine_new', 'at': [1, 2, 3], 'yaw': 90, 'body': 'iwz_perk_machine_new', 'parameters': ''}])
+        self.order('a')
+        self.run_compose()
+        lay = self.lay()
+        self.assertNotIn('parameters', lay['interactions'][-1])
+        self.assertEqual(lay['models'][-1], {'zone': None, 'model': 'iwz_perk_machine_new', 'origin': [1, 2, 3], 'yaw': 90, 'targetname': 'iwz_perk_body'})
+        ents = self.txt('ents.txt')
+        self.assertIn('822 "iwz_perk_body"\n638 "perk_machine_new"\n497 "iwz_perk_machine_new"\n543 "1 2 3"', ents)
+        self.assertNotIn('61049 "requires_power"\n}\n{\n157 "script_model"\n822 "iwz_perk_body"\n638 "perk_machine_new"', ents)
+
+    def test_add_machine_refuses_an_existing_machine_or_sign(self):
+        self.edits('a', [{'verb': 'add_machine', 'kind': 'perk_machine_a', 'at': [1, 2, 3], 'yaw': 0}])
+        self.order('a')
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+        self.edits('a', [{'verb': 'add_machine', 'kind': 'perk_machine_b', 'at': [1, 2, 3], 'yaw': 0, 'scriptable': 'perk_sign'}])
+        with self.assertRaises(C.EditError):
+            self.run_compose()
+
+    def test_add_machine_twice_by_two_sections_is_refused(self):
+        self.edits('a', [{'verb': 'add_machine', 'kind': 'perk_machine_flash', 'at': [1, 2, 3], 'yaw': 0}])
+        self.edits('b', [{'verb': 'add_machine', 'kind': 'perk_machine_flash', 'at': [4, 5, 6], 'yaw': 0}])
+        self.order('a', 'b')
+        with self.assertRaises(C.EditError):                         # the second finds the first one's row: a machine exists once
+            self.run_compose()
+
+    def test_add_wheel_picks_the_first_free_stock_scriptable_and_writes_the_blocks(self):
+        with open(os.path.join(self.root, 'scriptables.txt'), 'a', newline='') as f:
+            f.write('pf141_auto1 0 5 5 0 0\n')
+        self.edits('a', [{'verb': 'add_wheel', 'at': [600, 2380, -320], 'yaw': 270, 'zone': 'side'}, {'verb': 'add_wheel', 'at': [10, 20, 0], 'yaw': 180, 'zone': 'hall'}])
+        self.order('a')
+        rep = self.run_compose()
+        lay = self.lay()
+        rows = [r for r in lay['interactions'] if r['kind'] == 'magic_wheel']
+        self.assertEqual([(r['scriptable'], r['zone']) for r in rows], [('pf161_auto1', 'side'), ('pf162_auto1', 'hall')])
+        sc = self.txt('scriptables.txt')
+        self.assertIn('pf161_auto1 0 600 2380 -320 270\n', sc)
+        self.assertIn('pf162_auto1 0 10 20 0 180\n', sc)
+        ents = self.txt('ents.txt')
+        self.assertIn('638 "spinner"\n497 "zmb_magic_wheel_spinner"\n543 "600 2372 -264.4"\n65 "0 270 0"', ents)         # the base's own platform wheel, to the digit
+        self.assertIn('638 "out_of_order"\n497 "tag_origin"\n543 "600 2380 -283"', ents)
+        self.assertIn('822 "wheel_fx_spot"\n543 "586 2372 -264.8"\n65 "0 270 0"', ents)
+        self.assertEqual(sum(1 for r in lay['lights'] if r.get('cue') == 'magic_wheel'), 2)
+        self.assertEqual(rep['sections']['a'][0]['ents'], 3)
+
+    def test_add_wheel_existing_only_completes_what_is_missing(self):
+        lay = layout()
+        lay['interactions'].append({'kind': 'magic_wheel', 'scriptable': 'pf162_auto1', 'origin': [300, 300, 0], 'yaw': 180, 'zone': 'hall'})
+        json.dump(lay, open(os.path.join(self.root, 'layout.json'), 'w'))
+        self.edits('a', [{'verb': 'add_wheel', 'existing': True, 'at': [300, 300, 0]}, {'verb': 'add_wheel', 'existing': True, 'at': [300, 300, 0]}])
+        self.order('a')
+        self.run_compose()
+        ents = self.txt('ents.txt')
+        self.assertEqual(ents.count('638 "spinner"'), 1)                                                           # the second op of the same wheel adds nothing
+        self.assertEqual(ents.count('638 "out_of_order"'), 1)
+        self.assertEqual(ents.count('822 "wheel_fx_spot"'), 1)
+        self.assertEqual(len([r for r in self.lay()['interactions'] if r['kind'] == 'magic_wheel']), 1)          # no second interaction row
+        self.assertNotIn('pf162_auto1', self.txt('scriptables.txt'))                                              # and no sign row: the base placed it
+
+    def test_set_ents_changes_a_key_and_expects_a_count(self):
+        self.edits('a', [{'verb': 'set_ents', 'where': {'name': 'perk_machine_a'}, 'set': {'638': 'perk_machine_z'}, 'expect': 1}])
+        self.order('a')
+        self.run_compose()
+        self.assertIn('638 "perk_machine_z"', self.txt('ents.txt'))
+        self.assertNotIn('perk_machine_a', self.txt('ents.txt'))
+        self.edits('a', [{'verb': 'set_ents', 'where': {'name': 'perk_machine_a'}, 'set': {'638': 'x'}, 'expect': 2}])
+        with self.assertRaises(C.EditError):
+            self.run_compose('out3')
+        self.edits('a', [{'verb': 'set_ents', 'where': {'name': 'perk_machine_a'}, 'set': {'60666': 'x'}}])
+        with self.assertRaises(C.EditError):                                                                       # a key the block does not have
+            self.run_compose('out4')
+
 
 if __name__ == '__main__':
     unittest.main()

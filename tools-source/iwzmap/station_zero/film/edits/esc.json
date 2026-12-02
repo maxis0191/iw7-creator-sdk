@@ -48,6 +48,62 @@
    },
    "expect": 1,
    "note": "the record of the flight that studio check measures the stair against"
+  },
+  {
+   "verb": "set",
+   "table": "interactions",
+   "where": {
+    "kind": "debris_750",
+    "target": "pf7_auto209"
+   },
+   "fields": {
+    "kind": "debris_1000"
+   },
+   "expect": 2,
+   "note": "D3 (the fare gates, Fare Hall to Escalator Hall) costs 1000 in the bible (the base's door was a 750 debris door: a door's price is its interaction name)"
+  },
+  {
+   "verb": "set_ents",
+   "where": {
+    "name": "debris_750",
+    "target": "pf7_auto209"
+   },
+   "set": {
+    "638": "debris_1000"
+   },
+   "expect": 3,
+   "note": "the two hint structs (target pf7_auto209) and the door_buy trigger carry the price name"
+  },
+  {
+   "verb": "set",
+   "table": "doors",
+   "where": {
+    "name": "d_hall_stair_a"
+   },
+   "fields": {
+    "cost": 1000
+   },
+   "expect": 1
+  },
+  {
+   "verb": "set",
+   "table": "lights",
+   "where": {
+    "cue": "debris_750",
+    "near": {
+     "at": [
+      -600,
+      3262,
+      64
+     ],
+     "tol": 1
+    }
+   },
+   "fields": {
+    "cue": "debris_1000"
+   },
+   "expect": 1,
+   "note": "the door's hint glow"
   }
  ]
 }
