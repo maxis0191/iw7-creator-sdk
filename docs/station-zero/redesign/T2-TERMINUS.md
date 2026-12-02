@@ -52,3 +52,11 @@ and spills trimmed (smears: carry); p6 forced real bake, key 18, camera on the a
 - The clock face reads dark (stock `sign_clock_04`, hands fixed).
 - Benches are only visible in `term_machine` (they stand behind the columns from the long camera).
 - The base cannot be regenerated from this worktree today (`regen.sh`: missing `iwz-stage2\level\props_g27d.json`); T1's base is reused, its module is T1's.
+
+## Proof of 2 Dec (final) [m]
+
+- `studio check` ok on the Terminus document (`terminus2\doc`, B1 base): `networked_entities.total` **487** (T1: 487, not raised; the T2 additions are decals, render meshes and unnamed lights: no records).
+- Whole-map document with this Terminus (`terminus2\st\doc` on the integ6 base, `live start --no-bake` compile, usermap `terminus2\um_whole\cp_iwz`): check ok (637 networked in the whole map).
+  Forge batch (`terminus2\plans\fb2.json`): **t1_buy PASS 13/13 steps, 34/34 expectations; t1_trip PASS 27/27, 31/31**.
+- First tries on the T1 base failed `no_terminus` (the base's module kept without the layers' markers: TOOL-FAULTS T1 again); the whole-map base is the right one.
+- Final frames `terminus2\final\*.png` (look copy, vision `term`), sheet `final\sheet.jpg`.
