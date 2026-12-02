@@ -22,6 +22,9 @@ def lean(m):
     drop = [n for n in m.order if not (n.startswith('bv_') or n in KEEP_EXACT)]
     for n in drop:
         m.remove_layer(n)
+    from studio import build as B      # the base's player start lies in the Cordon's zone (the Cordon's layers are dropped): the zone alone, no door
+    m.use('bv_gameplay')
+    B.zone(m, 'cordon', [-1400, 4600, -16, 2200, 5800, 892], layer='bv_gameplay', id='zone_cordon')
     m.name = m.name + '_vault'
     return len(drop)
 
