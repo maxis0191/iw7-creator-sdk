@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terminus_paper  # noqa: E402
 import terminus_prints  # noqa: E402
 import terminus_stock  # noqa: E402
+import terminus_arch  # noqa: E402
 
 ART = os.environ.get('SZ_TERMINUS_ART') or r'C:\studio-data\sz\film\art\terminus'
 DERIVED = os.environ.get('SZ_TERMINUS_DERIVED') or r'C:\studio-data\sz\film\terminus\art'     # pictures this file derives from ART
@@ -70,6 +71,7 @@ PAPER_GLOSS = 0.12                   # matte paper
 
 # T3: stock surfaces and props (terminus_stock.py) instead of the drawn paper; SZ_TERMINUS_STOCK=0 builds T2's paper room
 STOCK = os.environ.get('SZ_TERMINUS_STOCK', '1') != '0'
+ARCH = os.environ.get('SZ_TERMINUS_ARCH', '1') != '0'        # T4: the room as architecture (terminus_arch.py, the Arcade's method); 0 builds T3's stock-prop room
 LIGHT_GROUP = 'emergency'            # lit-first base: every lamp baked (PLAN decision 3)
 # the machine's key (I1, 28 Nov): T1's key (3.0, baked + a runtime row at x1,000) left the body at 0.13 of the paper: the scriptable takes baked light only
 # through the light grid, and a plain runtime row is about 1/27 of the baker's light (L1's calibration). Now a stock track spot hung on a rod, ABOVE-FRONT on
@@ -420,7 +422,7 @@ def _hung_board(m, mat, id, c, along, w, h, rods_to=ZC):
 def signs_and_clock(m, mat):
     m.use('terminus_signs')
     # "047 . TERMINUS", hung across the platform near the arrival, read from both ends of the platform
-    sx, sy, sz = -10790.0, -4850.0, 250.0              # pass 3: at -9900 it hung above the arrival view; here it is the far landmark of it
+    sx, sy, sz = (-10632.0 if ARCH else -10790.0), -4850.0, 250.0              # pass 3: at -9900 it hung above the arrival view; here it is the far landmark of it
     bx = _hung_board(m, mat, 'terminus_sign_main', (sx, sy, sz), 'y', 300.0, 62.0)
     for nx, s in ((1, 'e'), (-1, 'w')):
         B.sign(m, image=_p('sign_terminus.png'), at=(sx + nx * 2.0 - nx * 3.4, sy, sz), normal=(nx, 0, 0), size=(288.0, 56.3), id='terminus_sign_main_' + s)
@@ -659,13 +661,13 @@ def build(m):
     mat = None
     m.use('terminus_materials')
     if STOCK:
-        mat = terminus_stock.materials(m, sys.modules[__name__])
+        mat = (terminus_arch if ARCH else terminus_stock).materials(m, sys.modules[__name__])
         printed_stock(m)
         signs_and_clock(m, mat)
         machine(m, mat)
         gameplay(m)
         cameras(m)
-        rep = terminus_stock.build(m, sys.modules[__name__], mat)
+        rep = (terminus_arch if ARCH else terminus_stock).build(m, sys.modules[__name__], mat)
         m.settings.setdefault('_t3', {})['report'] = rep
         return [n for n in m.order if n.startswith('terminus_')]
     mat = materials(m)
