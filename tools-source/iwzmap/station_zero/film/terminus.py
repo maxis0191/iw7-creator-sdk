@@ -75,10 +75,10 @@ LIGHT_GROUP = 'emergency'            # lit-first base: every lamp baked (PLAN de
 # through the light grid, and a plain runtime row is about 1/27 of the baker's light (L1's calibration). Now a stock track spot hung on a rod, ABOVE-FRONT on
 # the side the player arrives from and term_machine looks from (east-south), 111 units from the body's centre (the stock projection room's key), aimed
 # at the body, `bake='bounce'`: the engine draws its direct light at intensity x 27,000 (studio BOUNCE_ROW_PER_UNIT), the lightmap keeps its bounce.
-KEY_TOP = (MACH[0] + 30.0, MACH[1] - 80.0, 182.0)       # the head's top (where its rod meets it); at (+51, -40) it hung in front of the FARE VALIDATION
+KEY_TOP = (MACH[0] + 30.0, MACH[1] - 130.0, 182.0)       # the head's top (where its rod meets it); at (+51, -40) it hung in front of the FARE VALIDATION
 #                                                         board (y -4692..-4588) in the arrival view and hid FARE: now south of the board's edge from there
 KEY_AIM = (MACH[0], MACH[1] - 6.0, POST_H + 48.0)       # the body's centre
-KEY_INTENSITY = float(os.environ.get('SZ_TERMINUS_KEY', '18.0'))   # measured (station\mach, term_machine, display luma): body / paper 0.126 before,
+KEY_INTENSITY = float(os.environ.get('SZ_TERMINUS_KEY', '9.0'))   # measured (station\mach, term_machine, display luma): body / paper 0.126 before,
 #                                                                     0.311 at 3.0, 0.306 at 3.0 + ink, 0.456 at 7.0 + ink (no clipped pixel)
 KEY_RADIUS = 230.0                                      # the body at about 0.5 of the radius: where L1 calibrated the engine row
 KEY_CONE = (20.0, 38.0)
@@ -89,7 +89,7 @@ KEY_KELVIN = 2900
 INK = os.environ.get('SZ_TERMINUS_INK', '0') != '0'     # T2: off. The black blocks read as 'black smear stretching artifacts' in the panel
 INK_WALL = (-10640.0, 156.0, 440.0, 216.0)              # centre x, centre z, w, h on the back wall (y Y1); bench backs (z 44) and strips (z 24, 296) clear
 INK_BAY = (-10280.0, -4740.0, -10120.0, -4540.0)        # x0, y0, x1, y1 on the deck around the post (foot 60 x 60)
-BEAM = 10.0                          # pass 3: 4.0 gave no visible warm rectangle around the picture
+BEAM = 6.0                          # pass 3: 4.0 gave no visible warm rectangle around the picture
 FIX_X = [XM + 140.0 * (k - 4.5) for k in range(10)]      # T2: ten fixtures a row, two rows (south of the deck's middle, and the north third)
 FIX_Y = [-4790.0, -4470.0]
 FIX_RADIUS = float(os.environ.get('SZ_TERMINUS_FIXR', '300'))
@@ -137,7 +137,7 @@ def screen_picture():
     im = im.crop((mx, my, w - mx, h - my)).resize((1024, 576), Image.LANCZOS)
     a = np.asarray(im).astype(np.float32) / 255.0
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    rgb = np.clip(a * 1.35, 0, 1)
+    rgb = np.clip(a * 0.8, 0, 1)
     def ramp(n, f):
         t = np.minimum(np.arange(n) + 0.5, n - np.arange(n) - 0.5) / (n * f)
         t = np.clip(t, 0, 1)
@@ -468,8 +468,10 @@ def machine(m, mat):
     B.box(m, [mx - 34.0, my - 34.0, ZD, mx + 34.0, my + 34.0, ZD + 3.0], I, id='terminus_post_foot')
     B.box(m, [mx - 28.0, my - 28.0, ZD + 3.0, mx + 28.0, my + 28.0, ZD + 6.0], I, id='terminus_post_foot2')
     prof = [(24.0, 6.0), (24.0, 9.0), (20.0, 11.0), (17.0, 14.0), (14.5, 18.0), (13.0, 24.0), (12.5, 30.0), (13.0, 34.0)]            # base mouldings
+    if STOCK:       # T3: a smooth cast flare (T3 panel: 'flat low-poly plastic'), 1.5 unit steps
+        prof = [(24.0, 6.0), (24.0, 9.0)] + [(12.5 + 10.5 * math.exp(-(z - 9.0) / 5.0), z) for z in [9.0 + 1.5 * k for k in range(1, 17)]] + [(13.0, 34.0)]
     _lathe(m, P, 'terminus_post_base', (mx, my, ZD), prof)
-    B.box(m, [mx - 22.0, my - 44.0, POST_H - 6.0, mx + 22.0, my + 44.0, POST_H], P, id='terminus_post_top')
+    B.box(m, [mx - 22.0, my - 44.0, POST_H - 6.0, mx + 22.0, my + 44.0, POST_H], mat.get('post_top', P), id='terminus_post_top')
     B.box(m, [mx - 25.0, my - 47.0, POST_H - 7.5, mx + 25.0, my + 47.0, POST_H - 6.0], I, id='terminus_post_plate')
     _lathe(m, I, 'terminus_post_ring', (mx, my, ZD), [(15.0, 28.0), (17.0, 29.0), (17.0, 31.0), (15.0, 32.0)])
     # the wordless pictogram (a ticket into a slot, out striped), once: on the post's face toward the user
