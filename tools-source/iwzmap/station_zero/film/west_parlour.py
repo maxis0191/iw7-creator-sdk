@@ -360,7 +360,7 @@ def gameplay(m):
           ('pa_spawn_parquet_d', (-3500.0, 3340.0, F), 270.0, 'ground'), ('pa_spawn_parquet_e', (-2350.0, 3300.0, F), 270.0, 'ground'),
           ('pa_spawn_ticket_a', (-2640.0, Y0 + 54.0, F), 90.0, 'wall'), ('pa_spawn_chase_n', (-3500.0, Y1 - 54.0, F), 270.0, 'wall'), ('pa_spawn_chase_w', (X0 + 54.0, 3330.0, F), 0.0, 'wall'),
           ('pa_spawn_chase_s', (-3250.0, Y0 + 54.0, F), 90.0, 'wall'),
-          ('pa_spawn_rose_a', (-3450.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_b', (-3040.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_c', (-2650.0, 3060.0, C), 270.0, 'ceiling')]
+          ('pa_spawn_rose_a', (-3450.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_b', (-3040.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_c', (-2650.0, 2900.0, C), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='pa_gameplay', id=idn)
     for x0, y0, x1, y1 in ((-3530.0, Y1 - 1.4, -3470.0, Y1 - 0.3), (X0 + 0.3, 3300.0, X0 + 1.4, 3360.0), (-3280.0, Y0 + 0.3, -3220.0, Y0 + 1.4), (-2670.0, Y0 + 0.3, -2610.0, Y0 + 1.4)):

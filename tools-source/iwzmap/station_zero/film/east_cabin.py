@@ -214,7 +214,9 @@ def gameplay(m):
         B.decal(m, image=plat_items.chalk_png('rifle_1500'), at=(2880.0, 1712.8, ZC + 66.0), normal=(0.0, 1.0, 0.0), size=(80.0, 40.0), layer='cab_gameplay', id='cab_chalk_marksman')
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
-    sp = [('cab_spawn_ceiling', (2650.0, 2150.0, ZT), 270.0, 'ceiling'), ('cab_spawn_cupboard', (2830.0, 1742.0, ZC), 90.0, 'wall'), ('cab_spawn_stair', (2490.0, 1800.0, ZD), 90.0, 'ground'),
+    # the cell at x 2560..2592, y 1728..1760 sits 16 from the flight's south side wall (centre 1 unit outside the exporter's 15): a body that walks it stops against the wall (ZOMBIE_STOPS, integ check). Held (z of step 9 = -240):
+    B.nav_exclude(m, [2560.0, 1728.0, -256.0, 2592.0, 1760.0, -224.0], layer='cab_shell', id='cab_flight_edge_excl')
+    sp = [('cab_spawn_ceiling', (2650.0, 2150.0, ZT), 270.0, 'ceiling'), ('cab_spawn_cupboard', (2830.0, 1762.0, ZC), 90.0, 'wall'), ('cab_spawn_stair', (2490.0, 1800.0, ZD + 32.0), 90.0, 'ground'),
           ('cab_spawn_north', (2600.0, 2330.0, ZC), 270.0, 'ground'), ('cab_spawn_landing', (2880.0, 1790.0, ZC), 90.0, 'ground'), ('cab_spawn_corner', (2540.0, 2290.0, ZC), 315.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='cab_gameplay', id=idn)
