@@ -22,7 +22,22 @@ from studio import build as B  # noqa: E402
 import sz_post_tubes as T  # noqa: E402
 
 # zone -> (r, g, b, up). Neutral to warm in the families of 02-WORLD.md section 8; no zone gets a blue or a magenta ambient (the purple of the Exchange frames).
-ROOMS = {}
+# Measured 2 Dec 2026 (Q1, one zone, three rooms: Studio's default 0.9 0.9 0.95, a warm 0.72 0.62 0.45, a grey 0.62): the Exchange's purple is NOT the ambient room (the purple share of the
+# aisle frames is the same to three digits under all three, light_s 309 s of re-lighting each: the room colour only reaches the props). The rooms below are the zones' roles
+# (02-WORLD.md section 8), set on purpose instead of by the default; every one near the brightness of the default so no prop goes darker than it is.
+ROOMS = {
+    'arcade': (0.90, 0.90, 0.95, 0.6),           # as the tuned Arcade has it (round 8 anchor): the default, now written down
+    'fare_annex': (0.80, 0.78, 0.66, 0.6),       # a booth annex of the Fare Hall: the warm half of esc_east, not the hall's cool 1.0 1.04 1.12
+    'police_post': (0.74, 0.78, 0.82, 0.6),      # cold tubes
+    'signal_cabin': (0.66, 0.76, 0.66, 0.55),    # the green-shaded desk lamp
+    'converter_hall': (0.70, 0.58, 0.88, 0.6),   # the rectifiers' violet key is the bible's (02-WORLD.md section 8): the one zone where violet is wanted
+    'exchange': (0.76, 0.78, 0.74, 0.6),         # cold tubes, low: a neutral
+    'staff_stair': (0.74, 0.72, 0.66, 0.6),
+    'breach': (0.80, 0.70, 0.54, 0.6),           # work lamps
+    'parlour': (0.86, 0.72, 0.50, 0.6),          # gas chandeliers, gold
+    'vault': (0.70, 0.62, 0.48, 0.55),           # the Lodestar yellow beacons
+    'terminus': (0.88, 0.89, 0.84, 0.6),         # flat office fluorescent
+}
 
 # hatch -> (fixture kind, lateral offset along the plate (left of the facing direction), height over the hatch origin, kelvin or None, intensity factor, radius factor)
 HATCH_LAMPS = {
@@ -32,13 +47,19 @@ HATCH_LAMPS = {
     'PARLOUR': ('wall_led', 72.0, 110.0, 2800, 1.0, 1.0),
 }
 
+# The Exchange's purple (measured 2 Dec 2026): the Converter Hall's three violet arc lights (east_hall `conv_arc_*`, group power, baked as well as runtime) light the Exchange's rack steel
+# lilac through the lightmap's bounce (door D16 joins the two rooms). Same four cameras, same session, only those three lights changed: purple pixel share of ex_aisle_a 0.434 / ex_cross
+# 0.638 / ex_perk 0.195 / ex_super 0.207 with them, 0.000 / 0.000 / 0.000 / 0.000 without them (lit mean b/r 0.88 -> 0.68 in the aisle). Made engine-only (bake False): the violet stays the hall's
+# direct key (radius 520 and 300 do not reach the Exchange, 560 away) and no bounce carries it through the door.
+RUNTIME_ONLY_LIGHTS = ('conv_arc_',)
+
 REPORT = {}
 
 
 def rooms(m):
     done = {}
     for zone, probe in ROOMS.items():
-        zid = 'zone_' + zone
+        zid = 'terminus_zone' if zone == 'terminus' else 'zone_' + zone
         if zid not in m:
             continue
         m.update(zid, probe=[float(v) for v in probe])
@@ -68,7 +89,17 @@ def hatch_lamps(m):
     REPORT['hatch_lamps'] = out
 
 
+def runtime_only(m):
+    done = []
+    for o in list(m.objects()):
+        if o.get('kind') == 'light' and str(o.get('name') or '').startswith(RUNTIME_ONLY_LIGHTS):
+            m.update(o['id'], bake=False, runtime=True)
+            done.append(o['id'])
+    REPORT['runtime_only_lights'] = done
+
+
 def apply(m):
     rooms(m)
+    runtime_only(m)
     hatch_lamps(m)
     return REPORT
