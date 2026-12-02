@@ -14,8 +14,26 @@
    "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
   },
   {
-   "name": "barn_pits",
-   "plan": "barn_pits.json",
+   "name": "barn_sump",
+   "plan": "barn_sump.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_drain",
+   "plan": "barn_drain.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_pit_n",
+   "plan": "barn_pit_n.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_pit_s",
+   "plan": "barn_pit_s.json",
    "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
    "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
   },

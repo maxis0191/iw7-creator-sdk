@@ -6,8 +6,8 @@
   "g1probe",
   "szi1"
  ],
- "name": "barn_pits",
- "about": "BARN: the pits' stairs walked both ways (8 risers of 8, run 16), zombies climb them",
+ "name": "barn_drain",
+ "about": "BARN: the drain spawner's zombies climb the stairs and reach the player (one plan a spawner: plan zombies of a later chase die early, ledger gamelab-plan-spawned-zombies-die-mid-chase)",
  "steps": [
   {
    "do": "waves",
@@ -137,7 +137,7 @@
   {
    "do": "tp",
    "at": [
-    4400,
+    3800,
     1400,
     -319
    ],
@@ -146,29 +146,7 @@
   },
   {
    "do": "spawn",
-   "tag": "pit",
-   "at": [
-    4400,
-    928,
-    -384
-   ],
-   "count": 2,
-   "place": false
-  },
-  {
-   "do": "spawn",
-   "tag": "pit",
-   "at": [
-    4400,
-    1920,
-    -384
-   ],
-   "count": 2,
-   "place": false
-  },
-  {
-   "do": "spawn",
-   "tag": "pit",
+   "tag": "drain",
    "at": [
     4160,
     840,
@@ -179,16 +157,16 @@
   },
   {
    "do": "chase",
-   "tag": "pit",
-   "s": 90,
+   "tag": "drain",
+   "s": 80,
    "reach": 96,
    "allow_partial": true
   },
   {
    "do": "expect",
-   "that": "chase:pit.reached",
-   "why": "zombies from both inspection pits and the drain climb the stairs and reach the player",
-   "eq": 6
+   "that": "chase:drain.reached",
+   "why": "both zombies of the drain spawner climb the stairs and reach the player",
+   "eq": 2
   }
  ]
 }
