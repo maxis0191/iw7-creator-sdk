@@ -138,7 +138,7 @@ def build(A, m):
     rep['wall_added'] = sum(1 for o in m.objects() if o['kind'] == 'prop') - w0
     # ---- the floor: litter with a cause (the gala's last night)
     avoid = [[x - 20.0, CY - 20.0, 0.0, x + 20.0, CY + 20.0, 20.0] for x in COLS]
-    avoid += [[-1290.0, 3804.0, 0.0, -1110.0, 3996.0, 60.0], [XW - 90.0, 3852.0, 0.0, XW + 90.0, 3948.0, 60.0]]      # the door mouths (studio check DOOR_MOUTH_BLOCKED: plane +-90 deep, the opening's width)
+    avoid += [[-1290.0, 3804.0, 0.0, -1110.0, 3996.0, 60.0], [XW - 90.0, 3836.0, 0.0, XW + 90.0, 3964.0, 60.0]]      # the door mouths (studio check DOOR_MOUTH_BLOCKED: plane +-90 deep, the opening's width)
     sp = HD.Spots(A, m, avoid)
     corners = [(XW + 26.0, YS + 26.0, 22.0), (XE - 26.0, YS + 26.0, 22.0), (XW + 26.0, 4214.0, 22.0), (XE - 26.0, 4214.0, 22.0)]
     feet = [(cx, CY - 30.0, 14.0) for cx in COLS] + [(cx, CY + 30.0, 14.0) for cx in COLS]

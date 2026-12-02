@@ -10,13 +10,13 @@
     -320.0
    ],
    "to": [
-    4160.0,
-    2900.0,
-    -320.0
+    -3040.0,
+    2200.0,
+    -384.0
    ],
    "yaw": 180.0,
-   "zone": "converter_hall",
-   "why": "Sour Grudges stays in the Converter Hall for now (east wall); its bible place, the Boneyard, comes later. The new place is outside the old generator_room box (x > 3800) so remove_room does not take it."
+   "zone": "boneyard",
+   "why": "Sour Grudges goes straight to its bible place, the Boneyard camp's east wall (zone 18, S-Y), facing west. It has to move here, in east, because east's remove_room(generator_room) would take it; the Boneyard's later remove_room(service_tunnel) keeps rows moved into its box (T0c). Lead, 2 Dec 2026, merging sz-boneyard."
   },
   {
    "verb": "move",

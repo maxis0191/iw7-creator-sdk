@@ -1,0 +1,158 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "by_reach_d",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "S-Y: Shelter 7, part 2 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3400.0,
+    3830.0,
+    -95.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_bunk_c",
+   "at": [
+    -3700.0,
+    4060.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_bunk_c",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_bunk_d",
+   "at": [
+    -3140.0,
+    4120.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_bunk_d",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_hatch",
+   "at": [
+    -3700.0,
+    4590.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_hatch",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_wall_w",
+   "at": [
+    -3746.0,
+    4340.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_wall_w",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_wall_e",
+   "at": [
+    -3054.0,
+    4540.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_wall_e",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_bunk_c.reached",
+   "eq": 2,
+   "why": "zombies from z_bunk_c reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_bunk_d.reached",
+   "eq": 2,
+   "why": "zombies from z_bunk_d reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_hatch.reached",
+   "eq": 2,
+   "why": "zombies from z_hatch reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_wall_w.reached",
+   "eq": 2,
+   "why": "zombies from z_wall_w reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_wall_e.reached",
+   "eq": 2,
+   "why": "zombies from z_wall_e reach the player"
+  }
+ ]
+}

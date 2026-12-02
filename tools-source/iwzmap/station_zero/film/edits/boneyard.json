@@ -1,0 +1,13 @@
+{
+ "section": "boneyard",
+ "about": "S-Y: the Boneyard replaces the base room service_tunnel; Sour Grudges is moved here by edits/east.json (bible zone 18). Shelter 7 is new space (no base rows).",
+ "ops": [
+  {
+   "verb": "remove_room",
+   "zone": "service_tunnel",
+   "doors": [
+    "d_platform_tunnel"
+   ]
+  }
+ ]
+}

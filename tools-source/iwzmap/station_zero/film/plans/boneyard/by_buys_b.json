@@ -1,0 +1,60 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "by_buys_b",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks"
+ ],
+ "about": "S-Y: the heavy shotgun of Shelter 7 sells at 1500 (own plan: the camp shotgun is the same stock weapon, a second buy of it is an ammo refill).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3746.0,
+    3830.0,
+    -95.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "heavy_shotgun",
+   "kind": "iw7_sonic_zmr",
+   "near": [
+    -3794.0,
+    3830.0,
+    -32.0
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:heavy_shotgun.found",
+   "eq": 1,
+   "why": "the heavy shotgun wall buy is a stock interaction"
+  },
+  {
+   "do": "expect",
+   "that": "use:heavy_shotgun.spent",
+   "eq": 1500,
+   "why": "the heavy shotgun sells at 1500"
+  }
+ ]
+}

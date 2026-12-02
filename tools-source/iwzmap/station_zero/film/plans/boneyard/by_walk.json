@@ -1,0 +1,276 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "by_walk",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "S-Y: D7, D8 and D9 open; zombies walk each of them both ways (the dead track from the platform pit, the hole to the Parlour, the stair of Shelter 7).",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2290.0,
+    1488.0,
+    -383.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d8_in",
+   "at": [
+    -3000.0,
+    1300.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d8_in",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d8_in.reached",
+   "eq": 2,
+   "why": "D8 (the portal): two zombies from the far side come through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d8_in"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2760.0,
+    1488.0,
+    -383.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d8_out",
+   "at": [
+    -2200.0,
+    1488.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d8_out",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d8_out.reached",
+   "eq": 2,
+   "why": "D8 (the portal): two zombies from the near side go through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d8_out"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3584.0,
+    2700.0,
+    -383.0
+   ],
+   "yaw": 270.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d9_in",
+   "at": [
+    -3700.0,
+    2150.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d9_in",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d9_in.reached",
+   "eq": 2,
+   "why": "D9 (the hole): two zombies from the far side come through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d9_in"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3584.0,
+    2450.0,
+    -383.0
+   ],
+   "yaw": 90.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d9_out",
+   "at": [
+    -3650.0,
+    2690.0,
+    -383.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d9_out",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d9_out.reached",
+   "eq": 2,
+   "why": "D9 (the hole): two zombies from the near side go through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d9_out"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2900.0,
+    3900.0,
+    1.0
+   ],
+   "yaw": 180.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d7_in",
+   "at": [
+    -3350.0,
+    3800.0,
+    -95.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d7_in",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d7_in.reached",
+   "eq": 2,
+   "why": "D7 (the stair): two zombies from the far side come through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d7_in"
+  },
+  {
+   "do": "tp",
+   "at": [
+    -3350.0,
+    3900.0,
+    -95.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "d7_out",
+   "at": [
+    -2800.0,
+    3900.0,
+    1.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "d7_out",
+   "s": 45,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:d7_out.reached",
+   "eq": 2,
+   "why": "D7 (the stair): two zombies from the near side go through to the player"
+  },
+  {
+   "do": "kill",
+   "tag": "d7_out"
+  }
+ ]
+}
