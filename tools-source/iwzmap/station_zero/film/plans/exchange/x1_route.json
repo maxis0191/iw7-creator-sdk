@@ -5,7 +5,8 @@
  "conditions": "quiet",
  "libraries": [
   "g1probe",
-  "szi1"
+  "szi1",
+  "szx"
  ],
  "about": "X1: the great east loop between the Post and Platform A, both ways, doors open.",
  "steps": [
@@ -61,9 +62,9 @@
   {
    "do": "tp",
    "at": [
-    3100.0,
-    3700.0,
-    -319.0
+    2210.0,
+    3850.0,
+    1.0
    ],
    "yaw": 0.0,
    "snap": true
@@ -84,9 +85,17 @@
    "place": false
   },
   {
+   "do": "call",
+   "fn": "szx_nocleanup",
+   "args": [
+    "z_plat"
+   ],
+   "s": 1
+  },
+  {
    "do": "chase",
    "tag": "z_plat",
-   "s": 200,
+   "s": 300,
    "reach": 96,
    "allow_partial": true
   },
@@ -94,45 +103,7 @@
    "do": "expect",
    "that": "chase:z_plat.reached",
    "eq": 2,
-   "why": "zombies of the Platform A east spawner walk D11, the cabin, D12, the hall and D16 to the player in the Exchange lobby (the loop, the other way, first leg)"
-  },
-  {
-   "do": "tp",
-   "at": [
-    2210.0,
-    3850.0,
-    1.0
-   ],
-   "yaw": 0.0,
-   "snap": true
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "spawn",
-   "tag": "z_lob",
-   "at": [
-    3100.0,
-    3700.0,
-    -320.0
-   ],
-   "count": 2,
-   "place": false
-  },
-  {
-   "do": "chase",
-   "tag": "z_lob",
-   "s": 90,
-   "reach": 96,
-   "allow_partial": true
-  },
-  {
-   "do": "expect",
-   "that": "chase:z_lob.reached",
-   "eq": 2,
-   "why": "zombies of the lobby spawner walk D17 and up the stair to the player at the Post door (the loop, the other way, second leg)"
+   "why": "zombies of the Platform A east spawner walk D11, the cabin, D12, the hall, D16, the Exchange, D17 and up the stair to the player at the Post door (the loop, the other way, one walk)"
   }
  ]
 }
