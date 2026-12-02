@@ -19,11 +19,9 @@ KEEP_EXACT = ('room_cuts', 'zone_visions')
 
 
 def lean(m):
-    """the look copy: the other zones keep their shells, gameplay and materials (the emit gates need them: nav, trim materials) but lose their lights, dressing, joinery and cameras"""
+    """the look copy: the other zones keep every shell, clip, prop and material (the emit gates need the collision and nav) but lose their lights and cameras: the bake of a lightless area is cheap"""
     import re
-    keep = ('by_art', 'by_dress')
-    drop = [n for n in m.order if not n.startswith('bv_') and n not in keep and
-            re.search(r'(_lights|_dress|_racks|_items|_cams|_joinery|^lights$|^hall_dress$|^party_car|^plat_mural|train_dress)$', n)]
+    drop = [n for n in m.order if n in ('barn_lights', 'sump_lights', 'post_lights', 'cord_lights', 'br_lights', 'pa_lights', 'cab_lights', 'conv_lights', 'ss_lights', 'ex_lights', 'by_lights', 'sh_lights')]
     for n in drop:
         m.remove_layer(n)
     m.name = m.name + '_vault'
@@ -34,7 +32,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--base', default=BASE)
-    ap.add_argument('--whole-look', dest='whole_look', action='store_true', help='keep the whole map (default: the lean look copy, which passes the emit gates)')
+    ap.add_argument('--lean', action='store_true', help='drop far zones lights (still fails the audio gate: reading only; the look doc is the whole map)')
     ap.add_argument('--whole', help='also write the whole-map document here')
     a = ap.parse_args(argv)
     m, rep = station_doc.build(a.base)
@@ -43,7 +41,7 @@ def main(argv=None):
         m.save(a.whole)
         print('whole', a.whole)
         m, rep = station_doc.build(a.base)
-    n = lean(m) if not a.whole_look else 0
+    n = lean(m) if a.lean else 0
     os.makedirs(a.out, exist_ok=True)
     m.save(a.out)
     print(a.out, 'dropped', n, 'layers; kept', len(m.order))
