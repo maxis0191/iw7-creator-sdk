@@ -5,7 +5,7 @@ r"""barn_hall: the Car Barn (bible zone 11, worker S-B, 1 Dec 2026): the metro's
 Box x 3500..5300, y 800..2200, walls 16 thick (inner faces x 3516..5284, y 816..2184), floor -320, roof deck underside 128 (448 high). Coordinates: yaw 0 = +x, 90 = +y.
   west wall  x 3500..3516: D13 (the roller door, y 1240..1560, 1250 points) from the tunnel's landing
   south wall y 800..816  : D15 (one door box x 3524..4220: the catwalk door x 3524..3636 at floor level, and the pit's drain grate x 4100..4220 at -384), 1500, to the Sump
-  north wall y 2184..2200: D14 (the cable-way door x 3700..3892): CLOSED, sealed behind (the Converter Hall is S-E's): spec in D14 below
+  north wall y 2184..2200: D14 (the cable-way door x 3700..3892): the opening is cut in this wall and the priced door d_barn_converter (1000) fills it (2 Dec 2026, I1; the Converter Hall's wall y 2200..2216 is open at the same x): spec in D14 below
 Two inspection pits (floor -384, 96 wide, stairs of four 16 risers at both ends): PIT_S under the spare car on its four jacks, PIT_N in the wheel bay.
 The depot road's rails run from D13 to the pits; under the jacked car the rails are lifted out (a pit is wider than the gauge).
 """
@@ -36,7 +36,7 @@ D15_PRICE_BIBLE = 1500
 D15_PRICE = D15_PRICE_BIBLE                                      # 1500: edits/doors.json adds the debris_1500 and debris_2000 hooks
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
-       'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
+       'note': 'open since 2 Dec 2026 (I1): barn_wall_n has the opening, barn_sill_d14 the sill, door_D14 the priced door; the sealing slab d14_back_clip and the closed leaf are gone'}
 PIT = {'S': (3936.0, 856.0, 4704.0, 1000.0), 'N': (3936.0, 1848.0, 4704.0, 1992.0)}   # x0 y0 x1 y1, floor PZ
 PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 16.0, 8, 8.0               # the stock construction (02-WORLD section 6): risers of 8, runs of 16, 64 of fall
 CHANNEL = (4096.0, Y0 + WT, 4224.0, PIT['S'][1])     # the pit's drain to D15's grate
