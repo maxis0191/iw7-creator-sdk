@@ -37,7 +37,8 @@ H = 256.0                      # slab underside
 DC = 168.0                     # suspended ceiling
 D5 = (3700.0, 3892.0, 0.0, 224.0)      # west wall (the Fare Hall's), y range
 D2 = (1400.0, 1592.0, 0.0, 232.0)      # north wall, x range
-D17 = (3770.0, 3930.0, 0.0, 160.0)     # east wall, y range (closed here; dressed 160 high under the suspended ceiling, the Exchange's section sets the real opening)
+D17 = (3770.0, 3930.0, 0.0, 160.0)     # east wall, y range, 160 high under the suspended ceiling
+D17_OPEN = True                        # S-X (2 Dec 2026): the opening is cut and the staff stair (exch_stair.py) goes down from it; False restores the closed, barred door of N1
 CLOSET = (1000.0, 4392.0, 1345.0, 4584.0)
 MASS = (1000.0, 3894.0, 1096.0, 4106.0)
 CELL = (1900.0, 4260.0, 2184.0, 4584.0)
@@ -71,7 +72,7 @@ def shell(m):
     B.ceiling(m, [XW, YS, XE, 4392.0], H, MAT['slab'], id='post_slab_a')
     B.ceiling(m, [1361.0, 4392.0, XE, YN], H, MAT['slab'], id='post_slab_b')
     B.wall(m, [X0, Y0, 0.0, X1, YS, H + 8.0], MAT['tile'], axis='x', id='post_wall_s')
-    B.wall(m, [XE, Y0, 0.0, X1, Y1, H + 8.0], MAT['tile'], axis='y', id='post_wall_e')
+    B.wall(m, [XE, Y0, 0.0, X1, Y1, H + 8.0], MAT['tile'], axis='y', openings=[(D17[0], D17[1], D17[2], D17[3])] if D17_OPEN else [], id='post_wall_e')
     B.wall(m, [X0, YN, 0.0, X1, Y1, H + 8.0], MAT['tile'], axis='x', openings=[(D2[0], D2[1], D2[2], D2[3])], id='post_wall_n')
     B.floor(m, [D2[0], YN, D2[1], Y1], 0.0, FLOOR_MAT, id='post_floor_d2')                      # the threshold under D2's doorway (the wall's thickness)
     # the tube closet: two walls, sealed (the Capsule Post's HALL riser stands inside it)
@@ -285,6 +286,8 @@ def lockers(m):
     for yy in (y0 - 6.0, y1):
         K.rbox([XE - 3.0, yy, 0.0, XE, yy + 6.0, D17[3] + 6.0], MAT['steel2'], c=0.4)
     K.rbox([XE - 3.0, y0, D17[3], XE, y1, D17[3] + 6.0], MAT['steel2'], c=0.4)
+    if D17_OPEN:                                    # the steel frame stays round the opening; no bars, no padlock, no sign (the stair's own sign is on its landing)
+        return
     grille(m, 'y', XE - 2.0, y0, y1, 0.0, D17[3], pitch=8.0, id='post_d17_bars', clipped=False)
     K.rbox([XE - 4.5, y1 - 24.0, 40.0, XE - 2.0, y1 - 16.0, 48.0], MAT['brass'], c=0.3)
     B.sign(m, text=copy_get('post_staff_door', 'STAFF STAIR - HRT / LODESTAR'), at=(XE - 2.6, (y0 + y1) / 2.0, D17[3] - 24.0), normal=(-1.0, 0.0, 0.0), size=(92.0, 12.0), font='bahnschrift', color=[0.95, 0.94, 0.88],

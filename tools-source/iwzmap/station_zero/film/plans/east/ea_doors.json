@@ -478,7 +478,7 @@
    "fn": "g1_zone",
    "args": [
     "z_ctl",
-    "control_room"
+    "exchange"
    ],
    "s": 1
   },
@@ -486,13 +486,13 @@
    "do": "expect",
    "that": "probe:z_ctl.defined",
    "eq": 1,
-   "why": "zone control_room is a spawn volume of the map"
+   "why": "zone exchange is a spawn volume of the map"
   },
   {
    "do": "expect",
    "that": "probe:z_ctl.active",
    "eq": 1,
-   "why": "buying D16 activates the control room (the Exchange to come)"
+   "why": "buying D16 activates the Exchange (S-X renamed the zone control_room)"
   }
  ]
 }

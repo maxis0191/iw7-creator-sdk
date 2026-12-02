@@ -1,0 +1,28 @@
+{
+ "section": "exchange",
+ "about": "S-X: the Lodestar Exchange and the Staff Stair and Dock replace the base room control_room (x 2600..3600, y 3200..4160, floor -320). Baker's Dozens leaves the Fare Hall's pier for the Exchange's south wall; the Capsule Post's SIGNALS hatch keeps its place (zone exchange, sz_post_tubes.HATCHES); Deadeye (east) and the lever (west) are already gone from the room. Order matters: remove_room first, then the machine is moved into the footprint (a machine moved first stands inside the removed room's box and goes with it).",
+ "ops": [
+  {
+   "verb": "remove_room",
+   "zone": "control_room",
+   "doors": []
+  },
+  {
+   "verb": "move_machine",
+   "kind": "perk_machine_bakers",
+   "from": [
+    382.0,
+    3750.0,
+    0.0
+   ],
+   "to": [
+    3300.0,
+    3232.0,
+    -320.0
+   ],
+   "yaw": 90.0,
+   "zone": "exchange",
+   "why": "Baker's Dozens: bible zone 13, the Lodestar Exchange (south wall, facing north, beside D16's arrival)."
+  }
+ ]
+}

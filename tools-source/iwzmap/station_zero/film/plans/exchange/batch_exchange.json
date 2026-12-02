@@ -1,0 +1,65 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "x1_doors",
+   "plan": "x1_doors.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_stairs",
+   "plan": "x1_stairs.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_stair_zone",
+   "plan": "x1_stair_zone.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_ex_a",
+   "plan": "x1_ex_a.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_ex_b",
+   "plan": "x1_ex_b.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_ex_c",
+   "plan": "x1_ex_c.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_ex_d",
+   "plan": "x1_ex_d.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_buys",
+   "plan": "x1_buys.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_route_fwd",
+   "plan": "x1_route_fwd.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_route_rev",
+   "plan": "x1_route_rev.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  }
+ ]
+}

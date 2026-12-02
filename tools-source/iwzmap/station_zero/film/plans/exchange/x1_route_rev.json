@@ -1,0 +1,71 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_route_rev",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1",
+  "szx"
+ ],
+ "about": "X1: the great east loop, Platform A to the Post door, one walk, zombies marked dont_cleanup.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2210.0,
+    3850.0,
+    1.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_plat",
+   "at": [
+    2250.0,
+    2000.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "call",
+   "fn": "szx_nocleanup",
+   "args": [
+    "z_plat"
+   ],
+   "s": 1
+  },
+  {
+   "do": "chase",
+   "tag": "z_plat",
+   "s": 300,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_plat.reached",
+   "eq": 2,
+   "why": "zombies of the Platform A east spawner walk D11, the cabin, D12, the hall, D16, the Exchange, D17 and up the stair to the player at the Post door (the loop, the other way, one walk)"
+  }
+ ]
+}

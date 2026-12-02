@@ -225,8 +225,9 @@ def remove_room(b, op):
     if asp:                                                      # the audio layout names zones (emitters, scatter, far sounds, PA, power banks): a pruned copy in the base
         import os
         src = asp.replace('{sdk}', C.SDK.replace(chr(92), '/'))
-        if os.path.isfile(src):
-            spec = json.load(open(src, encoding='utf-8'))
+        if b.has('audio_layout.json') or os.path.isfile(src):
+            # S-X (2 Dec 2026): read the base's own copy through the in-memory text when there is one (a `set_audio` of an earlier section holds it there and flushes it at the end, over a direct write)
+            spec = json.loads(b.text('audio_layout.json')) if b.has('audio_layout.json') else json.load(open(src, encoding='utf-8'))
             n = [0]
 
             def prune(o, path=''):

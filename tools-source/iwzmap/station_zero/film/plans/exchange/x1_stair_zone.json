@@ -1,0 +1,134 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "x1_stair_zone",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "X1: the stair and dock, four spawner places (dock floor, shutter, north chase, soffit). A player stands on the apron (2930, 3850); two zombies from each reach him.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "doors"
+  },
+  {
+   "do": "tp",
+   "at": [
+    2930.0,
+    3850.0,
+    -319.0
+   ],
+   "yaw": 0.0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_dock",
+   "at": [
+    2924.0,
+    3836.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_dock",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_shutter",
+   "at": [
+    2938.0,
+    3780.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_shutter",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_chase",
+   "at": [
+    2950.0,
+    3946.0,
+    -320.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_chase",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_soffit",
+   "at": [
+    2700.0,
+    3850.0,
+    24.0
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_soffit",
+   "s": 60,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_dock.reached",
+   "eq": 2,
+   "why": "zombies from z_dock reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_shutter.reached",
+   "eq": 2,
+   "why": "zombies from z_shutter reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_chase.reached",
+   "eq": 2,
+   "why": "zombies from z_chase reach the player"
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_soffit.reached",
+   "eq": 2,
+   "why": "zombies from z_soffit reach the player"
+  }
+ ]
+}
