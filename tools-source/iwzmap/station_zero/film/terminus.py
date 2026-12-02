@@ -89,7 +89,7 @@ KEY_KELVIN = 2900
 INK = os.environ.get('SZ_TERMINUS_INK', '0') != '0'     # T2: off. The black blocks read as 'black smear stretching artifacts' in the panel
 INK_WALL = (-10640.0, 156.0, 440.0, 216.0)              # centre x, centre z, w, h on the back wall (y Y1); bench backs (z 44) and strips (z 24, 296) clear
 INK_BAY = (-10280.0, -4740.0, -10120.0, -4540.0)        # x0, y0, x1, y1 on the deck around the post (foot 60 x 60)
-BEAM = 14.0                          # pass 3: 4.0 gave no visible warm rectangle around the picture
+BEAM = 10.0                          # pass 3: 4.0 gave no visible warm rectangle around the picture
 FIX_X = [XM + 140.0 * (k - 4.5) for k in range(10)]      # T2: ten fixtures a row, two rows (south of the deck's middle, and the north third)
 FIX_Y = [-4790.0, -4470.0]
 FIX_RADIUS = float(os.environ.get('SZ_TERMINUS_FIXR', '300'))
@@ -420,12 +420,12 @@ def _hung_board(m, mat, id, c, along, w, h, rods_to=ZC):
 def signs_and_clock(m, mat):
     m.use('terminus_signs')
     # "047 . TERMINUS", hung across the platform near the arrival, read from both ends of the platform
-    sx, sy, sz = -10480.0, -4620.0, 236.0              # pass 3: at -9900 it hung above the arrival view; here it is the far landmark of it
+    sx, sy, sz = -10790.0, -4850.0, 250.0              # pass 3: at -9900 it hung above the arrival view; here it is the far landmark of it
     bx = _hung_board(m, mat, 'terminus_sign_main', (sx, sy, sz), 'y', 300.0, 62.0)
     for nx, s in ((1, 'e'), (-1, 'w')):
         B.sign(m, image=_p('sign_terminus.png'), at=(sx + nx * 2.0 - nx * 3.4, sy, sz), normal=(nx, 0, 0), size=(288.0, 56.3), id='terminus_sign_main_' + s)
     # "FARE VALIDATION" hung over the machine, read along the platform
-    fx, fy, fz = MACH[0], MACH[1], 206.0
+    fx, fy, fz = MACH[0], MACH[1], 200.0
     _hung_board(m, mat, 'terminus_sign_fare', (fx, fy, fz), 'y', 136.0, 38.0)
     for nx, s in ((1, 'e'), (-1, 'w')):
         B.sign(m, image=_p('sign_fare_validation.png'), at=(fx + nx * 2.0 - nx * 3.4, fy, fz), normal=(nx, 0, 0), size=(128.0, 32.0), id='terminus_sign_fare_' + s)
@@ -620,7 +620,7 @@ def cameras(m):
 LEAN = os.environ.get('SZ_TERMINUS_LEAN', '1') != '0'
 VISION_NAME, VISION_VARIANT = 'cp_frontend', 'term'
 VISION_KEYS = os.environ.get('SZ_TERMINUS_VISION') or ('fogMaxOpacity=0;volumetricSpotBrightness=0;volumetricAmbientBrightness=0;veilStrength=0;'
-                                                       'tonemapAdaptSpeed=0.3;tonemapAutoExposureAdjust=0.7')     # pass 3 at 0: mean 0.45, bars p90 0.66
+                                                       'tonemapAdaptSpeed=0.3;tonemapAutoExposureAdjust=-0.4')     # pass 3 at 0: mean 0.45, bars p90 0.66
 
 
 def _dark_args(m):

@@ -31,7 +31,7 @@ MAT = {
 DADO_H = 96.0
 SEED = int(os.environ.get('SZ_TERMINUS_SEED', '31'))
 FIX_R = float(os.environ.get('SZ_TERMINUS_FIXR3', '125'))
-FIX_I = float(os.environ.get('SZ_TERMINUS_FIXI3', '3.2'))
+FIX_I = float(os.environ.get('SZ_TERMINUS_FIXI3', '2.2'))
 
 
 def materials(m, T):
@@ -43,7 +43,11 @@ def materials(m, T):
 
 def place(m, model, cx, cy, yaw=0.0, z=0.0, clip=None, scale=1.0, id=None):
     """K.place, but never fatal: an unknown model is reported (K.report) and skipped"""
-    return K.place(m, model, cx, cy, yaw=yaw, z=z, clip=clip, scale=scale, id=id)
+    oid = K.place(m, model, cx, cy, yaw=yaw, z=z, clip=clip, scale=scale, id=id)
+    p = PARTS.get(model)
+    if oid and p and p['maxs'][2] < 32.0 and z == 0.0:          # a low model: its default light point (bounds middle) is in the floor's shadow, a black blot under it
+        m.update(oid, light_origin=[cx, cy, 30.0])
+    return oid
 
 
 def hang(m, model, cx, cy, yaw, T, drop=0.0, id=None):
@@ -142,6 +146,54 @@ def columns(m, T, mat):
             B.decal(m, image=T._p('paper_times_column.png'), at=at, normal=(nx, ny, 0), size=(36.0, 150.0), id='terminus_times_%d_%s' % (k + 1, s))
 
 
+def litter_picture():
+    """a scatter of loose printed sheets (white, grey print lines, a faint shadow) on transparent: 256 px"""
+    from PIL import Image, ImageDraw
+    out = os.path.join(os.environ.get('SZ_TERMINUS_DERIVED') or r'C:\studio-data\szilm	erminusrt', 'litter_sheets.png')
+    if os.path.isfile(out) and os.path.getmtime(out) > os.path.getmtime(__file__):
+        return out
+    r = random.Random(7)
+    S = 4
+    im = Image.new('RGBA', (256 * S, 256 * S), (0, 0, 0, 0))
+    for _ in range(7):
+        w, h = r.randint(54, 84) * S, r.randint(70, 104) * S
+        sh = Image.new('RGBA', (w + 16, h + 16), (0, 0, 0, 0))
+        sheet = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(sheet)
+        d.rectangle([0, 0, w - 1, h - 1], fill=(r.randint(205, 232),) * 2 + (r.randint(190, 215), 255))
+        for yy in range(10 * S, h - 8 * S, 6 * S):
+            d.line([8 * S, yy, w - 8 * S - r.randint(0, 30) * S, yy], fill=(70, 74, 70, 255), width=max(1, S // 2))
+        d.rectangle([0, 0, w - 1, h - 1], outline=(120, 120, 110, 255), width=S // 2)
+        ang = r.uniform(0, 360)
+        sheet = sheet.rotate(ang, expand=True, resample=Image.BICUBIC)
+        shadow = Image.new('RGBA', sheet.size, (0, 0, 0, 0))
+        shadow.putalpha(sheet.getchannel('A').point(lambda v: v // 3))
+        x, y = r.randint(0, 256 * S - sheet.width), r.randint(0, 256 * S - sheet.height)
+        im.alpha_composite(shadow, (min(x + 3 * S, 256 * S - sheet.width), min(y + 3 * S, 256 * S - sheet.height)))
+        im.alpha_composite(sheet, (x, y))
+    im.resize((512, 512), Image.LANCZOS).save(out)
+    return out
+
+
+def scatter(m, models, zone, n, seed, avoid, min_dist):
+    """n props of `models` on the deck floor, seeded, clear of the avoid boxes and of each other; low models get a raised light point (see place)"""
+    rnd = random.Random(seed)
+    for _ in range(n):
+        for _t in range(60):
+            r = rnd.choice(zone)
+            x, y = rnd.uniform(r[0], r[2]), rnd.uniform(r[1], r[3])
+            if any(a[0] - 20.0 <= x <= a[2] + 20.0 and a[1] - 20.0 <= y <= a[3] + 20.0 for a in avoid):
+                continue
+            if any(math.hypot(x - q[0], y - q[1]) < min_dist for q in _PLACED):
+                continue
+            _PLACED.append((x, y))
+            place(m, rnd.choice(models), x, y, yaw=rnd.uniform(0.0, 360.0))
+            break
+
+
+_PLACED = []
+
+
 def dress(m, T, mat):
     """the platform's furniture and litter: static stock props only (no records)"""
     m.use('terminus_dress')
@@ -160,6 +212,9 @@ def dress(m, T, mat):
     # a free-standing bench pair facing the edge, and bins by the columns
     place(m, 'street_bench_long_iw6', -10330.0, -4452.0, yaw=270.0, clip=True)
     place(m, 'street_bench_long_iw6', -9820.0, -4470.0, yaw=265.0, clip=True)
+    place(m, 'street_bench_long_iw6', -10560.0, -4445.0, yaw=275.0, clip=True)
+    place(m, 'cp_disco_street_mailbox_01', -9540.0, -4330.0, yaw=270.0, clip=True)
+    place(m, 'electrical_control_box_04', -10005.0, Y1 - 15.0, yaw=270.0, clip=True)
     for k, x in enumerate(T.COLS_X):
         if k in (0, 2, 4):
             place(m, 'street_trashcan_metal_old_iw6_havok', x + 38.0, T.COL_Y - 38.0, yaw=rnd.uniform(0, 360), clip=True)
@@ -189,11 +244,51 @@ def dress(m, T, mat):
     # litter: paper spills (the paper accent), bags, boxes, cans, piles; scattered on the deck clear of the keep-out boxes
     avoid = keepout(T) + [(x - 34.0, y0 - 6.0, x + 34.0, y0 + 6.0) for x in (T.COLS_X[0],) for y0 in (T.COL_Y,)]
     zone = [(T.X0 + 40.0, T.YE + 40.0, T.X1 - 40.0, T.Y1 - 30.0)]
-    B.prop_scatter(m, ['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02', 'newspaper_stack_fn_01', 'newspaper_single_fn_01'], zone, 22, SEED, avoid=avoid, z=0.0, min_dist=60.0)
-    B.prop_scatter(m, ['cp_disco_trash_pile_01', 'cp_disco_trash_pile_02', 'com_trashbag2_black', 'com_trashbag2_green', 'misc_duffelbag_01', 'misc_duffelbag_02'], zone, 7, SEED + 1,
-                   avoid=avoid, z=0.0, min_dist=120.0)
-    B.prop_scatter(m, ['p7_box_cardboard_a_closed', 'p7_box_cardboard_b_closed', 'p7_box_cardboard_c_closed', 'p7_box_cardboard_d_closed', 'com_cardboardbox02', 'food_trash_can_soda_01',
-                       'cup_paper_open_iw6', 'food_trash_burger_box_01_open', 'office_paper_stack01_iw6', 'cp_disco_trash_pile_01'], zone, 16, SEED + 2, avoid=avoid, z=0.0, min_dist=50.0)
+    cl = [  # (centre x, y), [(model, dx, dy, clip)]: groups by a bench, a barrier, a column, the wall, the dumpster
+        ((-10330.0, -4490.0), [('misc_duffelbag_01', 36, 12, False), ('food_trash_can_soda_01', 10, -30, False), ]),
+        ((-9820.0, -4505.0), [('com_trashbag2_black', -40, 10, False), ('cup_paper_open_iw6', 52, -4, False)]),
+        ((-10560.0, -4480.0), [('crate_wood_closed_iw6', 40, 8, True), ]),
+        ((-9560.0, -4460.0), [('com_pallet_stack', -6, 30, True), ('com_cardboardbox02', 0, -8, True), ('traffic_cone_sml_01', 36, -30, False), ]),
+        ((-10776.0, -4430.0), [('com_trashbin_sml', -34, 0, False), ('p7_box_cardboard_d_closed', 30, 18, True)]),
+        ((-10488.0, -4440.0), [('com_trashbag2_green', 34, 0, False), ('fac_trash_bin', -34, 6, False)]),
+        ((-10200.0, -4420.0), [('chair_folding', 30, 0, False), ('food_trash_burger_box_01_open', 36, -26, False)]),
+        ((-9912.0, -4425.0), [('misc_duffelbag_02', -36, -4, False)]),
+        ((-9640.0, -4420.0), [('p7_box_cardboard_c_closed', -32, 4, True), ('p7_crate_wood_01_short', 30, 4, True)]),
+        ((-10770.0, -4620.0), [('ch_crate64x64', -4, 88, True)]),
+        ((-10010.0, -4890.0), [('sign_wet_floor', 0, 0, False), ('cup_paper_open_iw6', -30, 30, False)]),
+        ((-10500.0, -4800.0), [('misc_duffelbag_02', 0, 0, False), ('cup_paper_open_iw6', -30, 24, False)]),
+        ((-10050.0, -4790.0), [('com_trashbag2_black', 0, 0, False), ('food_trash_can_soda_01', -28, -26, False)]),
+        ((-9860.0, -4800.0), [('misc_duffelbag_01', 0, 0, False), ]),
+        ((-10650.0, -4710.0), []),
+        ((-9700.0, -4860.0), [('com_trashbag2_green', 0, 0, False), ('cup_paper_open_iw6', -26, 10, False)]),
+        ((-9590.0, -4700.0), []),
+        ((-10300.0, -4840.0), [('misc_duffelbag_02', 0, 0, False), ('food_trash_burger_box_01_open', -30, -14, False)]),
+        ((-10650.0, -4890.0), [('food_trash_can_soda_01', 36, 30, False), ]),
+    ]
+    rr = random.Random(SEED + 3)
+    for (cx, cy), items in cl:
+        for mdl, dx, dy, clipit in items:
+            x, y = cx + dx, cy + dy
+            if any(a[0] - 10.0 <= x <= a[2] + 10.0 and a[1] - 10.0 <= y <= a[3] + 10.0 for a in avoid) and clipit:
+                continue
+            place(m, mdl, x, y, yaw=rr.uniform(0.0, 360.0), clip=True if clipit else None)
+    # a few loose papers and cans along the walk (small, anywhere)
+    scatter(m, ['food_trash_can_soda_01', 'cup_paper_open_iw6'], zone, 12, SEED, avoid, 90.0)
+    # loose paper: printed sheets as decals on the floor (no geometry: the paper accent, no shadow blots)
+    img = litter_picture()
+    lr = random.Random(SEED + 5)
+    for k in range(34):
+        for _t in range(40):
+            x, y = lr.uniform(zone[0][0], zone[0][2]), lr.uniform(zone[0][1], zone[0][3])
+            if any(a[0] <= x <= a[2] and a[1] <= y <= a[3] for a in avoid):
+                continue
+            B.decal(m, image=img, at=(x, y, T.ZD), normal=(0, 0, 1), size=(lr.uniform(70.0, 130.0),) * 2, rot=lr.uniform(0.0, 360.0), id='terminus_litter_%d' % k)
+            break
+    # worn patches: dirty concrete laid flat on the tile (render only), so the floor is not one flat tile
+    wr = random.Random(SEED + 4)
+    for _w in range(9):
+        wx, wy = wr.uniform(T.X0 + 60.0, T.X1 - 160.0), wr.uniform(T.YE + 50.0, T.Y1 - 40.0)
+        K.rbox([wx, wy, T.ZD, wx + wr.uniform(40.0, 100.0), wy + wr.uniform(30.0, 80.0), T.ZD + 0.35], MAT['bed'], c=0.05)
     # cables along the floor at the wall foot and hanging wires from the ceiling
     for x, y, yaw in ((-10500.0, T.Y1 - 22.0, 0.0), (-9900.0, T.Y1 - 30.0, 180.0), (-10250.0, T.YE + 60.0, 0.0)):
         place(m, 'ground_wires_01_multicolored', x, y, yaw=yaw)
@@ -229,11 +324,11 @@ def lights(m, T, mat):
             dir=[round(v / ln, 4) for v in d], inner=round(half * 0.85, 1), outer=round(half * 1.3, 1), id='terminus_beam')
     T.machine_key(m, mat)
     # warm glow at the foot of the screen (spills onto the edge strip) and a dim cold one at each end
-    B.light(m, (tx, T.Y0 + 70.0, 30.0), color=(1.0, 0.68, 0.36), radius=130.0, intensity=3.0, group=T.LIGHT_GROUP, id='terminus_screen_glow')
+    B.light(m, (tx, T.Y0 + 70.0, 30.0), color=(1.0, 0.68, 0.36), radius=130.0, intensity=2.0, group=T.LIGHT_GROUP, id='terminus_screen_glow')
     # the reel on a white panel (a projection screen with a dark frame), then the picture in front of it
     pw, ph = T.SCREEN[3] + 36.0, T.SCREEN[4] + 36.0
     K.rbox([tx - pw / 2 - 5.0, T.Y0, tz - ph / 2 - 5.0, tx + pw / 2 + 5.0, T.Y0 + 3.0, tz + ph / 2 + 5.0], MAT['black'], c=0.4)
-    K.rbox([tx - pw / 2, T.Y0, tz - ph / 2, tx + pw / 2, T.Y0 + 4.0, tz + ph / 2], MAT['panel'], c=0.2)
+    K.rbox([tx - pw / 2, T.Y0, tz - ph / 2, tx + pw / 2, T.Y0 + 4.0, tz + ph / 2], 'w/plaster_wall_04_grey', c=0.2)
     B.decal(m, image=T.screen_picture(), at=(tx, T.Y0 + 4.5, tz), normal=(0, 1, 0), size=(T.SCREEN[3], T.SCREEN[4]), id='terminus_screen_picture')
     # one cold wash at the arrival end so the slots are not in the dark
     B.light(m, (T.ARRIVAL[0] + 40.0, T.ARRIVAL[1], 200.0), color=(0.86, 0.92, 1.0), radius=120.0, intensity=2.0, group=T.LIGHT_GROUP, id='terminus_arrival_light')
