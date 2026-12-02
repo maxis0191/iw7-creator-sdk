@@ -5,7 +5,7 @@ r"""barn_hall: the Car Barn (bible zone 11, worker S-B, 1 Dec 2026): the metro's
 Box x 3500..5300, y 800..2200, walls 16 thick (inner faces x 3516..5284, y 816..2184), floor -320, roof deck underside 128 (448 high). Coordinates: yaw 0 = +x, 90 = +y.
   west wall  x 3500..3516: D13 (the roller door, y 1240..1560, 1250 points) from the tunnel's landing
   south wall y 800..816  : D15 (one door box x 3524..4220: the catwalk door x 3524..3636 at floor level, and the pit's drain grate x 4100..4220 at -384), 1500, to the Sump
-  north wall y 2184..2200: D14 (the cable-way door x 3700..3892): CLOSED, sealed behind (the Converter Hall is S-E's): spec in D14 below
+  north wall y 2184..2200: D14 (the cable-way door x 3700..3892): the opening is cut in this wall and the priced door d_barn_converter (1000) fills it (2 Dec 2026, I1; the Converter Hall's wall y 2200..2216 is open at the same x): spec in D14 below
 Two inspection pits (floor -384, 96 wide, stairs of four 16 risers at both ends): PIT_S under the spare car on its four jacks, PIT_N in the wheel bay.
 The depot road's rails run from D13 to the pits; under the jacked car the rails are lifted out (a pit is wider than the gauge).
 """
@@ -36,7 +36,7 @@ D15_PRICE_BIBLE = 1500
 D15_PRICE = D15_PRICE_BIBLE                                      # 1500: edits/doors.json adds the debris_1500 and debris_2000 hooks
 D14 = {'name': 'd_barn_converter', 'cost': 1000, 'wall': 'north', 'x': (3700.0, 3892.0), 'sill': FZ, 'lintel': -140.0, 'zones': ('car_barn', 'converter_hall'),
        'box': [3700.0, Y1 - WT, FZ, 3892.0, Y1, -140.0],
-       'note': 'S-E opens it: B.door(m, "d_barn_converter", box, 1000, zones=["car_barn", "converter_hall"]) and removes barn_dress "d14_*" (the sealed slab d14_back_clip, the closed leaf)'}
+       'note': 'open since 2 Dec 2026 (I1): barn_wall_n has the opening, barn_sill_d14 the sill, door_D14 the priced door; the sealing slab d14_back_clip and the closed leaf are gone'}
 PIT = {'S': (3936.0, 856.0, 4704.0, 1000.0), 'N': (3936.0, 1848.0, 4704.0, 1992.0)}   # x0 y0 x1 y1, floor PZ
 PIT_STAIR_RUN, PIT_STAIRS, PIT_RISE = 16.0, 8, 8.0               # the stock construction (02-WORLD section 6): risers of 8, runs of 16, 64 of fall
 CHANNEL = (4096.0, Y0 + WT, 4224.0, PIT['S'][1])     # the pit's drain to D15's grate
@@ -124,7 +124,8 @@ def shell(m):
     B.wall(m, [X1 - WT, Y0, -408.0, X1, Y1, TOP], MAT['brick'], axis='y', id='barn_wall_e')
     B.wall(m, [X0, Y0, -408.0, X1, Y0 + WT, TOP], MAT['brick'], axis='x', openings=[(D15_CAT[0], D15_CAT[1], -408.0, D15_CAT[2]), (D15_GRATE[0], D15_GRATE[1], -408.0, D15_GRATE[2])], id='barn_wall_s')
     B.box(m, [D15_CAT[0], Y0, -408.0, D15_CAT[1], Y0 + WT, FZ], MAT['conc'], id='barn_sill_cat')
-    B.wall(m, [X0, Y1 - WT, -408.0, X1, Y1, TOP], MAT['brick'], axis='x', id='barn_wall_n')           # D14 is closed: the wall stands whole behind its dressing
+    B.wall(m, [X0, Y1 - WT, -408.0, X1, Y1, TOP], MAT['brick'], axis='x', openings=[(D14['x'][0], D14['x'][1], -408.0, D14['lintel'])], id='barn_wall_n')           # D14: the cable-way door (priced, d_barn_converter)
+    B.box(m, [D14['x'][0], Y1 - WT, -408.0, D14['x'][1], Y1, FZ], MAT['conc'], id='barn_sill_d14')
     # the roof deck over the room (collision at the ceiling, render underside); a stub over the walls
     B.ceiling(m, [IX0, IY0, IX1, IY1], CZ, MAT['roof'], thick=8.0, id='barn_roof')
     # the zone below the room's floor: the pit floors
@@ -233,6 +234,7 @@ def doors(m):
     # D15: one purchase for the catwalk door and the pit grate (one box over both openings, the pier between is solid wall)
     if not os.environ.get('BARN_NODOOR'):
       B.door(m, 'd_barn_sump', [D15_CAT[0], Y0, PZ, D15_GRATE[1], Y0 + WT, D15_CAT[2]], D15_PRICE, zones=['car_barn', 'sump'], id='door_D15')
+      B.door(m, D14['name'], D14['box'], D14['cost'], zones=list(D14['zones']), id='door_D14')
     m.use('barn_shell')
     # D13 surround inside: jambs, a lintel, the hood with the rolled shutter drum
     for (ya, yb) in ((D13[0] - 14.0, D13[0]), (D13[1], D13[1] + 14.0)):
@@ -241,18 +243,12 @@ def doors(m):
     cyl, _u = G.cylinder((X0 + WT + 10.0, D13[0], D13[2] + 20.0), (X0 + WT + 10.0, D13[1], D13[2] + 20.0), 14.0, segs=16)
     S.add(MAT['shutter'], cyl)
     S.add(MAT['yellow'], P.box(X0 + WT, D13[0], FZ, X0 + WT + 3.0, D13[1], FZ + 3.0, skip=('x0',)))
-    # D14: the closed cable-way door: a frame, a steel leaf with a cable gland, a stencil band, a padlock; sealed behind (collision slab inside the wall)
+    # D14: the cable-way door's steel frame (the opening is cut in the wall, the priced door fills it)
     x0, x1 = D14['x']
     yn = Y1 - WT
     S.add(MAT['steel'], P.box(x0 - 10.0, yn - 10.0, FZ, x0, yn, D14['lintel'] + 10.0))
     S.add(MAT['steel'], P.box(x1, yn - 10.0, FZ, x1 + 10.0, yn, D14['lintel'] + 10.0))
     S.add(MAT['steel'], P.box(x0 - 10.0, yn - 10.0, D14['lintel'], x1 + 10.0, yn, D14['lintel'] + 10.0))
-    S.add(MAT['steel_d'], P.box(x0, yn - 4.0, FZ, x1, yn - 1.0, D14['lintel'], skip=('y1',)))
-    for k in range(1, 6):
-        S.add(MAT['steel'], P.box(x0, yn - 4.5, FZ + 28.0 * k * 1.0, x1, yn - 4.0, FZ + 28.0 * k * 1.0 + 3.0, skip=('y1',)))
-    S.add(MAT['yellow'], P.box(x0, yn - 5.0, FZ + 2.0, x1, yn - 4.0, FZ + 10.0, skip=('y1',)))
-    S.add(MAT['black'], P.box((x0 + x1) / 2.0 - 4.0, yn - 7.0, FZ + 96.0, (x0 + x1) / 2.0 + 4.0, yn - 4.0, FZ + 108.0, skip=('y1',)))
-    B.clip(m, [x0 - 12.0, yn, FZ - 8.0, x1 + 12.0, yn + 4.0, D14['lintel'] + 12.0], layer='barn_shell', id='d14_back_clip')
     REPORT['doors'] = {'D13': {'box': [X0, D13[0], FZ, X0 + WT, D13[1], D13[2]], 'cost': 1250}, 'D15': {'cost': D15_PRICE, 'cost_bible': D15_PRICE_BIBLE, 'catwalk_door': D15_CAT, 'grate': D15_GRATE}, 'D14': D14}
 
 

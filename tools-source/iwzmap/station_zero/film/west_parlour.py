@@ -258,7 +258,7 @@ def capsule_arch(m):
     for dy in (-40.0, 40.0):
         K.rbox([X0 + 40.0, yc + dy - 4.0, F, X0 + 84.0, yc + dy + 4.0, zc - 24.0], MAT['brass'], c=0.8)
         K.rbox([X0 + 40.0, yc + dy - 4.0, zc - 28.0, X0 + 84.0, yc + dy + 4.0, zc - 22.0], MAT['brass'], c=1.2)
-    K.clip(m, [X0 + 36.0, yc - 82.0, F, X0 + 92.0, yc + 82.0, zc + 30.0], id='pa_capsule_clip', layer='pa_joinery')
+    K.clip(m, [X0, yc - 82.0, F, X0 + 92.0, yc + 82.0, zc + 30.0], id='pa_capsule_clip', layer='pa_joinery')       # flush to the wall: the 36 unit slot behind the capsule held a player and no zombie (WALKABLE_OFF_NAV, integ check)
     B.sign(m, text=copy_get('pa_capsule12', 'CAPSULE NO. 12 - CONDEMNED'), at=(X0 + 92.2, yc, zc - 36.0), normal=(1.0, 0.0, 0.0), size=(52.0, 7.0), font='bahnschrift', color=[0.1, 0.07, 0.03],
            background=[0.88, 0.78, 0.45], layer='pa_joinery', id='pa_capsule_plate')
     # the portrait: frame, a sepia canvas, the eyes cut out (two black slots), a brass nameplate; on the north wall between pilasters (-2950..-2750 holds the clock; the portrait hangs left of it)
@@ -360,7 +360,7 @@ def gameplay(m):
           ('pa_spawn_parquet_d', (-3500.0, 3340.0, F), 270.0, 'ground'), ('pa_spawn_parquet_e', (-2350.0, 3300.0, F), 270.0, 'ground'),
           ('pa_spawn_ticket_a', (-2640.0, Y0 + 54.0, F), 90.0, 'wall'), ('pa_spawn_chase_n', (-3500.0, Y1 - 54.0, F), 270.0, 'wall'), ('pa_spawn_chase_w', (X0 + 54.0, 3330.0, F), 0.0, 'wall'),
           ('pa_spawn_chase_s', (-3250.0, Y0 + 54.0, F), 90.0, 'wall'),
-          ('pa_spawn_rose_a', (-3450.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_b', (-3040.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_c', (-2650.0, 3060.0, C), 270.0, 'ceiling')]
+          ('pa_spawn_rose_a', (-3450.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_b', (-3040.0, 2900.0, C), 270.0, 'ceiling'), ('pa_spawn_rose_c', (-2650.0, 2900.0, C), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='pa_gameplay', id=idn)
     for x0, y0, x1, y1 in ((-3530.0, Y1 - 1.4, -3470.0, Y1 - 0.3), (X0 + 0.3, 3300.0, X0 + 1.4, 3360.0), (-3280.0, Y0 + 0.3, -3220.0, Y0 + 1.4), (-2670.0, Y0 + 0.3, -2610.0, Y0 + 1.4)):

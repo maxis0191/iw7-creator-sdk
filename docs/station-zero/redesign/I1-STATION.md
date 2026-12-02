@@ -189,3 +189,63 @@ Documents of earlier workers under `C:\studio-data\sz\film\` that this document 
 (`light\e1`, `e1b`, `w1`, `w2`, `w2b`, `w4`, `w5`). Still read, not superseded: `allbaked2\doc\map.json` (the recipe), `base_lit` (the shell's
 default base), `art`. Mine, removable when this lands: `station\base_before_prices`, `station\mach`, `station\mach_final` (the machine
 study), `station\final_v1`, `station\final_term_v1`.
+
+## Integration pass of 2 Dec 2026 (worker I1, branch `claude/sz-integ`)
+
+All nine sections in one document (`station_build.sh`, data `C:\studio-data\sz\film\station\integ5`). The first whole-map check (integ4) stopped the compile at the gate on two Sump
+NAV_FLOATING errors; this pass fixed what that check and the first whole-map Forge batches found. Kind of each fix: **geometry** (a clip or a solid was wrong), **dressing** (a prop stood in a
+route), **spawner** (the place sat inside a solid), **nav** (an exclusion volume), **doc** (a setting), **plan** (the test was wrong).
+
+| Finding | Cause (measured) | Fix (module, kind) |
+|---|---|---|
+| Sump NAV_FLOATING x3 | the east flight's side walls erode the 32 lattice cells beside its top into slivers whose centre lies over the pool (x < 4588) at z -384: air over the -416 floor | `sump_hall.py`, two `nav_exclude` boxes at z -392..-376 (nav) |
+| ZOMBIE_STOPS `pa_spawn_rose_c` | the ceiling spawner dropped onto the dispatch desk (`pa_dispatch_clip`) | `west_parlour.py`, spawner to y 2900 like its two siblings (spawner) |
+| `cab_spawn_cupboard` | the wall spawner's body starts 12 behind its origin, inside `cab_relay_clip` | `east_cabin.py`, origin y 1762 (spawner) |
+| `cab_spawn_stair` | the ground spawner stood 33 below the step surface | `east_cabin.py`, z -288 on its step (spawner) |
+| `conv_spawn_louvre_e/n` | the east louvre sat behind the switchboard clip; the north one was inside the wall | `east_hall.py`, y 2880 clear of the board, both origins 24 off the wall (spawner) |
+| `ss_spawn_shutter/chase` | the pallet, the cable spool and the barrel stood in front of the spawners (the first move of the spool and barrel closed the chase spawner into a navigation island: caught by the check) | `exch_stair.py`, the three props moved west of the grille's pocket (dressing) |
+| OPEN_NO_SKY (1017 cells) | the Cordon street (about 1000 cells, meant open) draws no sky; 13 cells are the top of the Parlour/Vault divide wall, 1 a stair well, 4 a 4 unit slot above the tunnel mouth | `station_doc.py`: `lighting.sky = cp_zmb` (the template's night sky, no sun, `fogMaxOpacity` 0.03 as the recipe); `plat_tunnel.py` roof clip from x 2394 (doc, geometry) |
+| READABLE_TEXT x8 | `cp_disco_birthday_flyer` carries another place's words | `hall_dress_r9.py`, `com_debris_paper_iw6_01` (dressing) |
+| MODEL_NOT_BROUGHT x2 | the stroller (mp_fallen) and wheelchair (mp_frontier) are in no kit dump: they cannot be added to the kit | `plat_dress.py`, stock cp_town `shopping_cart_iw6` and `cp_town_chair_onwheels` stand in (dressing) |
+| Breach roof spawner drop 277 | the ramp's ceiling is 290 above the treads | `west_breach.py`, a render-only duct hangs from the ceiling and the spawner sits at its mouth, 140 over the treads (drop 127 measured) (spawner + dressing) |
+| Shelter 7 stair up 0 of 2 | twelve step boxes | `boneyard_shelter.py`, the stock `B.stair` again; by_walk d7_in 2/2 |
+| Boneyard D8 far side 1 of 2 | the platform pit floor east of the portal is 16 above the Boneyard's (-368 against -384); hull trace blocked at x -2414; AI steps are lower than the player's | `boneyard_yard.py`, two 8 steps up to the face (geometry) |
+| Cabin flight, Forge `ea_stairs` 0 of 4 (found by the batch) | the bench's 192 long clip at y 1916 reached 84 into the stair shaft: an overhead solid that left one edge cell of the flight connected | `east_cabin.py`, bench to y 2012 (dressing) |
+| D14 | the two modules disagreed (3700..3892 against 3800..3992), sealed | `barn_hall.py` opening, sill, `door_D14` 1000; `east_hall.py` opening at the same x; plan `plans/barn/barn_d14.json` |
+| WALKABLE_OFF_NAV Fare Hall pocket (46 cells) | a litter bin at (-480, 3250) closed the pocket behind the gate line | `fare_dress.py`, bin moved to the corner (dressing) |
+| WALKABLE_OFF_NAV Vault (58 + 31) | an 8 unit slot between the wall and the pipes clip; a 10 unit slot between the gallery stair and the north wall | `west_vault.py` clips (geometry) |
+
+Left as reported, not changed: Shelter 7 (the north stores band and the canteen table top stand 30 to 65 above the floor: jump-up places), tunnel_e, platform_a, converter_hall and
+parlour strips (16 wide along a wall or a ledge: the erosion margin), arcade, boneyard rubble, car_barn (8 places): see the worker's report.
+
+## Integration pass 2 (2 Dec 2026, worker I2, branch `claude/sz-integ2`)
+
+One build of the head (`claude/sz-film` c0e43aa: sz-integ on top of sz-post2 and sz-gameplay), all 19 zones, no bake. Data `C:\studio-data\sz\film\station\integ6`.
+Usermap `integ6\um_nobake\cp_iwz`, `cp_iwz.ff` 326,235,444 bytes, sha1 `865990e585de8ffeba43d0adc13a3be76882ca3e`. Compile 11 min of wall clock for compose, document, check and compile together (13:18 to 13:26). `studio check` ok:true, 0 errors,
+reach 170 sources / 0 failures, 0 cells outside a zone, 129 nav exclusion volumes. Post models `post\int4\models\port`. Forge, compressed time, `--no-cache`, one batch per section.
+
+**Result on the final build: 95 of 97 plans pass.** The two that do not: `cp4_input` (3/6, the known lab fault, ledger `lab-press-lost-after-capture`; it passed 6/6 in the first whole-map pass of this build, so it is a flake) and `x1_ex_a` (2/3, see below).
+First whole-map pass of the same build: 86 of 90.
+
+| Section | Plans | Pass |
+|---|---|---|
+| barn (incl. D14, tunnel_e, cess loop) | 10 | 10 |
+| boneyard | 8 | 8 |
+| east | 11 | 11 |
+| exchange | 10 | 9 (`x1_ex_a`) |
+| north | 7 | 7 |
+| west | 9 | 9 |
+| gameplay | 3 | 3 |
+| canon: sz8 x3, t1 x2, i1_arcade, Fare Hall x9, f2, f5, e1 x2, e2, p1 x16, Capsule Post routes 224/224 and rules 39/39, cp4_input | 39 | 38 (`cp4_input`) |
+
+Plan names, every one with its steps and expectations: `integ6\summary_final.txt` (made by `integ6\summ.py` from `plans\fb_<section>.json`).
+
+| Failure on the first pass | Class | Cause (measured) | Change | Commit |
+|---|---|---|---|---|
+| Fare Hall `i1_fare_a` 1/4, `i1_fare_b` 2/4 | plan (sequence) | In one plan with the waves on, the second to fourth chase of a run lose their zombies: they stand still at the spawner (speed 0, on the nav) about 4 s and are gone. Which places survive depends on the order (booth_w first: 2/2 0/2 0/2 0/2; booth_e first: 2/2 2/2 0/2 0/2; annex first: 2/2 0/2 0/2 2/2). Every place alone reaches 2 of 2 (8 of 8 as one plan each, final batch). No map fault found: the gate-pocket bin fix 3775f20 is in. A REAL round (conditions normal, stock spawning, doors opened, 175 s): 7 of 8 real zombies reach the player, from hall spawners (-1100,4300), (300,4300), (400,4500), (900,3500); one from (-400,2400) timed out. Without the `doors` step all 11 came from the Cordon and died on the way (the hall zones were not active) | `plans/fare/make_plans.py` splits each plan into one plan per spawner place (8 plans); `plans/fare/fare_real.json` + `plans/lib/szfare.gsc` is the real-round check (it prints per zombie origin, result, ms; no expectation yet) | see git log |
+| Capsule Post `t1_rules` 36/39 (Plaza blowback) | plan (conditions) | The plan ran under `quiet` (zombies off): the lab removes zombies under that condition (verdict `zombies removed=38`) and so removes the three zombies the blowback case spawns itself (`hatchz_PLAZA made=3 near=0`). The same failure occurs on post2's own usermap today (its pass of 03:41 read `removed=0`): not a merge fault. With `ignored` + damage on: 39/39 | `sz_q1t1.py` T1_RULES_CONDITIONS to `{'preset': 'ignored', 'damage': 'on'}` | see git log |
+| east `ea_cab_a`, boneyard `by_walk` | stale (fixed upstream) | passed on this build (3/3, 6/6) | none | |
+| `cp4_input` | lab flake | the lab client drops the second tap after a cold boot | none | |
+| `x1_ex_a` 2/3 | plan (sequence), not changed | `z_trench_b` (the second chase of the plan) reaches 1 of 2 on the final batch and on the first pass; the same plan alone passed 3/3 in a one-plan run. Same pattern as the Fare Hall; not split in this pass, no map fault found | none | |
+
+**Not done:** the Fare Hall real-round check has no expectation (8 zombies is a small sample); `x1_ex_a` is not split; the cause of the second-chase loss in a multi-chase plan is not found (it looks like the stock wave machinery removing zombies the round did not make; the lab's `spawn ... place:false` is the common element). Logged in `C:\studio-data\sz\TOOL-FAULTS.md`.

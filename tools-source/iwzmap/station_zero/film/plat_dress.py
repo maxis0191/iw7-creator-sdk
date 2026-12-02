@@ -641,8 +641,9 @@ def gala(m):
 
 
 # ================================================================================================ R3: where people dropped things when the night stopped
-F.PARTS.setdefault('p7_medical_wheelchair_01', {'mins': [-12.1, -13.9, 0.05], 'maxs': [32.8, 13.9, 37.5]})
-F.PARTS.setdefault('baby_stroller_fn_01', {'mins': [-28.3, -16.2, 0.0], 'maxs': [28.3, 16.2, 53.3]})
+# integ check MODEL_NOT_BROUGHT (2 Dec 2026): the stroller (mp_fallen) and the wheelchair (mp_frontier) are in no kit dump, the compiler skipped them; stock cp_town models stand in
+F.PARTS.setdefault('cp_town_chair_onwheels', {'mins': [-16.3, -13.8, 0.0], 'maxs': [13.8, 13.8, 43.8]})
+F.PARTS.setdefault('shopping_cart_iw6', {'mins': [-18.5, -12.9, 0.07], 'maxs': [19.6, 12.9, 42.8]})
 F.PARTS.setdefault('barrier_yellow_post_01', {'mins': [-3.6, -3.6, 0.0], 'maxs': [3.6, 3.6, 42.7]})
 F.PARTS.setdefault('park_standing_light_on_white', {'mins': [-10.8, -10.8, 0.0], 'maxs': [10.8, 10.8, 115.9]})
 F.PARTS.setdefault('com_janitor_bucket_mop_iw6', {'mins': [-9.5, -15.7, 0.02], 'maxs': [9.5, 12.0, 55.2]})
@@ -705,7 +706,7 @@ def story(m):
     shadow(m, -700.0, 2300.0, 160.0, 90.0, 0.0)
     keep(-775.0, 2255.0, -625.0, 2365.0)
     # C5 a pram and coats at the carpet's foot (x -300, y 2230)
-    put('baby_stroller_fn_01', -296.0, 2236.0, yaw=130.0, tag='c5_pram')
+    put('shopping_cart_iw6', -296.0, 2236.0, yaw=130.0, tag='c5_pram')
     put('clothing_jumpsuit_ground_tangled_dirty', -330.0, 2215.0, scale=0.7, tag='c5')
     put('misc_luxury_bag_01', -266.0, 2212.0, tag='c5')
     put('misc_luxury_bag_02', -300.0, 2262.0, tag='c5')
@@ -714,7 +715,7 @@ def story(m):
     shadow(m, -298.0, 2236.0, 100.0, 70.0, 130.0)
     keep(-340.0, 2195.0, -255.0, 2275.0)
     # C6 luggage and a wheelchair on the east run's west end (x -680, y 1815)
-    put('p7_medical_wheelchair_01', -650.0, 1812.0, yaw=200.0, tag='c6_wheelchair')
+    put('cp_town_chair_onwheels', -650.0, 1812.0, yaw=200.0, tag='c6_wheelchair')
     put('misc_luxury_bag_01', -700.0, 1800.0, tag='c6')
     put('misc_luxury_bag_03', -690.0, 1830.0, tag='c6')
     put('misc_luxury_bag_02', -610.0, 1840.0, tag='c6')

@@ -189,7 +189,7 @@ def floor_and_solids(m):
     B.clip(m, [X0, Y0, FZ - 8.0, X1, Y1, FZ], layer='plat_tunnel', id='tun_floor_clip')
     B.clip(m, [X0 + 4.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 8.0, Y0, -100.0], layer='plat_tunnel', id='tun_wall_s_clip')
     B.clip(m, [X0 + 4.0, Y1, FZ - 8.0, DOOR_X + 8.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_wall_n_clip')
-    B.clip(m, [X0 + 4.0, Y0, CROWN, DOOR_X + 8.0, Y1, -100.0], layer='plat_tunnel', id='tun_roof_clip')
+    B.clip(m, [X0 - 6.0, Y0, CROWN, DOOR_X + 8.0, Y1, -100.0], layer='plat_tunnel', id='tun_roof_clip')       # from 6 west of the mouth: the roof's collision began at x 2404 and left a 4 unit slot above the cell column at x 2400 (OPEN_NO_SKY, integ check)
     if not BARN:
         B.clip(m, [DOOR_X - 2.0, Y0 - 16.0, FZ - 8.0, DOOR_X + 12.0, Y1 + 16.0, -100.0], layer='plat_tunnel', id='tun_door_back_clip')
     for k, x in enumerate(TRACK_X):

@@ -54,6 +54,12 @@
    "plan": "../plat/p1_cess_loop.json",
    "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
    "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
+  },
+  {
+   "name": "barn_d14",
+   "plan": "barn_d14.json",
+   "usermap": "C:/studio-data/sz/film/station/barn/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/plat/plans/lib"
   }
  ]
 }
