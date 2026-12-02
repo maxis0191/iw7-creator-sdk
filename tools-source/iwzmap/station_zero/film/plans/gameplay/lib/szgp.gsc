@@ -2,7 +2,7 @@
 // "[IWZ local] GL PROBE name=<name> key=value ..." which `expect` reads as probe:<name>.<key>.
 
 // gp_wheel: the stock magic wheel as the match left it: the zone it is active in (area_name of level.current_active_wheel; waits up to 20 s for the stock init to pick it), its
-// place, and every wheel position of the map (count and area names). Read only: nothing is moved.
+// place, and every wheel position that has a zone (count and area names; the stock wheels the map does not place are parked with no area and are not counted). Read only: nothing is moved.
 gp_wheel( name )
 {
     for ( i = 0; i < 200 && !isdefined( level.current_active_wheel ); i++ )
@@ -22,11 +22,11 @@ gp_wheel( name )
     areas = "";
     foreach ( w in getentarray( "magic_wheel", "script_noteworthy" ) )
     {
-        n++;
         if ( isdefined( w.area_name ) )
+        {
+            n++;
             areas = areas + w.area_name + ";";
-        else
-            areas = areas + "undefined;";
+        }
     }
     print( "[IWZ local] GL PROBE name=" + name + " active=" + a + " x=" + x + " y=" + y + " wheels=" + n + " areas=" + areas );
 }

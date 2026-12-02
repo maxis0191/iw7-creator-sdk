@@ -26,10 +26,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_car_barn",
+    "mv_car_barn",
     "car_barn"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_car_barn"
+   ],
+   "s": 1
   },
   {
    "do": "take",
@@ -93,10 +105,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_sump",
+    "mv_sump",
     "sump"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_sump"
+   ],
+   "s": 1
   },
   {
    "do": "take",

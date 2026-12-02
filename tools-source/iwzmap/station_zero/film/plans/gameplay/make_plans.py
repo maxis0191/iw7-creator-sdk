@@ -28,7 +28,7 @@ def wheels():
           {'do': 'expect', 'that': 'probe:w0.wheels', 'eq': 7, 'why': 'seven wheel positions on the map'}]
     for zone, x, y, label in WHEELS:
         n = 'to_' + zone
-        st += [{'do': 'call', 'fn': 'i1_wheel_to', 'args': [n, zone], 's': 5},
+        st += [{'do': 'call', 'fn': 'i1_wheel_to', 'args': ['mv_' + zone, zone], 's': 5}, {'do': 'wait', 's': 6}, {'do': 'call', 'fn': 'gp_wheel', 'args': [n], 's': 1},
                {'do': 'expect', 'that': 'probe:%s.active' % n, 'eq': zone, 'why': 'the stock wheel moved to %s (%s)' % (zone, label)},
                {'do': 'expect', 'that': 'probe:%s.x' % n, 'near': x, 'tol': 40, 'why': '%s: x %d' % (label, x)},
                {'do': 'expect', 'that': 'probe:%s.y' % n, 'near': y, 'tol': 40, 'why': '%s: y %d' % (label, y)}]
@@ -38,7 +38,7 @@ def wheels():
 def spin():
     st = [{'do': 'waves', 'on': False}, {'do': 'ignore', 'on': True}, {'do': 'money', 'value': 30000}]
     for zone, x, y, yaw, stand in (('car_barn', 5270, 1560, 90, (5220, 1560, -319)), ('sump', 4560, 40, 90, (4510, 40, -383))):
-        st += [{'do': 'call', 'fn': 'i1_wheel_to', 'args': ['to_' + zone, zone], 's': 5},
+        st += [{'do': 'call', 'fn': 'i1_wheel_to', 'args': ['mv_' + zone, zone], 's': 5}, {'do': 'wait', 's': 6}, {'do': 'call', 'fn': 'gp_wheel', 'args': ['to_' + zone], 's': 1},
                {'do': 'take', 'give': 'iw7_fhr_zm'}, {'do': 'money', 'value': 30000},
                {'do': 'tp', 'at': list(stand), 'yaw': 0, 'snap': True}, {'do': 'wait', 's': 1},
                {'do': 'use', 'name': 'wheel_' + zone, 'kind': 'magic_wheel', 'near': [x, y, stand[2] + 40], 's': 9, 'again': 1},

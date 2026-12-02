@@ -42,10 +42,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_ticket_hall",
+    "mv_ticket_hall",
     "ticket_hall"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_ticket_hall"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -71,10 +83,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_arcade",
+    "mv_arcade",
     "arcade"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_arcade"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -100,10 +124,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_shelter7",
+    "mv_shelter7",
     "shelter7"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_shelter7"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -129,10 +165,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_platform_a",
+    "mv_platform_a",
     "platform_a"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_platform_a"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -158,10 +206,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_car_barn",
+    "mv_car_barn",
     "car_barn"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_car_barn"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -187,10 +247,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_sump",
+    "mv_sump",
     "sump"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_sump"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
@@ -216,10 +288,22 @@
    "do": "call",
    "fn": "i1_wheel_to",
    "args": [
-    "to_parlour",
+    "mv_parlour",
     "parlour"
    ],
    "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_parlour"
+   ],
+   "s": 1
   },
   {
    "do": "expect",
