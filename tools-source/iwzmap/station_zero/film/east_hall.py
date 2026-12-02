@@ -13,6 +13,8 @@ west x 3008 (the wall shared with the Signal Cabin, built by east_cabin: D12 at 
     D14          south wall x 3700..3892        the cable-way door to the Car Barn: open in the wall (D14_OPEN = True), the priced door d_barn_converter (1000) is placed by barn_hall.py
     D16          y 3184, x 3008..3184           Lodestar's keypad door to the Exchange (jammed, 1250) through a vestibule; it keeps `control_room` reachable
 """
+import json
+import math
 import os
 import sys
 
@@ -26,6 +28,43 @@ import east_common as EC  # noqa: E402
 from east_common import MAT, ZD, ZC, ZT  # noqa: E402
 
 K = EC.Kit('conv', None)
+
+
+def _parts():
+    """the stock models' bounds of every zone's parts files (a model any other zone places is in the Store and is safe here)"""
+    d = {}
+    for f in ('parts_final.json', 'parts_fare.json', 'shop_parts.json', 'parts_r9.json', 'plat_density_parts.json', 'barn_parts.json', 'parts_east.json', 'parts_north.json', 'parts_e3.json',
+              'parts_exch.json', 'parts_esc.json'):
+        p = os.path.join(HERE, f)
+        if os.path.isfile(p):
+            for k, v in json.load(open(p, encoding='utf-8')).items():
+                if isinstance(v, dict) and 'mins' in v:
+                    d[k] = v
+    return d
+
+
+XPARTS = _parts()
+_NP = {}
+
+
+def put(m, model, x, y, z=None, yaw=0.0, scale=1.0, clip=None, id=None):
+    """a stock model with the middle of its footprint at (x, y) and its lowest point on z (default the floor), yaw about that middle; clip True = its footprint to 72 high (a number: that high); unknown models are reported and skipped"""
+    p = XPARTS.get(model)
+    if not p:
+        REPORT.setdefault('unknown_models', []).append(model)
+        return None
+    z = ZD if z is None else z
+    mn, mx = [v * scale for v in p['mins']], [v * scale for v in p['maxs']]
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    pts = [(a * c - b * s_, a * s_ + b * c) for a in (mn[0], mx[0]) for b in (mn[1], mx[1])]
+    dx0, dx1, dy0, dy1 = min(q[0] for q in pts), max(q[0] for q in pts), min(q[1] for q in pts), max(q[1] for q in pts)
+    cl = None
+    if clip:
+        h = clip if isinstance(clip, (int, float)) and clip is not True else min(mx[2] - mn[2], 72.0)
+        cl = [round(dx0, 1), round(dy0, 1), round(mn[2], 1), round(dx1, 1), round(dy1, 1), round(mn[2] + h, 1)]
+    _NP[model] = _NP.get(model, 0) + 1
+    return B.prop(m, model, (round(x - (dx0 + dx1) / 2.0, 2), round(y - (dy0 + dy1) / 2.0, 2), round(z - mn[2], 2)), yaw=yaw, scale=scale, clip=cl, layer='conv_dress',
+                  id=id or 'conv_x_%s_%d' % (model, _NP[model]))
 REPORT = K.report
 LAYERS = ('conv_shell', 'conv_joinery', 'conv_dress', 'conv_lights', 'conv_gameplay', 'conv_cams')
 FLOOR_MAT = MAT['floor_in']
@@ -114,11 +153,15 @@ def rectifier(m, cx, cy, tag):
         ca, sa = math.cos(a), math.sin(a)
         K.soup.add(MAT['glass'], EC.rod((cx + 30.0 * ca, cy + 30.0 * sa, ZD + 120.0), (cx + 58.0 * ca, cy + 58.0 * sa, ZD + 128.0), 4.0, n=6))                # the anode arm
         K.soup.add(MAT['brass'], EC.rod((cx + 58.0 * ca, cy + 58.0 * sa, ZD + 128.0), (cx + 62.0 * ca, cy + 62.0 * sa, ZD + 129.0), 6.5, n=6))
-    # the wire cage: bars round the four sides, a top frame, a door's hinge strip
+    # the cage: dark painted iron bars in a heavy frame (corner posts, three rails, a roof plate), a hinged door strip on the south face
     for off in (-64.0, 64.0):
-        EC.grille(K, m, 'x', cy + off, cx - 64.0, cx + 64.0, ZD + 10.0, ZD + 196.0, pitch=8.0, clipped=False)
-        EC.grille(K, m, 'y', cx + off, cy - 64.0, cy + 64.0, ZD + 10.0, ZD + 196.0, pitch=8.0, clipped=False)
-    K.rbox([cx - 66.0, cy - 66.0, ZD + 196.0, cx + 66.0, cy + 66.0, ZD + 200.0], MAT['steel2'], c=0.8)
+        EC.grille(K, m, 'x', cy + off, cx - 64.0, cx + 64.0, ZD + 10.0, ZD + 196.0, pitch=9.0, clipped=False, mat='black')
+        EC.grille(K, m, 'y', cx + off, cy - 64.0, cy + 64.0, ZD + 10.0, ZD + 196.0, pitch=9.0, clipped=False, mat='black')
+    for px in (cx - 66.0, cx + 62.0):
+        for py in (cy - 66.0, cy + 62.0):
+            K.rbox([px, py, ZD + 10.0, px + 4.0, py + 4.0, ZD + 198.0], MAT['girder'], c=0.5)
+    K.rbox([cx - 66.0, cy - 66.0, ZD + 196.0, cx + 66.0, cy + 66.0, ZD + 202.0], MAT['girder'], c=0.8)
+    K.rbox([cx - 20.0, cy - 67.5, ZD + 80.0, cx + 20.0, cy - 66.0, ZD + 84.0], MAT['hazard'], c=0.1)               # the door's lock rail
     # hazard marking round the foot
     for a, b in (((cx - 86.0, cy - 86.0), (cx + 86.0, cy - 86.0)), ((cx - 86.0, cy + 82.0), (cx + 86.0, cy + 82.0))):
         K.rbox([a[0], a[1], ZD + 0.3, b[0], b[1] + 4.0, ZD + 0.8], MAT['hazard'], c=0.1)
@@ -128,6 +171,116 @@ def rectifier(m, cx, cy, tag):
            background=[0.95, 0.78, 0.1], layer='conv_joinery', id='conv_sign_cage_' + tag)
     # the cables to the busbars overhead
     K.rbox([cx - 3.0, cy - 3.0, ZD + 200.0, cx + 3.0, cy + 3.0, ZT - 30.0], MAT['black'], c=0.8)
+
+
+# ------------------------------------------------------------------------------------------------ the rotary converters
+def rotary(m, cx, cy, tag):
+    """a rotary converter (AC motor and DC dynamo on one shaft) lying along x: baseplate, yoke, commutator with its brush ring, exciter, bearing pedestals, a terminal box with its cables to the roof"""
+    z0 = ZD + 14.0
+    zc = z0 + 36.0
+    K.solid(m, [cx - 88.0, cy - 48.0, ZD, cx + 88.0, cy + 48.0, ZD + 14.0], MAT['girder'], clip_h=ZD + 84.0, id='conv_rot_%s_clip' % tag, layer='conv_joinery')
+    K.rbox([cx - 92.0, cy - 52.0, ZD, cx + 92.0, cy + 52.0, ZD + 4.0], MAT['black'], c=1.0)
+    for dx in (-80.0, 80.0):
+        for dy in (-40.0, 40.0):
+            K.rbox([cx + dx - 3.0, cy + dy - 3.0, ZD + 14.0, cx + dx + 3.0, cy + dy + 3.0, ZD + 18.0], MAT['brass'], c=0.6)                  # anchor bolts
+    K.soup.add(MAT['steel'], EC.rod((cx - 44.0, cy, zc), (cx + 26.0, cy, zc), 36.0, n=12))                      # the yoke
+    K.soup.add(MAT['girder'], EC.rod((cx - 46.0, cy, zc), (cx - 44.0, cy, zc), 38.0, n=12))
+    K.soup.add(MAT['girder'], EC.rod((cx + 26.0, cy, zc), (cx + 30.0, cy, zc), 38.0, n=12))
+    K.soup.add(MAT['brass'], EC.rod((cx + 30.0, cy, zc), (cx + 52.0, cy, zc), 27.0, n=12))                      # the commutator
+    K.soup.add(MAT['black'], EC.rod((cx + 52.0, cy, zc), (cx + 58.0, cy, zc), 30.0, n=12))                      # the brush ring
+    K.soup.add(MAT['steel2'], EC.rod((cx - 76.0, cy, zc), (cx - 46.0, cy, zc), 22.0, n=10))                     # the exciter
+    K.soup.add(MAT['chrome'], EC.rod((cx - 84.0, cy, zc), (cx + 70.0, cy, zc), 5.0, n=8))                       # the shaft
+    for xx in (cx - 62.0, cx + 64.0):
+        K.rbox([xx - 8.0, cy - 20.0, z0, xx + 8.0, cy + 20.0, zc - 4.0], MAT['girder'], c=1.0)                    # a bearing pedestal
+    for k in range(6):
+        a = math.radians(30.0 + 60.0 * k)
+        yy, zz = cy + 33.0 * math.cos(a), zc + 33.0 * math.sin(a)
+        K.rbox([cx + 42.0, yy - 2.5, zz - 2.5, cx + 58.0, yy + 2.5, zz + 2.5], MAT['cream'], c=0.5)                  # a brush holder on its porcelain
+    K.rbox([cx - 24.0, cy - 16.0, zc + 36.0, cx + 8.0, cy + 16.0, zc + 50.0], MAT['black'], c=1.0)               # the terminal box
+    for dy in (-8.0, 0.0, 8.0):
+        K.soup.add(MAT['black'], EC.rod((cx - 8.0, cy + dy, zc + 50.0), (cx - 8.0, cy + dy, ZT - 26.0), 2.5, n=6))   # the cables up to the tray
+    K.rbox([cx - 96.0, cy - 56.0, ZD + 0.3, cx + 96.0, cy - 52.0, ZD + 0.8], MAT['hazard'], c=0.1)
+    K.rbox([cx - 96.0, cy + 52.0, ZD + 0.3, cx + 96.0, cy + 56.0, ZD + 0.8], MAT['hazard'], c=0.1)
+    B.sign(m, text=EC.copy('hall_conv_' + tag, 'CONVERTER ' + tag.upper()), at=(cx, cy + 48.5, ZD + 40.0), normal=(0.0, 1.0, 0.0), size=(40.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
+           background=[0.1, 0.1, 0.12], layer='conv_joinery', id='conv_sign_rot_' + tag)
+
+
+def crane(m):
+    """an overhead travelling crane: two runway beams along the long walls on hangers, the bridge across at x 3800, a trolley, a hoist with its chain and hook; hangs between the girders, over nothing walkable"""
+    K.layer(m, 'joinery')
+    zr = ZT - 70.0
+    for y in (HY0 + 16.0, HY1 - 16.0):
+        g = P.ibeam((3230.0, y), (4160.0, y), zr, zr + 24.0, flange=14.0, ft=3.0, web=4.0)
+        K.soup.add(MAT['girder'], g['flange'] + g['web'])
+        for x in [3260.0 + 150.0 * k for k in range(7)]:
+            K.rbox([x - 8.0, y - 6.0, zr + 24.0, x + 8.0, y + 6.0, ZT], MAT['steel2'], c=0.5)                    # a hanger to the slab
+    x = 3800.0
+    zb = zr - 28.0
+    for dx in (-9.0, 9.0):
+        g = P.ibeam((x + dx, HY0 + 12.0), (x + dx, HY1 - 12.0), zb, zb + 28.0, flange=12.0, ft=3.0, web=3.0)
+        K.soup.add(MAT['yellow'], g['flange'] + g['web'])
+    for y in (HY0 + 16.0, HY1 - 16.0):
+        K.rbox([x - 22.0, y - 16.0, zr - 14.0, x + 22.0, y + 16.0, zr + 2.0], MAT['black'], c=2.0)               # the end trucks on the runway
+    ty = 2640.0
+    K.rbox([x - 24.0, ty - 22.0, zb - 14.0, x + 24.0, ty + 22.0, zb], MAT['girder'], c=2.0)                       # the trolley
+    K.rbox([x - 16.0, ty - 14.0, zb - 40.0, x + 16.0, ty + 14.0, zb - 14.0], MAT['redp'], c=3.0)                  # the hoist
+    K.soup.add(MAT['black'], EC.rod((x, ty, zb - 40.0), (x, ty, ZD + 190.0), 1.4, n=5))                           # the chain
+    K.rbox([x - 7.0, ty - 10.0, ZD + 176.0, x + 7.0, ty + 10.0, ZD + 190.0], MAT['yellow'], c=1.5)               # the hook block
+    B.sign(m, text=EC.copy('hall_crane', 'CRANE 5 TON'), at=(x - 9.6, ty + 60.0, zb + 14.0), normal=(-1.0, 0.0, 0.0), size=(30.0, 8.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
+           background=[0.95, 0.78, 0.1], layer='conv_joinery', id='conv_sign_crane')
+
+
+def density(m):
+    """the plant's stock fittings: cable trays and wires along the walls and the roof, pipes, control boxes, racks, drums, crates and spools, floor cables; every gameplay lane stays open
+    (D14 lane x 3640..4020 on the south, the stair y 2392..2712, the stub, the wall buy x 3900..4020 on the north)"""
+    K.layer(m, 'dress')
+    R = EC.NC.rng(1931)
+    for y in (HY0 + 10.0, HY1 - 10.0):
+        for k in range(11):
+            put(m, 'cable_tray_wires_straight', 3110.0 + 80.0 * k, y, z=ZT - 24.0, yaw=90.0)
+    for k in range(10):
+        put(m, 'cable_tray_wires_straight', 3390.0 + 80.0 * k, 2490.0, z=ZT - 30.0, yaw=90.0)
+    for x, y in ((3300.0, 2300.0), (3480.0, 2300.0), (3600.0, 2500.0), (3980.0, 2500.0), (3700.0, 2920.0), (3300.0, 2700.0)):
+        put(m, 'hanging_wires_01_multicolored', x, y, z=ZT - 60.0, yaw=R.uniform(0, 360))
+    for x in (3260.0, 3400.0, 3540.0, 3680.0):
+        put(m, 'ceiling_mob_wire_bundle_01', x, 2940.0, z=ZT - 116.0)
+    for x, y in ((3030.0, 2230.0), (4170.0, 2230.0), (4170.0, 2960.0), (4150.0, 2960.0), (4170.0, 2840.0)):
+        put(m, 'greece_pipes_02', x, y)
+    put(m, 'ind_pipe_metal_hp_12_valve_01', 4160.0, 2900.0, z=ZD + 60.0, yaw=90.0)
+    put(m, 'com_gas_pipes02', 4170.0, 2880.0)
+    put(m, 'electrical_control_box_04', 3600.0, HY1 - 14.0, yaw=270.0, clip=True)
+    put(m, 'electrical_control_panel_01', 4120.0, HY1 - 24.0, yaw=270.0, clip=True)
+    put(m, 'electrical_control_panel_02', 4150.0, HY1 - 24.0, yaw=270.0, clip=True)
+    put(m, 'fac_sort_machine_fuse_box_set_01', 4100.0, HY0 + 12.0, yaw=90.0, clip=True)
+    put(m, 'electrical_control_box_03', 3040.0, 2230.0, z=ZD + 40.0)
+    put(m, 'mp_dart_workbench_01', 3626.0, HY0 + 22.0, yaw=90.0, clip=True)
+    put(m, 'tool_cabinet_02_iw6', 3590.0, HY0 + 18.0, yaw=270.0, clip=True)
+    put(m, 'equipment_industrial_toolbox_01', 3610.0, HY0 + 18.0, z=ZD + 44.0)
+    put(m, 'tool_cabinet_02_iw6', 3945.0, HY0 + 18.0, yaw=270.0, clip=True)
+    put(m, 'p7_shelf_industrial_gray_48', 3990.0, HY0 + 28.0, yaw=270.0, clip=True)
+    put(m, 'veh_parts_large_toolbox', 3965.0, HY0 + 20.0, z=ZD + 42.0)
+    for k, (x, y) in enumerate(((3918.0, 2250.0), (3976.0, 2262.0))):
+        put(m, 'cable_spool_pmars_01', x, y, yaw=20.0 * k, clip=True)
+    for k in range(3):
+        put(m, 'p7_shelf_industrial_gray_48', 3560.0 + 36.0 * k, HY1 - 28.0, yaw=90.0, clip=True)
+    for k, nm in enumerate(('p7_crate_wood_01_tall', 'ch_crate32x48', 'ammo_crate_01_dust')):
+        put(m, nm, 3830.0 + 40.0 * k, HY1 - 30.0, yaw=R.choice((0.0, 90.0)), clip=True)
+    put(m, 'com_pallet_stack', 3640.0, 2940.0, clip=True)
+    for x, y, nm in ((3170.0, 2958.0, 'equipment_oil_barrel_military_01_blue_dustable'), (3195.0, 2965.0, 'com_barrel_black'), (3150.0, 2970.0, 'com_barrel_green_dirt'),
+                     (4070.0, 2245.0, 'com_barrel_fire'), (4166.0, 2250.0, 'com_barrel_black_dirt_havok'), (3050.0, 2770.0, 'com_barrel_white_rust')):
+        put(m, nm, x, y, yaw=R.uniform(0, 360), clip=True)
+    put(m, 'p7_shelf_industrial_gray_48', 3030.0, 2800.0, clip=True)
+    put(m, 'ch_crate24x36', 3048.0, 2850.0, clip=True)
+    for x, y, yaw in ((3330.0, 2390.0, 0.0), (3640.0, 2540.0, 90.0), (3800.0, 2700.0, 0.0), (3450.0, 2790.0, 0.0)):
+        put(m, 'ground_wires_01_multicolored', x, y, z=ZD + 0.2, yaw=yaw)
+    K.rbox([HX1 - 90.0, BOARD_Y0 - 10.0, ZD + 0.2, HX1 - 32.0, BOARD_Y0 + BOARD_PANELS * PANEL_W + 10.0, ZD + 1.0], MAT['rubber'], c=0.2)             # the insulating mat
+    K.rbox([HX1 - 92.0, BOARD_Y0 - 10.0, ZD + 0.3, HX1 - 90.0, BOARD_Y0 + BOARD_PANELS * PANEL_W + 10.0, ZD + 0.9], MAT['hazard'], c=0.1)
+    put(m, 'p7_caution_metal_sign_rusty', 3470.0, HY1 - 0.6, z=ZD + 120.0, yaw=270.0)
+    put(m, 'p7_caution_metal_sign_rusty', 3980.0, HY0 + 0.6, z=ZD + 120.0, yaw=90.0)
+    B.sign(m, text=EC.copy('hall_hv', 'HIGH VOLTAGE'), at=(3780.0, HY1 - 0.6, ZD + 170.0), normal=(0.0, -1.0, 0.0), size=(64.0, 14.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
+           background=[0.6, 0.05, 0.05], layer='conv_joinery', id='conv_sign_hv')
+    B.sign(m, text=EC.copy('hall_noentry', 'AUTHORISED STAFF ONLY'), at=(3300.0, HY0 + 0.6, ZD + 190.0), normal=(0.0, 1.0, 0.0), size=(90.0, 12.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
+           background=[0.95, 0.78, 0.1], layer='conv_joinery', id='conv_sign_staff')
 
 
 def switchboard(m):
@@ -210,9 +363,8 @@ def dressing(m):
         K.rbox([x, 2471.0, ZD + 1.4, x + 5.0, 2499.0, ZD + 2.0], MAT['steel2'], c=0.1)
     # (the two drums stood at x 3660..3715 in front of D14's old mouth; D14 is x 3700..3892 now and a zombie needs the mouth: Forge barn_d14, 2 of 4 came through; they stand 250 west of it)
     # cable drums, transformers on the north wall, a work bench, ladders, barrels, a trash bin: the plant's living objects
-    for nm, x, y, yaw in (('cable_spool_pmars_01', 3430.0, 2300.0, 0.0), ('cable_spool_pmars_01', 3490.0, 2335.0, 40.0), ('com_electrical_transformer', 3680.0, 2952.0, 90.0),
-                          ('com_electrical_transformer', 3760.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('mp_dart_workbench_01', 3262.0, 2330.0, 0.0),
-                          ('ladder01_large_closed', 3225.0, 2975.0, 90.0), ('com_barrel_tan_rust', 3060.0, 2900.0, 0.0), ('com_barrel_black_dirt_havok', 3085.0, 2930.0, 0.0),
+    for nm, x, y, yaw in (('com_electrical_transformer', 3680.0, 2952.0, 90.0),
+                          ('com_electrical_transformer', 3760.0, 2952.0, 90.0), ('com_electrical_transformer', 4060.0, 2952.0, 90.0), ('ladder01_large_closed', 3225.0, 2975.0, 90.0), ('com_barrel_tan_rust', 3060.0, 2900.0, 0.0), ('com_barrel_black_dirt_havok', 3085.0, 2930.0, 0.0),
                           ('fac_trash_bin', 3040.0, 2960.0, 0.0), ('equipment_oxygen_tank_01', 3780.0, 2310.0, 0.0), ('ammo_crate_01_dust', 3820.0, 2970.0, 0.0), ('p7_box_cardboard_c_closed', 3050.0, 2740.0, 20.0)):
         if nm in EC.PARTS:
             K.place(m, nm, x, y, yaw=yaw, z=ZD, id=K.nid('conv_' + nm[:10]), clip=True)
@@ -259,7 +411,7 @@ def dressing(m):
 def lights(m):
     K.layer(m, 'lights')
     for k, (x, y) in enumerate(((3300.0, 2330.0), (3600.0, 2330.0), (3900.0, 2330.0), (3300.0, 2600.0), (3500.0, 2760.0), (3600.0, 2800.0), (3900.0, 2800.0), (3300.0, 2780.0), (4100.0, 2600.0))):
-        B.fixture(m, 'industrial_strip', (x, y, ZT), 0.0, kelvin=5000 if k % 2 else 4200, intensity=0.8, radius=1.4, group='power', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_strip_%d' % k)
+        B.fixture(m, 'industrial_strip', (x, y, ZT), 0.0, kelvin=3300 if k % 2 else 3000, intensity=0.8, radius=1.4, group='power', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_strip_%d' % k)
     for k, (x, y) in enumerate(((3100.0, 2500.0), (3100.0, 2900.0), (3100.0, 3050.0))):
         B.fixture(m, 'caged_bar', (x, y, ZT), 0.0, kelvin=3800, intensity=0.8, radius=1.2, group='power', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_caged_%d' % k)
     for k, (x, y) in enumerate(((3120.0, 2260.0), (3980.0, 2236.0), (4160.0, 2960.0))):
@@ -267,12 +419,14 @@ def lights(m):
     B.fixture(m, 'bulkhead', (3372.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_hatch')
     B.fixture(m, 'bulkhead', (4090.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_breaker')
     B.fixture(m, 'bulkhead', (3010.0, 3050.0, ZD + 180.0), 0.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_stub')
-    # the arc: a violet light in each cage that comes on with the power, and a faint one over the board.
-    # Radius 220 / 160 (was 520 / 300): the baker scales a power light's radius by 2.5 and ignores bake=False on a dark base (PX, 2 Dec), so at 520 the arcs
-    # were baked to 1300 units and coloured the Exchange (through D16) and the Car Barn (through D14) lilac; 220 x 2.5 = 550 keeps them in the hall.
+    for k, (x, y) in enumerate(((3300.0, 2420.0), (3480.0, 2420.0), (3640.0, 2640.0), (3800.0, 2540.0), (3980.0, 2700.0), (3460.0, 2760.0))):
+        B.fixture(m, 'pendant_warm', (x, y, ZT), 0.0, kelvin=2800, intensity=1.0, radius=1.2, group='power', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_pendant_%d' % k)
+    # the arc: ONLY a small cold blue-white glow inside each cage (the lilac 0.62/0.36/1.0 light at radius 220 and intensity 1.6 flooded the whole hall violet, panel c1: purple pixels 0.18 to 0.78 of the lit frame)
     for cx, cy, tag in CAGES:
-        B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=220.0, intensity=1.6, group='power', type='omni', name='conv_arc_' + tag)
-    B.light(m, (4150.0, 2540.0, ZD + 120.0), color=(0.7, 0.5, 1.0), radius=160.0, intensity=0.9, group='power', type='omni', name='conv_arc_board')
+        B.light(m, (cx, cy, ZD + 96.0), color=(0.78, 0.88, 1.0), radius=78.0, intensity=0.5, group='power', type='omni', name='conv_arc_' + tag)
+    # the switchboard's meters and a pair of caged bulkheads over it (warm), no arc light on the marble
+    for k, y in enumerate((2380.0, 2540.0, 2700.0)):
+        B.fixture(m, 'bulkhead', (HX1 - 0.5, y, ZD + 205.0), 180.0, kelvin=2700, intensity=1.0, radius=1.1, group='power', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_board_%d' % k)
 
 
 def gameplay(m):
@@ -304,7 +458,8 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3560.0, 2420.0, ZD + 62.0), 60.0, 4.0),
-            ('east_hall_board', (3980.0, 2540.0, ZD + 62.0), 0.0, 2.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0)]
+            ('east_hall_board', (3980.0, 2540.0, ZD + 62.0), 0.0, 2.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
+            ('east_hall_conv', (3760.0, 2450.0, ZD + 62.0), 190.0, 3.0), ('east_hall_crane', (3400.0, 2800.0, ZD + 62.0), 15.0, 14.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
@@ -316,11 +471,15 @@ def build(m, A=None):
     shell(m)
     for cx, cy, tag in CAGES:
         rectifier(m, cx, cy, tag)
+    rotary(m, 3300.0, 2290.0, 'a')
+    rotary(m, 3480.0, 2290.0, 'b')
+    crane(m)
     switchboard(m)
     breaker(m)
     generator(m)
     busbars(m)
     dressing(m)
+    density(m)
     lights(m)
     gameplay(m)
     cameras(m)
