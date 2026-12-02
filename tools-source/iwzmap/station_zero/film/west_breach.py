@@ -351,29 +351,28 @@ def dressing(m):
     S, N = Y0 + 60.0, Y1 - 60.0
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 10.0)
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 35.0, dz=31.0)
-    put(m, 'dns_sandbag01_singleflat_iw6', -1968.0, S - 6.0, 0.0)
-    put(m, 'dns_sandbag01_singlebent_iw6', -1940.0, S - 4.0, 20.0)
     put(m, 'com_barrel_black_dirt_havok', -1960.0, N + 2.0, 0.0)
-    put(m, 'com_wheelbarrow', -1935.0, N + 4.0, 160.0)
+    put(m, 'com_barrel_tan_rust', -1935.0, N + 6.0, 0.0)
+    put(m, 'crr_industrial_cart_sm', -1950.0, S - 20.0, 0.0)
+    put(m, 'p7_crate_wood_01_short', -1642.0, S + 4.0, 20.0)
+    put(m, 'com_barrel_tan_rust', -1790.0, N + 8.0, 0.0)
+    put(m, 'com_barrel_white_rust', -1330.0, S + 8.0, 0.0)
     put(m, 'cable_spool_pmars_01', -1775.0, S + 6.0, 0.0)
-    put(m, 'rolled_tarp', -1790.0, N + 6.0, 95.0)
     put(m, 'com_pallet_stack', -1740.0, S + 4.0, 0.0)
     put(m, 'ch_crate64x64', -1670.0, S + 14.0, 8.0)
-    put(m, 'dns_sandbag01_singleflat_iw6', -1640.0, S - 8.0, 15.0)
-    put(m, 'dns_sandbag01_singleflat_iw6', -1640.0, S - 8.0, 15.0, dz=8.0)
     put(m, 'com_barrel_fire', -1600.0, N + 6.0, 0.0)
     put(m, 'barricade_construction_sign_old_iw6', -1560.0, N + 14.0, 250.0)
     put(m, 'ammo_crate_01_dust', -1620.0, S + 4.0, 90.0)
     put(m, 'com_janitor_bucket_mop_iw6', -1605.0, S + 8.0, 0.0)
     put(m, 'com_wooden_pallet', -1400.0, N + 8.0, 0.0)
     put(m, 'p7_crate_wood_01_short', -1360.0, N + 2.0, 30.0)
-    put(m, 'dns_sandbag01_singlebent_iw6', -1340.0, S + 10.0, 10.0)
     put(m, 'construction_hardhat', -1480.0, 3290.0, 60.0)
     put(m, 'construction_hardhat', -1935.0, 3125.0, 140.0)
     sawhorse(-1760.0, 3150.0)
     sawhorse(-1330.0, 3300.0, 90.0)
     K.place(m, 'cp_disco_street_barricade_light', -2090.0, 3020.0, yaw=0.0, z=ZB, id='br_barricade_foot', clip=True)
     K.rbox([-2005.5, 3199.3, ZB + 168.0, -2004.5, 3200.7, cz(-2005.0) - 1.0], MAT['black'], c=0.1)
+    K.place(m, 'ctl_light_spotlight_generator_on', -2030.0, 3290.0, yaw=90.0, z=ZB, id='br_foot_flood', layer='br_dress')
     K.place(m, 'traffic_cone_sml_01', -2040.0, 3060.0, z=ZB, id='br_cone_a', layer='br_dress')
     K.place(m, 'traffic_cone_sml_01', -1900.0, 3040.0, z=tz(-1900.0), id='br_cone_b', layer='br_dress')
     K.place(m, 'ctl_light_spotlight_generator_on', -1290.0, 3036.0, yaw=270.0, z=ZT, id='br_floodlight', clip=True)
@@ -395,7 +394,10 @@ def lights(m):
     for j, (x, side) in enumerate(((-1850.0, 'n'), (-1660.0, 's'), (-1470.0, 'n'), (-1300.0, 's'))):
         y = Y1 - 2.0 if side == 'n' else Y0 + 2.0
         B.fixture(m, 'bulkhead', (x, y, tz(x) + 120.0), 270.0 if side == 'n' else 90.0, kelvin=3000, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulkhead_%d' % j)
-    B.fixture(m, 'bare_bulb', (-2005.0, 3200.0, ZB + 168.0), 0.0, kelvin=2300, intensity=2.2, radius=1.1, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_foot')
+    B.fixture(m, 'bare_bulb', (-2005.0, 3200.0, ZB + 168.0), 0.0, kelvin=2300, intensity=3.6, radius=1.2, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_foot')
+    for q, (bx, by) in enumerate(((-2010.0, 3330.0), (-2010.0, 3075.0))):
+        B.fixture(m, 'bare_bulb', (bx, by, ZB + 150.0), 0.0, kelvin=2500, intensity=3.0, radius=1.0, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_foot_%d' % q)
+        K.rbox([bx - 0.7, by - 0.7, ZB + 150.0, bx + 0.7, by + 0.7, cz(bx) - 1.0], MAT['black'], c=0.1)
     B.fixture(m, 'lantern', (-2025.0, 3260.0, ZB), 0.0, kelvin=2400, intensity=1.2, radius=0.9, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_lantern_foot')
     B.fixture(m, 'lantern', (-1930.0, Y1 - 56.0, tz(-1930.0)), 0.0, kelvin=2400, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_lantern_a')
     B.fixture(m, 'caged_bar', (-1264.0, 3200.0, cz(-1264.0)), 0.0, kelvin=4800, intensity=1.1, radius=1.2, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bar_top')
@@ -422,11 +424,12 @@ def gameplay(m):
     # the roof spawner (integ check: it dropped 277 from the ramp's ceiling, too far for a believable ceiling drop): the body comes out of a steel duct that hangs from the ceiling down to 140 above the treads (render only; the mouth is the spawner's origin)
     xr, yr = -1560.0, 3200.0
     cr = cz(xr)
-    K.rbox([xr - 30.0, yr - 30.0, cr - 1.2, xr + 30.0, yr + 30.0, cr - 0.2], MAT['black'], c=0.1)          # the hatch's dark: a hole broken through the lagging
-    for a1, b1, a2, b2 in ((-34.0, -34.0, 34.0, -28.0), (-34.0, 28.0, 34.0, 34.0), (-34.0, -34.0, -28.0, 34.0), (28.0, -34.0, 34.0, 34.0)):
-        K.rbox([xr + a1, yr + b1, cr - 8.0, xr + a2, yr + b2, cr], MAT['planks'], c=0.5)
-    for q in range(5):
-        K.rbox([xr - 30.0 + 14.0 * q, yr - 36.0 + 9.0 * (q % 3), cr - 20.0 - 4.0 * q, xr - 22.0 + 14.0 * q, yr - 30.0 + 9.0 * (q % 3), cr - 6.0], MAT['planks'], c=0.5)    # snapped lagging boards hanging
+    slope_box((xr, yr, cr - 1.0), 32.0, 32.0, 0.6, MAT['black'])          # the hatch's dark: a hole broken through the lagging
+    for dx, dy, hl, hw in ((0.0, -35.0, 38.0, 3.0), (0.0, 35.0, 38.0, 3.0), (-35.0, 0.0, 3.0, 38.0), (35.0, 0.0, 3.0, 38.0)):
+        slope_box((xr + dx, yr + dy, cr + 0.5 * dx - 5.0), hl, hw, 4.0, MAT['planks'])
+    for q in range(4):                                       # snapped boards hanging into the stair
+        bx = xr - 22.0 + 15.0 * q
+        K.rbox([bx, yr - 20.0 + 11.0 * (q % 3), cr - 44.0 + 4.0 * q + 0.5 * (bx - xr), bx + 3.0, yr - 15.0 + 11.0 * (q % 3), cr - 4.0 + 0.5 * (bx - xr)], MAT['planks'], c=0.4)
     for k in range(7):                                      # the fall's spoil on the treads below
         xk = xr - 56.0 + RUN * k
         t = abs(xk + 8.0 - xr) / 60.0
