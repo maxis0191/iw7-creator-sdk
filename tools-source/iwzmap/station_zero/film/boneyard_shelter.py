@@ -46,16 +46,9 @@ def shell(m):
     B.wall(m, [X1, Y0, F - 16.0, X1 + WT, Y1, top], MAT['paint_c'], axis='y', openings=[(DOOR[0], DOOR[1], 0.0, DOOR[3])], mode='collision', id='sh_wall_e')
     B.floor(m, [X1 - 8.0, 3840.0, X1 + WT, 3968.0], 0.0, MAT['concrete_d'], id='sh_floor_door')      # the stair (12 x 16 from the lattice line -3200) ends 8 short of the wall: the patch closes it
     # the stair down from the sill: 12 treads
-    # the stair: twelve step solids (rise 8, run 16) 128 wide on the lattice lines y 3840..3968, no side walls (the exporter's stair walls left LINK_BLOCKED links at the foot's corners);
-    # the flanks carry a render-only handrail
-    for k in range(12):
-        B.box(m, [STAIR_X0 + 16.0 * k, 3840.0, F - 8.0, STAIR_X0 + 16.0 * (k + 1), 3968.0, F + 8.0 * (k + 1)], MAT['concrete_d'], id='sh_step_%d' % k, layer='sh_shell')
-    for yy in (3840.0, 3966.0):
-        for k in range(12):
-            K.rbox([STAIR_X0 + 16.0 * k, yy, F + 8.0 * (k + 1) + 30.0, STAIR_X0 + 16.0 * (k + 1), yy + 2.0, F + 8.0 * (k + 1) + 33.0], MAT['steel_d'], c=0.3)
-        for xx in (STAIR_X0, STAIR_X0 + 96.0, STAIR_X0 + 190.0):
-            kk = int(round((xx - STAIR_X0) / 16.0))
-            K.rbox([xx, yy, F + 8.0 * kk, xx + 2.0, yy + 2.0, F + 8.0 * (kk + 1) + 33.0], MAT['steel_d'], c=0.3)
+    # the stair: the stock stair again (I1, 2 Dec 2026: Studio's stair side walls are nav solids since 02:20, so the LINK_BLOCKED links that made this a step-box stair are gone; the box stair
+    # was the open "shelter up the stair to the Arcade 0 of 2" of by_walk): 12 steps, rise 8, run 16, 128 wide, climbing east from the lattice line -3200 to the sill at -3008 (floor 0)
+    B.stair(m, (STAIR_X0, 3904.0, F), 0.0, 12, 8.0, 16.0, MAT['concrete_d'], width=128.0, name='sh_stair', layer='sh_shell', id='sh_stair')
     # wall faces: pale green to 84, cream above, the two end walls and the long walls; a dark skirting, a stencilled stripe at 84
     dado = F + 84.0
     for axis, plane, a0, a1, fc, ops in (('x', Y0 + 0.5, X0, X1, +1, []), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, []), ('y', X1 - 0.5, Y0, Y1, -1, [(DOOR[0], DOOR[1], 0.0, DOOR[3])])):
