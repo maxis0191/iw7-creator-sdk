@@ -49,6 +49,7 @@ import exch_hall  # noqa: E402
 import boneyard_yard  # noqa: E402
 import boneyard_shelter  # noqa: E402
 import zone_visions  # noqa: E402
+import post_cams  # noqa: E402
 from studio import fixtures as FX  # noqa: E402
 
 BASE = os.path.join(DATA, 'base')
@@ -170,6 +171,7 @@ def build(base=BASE, name=NAME):
     shl = boneyard_shelter.build(m)                                 # S-Y: Shelter 7 (D7), west of the Arcade
     FX.use_kit(m)                                                   # one kit list: the models of both sections
     cuts = _base_cuts(m, base)                                       # T0: the rooms of the base that a section removed (base_compose.py remove_room)
+    pcams = post_cams.build(m)                                        # P3: a camera per Capsule Post hatch and the lever
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     tx = os.environ.get('SZ_BAKE_TEXEL')                              # opt-in, default unset: a coarser texel for DRAFT frames while the map's lightmap atlas is full (LM1 packs it properly); named in every report that uses it
     if tx:
@@ -180,7 +182,7 @@ def build(base=BASE, name=NAME):
         m.settings['build'] = b
         m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'exch_stair': xst, 'exch_hall': xhl, 'boneyard': byd, 'shelter7': shl, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'exch_stair': xst, 'exch_hall': xhl, 'boneyard': byd, 'shelter7': shl, 'zone_visions': zv, 'post_cams': pcams, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):
