@@ -267,10 +267,12 @@ def lights(m):
     B.fixture(m, 'bulkhead', (3372.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_hatch')
     B.fixture(m, 'bulkhead', (4090.0, 2218.0, ZD + 150.0), 90.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_breaker')
     B.fixture(m, 'bulkhead', (3010.0, 3050.0, ZD + 180.0), 0.0, kelvin=2800, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='converter_hall', layer='conv_lights', id='conv_bulk_stub')
-    # the arc: a violet light in each cage that comes on with the power, and a faint one over the board
+    # the arc: a violet light in each cage that comes on with the power, and a faint one over the board.
+    # Radius 220 / 160 (was 520 / 300): the baker scales a power light's radius by 2.5 and ignores bake=False on a dark base (PX, 2 Dec), so at 520 the arcs
+    # were baked to 1300 units and coloured the Exchange (through D16) and the Car Barn (through D14) lilac; 220 x 2.5 = 550 keeps them in the hall.
     for cx, cy, tag in CAGES:
-        B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=520.0, intensity=1.4, group='power', type='omni', name='conv_arc_' + tag)
-    B.light(m, (4150.0, 2540.0, ZD + 120.0), color=(0.7, 0.5, 1.0), radius=300.0, intensity=0.8, group='power', type='omni', name='conv_arc_board')
+        B.light(m, (cx, cy, ZD + 100.0), color=(0.62, 0.36, 1.0), radius=220.0, intensity=1.6, group='power', type='omni', name='conv_arc_' + tag)
+    B.light(m, (4150.0, 2540.0, ZD + 120.0), color=(0.7, 0.5, 1.0), radius=160.0, intensity=0.9, group='power', type='omni', name='conv_arc_board')
 
 
 def gameplay(m):
