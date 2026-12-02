@@ -114,3 +114,30 @@ Lead's chain `C:\studio-data\sz\film\station\canon\canon.sh` on `claude/sz-film`
 
 Open budgets (to be measured per section and written here): snapshot records of the whole map (headroom was 58 before the Post and
 Platform A), static props per zone, bake minutes per section.
+
+## 6. Whole-map blind panel of 2 Dec 2026 (review_map1)
+
+First panel over every zone at once, on one whole-map draft bake (Q1, `claude/sz-light`, usermap sha1 2f1fbea3): 2 frames per zone (`C:\studio-data\sz\film\station\light\frames`),
+the anchors of review 9 byte-identical (10 stock frames, 5 Arcade round-8 frames), 54 frames shuffled, 3 independent reviewers. Key `control\r2\review_map1_key`, scores
+`C:\studio-data\sz\film\review_map1\score.txt`. Anchors held: stock 7.87 (7.79 in review x1), r8 7.53 (7.55).
+
+| Zone | Mean | Shipped | Zone | Mean | Shipped |
+|---|---|---|---|---|---|
+| platform_a | 7.83 | 100 % | police_post | 6.33 | 0 % |
+| arcade | 7.57 | 100 % | signal_cabin | 6.33 | 17 % |
+| stair_a (Escalator Hall) | 7.57 | 100 % | shelter7 | 6.20 | 0 % |
+| fare_annex | 7.47 | 100 % | cordon | 5.67 | 0 % |
+| esc_east | 7.40 | 100 % | staff_stair | 5.67 | 0 % |
+| ticket_hall (Fare Hall) | 7.33 | 83 % | parlour | 5.60 | 0 % |
+| tunnel_e | 7.33 | 33 % | exchange (purple cast still in) | 5.37 | 0 % |
+| boneyard | 7.10 | 50 % | sump | 5.24 | 0 % |
+| car_barn | 6.67 | 17 % | converter_hall | 4.97 | 0 % |
+| | | | breach | 4.73 | 0 % |
+| | | | vault | 4.27 | 0 % |
+| | | | terminus | 4.00 | 0 % |
+
+**The bar from here is stock, not 6.0:** a zone is done at 7.3 or more in a panel with these anchors. Look work goes worst first, one zone at a time:
+Terminus, Vault, Breach, Converter Hall (with the arc lights that cast the Exchange's and the Barn's violet: Q1 measured, deleting them gives 0.000 purple), Sump, Exchange,
+Parlour, Staff Stair, Cordon, Shelter 7, Signal Cabin, Police Post, Car Barn, Boneyard. Reviewers' words for the three worst: Terminus "every surface the same repeating green
+stripe, a tiny object in a huge empty room, the red pedestal a placeholder"; Vault "huge empty floor with a smeared texture"; Breach "stairs a single stretched wood slab, no
+purpose". Known crash risk: the gas grade `cp_zmb_bw` (Parlour, Vault, Breach) killed the live session twice when set (Q1 report; not proven) - not in any shipped build until proven.
