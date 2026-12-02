@@ -37,10 +37,10 @@
    "hull": true,
    "points": [
     [
-     3730,
+     3764,
      2120,
      -300,
-     3730,
+     3764,
      2260,
      -300
     ],
@@ -53,10 +53,10 @@
      -300
     ],
     [
-     3860,
+     3828,
      2120,
      -300,
-     3860,
+     3828,
      2260,
      -300
     ]
@@ -65,7 +65,7 @@
   {
    "do": "expect",
    "that": "trace:closed_0.hit",
-   "why": "closed D14 stops the hull (x 3730)",
+   "why": "closed D14 stops the hull (x 3764)",
    "eq": 1
   },
   {
@@ -77,7 +77,7 @@
   {
    "do": "expect",
    "that": "trace:closed_2.hit",
-   "why": "closed D14 stops the hull (x 3860)",
+   "why": "closed D14 stops the hull (x 3828)",
    "eq": 1
   },
   {
@@ -140,10 +140,10 @@
    "hull": true,
    "points": [
     [
-     3730,
+     3764,
      2120,
      -300,
-     3730,
+     3764,
      2260,
      -300
     ],
@@ -156,10 +156,10 @@
      -300
     ],
     [
-     3860,
+     3828,
      2120,
      -300,
-     3860,
+     3828,
      2260,
      -300
     ]
@@ -168,7 +168,7 @@
   {
    "do": "expect",
    "that": "trace:open_0.hit",
-   "why": "bought D14 lets the hull through (x 3730)",
+   "why": "bought D14 lets the hull through (x 3764)",
    "eq": 0
   },
   {
@@ -180,7 +180,7 @@
   {
    "do": "expect",
    "that": "trace:open_2.hit",
-   "why": "bought D14 lets the hull through (x 3860)",
+   "why": "bought D14 lets the hull through (x 3828)",
    "eq": 0
   },
   {
