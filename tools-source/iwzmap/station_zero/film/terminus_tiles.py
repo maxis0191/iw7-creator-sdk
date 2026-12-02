@@ -18,6 +18,7 @@ MIN_BYTE = 70
 
 CREAM = [(214, 204, 176), (208, 198, 170), (220, 210, 184), (202, 192, 164), (212, 200, 168), (206, 196, 172)]
 GREEN = [(52, 112, 86), (46, 104, 80), (58, 120, 94), (42, 98, 76), (54, 116, 84), (60, 114, 92)]
+ORANGE = [(150, 74, 34), (140, 66, 30), (158, 80, 38), (128, 60, 28), (146, 70, 32), (136, 72, 36)]
 FLOOR = [(150, 142, 126), (160, 152, 134), (140, 134, 120), (154, 146, 132), (146, 140, 128), (166, 156, 138)]
 FLOOR_DARK = [(66, 98, 82), (60, 90, 76)]
 FLOOR_RED = [(128, 70, 60), (118, 64, 56)]
@@ -268,6 +269,11 @@ def make_all(out=OUT):
         g.save(os.path.join(out, 'dado_g.png'))
         tiletest(c, os.path.join(out, 'dado_tiletest.jpg'))
     P['dado_g.png'] = os.path.join(out, 'dado_g.png')
+    if want('stripe_c.png'):
+        c, g = brick_tile(ORANGE, seed=14, gl_tile=(225, 248), craze=1.2, stain=1.6)
+        c.save(P['stripe_c.png'])
+        g.save(os.path.join(out, 'stripe_g.png'))
+    P['stripe_g.png'] = os.path.join(out, 'stripe_g.png')
     if want('floor_c.png'):
         c, g = floor_terrazzo()
         c.save(P['floor_c.png'])

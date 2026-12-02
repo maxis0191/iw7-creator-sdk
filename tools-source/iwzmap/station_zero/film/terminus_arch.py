@@ -31,7 +31,7 @@ ARCADE_TILES = r'C:\studio-data\sz\film\art\arcade\tiles'
 
 MAT = {
     'wall': 'w/sz_term_wall', 'wall_dirty': 'w/sz_term_wall_dirty', 'dado': 'w/sz_term_dado', 'floor': 'w/sz_term_floor', 'tactile': 'w/sz_term_tactile',
-    'ceil': 'w/sz_term_ceiling', 'plaster': 'w/plaster_wall_04_beige', 'stripe': 'w/ceramic_tile_01_orange', 'black': 'w/metal_painted_01_black', 'stone': 'w/concrete_curb_dry_01',
+    'ceil': 'w/sz_term_ceiling', 'plaster': 'w/plaster_wall_04_beige', 'stripe': 'w/sz_term_stripe', 'black': 'w/metal_painted_01_black', 'stone': 'w/concrete_curb_dry_01',
     'yellow': 'w/metal_painted_scratched_yellow', 'steel': 'w/metal_painted_grey_03', 'girder': 'w/metal_painted_02_dark', 'bed': 'w/concrete_wall_12_lined_dirty',
     'sleeper': 'w/wood_antique_flat_trim_darkbrown_01', 'rail': 'w/metal_painted_02_dark', 'wood': 'w/wood_antique_panel_trim_01', 'alu': 'w/metal_aluminum_trim_03',
     'red': 'w/plastic_wall_plain_red_01', 'white': 'w/plaster_wall_04_white', 'panel_on': 'w/emissive_light_panel_white', 'panel_off': 'w/plastic_wall_panel_light_02_off',
@@ -45,9 +45,10 @@ def materials(m, T):
     """the document's own tiling materials (B.material, as the Arcade's): the Terminus palette is cream tile, a bottle-green dado, an orange route stripe"""
     P_ = TT.make_all()
     m.use('terminus_materials')
-    B.material(m, 'sz_term_wall', P_['wall_c.png'], gloss=P_['wall_g.png'], tile=128.0, id='terminus_mat_wall')
-    B.material(m, 'sz_term_wall_dirty', P_['wall_dirty_c.png'], gloss=P_['wall_dirty_g.png'], tile=128.0, id='terminus_mat_wall_dirty')
-    B.material(m, 'sz_term_dado', P_['dado_c.png'], gloss=P_['dado_g.png'], tile=128.0, id='terminus_mat_dado')
+    B.material(m, 'sz_term_wall', P_['wall_c.png'], gloss=P_['wall_g.png'], tile=64.0, id='terminus_mat_wall')
+    B.material(m, 'sz_term_wall_dirty', P_['wall_dirty_c.png'], gloss=P_['wall_dirty_g.png'], tile=64.0, id='terminus_mat_wall_dirty')
+    B.material(m, 'sz_term_stripe', P_['stripe_c.png'], gloss=P_['stripe_g.png'], tile=64.0, id='terminus_mat_stripe')
+    B.material(m, 'sz_term_dado', P_['dado_c.png'], gloss=P_['dado_g.png'], tile=64.0, id='terminus_mat_dado')
     B.material(m, 'sz_term_floor', P_['floor_c.png'], gloss=P_['floor_g.png'], tile=384.0, id='terminus_mat_floor')
     B.material(m, 'sz_term_tactile', P_['tactile_c.png'], gloss=0.35, tile=24.0, id='terminus_mat_tactile')
     B.material(m, 'sz_term_ceiling', os.path.join(ARCADE_TILES, 'ceiling_c.png'), gloss=0.12, tile=96.0, id='terminus_mat_ceiling')
@@ -97,7 +98,7 @@ def wall_skin(T):
     rb([T.X1 - 2.0, T.Y0, T.ZP, T.X1, T.YE, T.ZD], MAT['wall'], c=0.3)
     rb([T.X0, T.YE - 2.0, T.ZP, T.X1, T.YE, T.ZD - 1.0], MAT['wall'], c=0.3)                    # the platform's fascia
     rb([T.X0, T.YE - 3.0, T.ZD - 8.0, T.X1, T.YE + 8.0, T.ZD], MAT['stone'], c=0.8)                 # the coping: a stone nosing over the fascia
-    ring(T, 10.0, DADO_TOP, MAT['dado'], 3.0)
+    ring(T, 10.0, DADO_TOP, MAT['dado'], 3.0, skip=('far',))          # the track side's far wall stays cream: the green read black there (no light reaches it)
     ring(T, 0.0, 10.0, MAT['black'], 3.4)                                                          # skirting
     ring(T, DADO_TOP, DADO_TOP + 6.0, MAT['plaster'], 4.2)                                         # bullnose cap
     ring(T, DADO_TOP + 6.0, STRIPE_TOP, MAT['stripe'], 3.0)                                        # the route stripe
@@ -119,6 +120,10 @@ def _column(T, x, y, w, c=CH):
     zc = T.ZC - 30.0
     secs = [('dado', 0.0, 14.0, 4.0), ('dado', 14.0, DADO_TOP, 0.0), ('plaster', DADO_TOP, DADO_TOP + 6.0, 2.0), ('stripe', DADO_TOP + 6.0, STRIPE_TOP, 1.0), ('wall', STRIPE_TOP, 268.0, 0.0)]
     for mk, z0, z1, e in secs:
+        if mk == 'stripe':            # a glazed band with bevelled edges
+            rings = [(z0, w + 2 * e - 3.0), (z0 + 1.6, w + 2 * e), (z1 - 1.6, w + 2 * e), (z1, w + 2 * e - 3.0)]
+            K.soup.add(MAT[mk], P.loft([(z, P.rect_poly(x, y, ww, ww, c)) for z, ww in rings]))
+            continue
         K.soup.add(MAT[mk], P.loft([(z0, P.rect_poly(x, y, w + 2 * e, w + 2 * e, c)), (z1, P.rect_poly(x, y, w + 2 * e, w + 2 * e, c))]))
     K.soup.add(MAT['plaster'], P.loft([(268.0, P.rect_poly(x, y, w + 4, w + 4, c)), (276.0, P.rect_poly(x, y, w + 4, w + 4, c)),
                                        (zc, P.rect_poly(x, y, w + 20, w + 20, c)), (T.ZC, P.rect_poly(x, y, w + 24, w + 24, c))]))
