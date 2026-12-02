@@ -54,7 +54,7 @@ def tz(x):
     return ZB + RISE * (min(k, STEPS - 1) + 1)
 
 
-HOLES = [('n', -1700.0), ('s', -1500.0)]          # the breach cuts: the chute spawners' mouths
+HOLES = [('n', -1700.0), ('s', -1500.0), ('n', -1990.0)]          # the breach cuts: the chute spawners' mouths
 HOLE_W, HOLE_H = 96.0, 120.0
 # keep-out rectangles (x0, y0, x1, y1): the spawners' arrival slots, the wall buy, D6's and the foot's thresholds, the camera lanes' spawner roof duct
 KEEP = [(-1760.0, Y1 - 120.0, -1640.0, Y1), (-1560.0, Y0, -1440.0, Y0 + 120.0), (-1620.0, 3150.0, -1500.0, 3250.0), (-1900.0, 3020.0, -1800.0, 3120.0),
@@ -76,11 +76,8 @@ def shell(m):
     K.layer(m, 'shell')
     # strata faces, the room side of each wall (x from the Parlour mouth to the east wall)
     xs = X0
-    for side, xc in HOLES:
-        pass
     for plane, facing, side in ((Y0 + 0.5, +1, 's'), (Y1 - 0.5, -1, 'n')):
-        xc = dict((h[0], h[1]) for h in HOLES)[side]
-        op = [(xc - HOLE_W / 2.0, xc + HOLE_W / 2.0, tz(xc + HOLE_W / 2.0), tz(xc + HOLE_W / 2.0) + HOLE_H)]
+        op = [(h[1] - HOLE_W / 2.0, h[1] + HOLE_W / 2.0, tz(h[1] + HOLE_W / 2.0), tz(h[1] + HOLE_W / 2.0) + HOLE_H) for h in HOLES if h[0] == side]
         for lo, hi, mat in STRATA:
             lo, hi = max(lo, ZB), min(hi, 330.0)
             if hi - lo > 0.5:
@@ -326,6 +323,21 @@ def holes(m):
         K.place(m, 'cp_town_dirt_pile_01', xc, (yw - 36.0) if side == 'n' else (yw + 36.0), yaw=90.0, z=tz(xc + 30.0), id=K.nid('br_dirt'), layer='br_dress')
 
 
+def sawhorse(x, y, yaw=0.0):
+    """a timber sawhorse barrier (render): two A frames, a rail, a painted board"""
+    z = tz(x - 6.0)
+    c, sn = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    def at(u, v):
+        return x + u * c - v * sn, y + u * sn + v * c
+    for v in (-30.0, 30.0):
+        for u in (-6.0, 6.0):
+            px, py = at(u, v)
+            K.rbox([px - 1.5, py - 1.5, z, px + 1.5, py + 1.5, z + 32.0], MAT['planks'], c=0.4)
+    for zz, mt in ((32.0, MAT['planks']), (22.0, MAT['hazardy'])):
+        a, b = at(-8.0, -36.0), at(8.0, 36.0)
+        K.rbox([min(a[0], b[0]), min(a[1], b[1]), z + zz, max(a[0], b[0]), max(a[1], b[1]), z + zz + 8.0], mt, c=0.3) if abs(c) > 0.5 else K.rbox([x - 36.0, y - 8.0, z + zz, x + 36.0, y + 8.0, z + zz + 8.0], mt, c=0.3)
+
+
 def dressing(m):
     K.layer(m, 'dress')
     R = NC.rng(1983)
@@ -339,9 +351,7 @@ def dressing(m):
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 35.0, dz=31.0)
     put(m, 'dns_sandbag01_singleflat_iw6', -1968.0, S - 6.0, 0.0)
     put(m, 'dns_sandbag01_singlebent_iw6', -1940.0, S - 4.0, 20.0)
-    put(m, 'com_barrel_tan_rust', -1990.0, N + 8.0, 0.0)
     put(m, 'com_barrel_black_dirt_havok', -1960.0, N + 2.0, 0.0)
-    put(m, 'com_barrel_tan_rust', -1975.0, N - 22.0, 0.0)
     put(m, 'com_wheelbarrow', -1935.0, N + 4.0, 160.0)
     put(m, 'cable_spool_pmars_01', -1775.0, S + 6.0, 0.0)
     put(m, 'rolled_tarp', -1790.0, N + 6.0, 95.0)
@@ -358,8 +368,10 @@ def dressing(m):
     put(m, 'dns_sandbag01_singlebent_iw6', -1340.0, S + 10.0, 10.0)
     put(m, 'construction_hardhat', -1480.0, 3290.0, 60.0)
     put(m, 'construction_hardhat', -1935.0, 3125.0, 140.0)
-    put(m, 'sign_wet_floor', -1760.0, 3150.0, 20.0)
+    sawhorse(-1760.0, 3150.0)
+    sawhorse(-1330.0, 3300.0, 90.0)
     K.place(m, 'cp_disco_street_barricade_light', -2090.0, 3020.0, yaw=0.0, z=ZB, id='br_barricade_foot', clip=True)
+    K.rbox([-2005.5, 3199.3, ZB + 168.0, -2004.5, 3200.7, cz(-2005.0) - 1.0], MAT['black'], c=0.1)
     K.place(m, 'traffic_cone_sml_01', -2040.0, 3060.0, z=ZB, id='br_cone_a', layer='br_dress')
     K.place(m, 'traffic_cone_sml_01', -1900.0, 3040.0, z=tz(-1900.0), id='br_cone_b', layer='br_dress')
     K.place(m, 'ctl_light_spotlight_generator_on', -1290.0, 3036.0, yaw=270.0, z=ZT, id='br_floodlight', clip=True)
@@ -381,6 +393,8 @@ def lights(m):
     for j, (x, side) in enumerate(((-1850.0, 'n'), (-1660.0, 's'), (-1470.0, 'n'), (-1300.0, 's'))):
         y = Y1 - 2.0 if side == 'n' else Y0 + 2.0
         B.fixture(m, 'bulkhead', (x, y, tz(x) + 120.0), 270.0 if side == 'n' else 90.0, kelvin=3000, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulkhead_%d' % j)
+    B.fixture(m, 'bare_bulb', (-2005.0, 3200.0, ZB + 168.0), 0.0, kelvin=2300, intensity=2.2, radius=1.1, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bulb_foot')
+    B.fixture(m, 'lantern', (-2025.0, 3260.0, ZB), 0.0, kelvin=2400, intensity=1.2, radius=0.9, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_lantern_foot')
     B.fixture(m, 'lantern', (-1930.0, Y1 - 56.0, tz(-1930.0)), 0.0, kelvin=2400, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_lantern_a')
     B.fixture(m, 'caged_bar', (-1264.0, 3200.0, cz(-1264.0)), 0.0, kelvin=4800, intensity=1.1, radius=1.2, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_bar_top')
     B.fixture(m, 'desk_lamp', (-2120.0, 2960.0, ZB + 35.0), 0.0, kelvin=2700, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='breach', layer='br_lights', id='br_lamp_strand')
@@ -404,9 +418,18 @@ def gameplay(m):
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='br_gameplay', id=idn)
     # the roof spawner (integ check: it dropped 277 from the ramp's ceiling, too far for a believable ceiling drop): the body comes out of a steel duct that hangs from the ceiling down to 140 above the treads (render only; the mouth is the spawner's origin)
-    dz = fz(-1560.0) + 140.0
-    K.rbox([-1584.0, 3176.0, dz, -1536.0, 3224.0, cz(-1560.0) + 14.0], MAT['ironp'], c=0.8)
-    K.rbox([-1580.0, 3180.0, dz - 0.6, -1540.0, 3220.0, dz], MAT['black'], c=0.2)
+    xr, yr = -1560.0, 3200.0
+    cr = cz(xr)
+    K.rbox([xr - 30.0, yr - 30.0, cr - 1.2, xr + 30.0, yr + 30.0, cr - 0.2], MAT['black'], c=0.1)          # the hatch's dark: a hole broken through the lagging
+    for a1, b1, a2, b2 in ((-34.0, -34.0, 34.0, -28.0), (-34.0, 28.0, 34.0, 34.0), (-34.0, -34.0, -28.0, 34.0), (28.0, -34.0, 34.0, 34.0)):
+        K.rbox([xr + a1, yr + b1, cr - 8.0, xr + a2, yr + b2, cr], MAT['planks'], c=0.5)
+    for q in range(5):
+        K.rbox([xr - 30.0 + 14.0 * q, yr - 36.0 + 9.0 * (q % 3), cr - 20.0 - 4.0 * q, xr - 22.0 + 14.0 * q, yr - 30.0 + 9.0 * (q % 3), cr - 6.0], MAT['planks'], c=0.5)    # snapped lagging boards hanging
+    for k in range(7):                                      # the fall's spoil on the treads below
+        xk = xr - 56.0 + RUN * k
+        t = abs(xk + 8.0 - xr) / 60.0
+        h = max(3.0, 22.0 * (1.0 - t))
+        K.rbox([xk, yr - 40.0 + 6.0 * (k % 2), tz(xk), xk + RUN, yr + 40.0 - 6.0 * (k % 3), tz(xk) + h], MAT['concrete_d'] if k % 2 else MAT['brick'], c=1.2)
     REPORT['spawners'] = [s[0] for s in sp]
 
 
