@@ -47,12 +47,10 @@ HATCH_LAMPS = {
     'PARLOUR': ('wall_led', 72.0, 110.0, 2800, 1.0, 1.0),
 }
 
-# The Exchange's purple (measured 2 Dec 2026): the Converter Hall's three violet arc lights (east_hall `conv_arc_*`, group power, baked as well as runtime) light the Exchange's rack steel
-# lilac through the lightmap's bounce (door D16 joins the two rooms). Same four cameras, same session, only those three lights changed: purple pixel share of ex_aisle_a 0.434 / ex_cross
-# 0.638 / ex_perk 0.195 / ex_super 0.207 with them, 0.000 / 0.000 / 0.000 / 0.000 without them (lit mean b/r 0.88 -> 0.68 in the aisle). Made engine-only (bake False): the violet stays the hall's
-# direct key (radius 520 and 300 do not reach the Exchange, 560 away) and no bounce carries it through the door.
-RUNTIME_ONLY_LIGHTS = ('conv_arc_',)
-
+# The Exchange's purple: NOT fixed (Q1, 2 Dec 2026). Measured on the same four cameras in one session each (purple pixel share of ex_aisle_a / ex_cross / ex_perk / ex_super):
+#   as built 0.43 / 0.64 / 0.20 / 0.21; ambient room default / warm / grey: identical to three digits; the Converter Hall's three violet lights (east_hall `conv_arc_*`) deleted: 0 / 0 / 0 / 0;
+#   those lights engine-only (bake False, runtime True), in a fresh whole-map bake: still 0.43 / 0.52 / 0.19; with shadows=True: 0.43 / 0.52 / 0.19; trim steel swapped to
+#   w/metal_painted_grey_03 (`ex_trim_metal_painted_04`): 0.36 / 0.53 / 0.19. Open: which part of the arc lights reaches the rack steel (light_1/2 radius 520 sit 560+ units from the Exchange).
 REPORT = {}
 
 
@@ -89,17 +87,7 @@ def hatch_lamps(m):
     REPORT['hatch_lamps'] = out
 
 
-def runtime_only(m):
-    done = []
-    for o in list(m.objects()):
-        if o.get('kind') == 'light' and str(o.get('name') or '').startswith(RUNTIME_ONLY_LIGHTS):
-            m.update(o['id'], bake=False, runtime=True)
-            done.append(o['id'])
-    REPORT['runtime_only_lights'] = done
-
-
 def apply(m):
     rooms(m)
-    runtime_only(m)
     hatch_lamps(m)
     return REPORT

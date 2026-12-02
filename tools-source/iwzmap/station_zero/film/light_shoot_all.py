@@ -20,6 +20,12 @@ sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 import light_measure as LM  # noqa: E402
 import zone_visions  # noqa: E402
 from studio import Map  # noqa: E402
+from studio import live as LV  # noqa: E402
+
+
+# grade -> the spare stock vision name the document writes it under (zone_visions.SECTIONS, terminus.VISION_NAME)
+STOCK = {sec['name']: sec['stock'] for sec in zone_visions.SECTIONS}
+STOCK['look'] = 'cp_frontend'
 
 
 def zone_of(zones, p):
@@ -83,7 +89,6 @@ def main(argv):
         print(json.dumps(pl, indent=1))
         return
     sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
-    from studio import live as LV
     sess = LV.session_name(doc)
     log = {'doc': doc, 't0': time.time(), 'plan': pl}
     os.makedirs(folder, exist_ok=True)
@@ -94,34 +99,26 @@ def main(argv):
                 log['aborted'] = 'start failed'
                 return
         for grade, zones in pl.items():
-            d = doc if grade == 'default' else doc.rstrip('/\\') + '_' + grade
-            if not os.path.isdir(d) and grade == 'look':          # the Terminus's grade: a settings-only copy of the built document (never a rebuild into the baked folder)
-                import terminus
-                m2 = Map.load(doc)
-                terminus.look_copy(m2)
-                m2.path = None
-                os.makedirs(d, exist_ok=True)
-                m2.save(d)
-            if not os.path.isdir(d):
-                log['missing_doc_' + grade] = d
-                continue
-            sa = ['--session', sess] if grade != 'default' else []
-            if grade != 'default':
+            stock = STOCK.get(grade)
+            d = doc                                                    # one document, one baked build: the grade is the vision the zone carries, set by script (`hud studio_vision`), no sync
+            if grade != 'default' and grade not in os.environ.get('SZ_NO_VISION', '').split(','):          # SZ_NO_VISION=gas: that grade is not set (the frames stay under the lit default; the log says so)
                 t = time.time()
-                log['sync_' + grade] = LM.studio('live', 'sync', d, *sa)
-                log['sync_%s_s' % grade] = round(time.time() - t, 1)
-                if not log['sync_' + grade].get('ok'):
-                    log['aborted_' + grade] = 'sync failed'
-                    continue
-            elif log.get('last_grade'):                # back to the default document after a variant
-                log['sync_default'] = LM.studio('live', 'sync', doc, '--session', sess)
-            log['last_grade'] = grade
-            log['power_' + grade] = LM.studio('live', 'power', d, state, *sa)
-            time.sleep(10)
+                res = LV._send(LV.attach(Map.load(doc)), ['hud %s %s 0' % (LV.VISION_OP, stock)], timeout=15.0)
+                log['vision_' + grade] = {'stock': stock, 'answer': str(res)[:200], 's': round(time.time() - t, 1)}
+                time.sleep(3)
+            elif not log.get('powered'):
+                pass
+            if not log.get('powered'):
+                log['power'] = LM.studio('live', 'power', d, state)
+                log['powered'] = True
+                time.sleep(10)
+            sa = []
             for z, cams in zones.items():
                 os.makedirs(os.path.join(folder, z), exist_ok=True)
                 for c in cams:
                     if only and c not in only:
+                        continue
+                    if os.path.isfile(os.path.join(folder, z, c + '.png')):          # resumed: a frame that is there is not shot again
                         continue
                     r = LM.studio('live', 'shot', d, '--clean', '--camera', c, '--out', os.path.join(folder, z, c + '.png'), '--allow-stale', *sa)
                     log['shot_%s_%s' % (z, c)] = dict({x: r.get(x) for x in ('ok', 'settled', 'error', 'stale', 'stderr')}, zone=z, camera=c)
