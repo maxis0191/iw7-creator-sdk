@@ -21,6 +21,9 @@ STUDIO_ROOT = os.environ.get('STUDIO_ROOT') or r'C:\studio'
 if STUDIO_ROOT not in sys.path:
     sys.path.insert(0, STUDIO_ROOT)
 from studio import Map, build as B  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import terminus_paper  # noqa: E402
+import terminus_prints  # noqa: E402
 
 ART = os.environ.get('SZ_TERMINUS_ART') or r'C:\studio-data\sz\film\art\terminus'
 DERIVED = os.environ.get('SZ_TERMINUS_DERIVED') or r'C:\studio-data\sz\film\terminus\art'     # pictures this file derives from ART
@@ -53,14 +56,14 @@ PAP_YAW = 180.0
 MACH = (XM, -4640.0)
 USE = (MACH[0] - 10.0, MACH[1], POST_H)
 LENS = (MACH[0], MACH[1] - 64.0, POST_H + 52.0)          # the lens end of the body (+X), about 52 over its feet
-SCREEN = (MACH[0], Y0, 150.0, 384.0, 216.0)              # centre x, wall y, centre z, w, h of the projected picture
+SCREEN = (MACH[0] - 190.0, Y0, 178.0, 576.0, 324.0)              # centre x, wall y, centre z, w, h of the projected picture
 
 ARRIVAL = (-9700.0, -4640.0, ZD)     # the marker: the module spreads four slots 48 apart along y (-72, -24, 24, 72) and faces them west
 ARRIVAL_YAW = 180.0
 SLOTS = [(ARRIVAL[0], ARRIVAL[1] + k * 48.0 - 72.0) for k in range(4)]
 AREA = [X0, Y0, ZP - 16.0, X1, Y1, ZC]                  # the Terminus box the module reads (pause, return): the whole room, the drop included
 
-WALL_TILE = 128.0                    # 16 bars of 64 px in a 1024 px picture: one bar = 8 units
+WALL_TILE = 256.0                    # T2: one tile = 256 units (8 bars of 32 units, two sheets of 128: terminus_paper.py); T1's was 128 with bars of 8
 PAPER_GLOSS = 0.12                   # matte paper
 
 LIGHT_GROUP = 'emergency'            # lit-first base: every lamp baked (PLAN decision 3)
@@ -79,11 +82,24 @@ KEY_KELVIN = 2900
 # the ink (I1, 28 Nov): the film's device for something darker than the machine behind and under it. A solid dot-matrix printed block on the back wall
 # where term_machine's line of sight through the machine meets it, and a printed validator bay on the deck under the post; black ink, alpha = the dots'
 # coverage, so the wall's own green-bar paper shows between the dots and around the ragged ends of the lines
-INK = os.environ.get('SZ_TERMINUS_INK', '1') != '0'
+INK = os.environ.get('SZ_TERMINUS_INK', '0') != '0'     # T2: off. The black blocks read as 'black smear stretching artifacts' in the panel
 INK_WALL = (-10640.0, 156.0, 440.0, 216.0)              # centre x, centre z, w, h on the back wall (y Y1); bench backs (z 44) and strips (z 24, 296) clear
 INK_BAY = (-10280.0, -4740.0, -10120.0, -4540.0)        # x0, y0, x1, y1 on the deck around the post (foot 60 x 60)
 BEAM = 14.0                          # pass 3: 4.0 gave no visible warm rectangle around the picture
-TUBE_INTENSITY, TUBE_RADIUS = 3.0, 2.2  # pass 1 (1.0, 1.6) read as a dim room; the bible's light is flat office fluorescent
+FIX_X = [XM + 140.0 * (k - 4.5) for k in range(10)]      # T2: ten fixtures a row, two rows (south of the deck's middle, and the north third)
+FIX_Y = [-4790.0, -4470.0]
+FIX_RADIUS = float(os.environ.get('SZ_TERMINUS_FIXR', '300'))
+FIX_INTENSITY = float(os.environ.get('SZ_TERMINUS_FIXI', '2.0'))
+FIX_GLOW = float(os.environ.get('SZ_TERMINUS_FIXG', '2.5'))
+
+
+def fixture_picture():
+    """the diffuser: a plain white picture (a sign needs a picture file)"""
+    from PIL import Image
+    out = os.path.join(DERIVED, 'fixture_white.png')
+    if not os.path.isfile(out):
+        Image.new('RGB', (64, 16), (255, 252, 244)).save(out)
+    return out
 
 
 def _p(*names):
@@ -130,11 +146,19 @@ def screen_picture():
 
 
 def materials(m):
+    """T2: the paper drawn at the concept's scale with normal maps (terminus_paper.py), two variants (a west half, b east half) so no two halves repeat"""
     d = derived_pictures()
-    wall = B.material(m, 'term_paper_wall', _p('paper_greenbar_tile.png'), gloss=PAPER_GLOSS, tile=WALL_TILE, id='terminus_mat_paper_wall')
-    floor = B.material(m, 'term_paper_floor', d['floor'], gloss=PAPER_GLOSS, tile=WALL_TILE, id='terminus_mat_paper_floor')
-    times = B.material(m, 'term_paper_times', _p('paper_times_column.png'), gloss=PAPER_GLOSS, tile=(COL_W, 192.0), id='terminus_mat_paper_times')
-    return {'wall': wall, 'floor': floor, 'times': times, 'post': 'w/metal_painted_red_01', 'iron': 'w/metal_painted_01_black'}
+    f = terminus_paper.paper_set(DERIVED)
+    mat = {}
+    for k in ('a', 'b'):
+        mat['wall_' + k] = B.material(m, 'term_paper_wall_' + k, f['wall_' + k], normal=f['wall_%s_n' % k], gloss=PAPER_GLOSS, tile=WALL_TILE,
+                                      id='terminus_mat_paper_wall_' + k)
+        mat['floor_' + k] = B.material(m, 'term_paper_floor_' + k, f['floor_' + k], normal=f['floor_%s_n' % k], gloss=PAPER_GLOSS, tile=WALL_TILE,
+                                       id='terminus_mat_paper_floor_' + k)
+    mat['wall'], mat['floor'] = mat['wall_a'], mat['floor_a']
+    mat['times'] = B.material(m, 'term_paper_times', f['times'], gloss=PAPER_GLOSS, tile=(COL_W, 192.0), id='terminus_mat_paper_times')
+    mat.update({'post': 'w/metal_painted_red_01', 'iron': 'w/metal_painted_01_black', 'screen': d['screen']})
+    return mat
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -184,9 +208,10 @@ def shell(m, mat):
     """floor, drop, walls, ceiling: one paper sheet turned up at every fold; pieces no wider than 1,024 (P1: a collision triangle wider than
     that is never split)"""
     m.use('terminus_shell')
-    W, F = mat['wall'], mat['floor']
     halves = [(X0, XM, 'w'), (XM, X1, 'e')]
     for a, b, s in halves:
+        k = 'a' if s == 'w' else 'b'
+        W, F = mat['wall_' + k], mat['floor_' + k]
         # floors are `floor` objects, not boxes: on a lattice base (this one) only floor, room, stair and mesh objects are regions that get new
         # navigation cells (studio/based.py _nav_lattice), and the island needs its cells
         B.floor(m, [a, YE, b, Y1], ZD, F, thick=ZD - ZP + 8.0, id='terminus_deck_' + s)        # the deck; its south face is the edge (the sheet folds over it)
@@ -195,7 +220,7 @@ def shell(m, mat):
         B.box(m, [a, Y1, ZD - 8.0, b, Y1 + T, ZC + 8.0], W, id='terminus_back_wall_' + s)
         B.box(m, [a - (T if s == 'w' else 0.0), Y0 - T, ZC, b + (T if s == 'e' else 0.0), Y1 + T, ZC + 8.0], F, id='terminus_ceiling_' + s)
     for x, s in ((X0 - T, 'w'), (X1, 'e')):
-        B.box(m, [x, Y0 - T, ZP - T, x + T, Y1 + T, ZC + 8.0], W, id='terminus_end_wall_' + s)
+        B.box(m, [x, Y0 - T, ZP - T, x + T, Y1 + T, ZC + 8.0], mat['wall_' + ('a' if s == 'w' else 'b')], id='terminus_end_wall_' + s)
     # the player stays on the deck: a clip along the edge (render-free, so the bake and the beam pass)
     for a, b, s in halves:
         B.clip(m, [a, YE, ZD, b, YE + 6.0, ZD + 160.0], id='terminus_edge_clip_' + s)
@@ -244,34 +269,55 @@ def furniture(m, mat):
         B.box(m, [a + 4.0, Y1 - 10.0, ZD + 18.0, b - 4.0, Y1, ZD + 44.0], mat['wall'], id='terminus_bench_%d_back' % (k + 1))
 
 
+FIELD = 280.0                       # units a footprint field: 5 across the platform, 2 deep (terminus_prints.py)
+
+
+def _clear_rects():
+    """where no print is drawn: the post, the arrival slots, the columns, the benches, the leader strip at the edge"""
+    r = [(MACH[0] - 52.0, MACH[1] - 56.0, MACH[0] + 52.0, MACH[1] + 56.0)]
+    r.append((ARRIVAL[0] - 50.0, SLOTS[0][1] - 36.0, ARRIVAL[0] + 50.0, SLOTS[-1][1] + 36.0))
+    for x in COLS_X:
+        r.append((x - COL_W / 2 - 6.0, COL_Y - COL_W / 2 - 6.0, x + COL_W / 2 + 6.0, COL_Y + COL_W / 2 + 6.0))
+    for x in BENCH_X:
+        r.append((x - 100.0, Y1 - 44.0, x + 100.0, Y1))
+    return r
+
+
 def printed(m):
-    """what is printed on the sheet: footprint fields facing the edge, four fresh pairs at the arrival, the leader count 8 to 2"""
+    """what is printed on the sheet: ten fields of clean boot-print pairs walking to the edge (T2), four fresh pairs at the arrival, the leader count 8 to 2 on the far wall"""
     m.use('terminus_print')
-    # fields of printed pairs (96 x 96, toes toward the edge = picture top to the south: rot 180), clear of the machine and of the arrival
-    rows = [YE + 100.0 + 96.0 * j for j in range(5)]
-    cols = [X0 + 48.0 + 96.0 * i for i in range(14)]
-    n = 0
-    for y in rows:
-        for x in cols:
-            if math.hypot(x - MACH[0], y - MACH[1]) < 110.0:
-                continue
-            if abs(x - ARRIVAL[0]) < 80.0 and SLOTS[0][1] - 40.0 <= y <= SLOTS[-1][1] + 40.0:
-                continue
-            if abs(y - COL_Y) < 60.0 and min(abs(x - c) for c in COLS_X) < 72.0:
-                continue
-            if INK and x + 48.0 > INK_BAY[0] and x - 48.0 < INK_BAY[2] and y + 48.0 > INK_BAY[1] and y - 48.0 < INK_BAY[3]:
-                continue                                  # the printed validator bay takes this field
-            n += 1
-            B.decal(m, image=_p('footprints_printed.png'), at=(x, y, ZD), normal=(0, 0, 1), size=(96.0, 96.0), rot=180.0,
-                    id='terminus_steps_%d' % n)
+    fl = terminus_prints.fields(os.path.join(DERIVED, 'steps'), 5, 2, FIELD, (X0, YE + 24.0), _clear_rects())
+    pairs = 0
+    for png, (cx, cy), n in fl:
+        B.decal(m, image=png, at=(cx, cy, ZD), normal=(0, 0, 1), size=(FIELD, FIELD), rot=180.0,
+                id='terminus_steps_%d_%d' % (int((cx - X0) // FIELD), int((cy - YE) // FIELD)))
+        pairs += n
+    m.settings.setdefault('_t2', {})['pairs'] = pairs
     for k, (x, y) in enumerate(SLOTS):
         B.decal(m, image=_p('footprints_fresh.png'), at=(x - 20.0, y, ZD), normal=(0, 0, 1), size=(28.0, 28.0), rot=180.0,
                 id='terminus_steps_fresh_%d' % (k + 1))
-    # the leader count along the edge, 8 at the east end to 2 toward the machine and the screen: never a 1
+    # the leader count on the far wall's plinth band, as the concept has it: a numbered circle every 190 units, 8 at the east end, dotted leaders between; never a 1
+    dots = leader_dots()
     for k, num in enumerate(range(8, 1, -1)):
-        x = X1 - 60.0 - k * 190.0
-        B.decal(m, image=_p('leader_%d.png' % num), at=(x, YE + 40.0, ZD), normal=(0, 0, 1), size=(32.0, 32.0), rot=180.0,
-                id='terminus_leader_%d' % num)
+        x = X1 - 120.0 - k * 190.0
+        B.decal(m, image=_p('leader_%d.png' % num), at=(x, Y0, ZP + 54.0), normal=(0, 1, 0), size=(46.0, 46.0), id='terminus_leader_%d' % num)
+        if num > 2:
+            B.decal(m, image=dots, at=(x - 95.0, Y0, ZP + 54.0), normal=(0, 1, 0), size=(100.0, 8.0), id='terminus_leader_dots_%d' % num)
+
+
+def leader_dots():
+    """a row of round ink dots (the leader between two numbers): 100 x 8 units, 4 px a unit"""
+    from PIL import Image, ImageDraw
+    out = os.path.join(DERIVED, 'leader_dots.png')
+    if not os.path.isfile(out):
+        im = Image.new('RGBA', (400, 32), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for k in range(14):
+            r = 3.4 if k % 4 else 5.0
+            cx = 14 + k * 28
+            d.ellipse([cx - r, 16 - r, cx + r, 16 + r], fill=(14, 14, 16, 235))
+        im.save(out)
+    return out
 
 
 def _hung_board(m, mat, id, c, along, w, h, rods_to=ZC):
@@ -293,43 +339,75 @@ def signs_and_clock(m, mat):
     m.use('terminus_signs')
     # "047 . TERMINUS", hung across the platform near the arrival, read from both ends of the platform
     sx, sy, sz = -10480.0, -4620.0, 236.0              # pass 3: at -9900 it hung above the arrival view; here it is the far landmark of it
-    bx = _hung_board(m, mat, 'terminus_sign_main', (sx, sy, sz), 'y', 224.0, 48.0)
+    bx = _hung_board(m, mat, 'terminus_sign_main', (sx, sy, sz), 'y', 300.0, 62.0)
     for nx, s in ((1, 'e'), (-1, 'w')):
-        B.sign(m, image=_p('sign_terminus.png'), at=(sx + nx * 2.0 - nx * 3.4, sy, sz), normal=(nx, 0, 0), size=(216.0, 42.2), id='terminus_sign_main_' + s)
+        B.sign(m, image=_p('sign_terminus.png'), at=(sx + nx * 2.0 - nx * 3.4, sy, sz), normal=(nx, 0, 0), size=(288.0, 56.3), id='terminus_sign_main_' + s)
     # "FARE VALIDATION" hung over the machine, read along the platform
-    fx, fy, fz = MACH[0], MACH[1], 196.0
-    _hung_board(m, mat, 'terminus_sign_fare', (fx, fy, fz), 'y', 104.0, 30.0)
+    fx, fy, fz = MACH[0], MACH[1], 206.0
+    _hung_board(m, mat, 'terminus_sign_fare', (fx, fy, fz), 'y', 136.0, 38.0)
     for nx, s in ((1, 'e'), (-1, 'w')):
-        B.sign(m, image=_p('sign_fare_validation.png'), at=(fx + nx * 2.0 - nx * 3.4, fy, fz), normal=(nx, 0, 0), size=(96.0, 24.0), id='terminus_sign_fare_' + s)
+        B.sign(m, image=_p('sign_fare_validation.png'), at=(fx + nx * 2.0 - nx * 3.4, fy, fz), normal=(nx, 0, 0), size=(128.0, 32.0), id='terminus_sign_fare_' + s)
     # the station clock, hung between the two signs; double faced (two stock clock faces back to back). It does not run.
     cx, cy, cz = -10050.0, -4620.0, 236.0
     for yaw, s in ((90.0, 'e'), (270.0, 'w')):
-        B.prop(m, 'sign_clock_04', (cx, cy, cz), yaw=yaw, scale=2.6, id='terminus_clock_' + s)
-    B.box(m, [cx - 1.0, cy - 1.0, cz + 24.0, cx + 1.0, cy + 1.0, ZC], mat['iron'], mode='render', id='terminus_clock_rod')
+        B.prop(m, 'sign_clock_04', (cx, cy, cz), yaw=yaw, scale=3.2, id='terminus_clock_' + s)
+    B.box(m, [cx - 1.2, cy - 1.2, cz + 30.0, cx + 1.2, cy + 1.2, ZC], mat['iron'], mode='render', id='terminus_clock_rod')
+
+
+def _lathe(m, mat, id, c, prof, seg=20, uvscale=64.0):
+    """a body of revolution about the vertical axis through c = (x, y, z0): prof = [(radius, height), ...] from the bottom up, `seg` facets (render + collision, the
+    pedestal is a solid you cannot walk through). UVs: around by arc length, up by height, in repeats of `uvscale` units"""
+    tris, uvs = [], []
+    for i in range(len(prof) - 1):
+        (r0, z0), (r1, z1) = prof[i], prof[i + 1]
+        for k in range(seg):
+            a0, a1 = 2 * math.pi * k / seg, 2 * math.pi * (k + 1) / seg
+            p00 = (c[0] + r0 * math.cos(a0), c[1] + r0 * math.sin(a0), c[2] + z0)
+            p10 = (c[0] + r0 * math.cos(a1), c[1] + r0 * math.sin(a1), c[2] + z0)
+            p01 = (c[0] + r1 * math.cos(a0), c[1] + r1 * math.sin(a0), c[2] + z1)
+            p11 = (c[0] + r1 * math.cos(a1), c[1] + r1 * math.sin(a1), c[2] + z1)
+            u0, u1 = a0 * max(r0, r1) / uvscale, a1 * max(r0, r1) / uvscale
+            v0, v1 = z0 / uvscale, z1 / uvscale
+            tris += [[p00, p10, p11], [p00, p11, p01]]
+            uvs += [[[u0, v0], [u1, v0], [u1, v1]], [[u0, v0], [u1, v1], [u0, v1]]]
+    # outward normals: counter clockwise seen from outside for a profile going up (a0 -> a1 is counter clockwise from above: (p00, p10, p11) faces outward)
+    return B.mesh(m, mat, tris=[[list(p) for p in t] for t in tris], uvs=uvs, id=id)
 
 
 def machine(m, mat):
-    """the validator post (red oxide, the only saturated colour with the beam) and the stock machine on it; the use point is in front of its lens end"""
+    """the validator post (T2: a cast pedestal, turned: plinth, ogee, fluted-looking shaft, collar rings, a top plate; red oxide, the only saturated colour with the beam)
+    and the stock machine on it; the use point is in front of its lens end"""
     m.use('terminus_machine')
     mx, my = MACH
-    P = mat['post']
-    B.box(m, [mx - 30.0, my - 30.0, ZD, mx + 30.0, my + 30.0, ZD + 5.0], P, id='terminus_post_foot')
-    B.box(m, [mx - 13.0, my - 13.0, ZD + 5.0, mx + 13.0, my + 13.0, POST_H - 6.0], P, id='terminus_post_shaft')
-    B.box(m, [mx - 18.0, my - 18.0, POST_H - 10.0, mx + 18.0, my + 18.0, POST_H - 6.0], P, id='terminus_post_collar')
+    P, I = mat['post'], mat['iron']
+    # plinth: a square iron foot with a bevel, then the turned body
+    B.box(m, [mx - 34.0, my - 34.0, ZD, mx + 34.0, my + 34.0, ZD + 3.0], I, id='terminus_post_foot')
+    B.box(m, [mx - 28.0, my - 28.0, ZD + 3.0, mx + 28.0, my + 28.0, ZD + 6.0], I, id='terminus_post_foot2')
+    prof = [(24.0, 6.0), (24.0, 9.0), (20.0, 11.0), (17.0, 14.0), (14.5, 18.0), (13.0, 24.0), (12.5, 30.0), (13.0, 34.0)]            # base mouldings
+    _lathe(m, P, 'terminus_post_base', (mx, my, ZD), prof)
     B.box(m, [mx - 22.0, my - 44.0, POST_H - 6.0, mx + 22.0, my + 44.0, POST_H], P, id='terminus_post_top')
+    B.box(m, [mx - 25.0, my - 47.0, POST_H - 7.5, mx + 25.0, my + 47.0, POST_H - 6.0], I, id='terminus_post_plate')
+    _lathe(m, I, 'terminus_post_ring', (mx, my, ZD), [(15.0, 28.0), (17.0, 29.0), (17.0, 31.0), (15.0, 32.0)])
     # the wordless pictogram (a ticket into a slot, out striped), once: on the post's face toward the user
-    B.decal(m, image=_p('pictogram_validate.png'), at=(mx - 13.0, my, ZD + 20.0), normal=(-1, 0, 0), size=(20.0, 20.0), id='terminus_pictogram')
+    B.decal(m, image=_p('pictogram_validate.png'), at=(mx - 13.5, my, ZD + 20.0), normal=(-1, 0, 0), size=(20.0, 20.0), id='terminus_pictogram')
     B.pap(m, USE, PAP_YAW, id='terminus_pap')
 
 
 def light(m, mat):
     """flat, even, shadowless office fluorescent over the paper (ceiling tubes, all baked), and the beam: the only warm light, the room's key"""
     m.use('terminus_lights')
-    rows = [Y1 - 180.0, YE + 164.0, (Y0 + YE) / 2]
-    for j, y in enumerate(rows):
-        for k, x in enumerate(COLS_X):
-            B.fixture(m, 'ceiling_tube', (x, y, ZC), facing=0.0, radius=TUBE_RADIUS, intensity=TUBE_INTENSITY, group=LIGHT_GROUP, bake='baked',
-                      id='terminus_tube_%d_%d' % (j + 1, k + 1))
+    # T2: visible fixtures, not 15 black sticks: a paper-white housing hung under the ceiling with an emissive diffuser, two rows down the platform (the concept's
+    # row runs into perspective), each with its baked light
+    k = 0
+    for y in FIX_Y:
+        for x in FIX_X:
+            k += 1
+            B.box(m, [x - 58.0, y - 13.0, ZC - 7.0, x + 58.0, y + 13.0, ZC], mat['wall_b'], mode='render', id='terminus_fix_%d_housing' % k)
+            B.box(m, [x - 60.0, y - 15.0, ZC - 9.0, x + 60.0, y - 13.0, ZC - 7.0], mat['iron'], mode='render', id='terminus_fix_%d_lip_s' % k)
+            B.box(m, [x - 60.0, y + 13.0, ZC - 9.0, x + 60.0, y + 15.0, ZC - 7.0], mat['iron'], mode='render', id='terminus_fix_%d_lip_n' % k)
+            B.sign(m, image=fixture_picture(), at=(x, y, ZC - 7.0), normal=(0, 0, -1), size=(112.0, 24.0), emissive={'color': [1.0, 0.97, 0.9], 'strength': FIX_GLOW},
+                   id='terminus_fix_%d_diffuser' % k)
+            B.light(m, (x, y, ZC - 24.0), color=(1.0, 0.96, 0.86), radius=FIX_RADIUS, intensity=FIX_INTENSITY, group=LIGHT_GROUP, id='terminus_fix_%d_light' % k)
     # the beam: from the lens to the middle of the projected picture
     tx, ty, tz = SCREEN[0], SCREEN[1], SCREEN[2]
     d = (tx - LENS[0], ty - LENS[1], tz - LENS[2])
@@ -429,11 +507,13 @@ def cameras(m):
     B.camera(m, 'term_machine', (MACH[0] + 190.0, MACH[1] - 150.0, 110.0), round(math.degrees(math.atan2(150.0, -190.0)), 1), pitch=6.0, id='term_machine')
     B.camera(m, 'term_screen', (MACH[0] + 150.0, YE + 30.0, 90.0), round(math.degrees(math.atan2(Y0 - YE - 30.0, -150.0)) % 360.0, 1), pitch=-10.0,
              id='term_screen')
+    B.camera(m, 'term_concept', (MACH[0] + 250.0, MACH[1] - 160.0, 72.0), 182.0, pitch=3.0, id='term_concept')       # the concept's framing: from behind the machine down the platform, the screen wall on the left
     B.camera(m, 'term_edge', (X1 - 30.0, YE + 70.0, 60.0), 182.0, pitch=12.0, id='term_edge')
 
 
 # the Terminus's own vision: the lit keys of the station without its -2.5 EV bias, fog and veil off. Written by the darkness build as a variant under the spare stock
 # vision name cp_frontend (only the frontend map uses it), which modules/terminus.gsc applies to each rider on arrival and takes off on the return.
+LEAN = os.environ.get('SZ_TERMINUS_LEAN', '1') != '0'
 VISION_NAME, VISION_VARIANT = 'cp_frontend', 'term'
 VISION_KEYS = os.environ.get('SZ_TERMINUS_VISION') or ('fogMaxOpacity=0;volumetricSpotBrightness=0;volumetricAmbientBrightness=0;veilStrength=0;'
                                                        'tonemapAdaptSpeed=0.3;tonemapAutoExposureAdjust=0.7')     # pass 3 at 0: mean 0.45, bars p90 0.66
@@ -462,6 +542,9 @@ def look_copy(m):
     a = _dark_args(m)
     a[a.index('--lit') + 1] = VISION_KEYS
     m.name = m.name + '_look'
+    if LEAN:                                  # T2: frames only need the room; B1's old Arcade layers (1,800 objects, their lights) only cost bake time
+        for n in [n for n in m.order if not n.startswith('terminus_')]:
+            m.remove_layer(n)
 
 
 def build(m):
