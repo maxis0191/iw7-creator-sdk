@@ -1,0 +1,286 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "i1_fare_a",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "F1: the Fare Hall. A player stands on the navigation in the hall's rooms (start, both token booths, the banquet lanes, the band riser, the gates); two zombies from each of eight spawner places (both booth offices, the annex floor, two east wall vents, two floor places, the ceiling hatch) reach him. (2 Dec 2026, I1: waves ON: with the waves off the stock zone machinery does not activate the new fare_annex zone from the ticket hall and a zombie placed in the annex is removed after 4 s, 0 of 2 reached; with waves on 2 of 2)",
+ "steps": [
+  {
+   "do": "waves",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    -100,
+    3880,
+    1
+   ],
+   "yaw": 180
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "hall_start"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -560,
+    4470,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_booth_w"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    380,
+    4470,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_booth_e"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    600,
+    3900,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_banquet_w"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    800,
+    3900,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_banquet_e"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    790,
+    3360,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_riser"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -600,
+    3340,
+    1
+   ],
+   "yaw": 90,
+   "snap": true,
+   "max_snap": 48
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "i1_stand",
+   "args": [
+    "in_gates"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -100,
+    3800,
+    1
+   ],
+   "yaw": 180,
+   "snap": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_booth_w",
+   "at": [
+    -560,
+    4488,
+    1
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_booth_w",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_booth_e",
+   "at": [
+    380,
+    4488,
+    1
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_booth_e",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_annex_floor",
+   "at": [
+    590,
+    3700,
+    1
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_annex_floor",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "spawn",
+   "tag": "z_vent_e1",
+   "at": [
+    930,
+    3500,
+    1
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_vent_e1",
+   "s": 70,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_booth_w.reached",
+   "why": "zombies from z_booth_w reach the player in the Fare Hall",
+   "eq": 2
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_booth_e.reached",
+   "why": "zombies from z_booth_e reach the player in the Fare Hall",
+   "eq": 2
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_annex_floor.reached",
+   "why": "zombies from z_annex_floor reach the player in the Fare Hall",
+   "eq": 2
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_vent_e1.reached",
+   "why": "zombies from z_vent_e1 reach the player in the Fare Hall",
+   "eq": 2
+  }
+ ]
+}

@@ -22,7 +22,7 @@ DEFAULT_RING = list(RING)
 PRICE = {1: 250, 2: 400, 3: 550}
 RIDE_S = {1: 5, 2: 9, 3: 13}            # the ride of 1, 2, 3 ring segments, seconds (03-TRANSPORT.md; the black-out of version 1 was 2.5, 4.5, 6.5)
 T1_CONDITIONS = {'preset': 'quiet'}     # zombies off: the Capsule Post plans spawn the zombies they need (blowback) themselves
-T1_RULES_CONDITIONS = {'preset': 'quiet', 'damage': 'on'}   # a bot must go down to be refused ("downed"); quiet's damage off forbids it
+T1_RULES_CONDITIONS = {'preset': 'ignored', 'damage': 'on'}   # a bot must go down to be refused ("downed"), so damage on; zombies ignore (not off): under "off" the lab removes the zombies the blowback case spawns itself (2 Dec 2026: removed=38, hatchz near=0, 36/39; with ignore 39/39)
 
 
 def segs(a, b, d):
