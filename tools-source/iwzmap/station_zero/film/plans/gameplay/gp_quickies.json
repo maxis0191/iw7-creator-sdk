@@ -1,0 +1,123 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "gp_quickies",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szperks",
+  "szaccept",
+  "szgp"
+ ],
+ "about": "GAMEPLAY: Quickies (the new machine in the Car Barn) bought with the power on",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 100000
+  },
+  {
+   "do": "call",
+   "fn": "szp_setup",
+   "args": [
+    "q_setup"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "gp_perk",
+   "args": [
+    "q_pre",
+    "perk_machine_flash"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    4000,
+    2116,
+    -319
+   ],
+   "yaw": 90,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "quickies",
+   "kind": "perk_machine_flash",
+   "near": [
+    4000,
+    2166,
+    -320
+   ],
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "gp_perk",
+   "args": [
+    "q_post",
+    "perk_machine_flash"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:power.power",
+   "eq": 1,
+   "why": "the power is on (Quickies is gated by it)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q_pre.has",
+   "eq": 0,
+   "why": "not held before the purchase"
+  },
+  {
+   "do": "expect",
+   "that": "use:quickies.found",
+   "eq": 1,
+   "why": "the machine is an interaction of the Car Barn"
+  },
+  {
+   "do": "expect",
+   "that": "use:quickies.spent",
+   "eq": 3000,
+   "why": "Quickies sells at 3000 (perks module price)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q_post.has",
+   "eq": 1,
+   "why": "the perk is held after the purchase"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q_post.fastreload",
+   "eq": 1,
+   "why": "its effect: the fast-reload flag"
+  }
+ ]
+}
