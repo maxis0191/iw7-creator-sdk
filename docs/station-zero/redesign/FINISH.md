@@ -147,3 +147,35 @@ Blind panels (3 reviewers, stock anchors 7.4-8.0 in the same panels): T1 3.15, T
 Merged: T4 (c67d461), Forge t1_buy 34/34, t1_trip 31/31 on the whole map. Readability rose to 7.1-7.7; materials stayed 4.2-4.7.
 Lead's reading of the remaining defect (zoom of final2): no texel pixelation; the procedural bricks are small on screen with strong per-tile tone variance, which reads as a pixel mosaic, and the gloss/normal maps do not show. Grime as flat bands and floor dirt as an overlay read pasted. Next Terminus pass (later, not now): per-tile tone variance down to ~0.02, larger glazed tiles with visible specular, grime as a vertical gradient baked into the tile picture, a train car or another large silhouette to fill the floor.
 Lessons for every zone: (1) shoot on a final bake (draft leaves white squares, paper-pile models leave black blots); (2) never cut decoration without replacing its density; (3) Studio-built rooms need architecture (Arcade kit) AND calm materials: noisy procedural tone reads cheap.
+
+### 6.2 Whole-map final bake integ7: new baseline (2 Dec 2026, lead)
+
+Build integ7 (head c67d461, `C:\studio-data\sz\film\station\integ7`, W1.md): final bake 51 min, 5.44 M texels, 311 bake lights, voxel lights 56,143/65,535, usermap sha1 9791950c0ae8f121. Conformance 74/82 (6 spawner counts, Capsule Post hatch placed in police_post, 1 extra spawner). Purple cast gone (Exchange max 0.499 to 0.000, Car Barn 0.385 to 0.002). Forge 95/97: p1_train `chase:z_deck_c.reached` 1/2 regressed since integ6 (diagnosis running), x1_ex_a `chase:z_trench_b.reached` 1/2 as in integ6.
+
+Blind panel review_map2 (same 39 cameras as review_map1, same 15 anchors; key `control\r2\review_map2_key`). Anchors scored 0.3-0.45 lower than in map1 (stock 7.56 vs 7.87, r8 7.08 vs 7.53), so read zone changes against that shift.
+
+| zone | map2 | map1 |
+|---|---|---|
+| vault | 2.73 | 4.27 |
+| breach | 4.00 | 4.73 |
+| converter_hall | 4.83 | 4.97 |
+| parlour | 4.83 | 5.60 |
+| sump | 5.16 | 5.24 |
+| staff_stair | 5.47 | 5.67 |
+| exchange | 5.53 | 5.37 |
+| tunnel_e | 5.77 | 7.33 |
+| police_post | 5.97 | 6.33 |
+| cordon | 6.13 | 5.67 |
+| signal_cabin | 6.30 | 6.33 |
+| terminus | 6.37 | 4.00 |
+| car_barn | 6.43 | 6.67 |
+| stair_a | 6.70 | 7.57 |
+| esc_east | 6.73 | 7.40 |
+| shelter7 | 6.73 | 6.20 |
+| fare_annex | 6.80 | 7.47 |
+| ticket_hall | 6.93 | 7.33 |
+| boneyard | 7.16 | 7.10 |
+| platform_a | 7.20 | 7.83 |
+| arcade | 7.43 | 7.57 |
+
+Order of work from this baseline: Vault (V1 rebuilding), Breach, Converter Hall, Parlour, Sump, Staff Stair, Exchange, Tunnel E (party car: rows of shoes on seats and floating ceiling debris read as odd; flat light). Density is the weakest axis in 9 of the 10 lowest zones.
