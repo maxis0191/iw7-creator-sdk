@@ -35,9 +35,11 @@ SECTIONS = [
     {'name': 'barn', 'stock': 'cp_zmb_int_triton_ride',                   # sodium bays over an oily floor
      'keys': {'fogColor': '0.80 0.62 0.38', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.25'},
      'zones': [('car_barn', (4400.0, 1500.0, -300.0))]},
-    {'name': 'gas', 'stock': 'cp_zmb_bw',                                 # Victorian gas: the Parlour, the Vault, the Breach
-     'keys': {'fogColor': '0.78 0.58 0.32', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.3'},
-     'zones': [('parlour', (-3000.0, 3000.0, -350.0)), ('vault', (-4400.0, 3000.0, -350.0)), ('breach', (-1700.0, 3200.0, -100.0))]},
+    # 'gas' (Parlour, Vault, Breach) is OFF: it aliased cp_zmb_bw, which stock weapon passives use (T1-TERMINUS.md), and the live session died twice right after it was set (Q1, 2 Dec).
+    # Those zones keep the station's grade until a free stock vision name is proven.
+    # {'name': 'gas', 'stock': 'cp_zmb_bw',                                 # Victorian gas: the Parlour, the Vault, the Breach
+    #  'keys': {'fogColor': '0.78 0.58 0.32', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.3'},
+    #  'zones': [('parlour', (-3000.0, 3000.0, -350.0)), ('vault', (-4400.0, 3000.0, -350.0)), ('breach', (-1700.0, 3200.0, -100.0))]},
     {'name': 'fire', 'stock': 'cp_zmb_afterlife',                        # the Boneyard's barrel fire, Shelter 7's bulbs, the Cordon's sodium floods
      'keys': {'fogColor': '0.75 0.50 0.30', 'fogColorIntensity': '0.2', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.45'},
      'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('shelter7', (-3400.0, 4200.0, -50.0)), ('cordon', (400.0, 5200.0, 50.0))]},
