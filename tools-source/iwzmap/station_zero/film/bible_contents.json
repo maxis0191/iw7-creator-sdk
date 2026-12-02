@@ -41,7 +41,7 @@
   {"id": "D11", "zones": ["plat_east", "signal_cabin"], "price": 1000},
   {"id": "D12", "zones": ["signal_cabin", "converter_hall"], "price": 1250},
   {"id": "D13", "zones": ["plat_east", "car_barn"], "price": 1250},
-  {"id": "D14", "zones": ["car_barn", "converter_hall"], "price": 1000},
+  {"id": "D14", "zones": ["car_barn", "converter_hall"], "price": 1000, "assigned": "I1"},
   {"id": "D15", "zones": ["car_barn", "sump"], "price": 1500},
   {"id": "D16", "zones": ["converter_hall", "exchange"], "price": 1250},
   {"id": "D17", "zones": ["exchange", "staff_stair"], "price": 1500}

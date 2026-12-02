@@ -298,7 +298,7 @@ def check(bible, base, doc=None):
         hit = next((i for i, x in enumerate(doors) if i not in dused and x['bible'] == pair), None)
         zk = d['zones'][0]
         if hit is None:
-            add(None, 'door %s %s' % (d['id'], '/'.join(d['zones'])), str(d['price']), 'none', 'missing')
+            add(None, 'door %s %s' % (d['id'], '/'.join(d['zones'])), str(d['price']), 'none', 'missing', ('assigned to %s' % d['assigned']) if d.get('assigned') else '')
             continue
         dused.add(hit)
         x = doors[hit]
