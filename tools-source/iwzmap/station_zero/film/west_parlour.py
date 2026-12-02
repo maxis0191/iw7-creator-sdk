@@ -258,7 +258,7 @@ def capsule_arch(m):
     for dy in (-40.0, 40.0):
         K.rbox([X0 + 40.0, yc + dy - 4.0, F, X0 + 84.0, yc + dy + 4.0, zc - 24.0], MAT['brass'], c=0.8)
         K.rbox([X0 + 40.0, yc + dy - 4.0, zc - 28.0, X0 + 84.0, yc + dy + 4.0, zc - 22.0], MAT['brass'], c=1.2)
-    K.clip(m, [X0 + 36.0, yc - 82.0, F, X0 + 92.0, yc + 82.0, zc + 30.0], id='pa_capsule_clip', layer='pa_joinery')
+    K.clip(m, [X0, yc - 82.0, F, X0 + 92.0, yc + 82.0, zc + 30.0], id='pa_capsule_clip', layer='pa_joinery')       # flush to the wall: the 36 unit slot behind the capsule held a player and no zombie (WALKABLE_OFF_NAV, integ check)
     B.sign(m, text=copy_get('pa_capsule12', 'CAPSULE NO. 12 - CONDEMNED'), at=(X0 + 92.2, yc, zc - 36.0), normal=(1.0, 0.0, 0.0), size=(52.0, 7.0), font='bahnschrift', color=[0.1, 0.07, 0.03],
            background=[0.88, 0.78, 0.45], layer='pa_joinery', id='pa_capsule_plate')
     # the portrait: frame, a sepia canvas, the eyes cut out (two black slots), a brass nameplate; on the north wall between pilasters (-2950..-2750 holds the clock; the portrait hangs left of it)
