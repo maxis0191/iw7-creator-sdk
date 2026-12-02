@@ -611,7 +611,7 @@ def gameplay(m):
 def cameras(m):
     m.use('terminus_cams')
     B.camera(m, 'term_arrival', (ARRIVAL[0], ARRIVAL[1], 64.0), ARRIVAL_YAW, pitch=4.0, id='term_arrival')
-    B.camera(m, 'term_long', (X1 - 40.0, YE + 120.0, 150.0), 186.0, pitch=10.0, id='term_long')
+    B.camera(m, 'term_long', (X1 - 40.0, (YE + 50.0) if ARCH else (YE + 120.0), 150.0), 183.0 if ARCH else 186.0, pitch=10.0, id='term_long')
     B.camera(m, 'term_machine', (MACH[0] + 190.0, MACH[1] - 150.0, 110.0), round(math.degrees(math.atan2(150.0, -190.0)), 1), pitch=6.0, id='term_machine')
     B.camera(m, 'term_screen', (MACH[0] + 150.0, YE + 30.0, 90.0), round(math.degrees(math.atan2(Y0 - YE - 30.0, -150.0)) % 360.0, 1), pitch=-10.0,
              id='term_screen')

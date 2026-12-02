@@ -17,7 +17,7 @@ OUT = os.path.join(os.environ.get('SZ_TERMINUS_DERIVED') or r'C:\studio-data\sz\
 MIN_BYTE = 70
 
 CREAM = [(214, 204, 176), (208, 198, 170), (220, 210, 184), (202, 192, 164), (212, 200, 168), (206, 196, 172)]
-GREEN = [(38, 84, 66), (34, 78, 60), (44, 92, 72), (30, 72, 56), (40, 88, 64), (46, 86, 70)]
+GREEN = [(52, 112, 86), (46, 104, 80), (58, 120, 94), (42, 98, 76), (54, 116, 84), (60, 114, 92)]
 FLOOR = [(150, 142, 126), (160, 152, 134), (140, 134, 120), (154, 146, 132), (146, 140, 128), (166, 156, 138)]
 FLOOR_DARK = [(66, 98, 82), (60, 90, 76)]
 FLOOR_RED = [(128, 70, 60), (118, 64, 56)]
@@ -93,9 +93,9 @@ def floor_terrazzo(px=1024, n=16, seed=1981):
             b = big.crop(box).point(lambda v: int(v * 0.5))
             tile = Image.blend(tile, Image.merge('RGB', (b, b, b)), 0.10)
             d = ImageDraw.Draw(tile)
-            for _ in range(rnd.randint(6, 16)):                                            # terrazzo flecks
+            for _ in range(rnd.randint(2, 6)):                                            # terrazzo flecks
                 x, y = rnd.randrange(tile.width), rnd.randrange(tile.height)
-                v = rnd.choice((210, 226, 90, 110))
+                v = rnd.choice((176, 190, 96, 110))
                 d.ellipse([x, y, x + rnd.randint(1, 2), y + rnd.randint(1, 2)], fill=(v, v, max(MIN_BYTE, v - 14)))
             col.paste(tile, box[:2])
             gl.paste(rnd.randint(190, 236), box)

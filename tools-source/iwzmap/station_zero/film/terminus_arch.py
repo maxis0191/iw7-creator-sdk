@@ -132,8 +132,9 @@ def colonnades(m, T):
     for k, x in enumerate(T.COLS_X):
         _column(T, x, T.COL_Y, T.COL_W)
         B.clip(m, [x - T.COL_W / 2, T.COL_Y - T.COL_W / 2, T.ZD, x + T.COL_W / 2, T.COL_Y + T.COL_W / 2, T.ZC], id='terminus_column_%d' % (k + 1))
-        _column(T, x, FRONT_Y, 40.0)
-        B.clip(m, [x - 20.0, FRONT_Y - 20.0, T.ZD, x + 20.0, FRONT_Y + 20.0, T.ZC], id='terminus_column_f%d' % (k + 1))
+        if k < 4:                  # no front column at the east end: term_long stands there, along the edge
+            _column(T, x, FRONT_Y, 40.0)
+            B.clip(m, [x - 20.0, FRONT_Y - 20.0, T.ZD, x + 20.0, FRONT_Y + 20.0, T.ZC], id='terminus_column_f%d' % (k + 1))
         for nx, ny, s in ((0, -1, 's'), (1, 0, 'e'), (-1, 0, 'w')):          # the 23:47 timetable strip stays on the back row's faces (the paper accent)
             at = (x + nx * (T.COL_W / 2 + 4.2), T.COL_Y + ny * (T.COL_W / 2 + 4.2), 190.0) if s == 's' else (x + nx * (T.COL_W / 2 + 0.2), T.COL_Y, 190.0)
             B.decal(m, image=T._p('paper_times_column.png'), at=at, normal=(nx, ny, 0), size=(30.0, 120.0), id='terminus_times_%d_%s' % (k + 1, s))
@@ -144,7 +145,7 @@ def colonnades(m, T):
     # the beams: an architrave on each row and a cross-beam over every column line
     for y, w in ((T.COL_Y, 52.0), (FRONT_Y, 44.0)):
         rb([T.X0, y - w / 2, T.ZC - 38.0, T.X1, y + w / 2, T.ZC - 3.0], MAT['plaster'], c=1.4)
-        rb([T.X0, y - w / 2 - 1.0, T.ZC - 42.0, T.X1, y + w / 2 + 1.0, T.ZC - 38.0], MAT['stripe'], c=0.4)       # a route-colour fillet under the architrave
+        rb([T.X0, y - w / 2 - 1.0, T.ZC - 42.0, T.X1, y + w / 2 + 1.0, T.ZC - 38.0], MAT['dado'], c=0.4)       # a green fillet under the architrave
     for x in T.COLS_X:
         rb([x - 14.0, T.Y0, T.ZC - 32.0, x + 14.0, T.Y1, T.ZC - 3.0], MAT['plaster'], c=1.2)
     # the old roof's steel girders over the track side, every 144, as in T3 (over the bed only)
@@ -279,7 +280,8 @@ def wear(m, T):
         B.decal(m, image=P_['wear_edge_%d.png' % (k % 2)], at=(T.X0 + 80.0 + k * 130.0, T.Y1 - 28.0, T.ZD), normal=(0, 0, 1), size=(180.0, 100.0), rot=180.0, id='terminus_wear_edge_%d' % k)
     for k, x in enumerate(T.COLS_X):                                                                       # grime round the column feet
         B.decal(m, image=P_['wear_blot_%d.png' % (k % 2)], at=(x, T.COL_Y - 30.0, T.ZD), normal=(0, 0, 1), size=(150.0, 150.0), rot=rnd.uniform(0, 360), id='terminus_wear_col_%d' % k)
-        B.decal(m, image=P_['wear_blot_%d.png' % ((k + 1) % 2)], at=(x, -4832.0, T.ZD), normal=(0, 0, 1), size=(130.0, 130.0), rot=rnd.uniform(0, 360), id='terminus_wear_colf_%d' % k)
+        if k < 4:
+            B.decal(m, image=P_['wear_blot_%d.png' % ((k + 1) % 2)], at=(x, -4832.0, T.ZD), normal=(0, 0, 1), size=(130.0, 130.0), rot=rnd.uniform(0, 360), id='terminus_wear_colf_%d' % k)
     for k in range(5):                                                                                     # blots in the open (a spill, a dropped crate)
         B.decal(m, image=P_['wear_blot_%d.png' % (k % 2)], at=(rnd.uniform(T.X0 + 200.0, T.X1 - 200.0), rnd.uniform(-4800.0, -4450.0), T.ZD), normal=(0, 0, 1), size=(170.0, 170.0),
                 rot=rnd.uniform(0, 360), id='terminus_wear_blot_%d' % k)
@@ -339,9 +341,9 @@ def lights(m, T, mat):
             if not on:
                 continue
             if r == 2:
-                B.light(m, (x, y, T.ZC - 14.0), color=(0.8, 0.92, 1.0), radius=110.0, intensity=1.3, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
+                B.light(m, (x, y, T.ZC - 14.0), color=(0.9, 0.95, 1.0), radius=170.0, intensity=2.0, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
             else:
-                B.light(m, (x, y, T.ZC - 14.0), color=(0.92, 1.0, 0.94), radius=TS.FIX_R * 1.15, intensity=TS.FIX_I, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
+                B.light(m, (x, y, T.ZC - 14.0), color=(1.0, 0.97, 0.9), radius=TS.FIX_R * 1.15, intensity=TS.FIX_I, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
     # the beam, the machine's key, the glow, the reel's frame (as T3)
     tx, ty, tz = T.SCREEN[0], T.SCREEN[1], T.SCREEN[2]
     d = (tx - T.LENS[0], ty - T.LENS[1], tz - T.LENS[2])
