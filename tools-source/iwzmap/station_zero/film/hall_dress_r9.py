@@ -153,7 +153,7 @@ def build(A, m):
     n += sp.put(['com_trashbag2_black'], [full], 6, 92, 'r9_bag', min_dist=30.0, pad=4.0, scale=(0.62, 0.78), clusters=corners + feet)
     n += sp.put(['p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'com_cardboardbox02'], [south], 8, 93, 'r9_box', min_dist=36.0, pad=4.0, scale=(0.85, 1.0), clusters=wallfoot + corners)
     n += sp.put(['container_cardboard_chinese_bunch_b', 'container_cardboard_chinese_01'], [full], 7, 94, 'r9_flat', min_dist=44.0, pad=4.0, scale=(0.45, 0.6), clusters=wallfoot + kerb + feet)
-    n += sp.put(['cp_disco_birthday_flyer'], [kerbr, [XW + 10.0, 4064.0, XE - 10.0, 4204.0]], 10, 95, 'r9_flyer', min_dist=40.0, pad=3.0, scale=(0.5, 0.65), z=0.3, clusters=kerb + doors)
+    n += sp.put(['com_debris_paper_iw6_01'], [kerbr, [XW + 10.0, 4064.0, XE - 10.0, 4204.0]], 10, 95, 'r9_flyer', min_dist=40.0, pad=3.0, scale=(0.5, 0.65), z=0.3, clusters=kerb + doors)
     n += sp.put(['p7_debris_clothing_tshirts_02', 'p7_clothes_womens_crumpled_01_shirt', 'p7_debris_clothing_pants_02'], [[XW + 10.0, 3790.0, XE - 10.0, 4204.0]], 6, 96, 'r9_clothes',
                 min_dist=60.0, pad=4.0, scale=(0.95, 1.1), clusters=doors)
     n += sp.put(['glass_beer_bottle_fn_01_dlc1'], [kerbr, south], 6, 97, 'r9_bottle', min_dist=30.0, pad=3.0, scale=(1.1, 1.3), angles=lambda r: [r.choice((0.0, 0.0, 88.0)), r.uniform(0, 360), 0.0], clusters=kerb + wallfoot)

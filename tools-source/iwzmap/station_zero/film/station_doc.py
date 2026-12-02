@@ -179,6 +179,14 @@ def build(base=BASE, name=NAME):
         b['bake'] = bk
         m.settings['build'] = b
         m._rev += 1
+    # I1 (integ check OPEN_NO_SKY): the Cordon street (+192, open to the night) and any open place draw a sky: the template's own night sky (cp_zmb, no sun of its own, bake sky light 0.04); the veil stays what the recipe sets (fogMaxOpacity 0.03)
+    lt = dict(m.settings.get('lighting') or {})
+    lt.setdefault('sky', {'name': 'cp_zmb'})
+    vis = dict(lt.get('vision') or {})
+    vis.setdefault('fogMaxOpacity', 0.03)
+    lt['vision'] = vis
+    m.settings['lighting'] = lt
+    m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
     return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'exch_stair': xst, 'exch_hall': xhl, 'boneyard': byd, 'shelter7': shl, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
