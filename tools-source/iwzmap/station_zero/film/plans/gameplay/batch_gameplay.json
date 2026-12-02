@@ -1,0 +1,23 @@
+{
+ "schema": "iw7.gamelab-batch/1",
+ "runs": [
+  {
+   "name": "gp_wheels",
+   "plan": "gp_wheels.json",
+   "usermap": "C:/studio-data/sz/film/station/gameplay/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/gameplay/plans/lib"
+  },
+  {
+   "name": "gp_spin",
+   "plan": "gp_spin.json",
+   "usermap": "C:/studio-data/sz/film/station/gameplay/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/gameplay/plans/lib"
+  },
+  {
+   "name": "gp_quickies",
+   "plan": "gp_quickies.json",
+   "usermap": "C:/studio-data/sz/film/station/gameplay/st/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/gameplay/plans/lib"
+  }
+ ]
+}

@@ -1,0 +1,329 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "gp_wheels",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1",
+  "szgp"
+ ],
+ "about": "GAMEPLAY: the wheel starts in the Fare Hall; seven positions; the stock wheel moves to each and stands at its place",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "w0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:w0.active",
+   "eq": "ticket_hall",
+   "why": "the wheel of the first minute is in the Fare Hall (bible 02-WORLD.md section 5)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:w0.wheels",
+   "eq": 7,
+   "why": "seven wheel positions on the map"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_ticket_hall",
+    "ticket_hall"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_ticket_hall"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_ticket_hall.active",
+   "eq": "ticket_hall",
+   "why": "the stock wheel moved to ticket_hall (Fare Hall)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_ticket_hall.x",
+   "near": 380,
+   "tol": 40,
+   "why": "Fare Hall: x 380"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_ticket_hall.y",
+   "near": 3300,
+   "tol": 40,
+   "why": "Fare Hall: y 3300"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_arcade",
+    "arcade"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_arcade"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_arcade.active",
+   "eq": "arcade",
+   "why": "the stock wheel moved to arcade (Copy Stop)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_arcade.x",
+   "near": -2554,
+   "tol": 40,
+   "why": "Copy Stop: x -2554"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_arcade.y",
+   "near": 4460,
+   "tol": 40,
+   "why": "Copy Stop: y 4460"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_shelter7",
+    "shelter7"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_shelter7"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_shelter7.active",
+   "eq": "shelter7",
+   "why": "the stock wheel moved to shelter7 (Shelter 7)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_shelter7.x",
+   "near": -3400,
+   "tol": 40,
+   "why": "Shelter 7: x -3400"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_shelter7.y",
+   "near": 3724,
+   "tol": 40,
+   "why": "Shelter 7: y 3724"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_platform_a",
+    "platform_a"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_platform_a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_platform_a.active",
+   "eq": "platform_a",
+   "why": "the stock wheel moved to platform_a (Platform A East)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_platform_a.x",
+   "near": 600,
+   "tol": 40,
+   "why": "Platform A East: x 600"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_platform_a.y",
+   "near": 2380,
+   "tol": 40,
+   "why": "Platform A East: y 2380"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_car_barn",
+    "car_barn"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_car_barn"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_car_barn.active",
+   "eq": "car_barn",
+   "why": "the stock wheel moved to car_barn (Car Barn)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_car_barn.x",
+   "near": 5270,
+   "tol": 40,
+   "why": "Car Barn: x 5270"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_car_barn.y",
+   "near": 1560,
+   "tol": 40,
+   "why": "Car Barn: y 1560"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_sump",
+    "sump"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_sump"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_sump.active",
+   "eq": "sump",
+   "why": "the stock wheel moved to sump (the Sump)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_sump.x",
+   "near": 4560,
+   "tol": 40,
+   "why": "the Sump: x 4560"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_sump.y",
+   "near": 40,
+   "tol": 40,
+   "why": "the Sump: y 40"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_parlour",
+    "parlour"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_parlour"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_parlour.active",
+   "eq": "parlour",
+   "why": "the stock wheel moved to parlour (the Parlour)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_parlour.x",
+   "near": -3250,
+   "tol": 40,
+   "why": "the Parlour: x -3250"
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_parlour.y",
+   "near": 3382,
+   "tol": 40,
+   "why": "the Parlour: y 3382"
+  }
+ ]
+}

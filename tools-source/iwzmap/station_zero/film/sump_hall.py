@@ -87,6 +87,9 @@ def shell(m):
     # the cells beside the foot of each flight link into the stair's side wall across its end (LINK_BLOCKED, as the tunnel's cess flight): no walking place, no navigation there
     for k, (x0, y0) in enumerate(((3680.0, -128.0), (3680.0, 0.0), (4480.0, 288.0), (4480.0, 416.0), (3648.0, -128.0), (3648.0, 0.0), (4512.0, 288.0), (4512.0, 416.0))):
         B.nav_exclude(m, [x0, y0, FLOOR - 16.0, x0 + 32.0, y0 + 32.0, FLOOR + 24.0], layer='sump_shell', id='sump_flight_foot_excl_%d' % k)
+    # NAV_FLOATING (integ check, 2 Dec 2026): the east flight's side walls erode the lattice cells at x 4576..4608 beside its top into slivers whose centre lies over the pool (x < 4588, the deck's edge) at the catwalk's z -384: air over the pool floor. They are no walking place (the lip stands there): excluded, z range holds only the cells at -384 (the pool cells at -416 stay)
+    for k, (y0, y1) in enumerate(((256.0, 320.0), (448.0, 480.0))):
+        B.nav_exclude(m, [4566.0, y0, CAT - 8.0, 4587.0, y1, CAT + 8.0], layer='sump_shell', id='sump_flight_e_edge_excl_%d' % k)
     # the landing's flight: from the north catwalk (-384) up to the landing (-320), climbing toward -x
     B.stair(m, (3636.0 + 8 * 16.0, 752.0, CAT), 180.0, 8, 8.0, 16.0, MAT['conc'], width=96.0, name='sump_flight_d15', id='sump_flight_d15')
     REPORT['shell'] = {'pool': list(POOL), 'catwalk': CAT, 'floor': FLOOR, 'water': WATER}

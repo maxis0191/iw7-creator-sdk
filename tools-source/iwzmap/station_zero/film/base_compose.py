@@ -23,6 +23,9 @@ near {at:[x|null,y|null,z|null], tol, strict}, has <field>, name_prefix, model_g
   move           rows of one table (`table`, `moves`: [{where, near, to|delta, yaw, zone, expect}]), decided on the untouched rows first (swaps are safe);
                  `target` "ents" / "scriptables" / "views" for the entity blocks, the stock scriptable rows and the lab views of the same machine
   move_machine   one perk machine (or a batch) with every row it has: interaction, lights, model, ents blocks, sign scriptables, lab views (see v_move_machine)
+  add_machine    a NEW perk machine (interaction row, hint light, body model or stock sign row, ents blocks)
+  add_wheel      a mystery wheel position (interaction, sign row, hint light, spinner / out_of_order / fx spot blocks); `existing` completes a wheel that lost its blocks
+  set_ents       keys of entity blocks (a door's price is its interaction name)
   move_starts    the four player starts (layout + ents) and optionally the initial zone of the level script
   add_ents       entity blocks appended to ents.txt
   gsc_insert     lines inserted after a line of a script (`anchor`), or `gsc_replace` one text by another
@@ -622,6 +625,154 @@ def v_move_machine(b, op):
     b.put_text('scriptables.txt', '\n'.join(new_rows))
 
 
+def _append_blocks(b, blocks):
+    """entity blocks (lists of 'key "value"' lines) appended to ents.txt, each registered as touched by the section"""
+    etxt = b.text('ents.txt')
+    nl = '\r\n' if '\r' in etxt else '\n'
+    if not etxt.endswith(nl):
+        etxt += nl
+    add = ''
+    for lines in blocks:
+        blk = nl.join(['{'] + list(lines) + ['}']) + nl
+        b.mark('ents', blk.strip())
+        add += blk
+    b.put_text('ents.txt', etxt + add)
+
+
+def _hint_light(zone, o, cue, dz=40):
+    return {'zone': zone or '', 'origin': [o[0], o[1], o[2] + dz], 'type': 'omni', 'color': [1.0, 0.55, 0.2], 'radius': 72, 'intensity': 0.25, 'fixture': 'hint_glow', 'group': 'emergency', 'cue': cue}
+
+
+def _add_scriptable_row(b, rowtxt):
+    sc = b.text('scriptables.txt')
+    nl = '\r\n' if '\r\n' in sc else '\n'
+    b.mark('scriptables', rowtxt)
+    b.put_text('scriptables.txt', sc + ('' if not sc or sc.endswith(nl) else nl) + rowtxt + nl)
+
+
+def _placed_scriptables(b):
+    return {ln.split()[0] for ln in b.text('scriptables.txt').split('\n') if ln.split()}
+
+
+def v_add_machine(b, op):
+    """a NEW perk machine: `kind` (the interaction name, e.g. perk_machine_flash = Quickies), `at` [x, y, z] (floor), `yaw`, `zone`, `parameters` ("requires_power" by default, "" = powered at start),
+    optional `scriptable` (the stock sign scriptable the machine is, relocated to the place by a scriptables.txt row: perk_machine_quickies_sign for Quickies) and optional `body` (the model of a
+    machine that has no stock scriptable: a models row + a script_model block named iwz_perk_body, as the new perks have). Writes the same four parts `move_machine` moves: the interactions
+    row (+ its script_struct block), the hint light, the body (a models row + block, or the sign's scriptables.txt row) and the ents blocks. Refuses a machine that exists (same kind, or the
+    same scriptable)."""
+    kind, at, yaw = op['kind'], list(op['at']), op.get('yaw', 0)
+    zone = op.get('zone')
+    lay = b.layout
+    if any(r.get('kind') == kind for r in lay.get('interactions') or []):
+        raise EditError('add_machine %s: the base has this machine already (use move_machine)' % kind)
+    if op.get('scriptable') and op['scriptable'] in _placed_scriptables(b):
+        raise EditError('add_machine %s: the scriptable %s is placed already' % (kind, op['scriptable']))
+    params = op.get('parameters', 'requires_power')
+    row = {'kind': kind, 'origin': at, 'yaw': yaw}
+    if params:
+        row['parameters'] = params
+    for k in ('zone', 'perk_new', 'scriptable', 'body'):
+        if op.get(k):
+            row[k] = op[k]
+    lay.setdefault('interactions', []).append(row)
+    b.mark('interactions', row)
+    light = _hint_light(zone, at, kind)
+    lay['lights'].append(light)
+    recount_groups(lay)
+    b.mark('lights', light)
+    blocks = [['157 "script_struct"', '822 "interaction"', '638 "%s"' % kind, '543 "%s"' % _fmt3(at), '65 "0 %g 0"' % yaw] + (['61049 "%s"' % params] if params else [])]
+    nmodels = 0
+    if op.get('body'):
+        mrow = {'zone': None, 'model': op['body'], 'origin': at, 'yaw': yaw, 'targetname': 'iwz_perk_body'}
+        lay.setdefault('models', []).append(mrow)
+        b.mark('models', mrow)
+        blocks.append(['157 "script_model"', '822 "iwz_perk_body"', '638 "%s"' % kind, '497 "%s"' % op['body'], '543 "%s"' % _fmt3(at), '65 "0 %g 0"' % yaw])
+        nmodels = 1
+    nsc = 0
+    if op.get('scriptable'):
+        _add_scriptable_row(b, '%s 0 %g %g %g %g' % (op['scriptable'], at[0], at[1], at[2], yaw))
+        nsc = 1
+    _append_blocks(b, blocks)
+    b.note('add_machine', kind=kind, interactions=1, lights=1, models=nmodels, ents=len(blocks), scriptables=nsc)
+
+
+# scenegen.Emitter.WHEEL_SCRIPTABLES, in the order Studio hands them out
+WHEEL_SCRIPTABLES = ['pf141_auto1', 'pf161_auto1', 'pf162_auto1', 'pf142_auto1', 'pf154_auto1', 'pf158_auto1', 'pf160_auto1', 'pf135_auto1', 'pf165_auto1']
+
+
+def v_add_wheel(b, op):
+    """a mystery wheel position: `at` [x, y, z] (floor), `yaw`, `zone`, and `scriptable` (default: the first of the nine stock wheel scriptables the base does not place; Studio's own wheels
+    take the ones after the highest used). Writes what scenegen writes for a wheel: the magic_wheel interactions row, its scriptables.txt row, the hint light, the spinner struct, the
+    out_of_order model and the wheel_fx_spot struct. `existing: true` is for a wheel whose interaction and scriptable rows are in the base already (a wheel moved out of a removed room
+    lost its three entity blocks with the room): only the missing blocks and the hint light are added."""
+    at, yaw, zone = list(op['at']), float(op.get('yaw', 0)), op.get('zone')
+    lay = b.layout
+    placed = _placed_scriptables(b)
+    if op.get('existing'):
+        rows = [r for r in lay.get('interactions') or [] if r.get('kind') == 'magic_wheel' and _near3(r.get('origin'), at)]
+        if len(rows) != 1:
+            raise EditError('add_wheel existing: expected exactly 1 magic_wheel row near %s, found %d' % (at, len(rows)))
+        name = rows[0].get('scriptable')
+        yaw = float(rows[0].get('yaw', yaw))
+        zone = zone or rows[0].get('zone')
+    else:
+        name = op.get('scriptable') or next((n for n in WHEEL_SCRIPTABLES if n not in placed), None)
+        if name is None or name in placed:
+            raise EditError('add_wheel: no free stock wheel scriptable (%s)' % (name or 'all nine are placed'))
+        row = {'kind': 'magic_wheel', 'scriptable': name, 'origin': at, 'yaw': yaw, 'zone': zone}
+        lay.setdefault('interactions', []).append(row)
+        b.mark('interactions', row)
+        _add_scriptable_row(b, '%s 0 %g %g %g %g' % (name, at[0], at[1], at[2], yaw))
+    nlight = 0
+    if not any(r.get('cue') == 'magic_wheel' and r.get('origin') and abs(r['origin'][0] - at[0]) <= 1 and abs(r['origin'][1] - at[1]) <= 1 for r in lay['lights']):
+        light = _hint_light(zone, at, 'magic_wheel')
+        lay['lights'].append(light)
+        recount_groups(lay)
+        b.mark('lights', light)
+        nlight = 1
+    fx, fy = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    rx, ry = math.cos(math.radians(yaw - 90)), math.sin(math.radians(yaw - 90))
+    spin = (at[0] + 8 * fx, at[1] + 8 * fy, at[2] + 55.6)
+    ooo = (at[0], at[1], at[2] + 37)
+    fxs = (at[0] + 8 * fx + 14 * rx, at[1] + 8 * fy + 14 * ry, at[2] + 55.2)
+    want = [('spinner', ['157 "script_struct"', '638 "spinner"', '497 "zmb_magic_wheel_spinner"', '543 "%s"' % _fmt3(spin), '65 "0 %g 0"' % yaw]),
+            ('out_of_order', ['157 "script_model"', '638 "out_of_order"', '497 "tag_origin"', '543 "%s"' % _fmt3(ooo)]),
+            ('wheel_fx_spot', ['157 "script_struct"', '822 "wheel_fx_spot"', '543 "%s"' % _fmt3(fxs), '65 "0 %g 0"' % yaw])]
+    have = [ent_fields(m.group(0)) for m in BLK.finditer(b.text('ents.txt'))]
+    blocks = []
+    for what, lines in want:
+        o = [float(v) for v in re.search(r'543 "([^"]*)"', '\n'.join(lines)).group(1).split()]
+        if not any(f['origin'] is not None and (f.get('name') == what or f.get('targetname') == what) and _near3(f['origin'], o, 0.5) for f in have):
+            blocks.append(lines)
+    _append_blocks(b, blocks)
+    b.note('add_wheel', scriptable=name, rows=0 if op.get('existing') else 1, lights=nlight, ents=len(blocks))
+
+
+def v_set_ents(b, op):
+    """keys of the entity blocks that pass `where` (the ents selectors: classname, targetname, name, model, origin, near, ...): `set` {"638": "debris_1000"} (numeric key -> new value; the key
+    must exist in the block). `expect` = the number of blocks. A door's price is its interaction name (debris_<price>): the two hint structs and the door_buy trigger carry it."""
+    n = [0]
+
+    def blk(mo):
+        s = mo.group(0)
+        if not match(ent_fields(s), op.get('where')):
+            return s
+        b.claim('ents', s.strip())
+        s2 = s
+        for k, v in op['set'].items():
+            rx = re.compile(r'(?m)^%s "[^"]*"' % re.escape(k))
+            if not rx.search(s2):
+                raise EditError('set_ents: the block has no key %s: %s' % (k, s.strip()[:120]))
+            s2 = rx.sub(lambda _m: '%s "%s"' % (k, v), s2, count=1)
+        b.mark('ents', s2.strip())
+        n[0] += 1
+        return s2
+    b.put_text('ents.txt', BLK.sub(blk, b.text('ents.txt')))
+    if 'expect' in op and n[0] != op['expect']:
+        raise EditError('set_ents %s: expected %d blocks, found %d' % (json.dumps(op.get('where')), op['expect'], n[0]))
+    b.note('set_ents', blocks=n[0])
+
+
 def v_move_starts(b, op):
     """the player starts: the layout.json `starts` rows and the default_player_start ents blocks go from `from` [[x,y,z]..] to `to` (same count), facing `yaw`;
     `initial_zone` rewrites the level script's initial active volumes (//@INITIAL@ row) to that zone"""
@@ -822,7 +973,7 @@ def v_remove_room(b, op):
     base_rooms.remove_room(b, op)
 
 
-VERBS = {'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'move_machine': v_move_machine, 'move_starts': v_move_starts, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
+VERBS = {'add_machine': v_add_machine, 'add_wheel': v_add_wheel, 'set_ents': v_set_ents, 'remove_box': v_remove_box, 'set': v_set, 'rezone': v_rezone, 'move': v_move, 'move_machine': v_move_machine, 'move_starts': v_move_starts, 'add_ents': v_add_ents, 'gsc_insert': v_gsc_insert, 'gsc_replace': v_gsc_replace,
          'add_module': v_add_module, 'set_lighting_room': v_set_lighting_room, 'set_audio': v_set_audio, 'post_overlay': v_post_overlay, 'swap_train': v_swap_train, 'remove_room': v_remove_room}
 
 

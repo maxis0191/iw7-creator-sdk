@@ -1,0 +1,184 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "gp_spin",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1",
+  "szgp"
+ ],
+ "about": "GAMEPLAY: one spin at each new wheel position (Car Barn, Sump)",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_car_barn",
+    "car_barn"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_car_barn"
+   ],
+   "s": 1
+  },
+  {
+   "do": "take",
+   "give": "iw7_fhr_zm"
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    5220,
+    1560,
+    -319
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "wheel_car_barn",
+   "kind": "magic_wheel",
+   "near": [
+    5270,
+    1560,
+    -279
+   ],
+   "s": 9,
+   "again": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_car_barn.active",
+   "eq": "car_barn",
+   "why": "the wheel is active in car_barn"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_car_barn.found",
+   "eq": 1,
+   "why": "the wheel is found at its place"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_car_barn.spent",
+   "eq": 950,
+   "why": "a roll costs 950"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_car_barn.weapons1",
+   "gt": "@use:wheel_car_barn.weapons0",
+   "why": "the roll gave a weapon"
+  },
+  {
+   "do": "call",
+   "fn": "i1_wheel_to",
+   "args": [
+    "mv_sump",
+    "sump"
+   ],
+   "s": 5
+  },
+  {
+   "do": "wait",
+   "s": 6
+  },
+  {
+   "do": "call",
+   "fn": "gp_wheel",
+   "args": [
+    "to_sump"
+   ],
+   "s": 1
+  },
+  {
+   "do": "take",
+   "give": "iw7_fhr_zm"
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    4510,
+    40,
+    -383
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "wheel_sump",
+   "kind": "magic_wheel",
+   "near": [
+    4560,
+    40,
+    -343
+   ],
+   "s": 9,
+   "again": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:to_sump.active",
+   "eq": "sump",
+   "why": "the wheel is active in sump"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_sump.found",
+   "eq": 1,
+   "why": "the wheel is found at its place"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_sump.spent",
+   "eq": 950,
+   "why": "a roll costs 950"
+  },
+  {
+   "do": "expect",
+   "that": "use:wheel_sump.weapons1",
+   "gt": "@use:wheel_sump.weapons0",
+   "why": "the roll gave a weapon"
+  }
+ ]
+}
