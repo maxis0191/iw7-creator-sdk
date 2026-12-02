@@ -134,6 +134,8 @@ def walls(m):
     # a pier every 200 on the long walls (render only), half-brick, with a footing
     for yy in [1700.0 + 200.0 * k for k in range(5)]:
         for xs, sg in ((XW, +1.0), (XE, -1.0)):
+            if xs == XW and 1740.0 < yy < 2020.0:           # the pier at y 1900 stood in front of mural 4's middle (seen in the frame by_mural4)
+                continue
             xa, xb = (xs, xs + 10.0) if sg > 0 else (xs - 10.0, xs)
             K.rbox([xa, yy - 12.0, F, xb, yy + 12.0, CC], MAT['brick_w'], c=0.8)
             K.rbox([xa - (1.0 if sg < 0 else 0.0) * 0.0, yy - 14.0, F, xb, yy + 14.0, F + 8.0], MAT['brick_w'], c=0.8) if False else None

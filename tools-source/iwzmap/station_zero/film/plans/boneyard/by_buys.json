@@ -59,42 +59,6 @@
   {
    "do": "tp",
    "at": [
-    -3746.0,
-    3830.0,
-    -95.0
-   ],
-   "yaw": 0.0,
-   "snap": true
-  },
-  {
-   "do": "wait",
-   "s": 1
-  },
-  {
-   "do": "use",
-   "name": "heavy_shotgun",
-   "kind": "iw7_sonic_zmr",
-   "near": [
-    -3794.0,
-    3830.0,
-    -32.0
-   ]
-  },
-  {
-   "do": "expect",
-   "that": "use:heavy_shotgun.found",
-   "eq": 1,
-   "why": "the heavy_shotgun wall buy is a stock interaction"
-  },
-  {
-   "do": "expect",
-   "that": "use:heavy_shotgun.spent",
-   "eq": 1500,
-   "why": "the heavy_shotgun sells at 1500"
-  },
-  {
-   "do": "tp",
-   "at": [
     -3100.0,
     2200.0,
     -383.0

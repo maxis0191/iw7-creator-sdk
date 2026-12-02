@@ -5,43 +5,49 @@
    "name": "by_doors",
    "plan": "by_doors.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_walk",
    "plan": "by_walk.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_reach_a",
    "plan": "by_reach_a.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_reach_b",
    "plan": "by_reach_b.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_reach_c",
    "plan": "by_reach_c.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_reach_d",
    "plan": "by_reach_d.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   },
   {
    "name": "by_buys",
    "plan": "by_buys.json",
    "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
-   "library_dir": "C:/studio-data/sz/film/station/boneyard/plans/lib"
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
+  },
+  {
+   "name": "by_buys_b",
+   "plan": "by_buys_b.json",
+   "usermap": "C:/studio-data/sz/film/station/boneyard/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/west/plans/lib"
   }
  ]
 }

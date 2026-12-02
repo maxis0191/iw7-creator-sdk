@@ -48,7 +48,7 @@
   {
    "do": "chase",
    "tag": "d8_in",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -90,7 +90,7 @@
   {
    "do": "chase",
    "tag": "d8_out",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -132,7 +132,7 @@
   {
    "do": "chase",
    "tag": "d9_in",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -174,7 +174,7 @@
   {
    "do": "chase",
    "tag": "d9_out",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -216,7 +216,7 @@
   {
    "do": "chase",
    "tag": "d7_in",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -258,7 +258,7 @@
   {
    "do": "chase",
    "tag": "d7_out",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },

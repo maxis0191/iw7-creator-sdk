@@ -48,12 +48,12 @@ def walk():
             ('d7', (-2900.0, 3900.0, Z0, 180.0), (-3350.0, 3900.0, FS + Z0, 0.0), (-2800.0, 3900.0, Z0), (-3350.0, 3800.0, FS + Z0), 'D7 (the stair)')):
         s += tp(*a)
         s.append({'do': 'spawn', 'tag': tag + '_in', 'at': list(sb[:3]), 'count': 2, 'place': False})
-        s.append({'do': 'chase', 'tag': tag + '_in', 's': 80, 'reach': 96, 'allow_partial': True})
+        s.append({'do': 'chase', 'tag': tag + '_in', 's': 45, 'reach': 96, 'allow_partial': True})
         s.append({'do': 'expect', 'that': 'chase:%s_in.reached' % tag, 'eq': 2, 'why': '%s: two zombies from the far side come through to the player' % why})
         s.append({'do': 'kill', 'tag': tag + '_in'})
         s += tp(*b)
         s.append({'do': 'spawn', 'tag': tag + '_out', 'at': list(sa[:3]), 'count': 2, 'place': False})
-        s.append({'do': 'chase', 'tag': tag + '_out', 's': 80, 'reach': 96, 'allow_partial': True})
+        s.append({'do': 'chase', 'tag': tag + '_out', 's': 45, 'reach': 96, 'allow_partial': True})
         s.append({'do': 'expect', 'that': 'chase:%s_out.reached' % tag, 'eq': 2, 'why': '%s: two zombies from the near side go through to the player' % why})
         s.append({'do': 'kill', 'tag': tag + '_out'})
     return plan('by_walk', 'S-Y: D7, D8 and D9 open; zombies walk each of them both ways (the dead track from the platform pit, the hole to the Parlour, the stair of Shelter 7).', ['g1probe', 'szi1'], s)
@@ -64,20 +64,30 @@ def boneyard():
           ('z_car_e', (-3110.0, 1500.0, FB + Z0))]
     gb = [('z_camp_a', (-3700.0, 1830.0, FB + Z0)), ('z_camp_b', (-3150.0, 2420.0, FB + Z0)), ('z_wall_w', (-3746.0, 2150.0, FB + Z0)), ('z_wall_e', (-3054.0, 2030.0, FB + Z0)),
           ('z_wall_n', (-3180.0, 2530.0, FB + Z0))]
-    return [reach('by_reach_a', 'S-Y: the Boneyard, strip and elbow. A player stands at the paint shop at (-3300, 1640); two zombies from each of five spawner places reach him.', (-3300.0, 1640.0, FB + Z0, 270.0), ga, 80),
-            reach('by_reach_b', 'S-Y: the Boneyard, camp. A player stands at the elbow beside the carriage at (-3300, 1330); two zombies from each of five spawner places reach him.', (-3300.0, 1330.0, FB + Z0, 90.0), gb, 80)]
+    return [reach('by_reach_a', 'S-Y: the Boneyard, strip and elbow. A player stands at the paint shop at (-3300, 1640); two zombies from each of five spawner places reach him.', (-3300.0, 1640.0, FB + Z0, 270.0), ga, 45),
+            reach('by_reach_b', 'S-Y: the Boneyard, camp. A player stands at the elbow beside the carriage at (-3300, 1330); two zombies from each of five spawner places reach him.', (-3300.0, 1330.0, FB + Z0, 90.0), gb, 45)]
 
 
 def shelter():
     ga = [('z_vent_a', (-3500.0, 4150.0, 80.0)), ('z_vent_b', (-3300.0, 4450.0, 80.0)), ('z_vent_c', (-3650.0, 4560.0, 80.0)), ('z_bunk_a', (-3700.0, 4480.0, FS + Z0)), ('z_bunk_b', (-3140.0, 4300.0, FS + Z0))]
     gb = [('z_bunk_c', (-3700.0, 4060.0, FS + Z0)), ('z_bunk_d', (-3140.0, 4120.0, FS + Z0)), ('z_hatch', (-3700.0, 4590.0, FS + Z0)), ('z_wall_w', (-3746.0, 4340.0, FS + Z0)), ('z_wall_e', (-3054.0, 4540.0, FS + Z0))]
-    return [reach('by_reach_c', 'S-Y: Shelter 7, part 1 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), ga, 80),
-            reach('by_reach_d', 'S-Y: Shelter 7, part 2 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), gb, 80)]
+    return [reach('by_reach_c', 'S-Y: Shelter 7, part 1 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), ga, 45),
+            reach('by_reach_d', 'S-Y: Shelter 7, part 2 of 2. A player stands in the lobby at (-3400, 3830); two zombies from each of five spawner places reach him.', (-3400.0, 3830.0, FS + Z0, 90.0), gb, 45)]
+
+
+def buys_heavy():
+    s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 100000}, {'do': 'doors'}]
+    x, y, z = -3794.0, 3830.0, FS
+    s += tp(x + 48.0, y, z + 1.0, 0.0)
+    s.append({'do': 'use', 'name': 'heavy_shotgun', 'kind': 'iw7_sonic_zmr', 'near': [x, y, z + 64.0]})
+    s.append({'do': 'expect', 'that': 'use:heavy_shotgun.found', 'eq': 1, 'why': 'the heavy shotgun wall buy is a stock interaction'})
+    s.append({'do': 'expect', 'that': 'use:heavy_shotgun.spent', 'eq': 1500, 'why': 'the heavy shotgun sells at 1500'})
+    return plan('by_buys_b', 'S-Y: the heavy shotgun of Shelter 7 sells at 1500 (own plan: the camp shotgun is the same stock weapon, a second buy of it is an ammo refill).', ['g1probe', 'szperks'], s)
 
 
 def buys():
     s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 100000}, {'do': 'doors'}]
-    for tag, kind, x, y, z, yaw, price, dx, dy in (('shotgun', 'iw7_sonic_zmr', -3006.0, 1800.0, FB, 180.0, 1000, -48.0, 0.0), ('heavy_shotgun', 'iw7_sonic_zmr', -3794.0, 3830.0, FS, 0.0, 1500, 48.0, 0.0)):
+    for tag, kind, x, y, z, yaw, price, dx, dy in (('shotgun', 'iw7_sonic_zmr', -3006.0, 1800.0, FB, 180.0, 1000, -48.0, 0.0),):
         s += tp(x + dx, y + dy, z + 1.0, yaw)
         s.append({'do': 'use', 'name': tag, 'kind': kind, 'near': [x, y, z + 64.0]})
         s.append({'do': 'expect', 'that': 'use:%s.found' % tag, 'eq': 1, 'why': 'the %s wall buy is a stock interaction' % tag})
@@ -95,7 +105,7 @@ def main():
     ap.add_argument('--libs', default=LIBS)
     a = ap.parse_args()
     names = []
-    for p in [doors(), walk()] + boneyard() + shelter() + [buys()]:
+    for p in [doors(), walk()] + boneyard() + shelter() + [buys(), buys_heavy()]:
         json.dump(p, open(os.path.join(HERE, p['name'] + '.json'), 'w', encoding='utf-8'), indent=1)
         names.append(p['name'])
     batch = {'schema': 'iw7.gamelab-batch/1', 'runs': [{'name': n, 'plan': n + '.json', 'usermap': a.usermap, 'library_dir': a.libs} for n in names]}

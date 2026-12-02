@@ -48,7 +48,7 @@
   {
    "do": "chase",
    "tag": "z_track_a",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -66,7 +66,7 @@
   {
    "do": "chase",
    "tag": "z_strip_s",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -84,7 +84,7 @@
   {
    "do": "chase",
    "tag": "z_roof",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -102,7 +102,7 @@
   {
    "do": "chase",
    "tag": "z_car_w",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },
@@ -120,7 +120,7 @@
   {
    "do": "chase",
    "tag": "z_car_e",
-   "s": 80,
+   "s": 45,
    "reach": 96,
    "allow_partial": true
   },

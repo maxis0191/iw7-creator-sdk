@@ -24,8 +24,22 @@ the other order takes the machine with the room. When `claude/sz-east` merges, i
   the wall of posters with Vayle's page 2 (marker `vayle_page`), the cable drum, 8 bare bulbs, the hand lamp, 10 spawners, the wheel (south wall), the heavy shotgun (1500, stand-in class: the stock shotgun) on the west wall.
 - Parlour (west section's file, minimal): the opening of D9 in `pa_wall_s` (collision, faces, skirting), a floor patch, two trunks moved out of the hole's mouth.
 
-## Proof
-(see the section "Results" below)
+## Results [m] (1-2 Dec 2026)
+- `studio check`: 0 validation errors, emit errors 0, reach failures 0, 14 of 14 cameras clear. `ok` stays false only on game-route rows of ceiling spawners whose route start has no cell: `cord_spawn_canopy`,
+  `br_spawn_roof`, `plat_spawn_ceiling_east` (other sections') and mine, `by_spawn_roof` (moved twice, still STOPS 5 of 5: same class, "?"). Not chased.
+- Compile refused once with no detail; the cause (one spawner on no navigation floor) was found with `studio emit`; ledger `studio-live-start-emit-refused-no-detail`. Stair walls of `B.stair` left LINK_BLOCKED links: ledger
+  `studio-stair-sidewalls-link-blocked`; Shelter 7's stair is twelve `B.box` step solids (128 wide, y 3840..3968, foot x -3200).
+- Draft bake `bake --draft`: 1,695 s (texel as the document: it fit). `cp_iwz.ff` 338,367,836 bytes, `um\cp_iwz`.
+- Forge `batch --no-cache` (compressed time, headless): `by_doors` 28/28 (D7, D8, D9: closed stops the hull, price spent, open passes, zone active), `by_reach_a/b` (Boneyard, 10 spawner places) 5/5 each,
+  `by_reach_c/d` (Shelter 7, 10 places) 5/5 each, `by_buys` shotgun 1000 and Sour Grudges found, `by_buys_b` heavy shotgun 1500 (own run, PASS 2/2). **`by_walk` 4/6: D9 both ways passes; D8 "far side to the platform"
+  1 of 2 zombies, D7 "shelter up the stair to the Arcade" 0 of 2 (the other directions pass). Open: the stair up (step boxes, rise 8) or the 128 doorway sill; not diagnosed.**
+- Capsule Post `t1_routes`/`t1_rules`: NOT run (over budget).
+- Frames `C:\studio-data\szilm\stationoneyard1\on` (14 cameras, state on), sheet `sheet_boneyard.png`.
 
-## Stand-ins and weak points
-(see the section "Results" below)
+## Stand-ins and weak points (my own eyes, sheet)
+- Murals 4 and 5 are procedural (Pillow, no image model reachable): they read as clean cartoon paint, not an old wall; mural 4 had a brick pier standing over its middle (fixed in the module, not re-shot).
+- The carriage is authored boxes: flat panels, black window slabs, the lower body very dark; no interior. "Two wrecked shells stacked aslant" is one carriage. The camp's dressing is mostly the generic scatter (bags, drums, cartons).
+- Shelter 7: walls and 150-wide posters are bright cream and blow out under the bulb cones; the ceiling bulbs throw hard cones; bunks are thin; no hand-crank motion, the locker and Vayle page are dressing with markers
+  only (no script). Heavy shotgun is the stock shotgun (stand-in class). The D7 blast leaf is wound into the wall's head and the wheel hangs beside the door (arcade_shell.west_end, doorway widened to 128: hall_body, hall_dress_r9).
+- Sour Grudges move from the Converter Hall conflicts with `claude/sz-east`'s op that parks it (the lead drops that op). Live Rail collector shoe not placed. Neon copy: one call, 21 keys.
+- The mouth of D8: other layers' props inside it are removed by the module (`mouth_props_removed`).
