@@ -145,7 +145,7 @@ def organ(m):
         K.soup.add(MAT['brass'], lathe(X0 + 22.0, y, F + h, [(r, 0.0), (r * 1.7, 12.0)], sides=12, axis='z'))
         K.rbox([X0 + 0.6, y - 2.0, F + 90.0, X0 + 22.0 - r + 1.0, y + 2.0, F + 94.0], MAT['ironp'], c=0.3)
     K.rbox([X0 + 0.5, 2530.0, F + 4.0, X0 + 40.0, 3400.0, F + 10.0], MAT['ironp'], c=1.0)
-    K.clip(m, [X0 + 8.0, 2530.0, F, X0 + 36.0, 3400.0, F + 100.0], id='bv_pipes_clip', layer='bv_joinery')
+    K.clip(m, [X0 - 2.0, 2530.0, F, X0 + 36.0, 3400.0, F + 100.0], id='bv_pipes_clip', layer='bv_joinery')       # flush to the wall: the 8 unit slot between them was a standing place no body fits (WALKABLE_OFF_NAV, integ check)
     # the tube mouth on the north-west wall: an iron ring in the wall, a dark bore (a spawner comes out of it)
     K.soup.add(MAT['ironp'], lathe(X0 + 0.5, 3470.0, F + 70.0, [(48.0, 0.0), (48.0, 8.0)], sides=20, axis='x'))
     K.soup.add(MAT['black'], lathe(X0 + 8.4, 3470.0, F + 70.0, [(38.0, 0.0), (38.0, 0.4)], sides=20, axis='x'))
@@ -227,6 +227,7 @@ def gallery(m):
     K.clip(m, [x0, y0 - 3.0, GAL_Z, x1, y0 - 1.0, GAL_Z + 44.0], id='bv_gallery_rail_clip', layer='bv_joinery')
     xs0 = STAIR_X[1] - steps * 16.0
     K.rbox([xs0, 3510.0, GAL_Z + 36.0, STAIR_X[1], 3512.0, GAL_Z + 40.0], MAT['steel2'], c=0.2) if False else None
+    K.clip(m, [xs0, 3588.0, F, STAIR_X[1], 3600.0, GAL_Z], id='bv_gallery_stair_gap_clip', layer='bv_joinery')       # the 10 unit slot between the stair's side wall (y 3590) and the north wall: not a standing place (WALKABLE_OFF_NAV)
     B.sign(m, text=copy_get('bv_gallery', 'GALLERY - MIND THE WHEEL'), at=(-3840.0, 3556.0, F + 68.0), normal=(-1.0, 0.0, 0.0), size=(70.0, 9.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.1, 0.1, 0.12], layer='bv_joinery', id='bv_sign_gallery')
     K.place(m, 'com_barrel_black_dirt_havok', -4700.0, 3550.0, z=GAL_Z, id='bv_gal_barrel', clip=True)
