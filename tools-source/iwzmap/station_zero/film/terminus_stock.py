@@ -44,6 +44,9 @@ def materials(m, T):
 def place(m, model, cx, cy, yaw=0.0, z=0.0, clip=None, scale=1.0, id=None):
     """K.place, but never fatal: an unknown model is reported (K.report) and skipped"""
     p0 = PARTS.get(model)
+    if _KEEP and z < 100.0 and any(r[0] - 26.0 <= cx <= r[2] + 26.0 and r[1] - 26.0 <= cy <= r[3] + 26.0 for r in _KEEP):
+        K.report.setdefault('skipped_in_keepout', []).append(model)      # nothing stands on a Forge hull-trace point, an arrival slot or the machine's use area
+        return None
     if clip and p0 and _KEEP:      # a solid prop never within 20 of a Forge hull-trace point, an arrival slot or the machine
         ext = max(max(abs(v) for v in (p0['mins'][0], p0['maxs'][0], p0['mins'][1], p0['maxs'][1])) * scale, 0.0)
         if any(r[0] - ext - 20.0 <= cx <= r[2] + ext + 20.0 and r[1] - ext - 20.0 <= cy <= r[3] + ext + 20.0 for r in _KEEP):
