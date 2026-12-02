@@ -18,7 +18,9 @@ Worker V1, branch `claude/sz-vault1` (from `claude/sz-film` 4c74c80). Brief: the
 - Surfaces: stock IW7 materials only (`w/concrete_tiles_01`, `metal_trim_catwalk_sdf_01`, `metal_painted_02_dark`, `metal_rusted_01`, `brick_wall_16_red_worn`, `frag_brick_worn`, `plaster_wall_04_beige`, `concrete_curb_dry_01`, `metal_corrugated_01`, `asphalt_01`, `concrete_wall_12_lined_dirty`, `metal_painted_grey_03`). No procedural picture is used; stock tiles project by the material's world size, so nothing is stretched.
 
 ## Proof
-State at 2 Dec 2026 22:40 (draft stage, no frame seen yet):
-- `studio check` on the whole-map doc with the new Vault: ok, 0 errors, 633 networked entities (before: 637).
-- Draft frames: none yet. A whole-map draft sync ran 23 min without ending (stopped); lean look docs fail `live start` (nav LINK_BLOCKED/NAV_FLOATING when other zones' layers go, `audio_layout` when their lights go), logged in TOOL-FAULTS.md. A look-only live mode is being built by the lead; drafts resume on it.
-- Final record frames, Forge plans and the texel-scale table are still to do.
+Measured, 3 Dec 2026 (whole-map doc `C:\studio-data\sz\film\vault1\doc_whole`, Studio main 149ed4c):
+- `studio check`: ok, 0 errors (networked entities 637 before the rebuild, 633 after; `proof/check_*_whole.json`).
+- Final frames (real `bake --final --force`, 3,924 s on the whole map): `vault1\final\west_vault_{door,lever,wheel,organ}.png`. Look-only draft-bake frames: `vault1\final_look\` (the final bake does not run on the look-only doc: the gameplay gate refuses it).
+- Forge on the emitted map (`vault1\um\cp_iwz`, compressed time speed 50, not real time, headless server and one bot): `w1_vault_a` PASS 13/13 steps 4/4 expects; `w1_vault_b` PASS 13/13, 4/4; `w1_doors` PASS 16/16, 20/20; `w1_buys` PASS 9/9, 4/4 (one note: a teleport snapped 6.1 units). Results: `vault1\proof\forge_vault.json`.
+- Surfaces: stock only, no procedural picture. Stock tiling materials project by the material's world size; no per-surface texel table was measured.
+- Not done: a per-surface texel table; a real-time or joined-client run; the lever frame is weak (the lever handle is dark on a dark wall; a yellow stock cabinet and a foreground drum sit on its left and bottom edge).
