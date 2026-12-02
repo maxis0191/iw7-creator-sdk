@@ -1,0 +1,222 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "barn_d14",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "BARN: D14 (the cable-way door, Car Barn to the Converter Hall, debris_1000, x 3700..3892 in the wall y 2184..2216): closed blocks the hull and zombies placed in the Barn, bought opens, the Barn's zombies then reach the player on the Converter Hall side",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3796,
+    2330,
+    -319
+   ],
+   "yaw": 270,
+   "snap": true
+  },
+  {
+   "do": "state",
+   "name": "start"
+  },
+  {
+   "do": "trace",
+   "name": "closed",
+   "hull": true,
+   "points": [
+    [
+     3730,
+     2120,
+     -300,
+     3730,
+     2260,
+     -300
+    ],
+    [
+     3796,
+     2120,
+     -300,
+     3796,
+     2260,
+     -300
+    ],
+    [
+     3860,
+     2120,
+     -300,
+     3860,
+     2260,
+     -300
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_0.hit",
+   "why": "closed D14 stops the hull (x 3730)",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_1.hit",
+   "why": "closed D14 stops the hull (x 3796)",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "trace:closed_2.hit",
+   "why": "closed D14 stops the hull (x 3860)",
+   "eq": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "shut",
+   "at": [
+    3796,
+    2100,
+    -319
+   ],
+   "count": 2,
+   "place": true
+  },
+  {
+   "do": "chase",
+   "tag": "shut",
+   "s": 20,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:shut.reached",
+   "why": "zombies placed in the Barn do not pass the closed D14",
+   "eq": 0
+  },
+  {
+   "do": "kill",
+   "tag": "shut"
+  },
+  {
+   "do": "use",
+   "name": "door",
+   "kind": "debris_1000",
+   "near": [
+    3796,
+    2178,
+    -296
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:door.found",
+   "why": "D14's purchase struct is a stock interaction",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "use:door.spent",
+   "why": "D14 costs 1000",
+   "eq": 1000
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "trace",
+   "name": "open",
+   "hull": true,
+   "points": [
+    [
+     3730,
+     2120,
+     -300,
+     3730,
+     2260,
+     -300
+    ],
+    [
+     3796,
+     2120,
+     -300,
+     3796,
+     2260,
+     -300
+    ],
+    [
+     3860,
+     2120,
+     -300,
+     3860,
+     2260,
+     -300
+    ]
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_0.hit",
+   "why": "bought D14 lets the hull through (x 3730)",
+   "eq": 0
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_1.hit",
+   "why": "bought D14 lets the hull through (x 3796)",
+   "eq": 0
+  },
+  {
+   "do": "expect",
+   "that": "trace:open_2.hit",
+   "why": "bought D14 lets the hull through (x 3860)",
+   "eq": 0
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    3796,
+    2060,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "in",
+   "at": [
+    4100,
+    1800,
+    -320
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "in",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:in.reached",
+   "why": "zombies of the Barn floor reach the player in the Converter Hall once D14 is bought",
+   "eq": 4
+  }
+ ]
+}
