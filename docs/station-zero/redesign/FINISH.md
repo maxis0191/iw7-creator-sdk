@@ -141,3 +141,9 @@ Terminus, Vault, Breach, Converter Hall (with the arc lights that cast the Excha
 Parlour, Staff Stair, Cordon, Shelter 7, Signal Cabin, Police Post, Car Barn, Boneyard. Reviewers' words for the three worst: Terminus "every surface the same repeating green
 stripe, a tiny object in a huge empty room, the red pedestal a placeholder"; Vault "huge empty floor with a smeared texture"; Breach "stairs a single stretched wood slab, no
 purpose". Known crash risk: the gas grade `cp_zmb_bw` (Parlour, Vault, Breach) killed the live session twice when set (Q1 report; not proven) - not in any shipped build until proven.
+
+### 6.1 Terminus passes T2-T4 (2 Dec 2026): parked at 5.4-6.6
+Blind panels (3 reviewers, stock anchors 7.4-8.0 in the same panels): T1 3.15, T2 drawn paper 4.0, T3 stock surfaces + props 6.63 / 5.93 / 5.82, T4 Arcade-method architecture 6.02 (pass 1) / 5.43 (pass 2 grime), with T3 p8 at 6.03 in T4's panel. Panel-to-panel noise on the same frames is ~0.6: compare versions only inside one panel.
+Merged: T4 (c67d461), Forge t1_buy 34/34, t1_trip 31/31 on the whole map. Readability rose to 7.1-7.7; materials stayed 4.2-4.7.
+Lead's reading of the remaining defect (zoom of final2): no texel pixelation; the procedural bricks are small on screen with strong per-tile tone variance, which reads as a pixel mosaic, and the gloss/normal maps do not show. Grime as flat bands and floor dirt as an overlay read pasted. Next Terminus pass (later, not now): per-tile tone variance down to ~0.02, larger glazed tiles with visible specular, grime as a vertical gradient baked into the tile picture, a train car or another large silhouette to fill the floor.
+Lessons for every zone: (1) shoot on a final bake (draft leaves white squares, paper-pile models leave black blots); (2) never cut decoration without replacing its density; (3) Studio-built rooms need architecture (Arcade kit) AND calm materials: noisy procedural tone reads cheap.
