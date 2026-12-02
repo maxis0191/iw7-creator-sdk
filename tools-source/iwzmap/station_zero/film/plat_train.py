@@ -37,6 +37,7 @@ OPEN_END = {1: 'e', 2: 'we', 3: 'we', 4: 'we', 5: 'we', 6: 'w'}      # WORLD end
 CARS = CARS_ALL[:6] if TUNNEL_CARS else CARS_ALL[:4]            # origins; a car spans c -267 .. c +267 (the clip c -268 .. c +268), 534 apart
 HALF_X, HALF_Y = 268.0, 66.5
 DOOR_BAY = (-158.0, -70.0)
+BAY_MARGIN = 24.0                                 # a door-bay nav cell centre keeps this far from each jamb (the zombie's half width 15 and a margin)
 TUNNEL_X0 = 2400.0                                # the platform_a / tunnel_e volume boundary (the tunnel mouth)
 HOLE_Y, HOLE_Z0, HOLE_Z1 = (1462.0, 1514.0), -320.3, -205.0      # the gangway doorway: the aisle's width, from the floor up to a lintel
 SLOT_Y = (1548.0, 1566.0)                          # the sill plate on the platform side (the car's collision ends 1550.3, the deck edge 1566)
@@ -286,8 +287,15 @@ def base_nav(plan):
                 rows.append([i, 46, -320.41, aw if (i + 0.5) * 32 < TUNNEL_X0 else an])
         bx0, bx1 = (c + DOOR_BAY[0], c + DOOR_BAY[1]) if yaw == 0.0 else (c - DOOR_BAY[1], c - DOOR_BAY[0])
         js = (47, 48) if yaw == 0.0 else (45, 44)
-        for i in range(int(bx0 // 32) - 1, int(bx1 // 32) + 2):
-            if bx0 <= (i + 0.5) * 32 <= bx1:
+        # F1 (2 Dec 2026): the door-bay cells that lie within BAY_MARGIN of a jamb go (a path from the deck to such a cell cut the jamb's corner and the zombie pinned
+        # at the cell edge, car 2: z_deck_c at x 832); at least the cell nearest the slot centre stays, so the path funnels through the slot's middle
+        cols = [i for i in range(int(bx0 // 32) - 1, int(bx1 // 32) + 2) if bx0 <= (i + 0.5) * 32 <= bx1]
+        good = [i for i in cols if bx0 + BAY_MARGIN <= (i + 0.5) * 32 <= bx1 - BAY_MARGIN]
+        if not good:
+            good = [min(cols, key=lambda i: abs((i + 0.5) * 32 - (bx0 + bx1) / 2))]
+        rep['bay%d_cols' % n] = [(i + 0.5) * 32 for i in good]
+        for i in good:
+            if True:
                 for j in js:
                     if (i, j) not in have:
                         rows.append([i, j, -320.41, dn])
