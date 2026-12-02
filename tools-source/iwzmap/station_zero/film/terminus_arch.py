@@ -30,7 +30,7 @@ K = TS.K
 ARCADE_TILES = r'C:\studio-data\sz\film\art\arcade\tiles'
 
 MAT = {
-    'wall': 'w/sz_term_wall', 'wall_dirty': 'w/sz_term_wall_dirty', 'dado': 'w/sz_term_dado', 'floor': 'w/sz_term_floor', 'tactile': 'w/sz_term_tactile',
+    'wall': 'w/sz_term_wall', 'wall_dirty': 'w/sz_term_wall_dirty', 'dado_mid': 'w/sz_term_dado_mid', 'dado_dirty': 'w/sz_term_dado_dirty', 'dado': 'w/sz_term_dado', 'floor': 'w/sz_term_floor', 'tactile': 'w/sz_term_tactile',
     'ceil': 'w/sz_term_ceiling', 'plaster': 'w/plaster_wall_04_beige', 'stripe': 'w/sz_term_stripe', 'black': 'w/metal_painted_01_black', 'stone': 'w/concrete_curb_dry_01',
     'yellow': 'w/metal_painted_scratched_yellow', 'steel': 'w/metal_painted_grey_03', 'girder': 'w/metal_painted_02_dark', 'bed': 'w/concrete_wall_12_lined_dirty',
     'sleeper': 'w/wood_antique_flat_trim_darkbrown_01', 'rail': 'w/metal_painted_02_dark', 'wood': 'w/wood_antique_panel_trim_01', 'alu': 'w/metal_aluminum_trim_03',
@@ -45,14 +45,13 @@ def materials(m, T):
     """the document's own tiling materials (B.material, as the Arcade's): the Terminus palette is cream tile, a bottle-green dado, an orange route stripe"""
     P_ = TT.make_all()
     m.use('terminus_materials')
-    B.material(m, 'sz_term_wall', P_['wall_c.png'], gloss=P_['wall_g.png'], tile=64.0, id='terminus_mat_wall')
-    B.material(m, 'sz_term_wall_dirty', P_['wall_dirty_c.png'], gloss=P_['wall_dirty_g.png'], tile=64.0, id='terminus_mat_wall_dirty')
-    B.material(m, 'sz_term_stripe', P_['stripe_c.png'], gloss=P_['stripe_g.png'], tile=64.0, id='terminus_mat_stripe')
-    B.material(m, 'sz_term_dado', P_['dado_c.png'], gloss=P_['dado_g.png'], tile=64.0, id='terminus_mat_dado')
-    B.material(m, 'sz_term_floor', P_['floor_c.png'], gloss=P_['floor_g.png'], tile=384.0, id='terminus_mat_floor')
+    for nm, tl in (('wall', 64.0), ('wall_dirty', 64.0), ('dado', 64.0), ('dado_mid', 64.0), ('dado_dirty', 64.0), ('stripe', 64.0), ('floor', 256.0)):
+        B.material(m, 'sz_term_' + nm, P_[nm + '_c.png'], normal=P_[nm + '_n.png'], gloss=P_[nm + '_g.png'], tile=tl, id='terminus_mat_' + nm)
     B.material(m, 'sz_term_tactile', P_['tactile_c.png'], gloss=0.35, tile=24.0, id='terminus_mat_tactile')
     B.material(m, 'sz_term_ceiling', os.path.join(ARCADE_TILES, 'ceiling_c.png'), gloss=0.12, tile=96.0, id='terminus_mat_ceiling')
-    return TS.materials(m, T)
+    mat = TS.materials(m, T)
+    mat['post_top'] = 'w/metal_painted_red_01'          # the post's top plate: a red oxide paint that takes the key, not the dark brushed metal that read as a black hole
+    return mat
 
 
 rb = K.rbox
@@ -98,7 +97,9 @@ def wall_skin(T):
     rb([T.X1 - 2.0, T.Y0, T.ZP, T.X1, T.YE, T.ZD], MAT['wall'], c=0.3)
     rb([T.X0, T.YE - 2.0, T.ZP, T.X1, T.YE, T.ZD - 1.0], MAT['wall'], c=0.3)                    # the platform's fascia
     rb([T.X0, T.YE - 3.0, T.ZD - 8.0, T.X1, T.YE + 8.0, T.ZD], MAT['stone'], c=0.8)                 # the coping: a stone nosing over the fascia
-    ring(T, 10.0, DADO_TOP, MAT['dado'], 3.0, skip=('far',))          # the track side's far wall stays cream: the green read black there (no light reaches it)
+    ring(T, 10.0, DADO_TOP, MAT['dado'], 3.0, skip=('far',))
+    ring(T, 26.0, 46.0, MAT['dado_mid'], 3.25, skip=('far',))                                      # grime at the wall foot: two bands, darker toward the floor
+    ring(T, 10.0, 26.0, MAT['dado_dirty'], 3.5, skip=('far',))          # the track side's far wall stays cream: the green read black there (no light reaches it)
     ring(T, 0.0, 10.0, MAT['black'], 3.4)                                                          # skirting
     ring(T, DADO_TOP, DADO_TOP + 6.0, MAT['plaster'], 4.2)                                         # bullnose cap
     ring(T, DADO_TOP + 6.0, STRIPE_TOP, MAT['stripe'], 3.0)                                        # the route stripe
@@ -118,7 +119,7 @@ def wall_skin(T):
 def _column(T, x, y, w, c=CH):
     """one column's solids by material: plinth, green tile shaft, bullnose, orange band, cream shaft, flared capital"""
     zc = T.ZC - 30.0
-    secs = [('dado', 0.0, 14.0, 4.0), ('dado', 14.0, DADO_TOP, 0.0), ('plaster', DADO_TOP, DADO_TOP + 6.0, 2.0), ('stripe', DADO_TOP + 6.0, STRIPE_TOP, 1.0), ('wall', STRIPE_TOP, 268.0, 0.0)]
+    secs = [('dado', 0.0, 14.0, 4.0), ('dado', 14.0, DADO_TOP, 0.0), ('dado_mid', 30.0, 50.0, 0.4), ('dado_dirty', 14.0, 30.0, 0.7), ('plaster', DADO_TOP, DADO_TOP + 6.0, 2.0), ('stripe', DADO_TOP + 6.0, STRIPE_TOP, 1.0), ('wall', STRIPE_TOP, 268.0, 0.0)]
     for mk, z0, z1, e in secs:
         if mk == 'stripe':            # a glazed band with bevelled edges
             rings = [(z0, w + 2 * e - 3.0), (z0 + 1.6, w + 2 * e), (z1 - 1.6, w + 2 * e), (z1, w + 2 * e - 3.0)]
@@ -348,7 +349,7 @@ def lights(m, T, mat):
             if r == 2:
                 B.light(m, (x, y, T.ZC - 14.0), color=(0.9, 0.95, 1.0), radius=170.0, intensity=2.0, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
             else:
-                B.light(m, (x, y, T.ZC - 14.0), color=(1.0, 0.97, 0.9), radius=TS.FIX_R * 1.15, intensity=TS.FIX_I, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
+                B.light(m, (x, y, T.ZC - 14.0), color=(1.0, 0.97, 0.9), radius=102.0, intensity=TS.FIX_I * 1.35, group=T.LIGHT_GROUP, id='terminus_panel_%d_light' % n)
     # the beam, the machine's key, the glow, the reel's frame (as T3)
     tx, ty, tz = T.SCREEN[0], T.SCREEN[1], T.SCREEN[2]
     d = (tx - T.LENS[0], ty - T.LENS[1], tz - T.LENS[2])
@@ -357,6 +358,10 @@ def lights(m, T, mat):
     B.light(m, T.LENS, color=(1.0, 0.74, 0.42), radius=ln * 1.5, intensity=T.BEAM, group=T.LIGHT_GROUP, type='spot', dir=[round(v / ln, 4) for v in d], inner=round(half * 0.85, 1),
             outer=round(half * 1.3, 1), id='terminus_beam')
     T.machine_key(m, mat)
+    B.light(m, (T.MACH[0] - 70.0, T.MACH[1] + 20.0, 120.0), color=(0.55, 0.82, 1.0), radius=110.0, intensity=4.0, group=T.LIGHT_GROUP, id='terminus_machine_rim')     # the projector's own cool rim, against the warm beam
+    mx, my = T.MACH
+    for bx in ((mx - 22.0, my - 44.0, mx + 22.0, my - 42.4), (mx - 22.0, my + 42.4, mx + 22.0, my + 44.0), (mx - 22.0, my - 44.0, mx - 20.4, my + 44.0), (mx + 20.4, my - 44.0, mx + 22.0, my + 44.0)):
+        K.rbox([bx[0], bx[1], 40.0, bx[2], bx[3], 41.4], MAT['brass'], c=0.3)               # a brass rim on the post's top plate
     B.light(m, (tx, T.Y0 + 70.0, 30.0), color=(1.0, 0.68, 0.36), radius=130.0, intensity=1.0, group=T.LIGHT_GROUP, id='terminus_screen_glow')
     pw, ph = T.SCREEN[3] + 36.0, T.SCREEN[4] + 36.0
     K.rbox([tx - pw / 2 - 5.0, T.Y0, tz - ph / 2 - 5.0, tx + pw / 2 + 5.0, T.Y0 + 3.0, tz + ph / 2 + 5.0], MAT['black'], c=0.4)

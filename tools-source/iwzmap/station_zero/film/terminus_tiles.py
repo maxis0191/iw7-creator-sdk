@@ -128,17 +128,17 @@ def wear_decal(px=512, seed=1, kind='path'):
         for _ in range(26):
             x, y = rnd.gauss(px / 2, px * 0.18), rnd.gauss(px / 2, px * 0.07)
             rx, ry = rnd.uniform(px * 0.05, px * 0.2), rnd.uniform(px * 0.02, px * 0.06)
-            d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=rnd.randint(36, 90))
+            d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=rnd.randint(70, 140))
     elif kind == 'blot':
         for _ in range(18):
             x, y = rnd.gauss(px / 2, px * 0.12), rnd.gauss(px / 2, px * 0.12)
             r = rnd.uniform(px * 0.05, px * 0.17)
-            d.ellipse([x - r, y - r, x + r, y + r], fill=rnd.randint(40, 100))
+            d.ellipse([x - r, y - r, x + r, y + r], fill=rnd.randint(80, 150))
     else:
         for _ in range(30):
             x, y = rnd.uniform(0, px), rnd.gauss(px * 0.82, px * 0.08)
             rx, ry = rnd.uniform(px * 0.05, px * 0.2), rnd.uniform(px * 0.03, px * 0.09)
-            d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=rnd.randint(40, 100))
+            d.ellipse([x - rx, y - ry, x + rx, y + ry], fill=rnd.randint(80, 150))
     a = a.filter(ImageFilter.GaussianBlur(px * 0.03))
     n = Image.effect_noise((px, px), 60).filter(ImageFilter.GaussianBlur(1.0))
     a = Image.eval(Image.blend(a, n, 0.0), lambda v: v)
@@ -252,34 +252,8 @@ def make_all(out=OUT):
         p = os.path.join(out, name)
         P[name] = p
         return not (os.path.isfile(p) and os.path.getmtime(p) > os.path.getmtime(__file__))
-    if want('wall_c.png'):
-        c, g = brick_tile(CREAM, seed=11)
-        c.save(P['wall_c.png'])
-        g.save(os.path.join(out, 'wall_g.png'))
-        tiletest(c, os.path.join(out, 'wall_tiletest.jpg'))
-    P['wall_g.png'] = os.path.join(out, 'wall_g.png')
-    if want('wall_dirty_c.png'):
-        c, g = brick_tile([_clampc(v, 0.74) for v in CREAM], seed=12, gl_tile=(150, 210), craze=1.0, stain=1.0)
-        c.save(P['wall_dirty_c.png'])
-        g.save(os.path.join(out, 'wall_dirty_g.png'))
-    P['wall_dirty_g.png'] = os.path.join(out, 'wall_dirty_g.png')
-    if want('dado_c.png'):
-        c, g = brick_tile(GREEN, seed=13, gl_tile=(236, 250), craze=0.9)
-        c.save(P['dado_c.png'])
-        g.save(os.path.join(out, 'dado_g.png'))
-        tiletest(c, os.path.join(out, 'dado_tiletest.jpg'))
-    P['dado_g.png'] = os.path.join(out, 'dado_g.png')
-    if want('stripe_c.png'):
-        c, g = brick_tile(ORANGE, seed=14, gl_tile=(225, 248), craze=1.2, stain=1.6)
-        c.save(P['stripe_c.png'])
-        g.save(os.path.join(out, 'stripe_g.png'))
-    P['stripe_g.png'] = os.path.join(out, 'stripe_g.png')
-    if want('floor_c.png'):
-        c, g = floor_terrazzo()
-        c.save(P['floor_c.png'])
-        g.save(os.path.join(out, 'floor_g.png'))
-        tiletest(c, os.path.join(out, 'floor_tiletest.jpg'))
-    P['floor_g.png'] = os.path.join(out, 'floor_g.png')
+    import terminus_tiles2
+    terminus_tiles2.make(out, P, want)
     if want('tactile_c.png'):
         tactile().save(P['tactile_c.png'])
     for k, kind in enumerate(('path', 'blot', 'edge')):
