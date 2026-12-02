@@ -50,8 +50,14 @@
    "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
   },
   {
-   "name": "x1_route",
-   "plan": "x1_route.json",
+   "name": "x1_route_fwd",
+   "plan": "x1_route_fwd.json",
+   "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
+   "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
+  },
+  {
+   "name": "x1_route_rev",
+   "plan": "x1_route_rev.json",
    "usermap": "C:/studio-data/sz/film/station/exchange/um/cp_iwz",
    "library_dir": "C:/studio-data/sz/film/station/exchange/plans/lib"
   }

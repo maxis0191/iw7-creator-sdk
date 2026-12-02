@@ -127,18 +127,20 @@ def buys():
 
 
 def route():
-    s = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
-    s += tp(4090.0, 2290.0, -319.0, 270.0)
-    s += [{'do': 'spawn', 'tag': 'z_post', 'at': [2110.0, 4220.0, 0.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_post', 's': 150, 'reach': 96, 'allow_partial': True},
+    """the great east loop between the Post and Platform A, each way one whole walk (one plan each: a plan holds 600 s)"""
+    f = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
+    f += tp(4090.0, 2290.0, -319.0, 270.0)
+    f += [{'do': 'spawn', 'tag': 'z_post', 'at': [2110.0, 4220.0, 0.0], 'count': 2, 'place': False}, {'do': 'chase', 'tag': 'z_post', 's': 200, 'reach': 96, 'allow_partial': True},
           {'do': 'expect', 'that': 'chase:z_post.reached', 'eq': 2, 'why': 'zombies of the Post locker spawner walk the stair, D17, the Exchange, D16 and the hall to the player at the breaker (the great east loop, one way)'}]
-    # the other way, one walk: Platform A east end to the player at the Post door (about 3,300 units, 90 s or more). Probe data of 2 Dec: a zombie of this walk was removed (attacker set, no damage type) at 45 s mid-flight on the
+    # the other way: Platform A east end to the player at the Post door (about 3,300 units, 90 s or more). Probe data of 2 Dec: a zombie of this walk was removed (attacker set, no damage type) at 45 s mid-flight on the
     # hall's gantry stair and the pair of a second run at 5.5 s, with their health and the navigation under them fine (nav_off under 11) and no kill volume of the map at either place; the forward walk survived 94 s. The stock
     # zombie cleanup is the suspect, so the plan marks its zombies dont_cleanup (library szx), as the boss scripts do for theirs
-    s += tp(2210.0, 3850.0, 1.0, 0.0)
-    s += [{'do': 'spawn', 'tag': 'z_plat', 'at': [2250.0, 2000.0, -320.0], 'count': 2, 'place': False}, {'do': 'call', 'fn': 'szx_nocleanup', 'args': ['z_plat'], 's': 1},
+    r = [{'do': 'waves', 'on': False}, {'do': 'money', 'value': 30000}, {'do': 'doors'}]
+    r += tp(2210.0, 3850.0, 1.0, 0.0)
+    r += [{'do': 'spawn', 'tag': 'z_plat', 'at': [2250.0, 2000.0, -320.0], 'count': 2, 'place': False}, {'do': 'call', 'fn': 'szx_nocleanup', 'args': ['z_plat'], 's': 1},
           {'do': 'chase', 'tag': 'z_plat', 's': 300, 'reach': 96, 'allow_partial': True},
           {'do': 'expect', 'that': 'chase:z_plat.reached', 'eq': 2, 'why': 'zombies of the Platform A east spawner walk D11, the cabin, D12, the hall, D16, the Exchange, D17 and up the stair to the player at the Post door (the loop, the other way, one walk)'}]
-    return plan('x1_route', 'X1: the great east loop between the Post and Platform A, both ways, doors open.', ['g1probe', 'szi1', 'szx'], s)
+    return [plan('x1_route_fwd', 'X1: the great east loop, Post to the breaker, doors open.', ['g1probe', 'szi1'], f), plan('x1_route_rev', 'X1: the great east loop, Platform A to the Post door, one walk, zombies marked dont_cleanup.', ['g1probe', 'szi1', 'szx'], r)]
 
 
 def main():
@@ -147,7 +149,7 @@ def main():
     ap.add_argument('--libs', default=LIBS)
     a = ap.parse_args()
     names = []
-    for p in [doors(), stairs(), stair_zone()] + exchange() + [buys(), route()]:
+    for p in [doors(), stairs(), stair_zone()] + exchange() + [buys()] + route():
         json.dump(p, open(os.path.join(HERE, p['name'] + '.json'), 'w', encoding='utf-8'), indent=1)
         names.append(p['name'])
     batch = {'schema': 'iw7.gamelab-batch/1', 'runs': [{'name': n, 'plan': n + '.json', 'usermap': a.usermap, 'library_dir': a.libs} for n in names]}
