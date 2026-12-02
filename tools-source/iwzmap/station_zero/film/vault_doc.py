@@ -25,6 +25,7 @@ def lean(m):
     from studio import build as B      # the base's player start lies in the Cordon's zone (the Cordon's layers are dropped): the zone alone, no door
     m.use('bv_gameplay')
     B.zone(m, 'cordon', [-1400, 4600, -16, 2200, 5800, 892], layer='bv_gameplay', id='zone_cordon')
+    m.update('zone_vault', island=True)        # lean copy only: no door joins the Vault to the start's zone any more, so it is its own navigation island
     m.name = m.name + '_vault'
     return len(drop)
 
