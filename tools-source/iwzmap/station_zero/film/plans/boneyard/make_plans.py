@@ -60,10 +60,10 @@ def walk():
 
 
 def boneyard():
-    ga = [('z_track_a', (-2760.0, 1488.0, FB + Z0)), ('z_strip_s', (-2960.0, 1300.0, FB + Z0)), ('z_roof', (-2860.0, 1340.0, -190.0)), ('z_car_w', (-3560.0, 1380.0, FB + Z0)),
+    ga = [('z_track_a', (-2760.0, 1488.0, FB + Z0)), ('z_strip_s', (-2960.0, 1300.0, FB + Z0)), ('z_roof', (-2900.0, 1262.0, -190.0)), ('z_car_w', (-3560.0, 1380.0, FB + Z0)),
           ('z_car_e', (-3110.0, 1500.0, FB + Z0))]
     gb = [('z_camp_a', (-3700.0, 1830.0, FB + Z0)), ('z_camp_b', (-3150.0, 2420.0, FB + Z0)), ('z_wall_w', (-3746.0, 2150.0, FB + Z0)), ('z_wall_e', (-3054.0, 2030.0, FB + Z0)),
-          ('z_wall_n', (-3100.0, 2530.0, FB + Z0))]
+          ('z_wall_n', (-3180.0, 2530.0, FB + Z0))]
     return [reach('by_reach_a', 'S-Y: the Boneyard, strip and elbow. A player stands at the paint shop at (-3300, 1640); two zombies from each of five spawner places reach him.', (-3300.0, 1640.0, FB + Z0, 270.0), ga, 80),
             reach('by_reach_b', 'S-Y: the Boneyard, camp. A player stands at the elbow beside the carriage at (-3300, 1330); two zombies from each of five spawner places reach him.', (-3300.0, 1330.0, FB + Z0, 90.0), gb, 80)]
 

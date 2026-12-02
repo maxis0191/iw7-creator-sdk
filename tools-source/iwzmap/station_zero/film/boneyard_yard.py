@@ -437,7 +437,7 @@ def litter_camp(m):
     """what 22 years of squatters leave: scattered stock props on a seeded scatter, clear of the lanes (the carriage's walkway y 1220..1440, x -3600..-3000, and the door mouths)"""
     K.layer(m, 'dress')
     R = NC.rng(1985)
-    keep_out = [(-3640.0, 2470.0, -3520.0, 2584.0), (-3770.0, 1750.0, -3730.0, 2010.0), (XE - 90.0, 1760.0, XE, 1840.0), (XE - 90.0, 2160.0, XE, 2240.0), (-3480.0, 2000.0, -3440.0, 2100.0)]
+    keep_out = [(-3640.0, 2470.0, -3520.0, 2584.0), (-3770.0, 1750.0, -3730.0, 2010.0), (XE - 90.0, 1760.0, XE, 1840.0), (XE - 90.0, 2160.0, XE, 2240.0), (XE - 150.0, 1980.0, XE, 2080.0), (-3260.0, 2440.0, -3100.0, 2584.0), (-3480.0, 2000.0, -3440.0, 2100.0)]
     pool = ['com_barrel_black_dirt_havok', 'com_barrel_tan_rust', 'com_barrel_white_rust', 'p7_box_cardboard_a_closed', 'p7_box_cardboard_d_closed', 'com_cardboardbox02', 'cp_disco_trash_pile_02',
             'com_trashbag2_black', 'com_trashbag2_green', 'p7_debris_asphalt_and_dirt_pile', 'com_asphalt_rubble_debris_01', 'misc_duffelbag_02', 'bucket_plastic', 'com_janitor_bucket_mop_iw6',
             'p7_food_sack_potato_01', 'food_trash_bag_chips_01', 'p7_debris_plywood_4x8_cracked_white', 'dns_sandbag01_singlebent_iw6', 'ground_wires_01_multicolored']
@@ -478,11 +478,11 @@ def strip_dress(m):
     for x in (-2960.0, -2860.0, -2760.0, -2660.0, -2560.0, -2470.0):
         K.rbox([x - 1.0, 1224.0, F + 170.0, x + 1.0, 1227.0, F + 204.0], MAT['steel_d'], c=0.2)
     # the roof fall under the spawner: a heap of brick and slab, the hole above (a dark box in the roof with hanging cables)
-    K.place(m, 'cp_town_dirt_pile_01', -2860.0, 1330.0, yaw=20.0, z=F, id='by_fall_pile', layer='by_dress')
-    K.place(m, 'debris_concrete_rubble_sm_11', -2890.0, 1310.0, yaw=60.0, z=F, id='by_fall_a', layer='by_dress')
-    K.place(m, 'com_asphalt_rubble_debris_01', -2830.0, 1350.0, yaw=210.0, z=F, id='by_fall_b', layer='by_dress')
-    K.rbox([-2900.0, 1290.0, ROOF - 0.5, -2820.0, 1380.0, ROOF + 0.3], MAT['black'], c=0.2)
-    for k, (dx, dy) in enumerate(((-2890.0, 1300.0), (-2860.0, 1370.0), (-2830.0, 1320.0))):
+    K.place(m, 'cp_town_dirt_pile_01', -2900.0, 1262.0, yaw=20.0, z=F, id='by_fall_pile', layer='by_dress')
+    K.place(m, 'debris_concrete_rubble_sm_11', -2930.0, 1250.0, yaw=60.0, z=F, id='by_fall_a', layer='by_dress')
+    K.place(m, 'com_asphalt_rubble_debris_01', -2868.0, 1282.0, yaw=210.0, z=F, id='by_fall_b', layer='by_dress')
+    K.rbox([-2940.0, 1236.0, ROOF - 0.5, -2860.0, 1292.0, ROOF + 0.3], MAT['black'], c=0.2)
+    for k, (dx, dy) in enumerate(((-2930.0, 1246.0), (-2900.0, 1280.0), (-2870.0, 1258.0))):
         K.rbox([dx - 0.6, dy - 0.6, ROOF - 40.0 - 14.0 * k, dx + 0.6, dy + 0.6, ROOF], MAT['black'], c=0.1)
     K.place(m, 'com_wheelbarrow', -2720.0, 1260.0, yaw=70.0, z=F, id='by_barrow', layer='by_dress')
     K.place(m, 'cp_disco_trash_pile_01', -2640.0, 1560.0, yaw=0.0, z=F, id='by_strip_trash', layer='by_dress')
@@ -556,11 +556,11 @@ def gameplay(m):
     sp = [('by_spawn_track_a', (-2760.0, 1488.0, F), 180.0, 'ground'), ('by_spawn_strip_s', (-2960.0, 1300.0, F), 0.0, 'ground'),
           ('by_spawn_car_w', (-3560.0, 1380.0, F), 0.0, 'ground'), ('by_spawn_car_e', (-3110.0, 1500.0, F), 0.0, 'ground'),
           ('by_spawn_camp_a', (-3700.0, 1830.0, F), 0.0, 'ground'), ('by_spawn_camp_b', (-3150.0, 2420.0, F), 270.0, 'ground'),
-          ('by_spawn_wall_w', (XW + 54.0, 2150.0, F), 0.0, 'wall'), ('by_spawn_wall_e', (XE - 54.0, 2030.0, F), 180.0, 'wall'), ('by_spawn_wall_n', (-3100.0, YN - 54.0, F), 270.0, 'wall'),
-          ('by_spawn_roof', (-2860.0, 1340.0, ROOF), 270.0, 'ceiling')]
+          ('by_spawn_wall_w', (XW + 54.0, 2150.0, F), 0.0, 'wall'), ('by_spawn_wall_e', (XE - 54.0, 2030.0, F), 180.0, 'wall'), ('by_spawn_wall_n', (-3180.0, YN - 54.0, F), 270.0, 'wall'),
+          ('by_spawn_roof', (-2900.0, 1262.0, ROOF), 270.0, 'ceiling')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='by_gameplay', id=idn)
-    for (x0, y0, x1, y1) in ((XW + 0.3, 2130.0, XW + 1.4, 2170.0), (XE - 1.4, 2010.0, XE - 0.3, 2050.0), (-3120.0, YN - 1.4, -3080.0, YN - 0.3)):
+    for (x0, y0, x1, y1) in ((XW + 0.3, 2130.0, XW + 1.4, 2170.0), (XE - 1.4, 2010.0, XE - 0.3, 2050.0), (-3200.0, YN - 1.4, -3160.0, YN - 0.3)):
         K.rbox([x0, y0, F + 4.0, x1, y1, F + 50.0], MAT['black'], c=0.3)
     REPORT['spawners'] = [s[0] for s in sp]
 

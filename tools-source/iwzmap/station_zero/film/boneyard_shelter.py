@@ -3,7 +3,7 @@ r"""boneyard_shelter: Shelter 7 (bible zone 5), the 1961 civil-defence fallout s
     called by station_doc.build:  boneyard_shelter.build(m)
 
 Box x -3800..-3000, y 3700..4700, floor -96, ceiling +120. West of the Underpass Arcade: the Arcade's west wall (x -3000..-2984) holds the blast door (opening y 3852..3948, z 0..112,
-the leaf wound up into the wall's head by arcade_shell.west_end; D7 is the stock priced door in the opening); a stair of 12 steps (rise 8, run 16, 160 wide) goes down west from the
+the leaf wound up into the wall's head by arcade_shell.west_end; D7 is the stock priced door in the opening); a stair of 12 steps (rise 8, run 16, 128 wide) goes down west from the
 sill to the floor at x -3192. Plan: the lobby at the south (wheel on the south wall, the supply locker and the radio table on the west), two rows of steel bunks along y (x -3560 and
 -3240, 8 a row), cracker tins stacked to the ceiling and ration crates in the north-west, a hand-cranked ventilator on the north wall, water drums in the north-east, the escape hatch
 (NW corner), the instruction posters on the west wall (Vayle page 2 among them), the heavy shotgun on the west wall. Coordinates: yaw 0 = +x, 90 = +y.
@@ -27,7 +27,7 @@ F, CS = -96.0, 120.0
 X0, X1, Y0, Y1 = -3800.0, -3000.0, 3700.0, 4700.0
 WT = 16.0
 DOOR = (3836.0, 3964.0, 0.0, 112.0)             # the Arcade wall's opening: y range, z range
-STAIR_X0 = -3192.0                              # the foot of the stair (floor level); it climbs east to the sill at x -3000
+STAIR_X0 = -3200.0                              # the foot of the stair (floor level); it climbs east to the sill at x -3000
 ROW_X = (-3560.0, -3240.0)
 BUNK_Y = [4010.0 + 84.0 * k for k in range(8)]
 PAINT = MAT['paint_c']
@@ -44,9 +44,18 @@ def shell(m):
     B.wall(m, [X0 - WT, Y0, F - 16.0, X0, Y1, top], MAT['paint_c'], axis='y', mode='collision', id='sh_wall_w')
     # east: the Arcade's own wall holds y 3752..4300 and the needle-drop fill the rest above the Arcade's floor; ours closes the shelter below and beside it
     B.wall(m, [X1, Y0, F - 16.0, X1 + WT, Y1, top], MAT['paint_c'], axis='y', openings=[(DOOR[0], DOOR[1], 0.0, DOOR[3])], mode='collision', id='sh_wall_e')
-    B.floor(m, [X1, DOOR[0], X1 + WT, DOOR[1]], 0.0, MAT['concrete_d'], id='sh_floor_door')
+    B.floor(m, [X1 - 8.0, 3840.0, X1 + WT, 3968.0], 0.0, MAT['concrete_d'], id='sh_floor_door')      # the stair (12 x 16 from the lattice line -3200) ends 8 short of the wall: the patch closes it
     # the stair down from the sill: 12 treads
-    B.stair(m, (STAIR_X0, 3900.0, F), 0.0, 12, 8.0, 16.0, MAT['concrete_d'], width=160.0, name='sh_ramp', layer='sh_shell', id='sh_ramp')
+    # the stair: twelve step solids (rise 8, run 16) 128 wide on the lattice lines y 3840..3968, no side walls (the exporter's stair walls left LINK_BLOCKED links at the foot's corners);
+    # the flanks carry a render-only handrail
+    for k in range(12):
+        B.box(m, [STAIR_X0 + 16.0 * k, 3840.0, F - 8.0, STAIR_X0 + 16.0 * (k + 1), 3968.0, F + 8.0 * (k + 1)], MAT['concrete_d'], id='sh_step_%d' % k, layer='sh_shell')
+    for yy in (3840.0, 3966.0):
+        for k in range(12):
+            K.rbox([STAIR_X0 + 16.0 * k, yy, F + 8.0 * (k + 1) + 30.0, STAIR_X0 + 16.0 * (k + 1), yy + 2.0, F + 8.0 * (k + 1) + 33.0], MAT['steel_d'], c=0.3)
+        for xx in (STAIR_X0, STAIR_X0 + 96.0, STAIR_X0 + 190.0):
+            kk = int(round((xx - STAIR_X0) / 16.0))
+            K.rbox([xx, yy, F + 8.0 * kk, xx + 2.0, yy + 2.0, F + 8.0 * (kk + 1) + 33.0], MAT['steel_d'], c=0.3)
     # wall faces: pale green to 84, cream above, the two end walls and the long walls; a dark skirting, a stencilled stripe at 84
     dado = F + 84.0
     for axis, plane, a0, a1, fc, ops in (('x', Y0 + 0.5, X0, X1, +1, []), ('x', Y1 - 0.5, X0, X1, -1, []), ('y', X0 + 0.5, Y0, Y1, +1, []), ('y', X1 - 0.5, Y0, Y1, -1, [(DOOR[0], DOOR[1], 0.0, DOOR[3])])):
@@ -107,6 +116,8 @@ def bunks(m):
     n = 0
     for rx in ROW_X:
         for k, y in enumerate(BUNK_Y):
+            if k == 3:                                   # the gap in each row: the side aisles join the middle one (the east aisle was a pocket the stair and the drums closed)
+                continue
             if (k, rx) in ((0, ROW_X[0]), (7, ROW_X[1])):
                 K.place(m, 'cp_rave_bunk_bed_01', rx, y, yaw=90.0, z=F, id='sh_stock_bunk_%d_%d' % (int(rx), k), clip=True)
             else:
@@ -139,7 +150,7 @@ def stores(m):
     # the east wall: cartons on the floor, a tin trunk, a half-eaten meal on a crate (the canteen's last shift)
     for k, (mdl, x, y, yw) in enumerate((('p7_box_cardboard_d_closed', -3030.0, 4190.0, 90.0), ('p7_box_cardboard_d_open01', -3028.0, 4230.0, 80.0), ('com_cardboardbox02', -3034.0, 4290.0, 100.0),
                                          ('crate_wood_closed_iw6', -3030.0, 4440.0, 90.0), ('p7_crate_wood_01_short', -3030.0, 4480.0, 100.0), ('p7_food_sack_potato_01', -3030.0, 4400.0, 70.0))):
-        K.place(m, mdl, x, y, yaw=yw, z=F, id='sh_east_%d' % k, clip=True)
+        K.place(m, mdl, x, y, yaw=yw, z=F, id='sh_east_%d' % k, clip=True if mdl not in ('crate_wood_closed_iw6', 'p7_box_cardboard_d_open01') else None, layer='sh_dress')
     K.rbox([-3040.0, 4350.0, F, -3010.0, 4380.0, F + 22.0], MAT['planks_d'], c=0.8)
     K.clip(m, [-3040.0, 4350.0, F, -3010.0, 4380.0, F + 22.0], id='sh_meal_table_clip', layer='sh_joinery')
     for k, (mdl, dx, dy, dz) in enumerate((('decor_prop_empty_bowl', 8.0, 8.0, 22.0), ('p7_cup_coffee_mug', 22.0, 20.0, 22.0), ('p7_glassware_wine_01', 10.0, 24.0, 22.0), ('food_trash_can_soda_01', 24.0, 6.0, 22.0))):
