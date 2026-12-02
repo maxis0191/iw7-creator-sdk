@@ -28,16 +28,16 @@ MOUTH_Z = 52            # the hatch's mouth is this far above the floor
 BEHIND = 10.0           # a pocket pipe ends this far behind the wall face, inside the hatch body
 
 # (id, zone, wall face point at floor level (x, y, z), yaw = the way the hatch looks, into the room). The marker is the body origin.
+# P3 (2 Dec 2026): the bible's four hatches (03-TRANSPORT section 3), ring order on BLOW PLAZA, EXCHANGE, BARN, PARLOUR; positions and reasons in redesign/P3-POST.md
 HATCHES = [
-    ('HALL', 'fare_annex', (984, 4430, 0), 180),                  # Fare Hall, east wall, between the news stand and the palm (checked in frames)
-    ('OLD_STATION', 'parlour', (-2508, 2600, -384), 90),      # south wall, between the Rat-a-Tat bay and the pilaster at -2256
-    ('GENERATOR', 'converter_hall', (3372, 2216, -320), 90),     # S-E: the Converter Hall's south wall (inner face y 2216), x 3372 (2488 + 116 + 3 x 256: the lane's pieces end on the elbows); the pocket (3372, 1892) lies in the void between the cabin, the tunnel and the Car Barn
-    ('SIGNALS', 'exchange', (3320, 4000, -320), 270),            # S-X: the Lodestar Exchange's north wall (inner face y 4000), x 3320; the hatch keeps its place, the room is new
+    ('PLAZA', 'cordon', (1905, 4600, 192), 90),                  # the Cordon: the Police Post's facade (outer face y 4600) east of D2's hoist, inside Lodestar's third decontamination tent (north_cordon.hoist_tent); pocket back through the facade into the post's roof void (above its drop ceiling 168)
+    ('EXCHANGE', 'exchange', (3320, 4000, -320), 270),           # Lodestar Exchange: the north wall at the end of relay aisle A, between racks 0 and 1 (x 3320, where S-X put it); pocket north in the void
+    ('BARN', 'car_barn', (3516, 1700, -320), 0),                 # Car Barn: the west wall (inner face x 3516), the bay between D13 (y 1240..1560) and the brick pier at y 1810, clear of the lathe bay (y 1886..1954); pocket west in the void north of the tunnel
+    ('PARLOUR', 'parlour', (-2508, 2600, -384), 90),             # the Parlour: the south wall at x -2508, where S-W dressed it (beacon, hangers), facing the dispatch desk island across the room; pocket south in the void east of the Boneyard camp
 ]
 LEVER = ('BELLOWS', 'vault', (-4250, 2400, -384), 90)           # the Bellows Vault's south wall (west section, W1-WEST.md), facing north into the hall
 
-# the heights of the ceiling hung pipe (centre line): ceiling - 10 - R
-Z_HALL, Z_PB, Z_GEN, Z_CTL, Z_HIGH = 275.0, -73.0, -9.0, -73.0, 400.0
+ZD = -464.0             # the deep lane: under every floor of the map (the lowest wall footing outside the Sump is -408; the Sump's own footprint is never crossed)
 
 
 def _mouth(h):
@@ -51,42 +51,36 @@ def _pocket(h):
 
 
 H = {h[0]: h for h in HATCHES}
-mh, mo, mg, ms = (_mouth(H[k]) for k in ('HALL', 'OLD_STATION', 'GENERATOR', 'SIGNALS'))
-ph, po, pg, ps = (_pocket(H[k]) for k in ('HALL', 'OLD_STATION', 'GENERATOR', 'SIGNALS'))
+mp, me, mb, mr = (_mouth(H[k]) for k in ('PLAZA', 'EXCHANGE', 'BARN', 'PARLOUR'))
+pp, pe, pb, pr = (_pocket(H[k]) for k in ('PLAZA', 'EXCHANGE', 'BARN', 'PARLOUR'))
+Z_PL = pp[2]            # the Plaza pocket's height (244): the tube lies in the Police Post's roof void, over its drop ceiling
+X_E = 2300.0            # the lane east of the Police Post (its east wall is x 2184..2200) and north of the staff stair
+X_N = 3576.0            # the deep lane north-south under the Exchange, the Converter Hall and the Car Barn
 
-# (from, to, points, tail index, head index): the tail is the point of this tube up to which a ride that goes on into the NEXT tube flies; the head is the
-# point from which a ride that comes from the PREVIOUS tube flies on
+# (from, to, points, tail point, head point): the tail is the point of this tube up to which a ride that goes on into the NEXT tube flies; the head is the
+# point from which a ride that comes from the PREVIOUS tube flies on. Every pipe of every tube is hidden: in the void behind walls, over a drop ceiling, or
+# under every floor of the map (the deep lane ZD). The rooms they may never touch are AIR below (checked at generation and by the tests).
 TUBES = [
-    ('HALL', 'OLD_STATION', [
-        mh, ph, (ph[0], ph[1], Z_HALL),                         # mouth, pocket, up behind the east wall
-        (1308, 4156, Z_HALL),                                   # south in the void, to the lane that crosses the east wall clear of the announcer's window
-        (680, 4156, Z_HALL), (680, 4040, Z_HALL),               # west along the hall ceiling, the S bend onto the lane between the spine piers and the columns
-        (-1880, 4040, Z_HALL),                                  # the whole hall, then above the arcade's ceiling
-        (-1880, 2904, Z_HALL), (-1880, 2904, Z_PB),             # south over the stair, down in the void south of it
-        (-2508, 2904, Z_PB),                                    # west through the east wall, along the old station's ceiling
-        (po[0], 2904, Z_PB), (po[0], po[1], Z_PB),              # (same point) south along its ceiling, through the wall, behind it
-        (po[0], po[1], po[2]), mo,                              # down the pocket, mouth
-    ], (-1880, 2904, Z_HALL), (1308, 4156, Z_HALL)),
-    ('OLD_STATION', 'GENERATOR', [
-        mo, po, (po[0], po[1], Z_PB), (po[0], 2904, Z_PB),      # mouth, pocket, up, north along the ceiling
-        (-1880, 2904, Z_PB), (-1880, 2904, Z_HIGH),             # east, up in the void (over the escalator hall)
-        (2200, 2904, Z_HIGH), (2200, 2704, Z_HIGH),             # east over the map, the jog onto the generator lane
-        (2488, 2704, Z_HIGH), (2488, 2704, Z_GEN),              # (the jog is a leg: points below are the corners) down west of the generator room
-        (pg[0], 2704, Z_GEN), (pg[0], pg[1], Z_GEN),            # east through its west wall along the ceiling, south to the pocket
-        (pg[0], pg[1], pg[2]), mg,
-    ], (2488, 2704, Z_GEN), (-1880, 2904, Z_HIGH)),
-    ('GENERATOR', 'SIGNALS', [
-        mg, pg, (pg[0], pg[1], Z_GEN), (pg[0], 2704, Z_GEN),    # mouth, pocket, up, north along the lane (the pipes the other tube arrives by)
-        (2488, 2704, Z_GEN), (2488, 2704, Z_HIGH),              # west through its west wall, up, S-X: north OVER the staff stair (at Z_GEN the leg crossed its flight 96 above the treads)
-        (2488, ps[1], Z_HIGH), (2488, ps[1], Z_GEN),            # and down again in the void north of the Exchange
-        (ps[0], ps[1], Z_GEN), (ps[0], ps[1], ps[2]), ms,       # east behind the control room, down the pocket, mouth
-    ], (ps[0], ps[1], Z_GEN), (2488, 2704, Z_GEN)),
-    ('SIGNALS', 'HALL', [
-        ms, ps, (ps[0], ps[1], Z_CTL),                          # mouth, pocket, up to the control room's ceiling height
-        (ps[0], 3940, Z_CTL), (2436, 3940, Z_CTL),              # south through the north wall, west along the control room's ceiling, through its west wall
-        (2436, 3940, Z_HALL), (ph[0], 3940, Z_HALL),            # up in the void, west to behind the hall
-        (ph[0], ph[1], Z_HALL), (ph[0], ph[1], ph[2]), mh,      # north to the hall's pocket, down it, mouth
-    ], (ph[0], 3940, Z_HALL), (ps[0], ps[1], Z_CTL)),
+    ('PLAZA', 'EXCHANGE', [
+        mp, pp, (X_E, pp[1], Z_PL),                             # mouth, pocket (back through the facade into the post's roof void), east through the post's east wall
+        (X_E, 4500.0, Z_PL), (pe[0], 4500.0, Z_PL),             # north in the void, east to the Exchange's lane
+        (pe[0], pe[1], Z_PL), pe, me,                          # south, down to the pocket, mouth
+    ], pe, (X_E, pp[1], Z_PL)),
+    ('EXCHANGE', 'BARN', [
+        me, pe, (pe[0], pe[1], ZD),                             # mouth, pocket, down to the deep lane
+        (X_N, pe[1], ZD), (X_N, pb[1], ZD),                     # east, south under the Exchange, the Converter Hall and the Car Barn
+        (pb[0], pb[1], ZD), pb, mb,                             # west under the void north of the tunnel, up to the pocket, mouth
+    ], (pb[0], pb[1], ZD), pe),
+    ('BARN', 'PARLOUR', [
+        mb, pb, (pb[0], pb[1], ZD),                             # mouth, pocket, down
+        (pr[0], pb[1], ZD), (pr[0], pr[1], ZD),                 # the whole way west under platform A, then north
+        pr, mr,                                                 # up the pocket, mouth
+    ], (pr[0], pr[1], ZD), (pb[0], pb[1], ZD)),
+    ('PARLOUR', 'PLAZA', [
+        mr, pr, (pr[0], pr[1], ZD),                             # mouth, pocket, down
+        (X_E, pr[1], ZD), (X_E, pp[1], ZD),                     # east under platform A and the cabin, north under the staff stair
+        (X_E, pp[1], Z_PL), pp, mp,                             # up in the void east of the Police Post, west through its east wall, mouth
+    ], (X_E, pp[1], Z_PL), (pr[0], pr[1], ZD)),
 ]
 # the S bend and the points the lists repeat are removed: consecutive duplicates and collinear points are not corners
 def _clean(pts):
@@ -167,23 +161,33 @@ def chain_ok(first, count, draw=False, tubes=None):
 
 
 # ------------------------------------------------------------------------------------------------------------- rooms (the air a pipe may not cross)
-# name: (x0, y0, x1, y1, floor, ceiling, hangs): hangs False = no pipe at all (a sloped ceiling, a room nobody passes)
+# name: (x0, y0, x1, y1, floor, ceiling, hangs). P3: every pipe is hidden, so hangs is False everywhere: a pipe that touches the air of any room is a fault.
+# The boxes are the rooms' inner air from the section modules (redesign/P3-POST.md lists the source of each), walls included on the outside only.
+# A room with a drop ceiling (the Police Post) counts only up to the drop ceiling: the roof void over it is where the Plaza pocket lies.
 AIR = {
-    'fare_hall': (-1200, 3200, 984, 4584, 0, 316, True),
-    'arcade': (-2984, 3752, -1216, 4300, 0, 244, True),
-    'platform_b': (-3800, 2600, -2064, 3400, -384, 64, True),                 # the Parlour (its ceiling is 64: the pipe hangs at z -73 on iron straps)
-    'generator': (2600, 2400, 3800, 3184, -320, 32, True),
-    'control': (2600, 3200, 3600, 4000, -320, -32, True),
+    'fare_hall': (-1200, 3200, 1000, 4584, 0, 340, False),                    # Fare Hall and annex
+    'arcade': (-3000, 3736, -1200, 4600, -16, 270, False),                    # Underpass Arcade with its five shop bays
+    'shelter7': (-3800, 3700, -3000, 4700, -112, 134, False),
+    'police_post': (1000, 3600, 2200, 4584, 0, 168, False),                   # up to the drop ceiling (168)
+    'police_vestibule': (1361, 4392, 1700, 4584, 0, 256, False),              # D2's vestibule keeps the full 256
+    'cordon': (-1400, 4600, 2200, 5800, 192, 900, False),                     # the plaza and the street, open to the sky (the ground under it is solid)
+    'cordon_d1': (-304, 4600, 112, 5056, 0, 192, False),                      # the entrance stair's trench
+    'cordon_d2': (1400, 4600, 1592, 5056, 0, 192, False),                     # the hoist stair's trench
     'escalator_hall': (-800, 2400, -200, 3200, -345, 342, False),
-    # stair_b: its ceiling climbs with the steps (head 288 over the nosing): one box per 64 units of x, the ceiling of its east end
-    **{'stair_b_%d' % k: (-2064 + 64 * k, 3104, -2000 + 64 * k, 3400, -400, min(288.0, -96.0 + (-2000 + 64 * k + 2032) / 2.0), False) for k in range(0, 13)},
-    'stair_b_top': (-1264, 3104, -1216, 3400, -400, 288, False),
+    'breach': (-2064, 3000, -1216, 3400, -400, 304, False),
+    'parlour': (-3800, 2600, -2064, 3400, -384, 64, False),
+    'vault': (-5000, 2400, -3800, 3600, -400, 270, False),
+    'boneyard_camp': (-3800, 1584, -3000, 2584, -384, -40, False),
+    'boneyard_elbow': (-3600, 1216, -3000, 1584, -384, -40, False),
+    'boneyard_strip': (-3000, 1216, -2416, 1584, -384, -100, False),
     'platform_a': (-2400, 1200, 2400, 2400, -400, 16, False),
-    'corridor_a': (2416, 1680, 3200, 1920, -320, -96, False),
-    'corridor_b': (2960, 1920, 3200, 2384, -320, -96, False),
-    'recess': (2400, 1216, 3000, 1584, -384, -128, False),
-    'tunnel_a': (-3600, 1216, -2416, 1584, -384, -96, False),
-    'tunnel_b': (-3600, 1584, -3216, 2584, -384, -96, False),
+    'tunnel_e': (2400, 1200, 3520, 1600, -400, -80, False),
+    'signal_cabin': (2400, 1696, 3000, 2400, -336, 48, False),
+    'converter_hall': (3008, 2216, 4200, 3184, -336, 48, False),
+    'exchange': (3000, 3200, 4200, 4000, -336, -18, False),
+    'staff_stair': (2200, 3684, 3000, 4000, -336, 224, False),
+    'car_barn': (3516, 816, 5284, 2184, -408, 160, False),
+    'sump': (3500, -416, 4704, 816, -472, -40, False),
 }
 TOP_GAP = 8.0           # the pipe's top is at least this far under the ceiling of a room it hangs in
 MIN_CLEAR = 200.0       # its bottom is at least this far above the floor

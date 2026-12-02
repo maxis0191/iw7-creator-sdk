@@ -381,7 +381,7 @@ def build(m, A=None):
     for ly in LAYERS:
         m.add_layer(ly)
     shell(m)
-    hangers(m)
+    # P3: the Capsule Post's tube no longer crosses the room (it leaves behind the south wall), so no hangers: hangers(m)
     fork_wall(m)
     horn(m)
     ticket_desk(m)

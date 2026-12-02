@@ -164,26 +164,26 @@ class PostTubes(unittest.TestCase):
         T = sz_post_tubes
         t = [list(x) for x in T.TUBES]
         t[0][2] = list(t[0][2])
-        t[0][2][3] = (1308, 4156, 300)                  # a point off the axis: the leg is no longer axis aligned
+        t[0][2][3] = (2300, 4500, 300)                  # a point off the axis: the leg is no longer axis aligned
         self.assertTrue(any('axis aligned' in b for b in T.check([tuple(x) for x in t], self.hatches)))
         t = [list(x) for x in T.TUBES]
         t[1][2] = t[1][2][:-1]                          # a path that ends short of the hatch
         self.assertTrue(T.check([tuple(x) for x in t], self.hatches))
         air = dict(T.AIR)
-        air['over'] = (-3000, 2000, 3000, 4600, -400, 410, True)         # a room whose ceiling the high leg (top 431) goes through
+        air['over'] = (2250, 4400, 2500, 4600, -400, 280, True)         # a room whose ceiling the Plaza lane (top 275) is too close to
         self.assertTrue(any('under' in b for b in T.check(T.TUBES, self.hatches, air)))
         air = dict(T.AIR)
-        air['stairs'] = (-2000, 2800, -1800, 3000, -400, 600, False)
+        air['stairs'] = (2900, 4450, 3000, 4550, -400, 600, False)
         self.assertTrue(any('no pipe may' in b for b in T.check(T.TUBES, self.hatches, air)))
 
     def test_a_ride_of_several_segments_turns_at_the_junctions(self):
         T = sz_post_tubes
-        two = T.chain('HALL', 2)
+        two = T.chain('PLAZA', 2)
         self.assertEqual(two[0], T.TUBES[0][2][0])
         self.assertEqual(two[-1], T.TUBES[1][2][-1])
-        self.assertIn((-1880.0, 2904.0, T.Z_HALL), two)                 # the old station's junction: the stair-side corner, no visit to the mouth
-        self.assertNotIn(T.mo, two[1:-1])
-        three = T.chain('HALL', 3)
+        self.assertIn(T.pe, two)                                        # the Exchange's junction: its pocket corner, no visit to the mouth
+        self.assertNotIn(T.me, two[1:-1])
+        three = T.chain('PLAZA', 3)
         self.assertEqual(three[-1], T.TUBES[2][2][-1])
         for first in T.ring():
             for count in (2, 3):
@@ -194,14 +194,14 @@ class PostTubes(unittest.TestCase):
 
     def test_draw_is_the_ring_the_other_way(self):
         T = sz_post_tubes
-        back = T.chain('OLD_STATION', 1, draw=True)
+        back = T.chain('EXCHANGE', 1, draw=True)
         self.assertEqual(back, list(reversed(T.TUBES[0][2])))
-        self.assertEqual(T.chain('HALL', 3, draw=True)[-1], T.TUBES[1][2][0])    # three segments back from HALL: the OLD_STATION mouth
+        self.assertEqual(T.chain('PLAZA', 3, draw=True)[-1], T.TUBES[1][2][0])    # three segments back from PLAZA: the EXCHANGE mouth
 
     def test_network_pieces(self):
         rows, stat, faults = sz_post_tubes.pieces(sz_post_tubes.TUBES)
         self.assertEqual(faults, [])
-        self.assertGreater(stat['window'], 10)                          # the rooms see the capsules pass
+        self.assertEqual(stat['window'], 0)                             # P3: every pipe is hidden, no room sees the capsules pass
         for model, pos, ang, tag in rows:
             if model == 'iwz_post_tube_window_256':
                 self.assertTrue(sz_post_tubes.room_hits([pos[0] - 1, pos[1] - 1, pos[2] - 1], [pos[0] + 1, pos[1] + 1, pos[2] + 1]) or True)
@@ -212,13 +212,13 @@ class PostTubes(unittest.TestCase):
             self.assertLess(x / 5, 2000)                                # the fastest 1 segment ride stays under 2,000 units a second
 
     def test_marker_rows_reach_the_module_table(self):
-        rows = sz_post_tubes.marker_rows(zone_of={'HALL': 'ticket_hall'})
+        rows = sz_post_tubes.marker_rows(zone_of={'PLAZA': 'cordon'})
         self.assertEqual(len(rows), sum(len(t[2]) for t in sz_post_tubes.TUBES))
         with tempfile.TemporaryDirectory() as d:
             sz_modules.emit(d, rows, [], 'cp_iwz', only=['post'])
             src = open(os.path.join(d, 'cp_iwz_post.gsc'), encoding='utf-8').read()
-        self.assertIn('m[m.size] = [ "post_tube", "HALL>OLD_STATION", "ticket_hall", ( 984, 4430, 52 ), 0 ];', src)
-        self.assertIn('"post_tube", "SIGNALS>HALL"', src)
+        self.assertIn('m[m.size] = [ "post_tube", "PLAZA>EXCHANGE", "cordon", ( 1905, 4600, 244 ), 0 ];', src)
+        self.assertIn('"post_tube", "PARLOUR>PLAZA"', src)
 
 
 if __name__ == '__main__':

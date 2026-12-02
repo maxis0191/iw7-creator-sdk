@@ -35,7 +35,8 @@ def apply(m, BH):
               (BH.D15_CAT[0] - 20.0, BH.IY0, BH.D15_GRATE[1] + 20.0, BH.IY0 + 110.0),   # D15's mouths
               (BH.D14['x'][0] - 40.0, BH.IY1 - 120.0, BH.D14['x'][1] + 40.0, BH.IY1),   # D14
               (3930.0, 2040.0, 4080.0, BH.IY1),                              # Quickies' place
-              (BH.IX0, 1800.0, 3720.0, 2000.0),                              # the Capsule Post hatch BARN
+              (BH.IX0, 1800.0, 3720.0, 2000.0),                              # the Capsule Post hatch BARN's first reserve (P3 placed it at y 1700)
+              (BH.IX0, 1600.0, 3680.0, 1800.0),                              # the Capsule Post hatch BARN (P3): west wall, x 3516, plate y 1664..1768, front 160 deep
               (5130.0, 1480.0, BH.IX1, 1640.0),                              # the wheel
               (4960.0, 1950.0, BH.IX1, BH.IY1), (5070.0, BH.IY0, BH.IX1, 1010.0),   # office, paint store
               (3540.0, 1870.0, 3920.0, 1970.0),                              # the lathe

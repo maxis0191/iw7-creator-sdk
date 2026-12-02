@@ -35,7 +35,7 @@ COPY = {
     'capsule_plate': 'LODESTAR - 1 RIDER',
     'capsule_maker': 'PNEUMATIC POST WORKS - 1893',
     'lodestar_tag': 'LODESTAR-84',
-    'addr': ['TICKET HALL', 'OLD PLATFORM', 'GENERATOR', 'SIGNAL CABIN'],   # ring order HALL, OLD_STATION, GENERATOR, SIGNALS; each hatch's dial shows the other three
+    'addr': ['THE CORDON', 'EXCHANGE', 'CAR BARN', 'THE PARLOUR'],   # P3, 2 Dec 2026 (Gemini 4 Neon): ring order PLAZA, EXCHANGE, BARN, PARLOUR; each hatch's dial shows the other three
 }
 
 

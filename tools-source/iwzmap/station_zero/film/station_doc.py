@@ -160,7 +160,7 @@ def build(base=BASE, name=NAME):
     npost = north_post.build(m)                                      # S-N: the Transit Police Post (D5), after the Fare Hall it opens onto
     ncord = north_cordon.build(m)                                    # S-N: the Cordon (D1, D2), the plaza above the Fare Hall's entrance stair and the Post's hoist stair
     wbr = west_breach.build(m)                                       # S-W: the Breach (D6), the ramp from the Fare Hall's west wall
-    wpa = west_parlour.build(m)                                      # S-W: the Parlour (D10), the Capsule Post's OLD_STATION hatch
+    wpa = west_parlour.build(m)                                      # S-W: the Parlour (D10), the Capsule Post's PARLOUR hatch
     wbv = west_vault.build(m)                                        # S-W: the Bellows Vault (the lever)
     ecab = east_cabin.build(m)                                      # S-E: the Signal Cabin (D11, D12), replaces maint_corridor; the platform's east end wall is rebuilt there
     ehall = east_hall.build(m)                                      # S-E: the Converter Hall (D12, D16, power breaker), replaces generator_room

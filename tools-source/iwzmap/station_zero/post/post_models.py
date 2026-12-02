@@ -297,7 +297,7 @@ def plate_front(b, mat, x, y0, y1, z0, z1, hy, hz, r, seg=40):
 
 # ---------------------------------------------------------------- 1. hatch body
 def hatch_body(b, own=0):
-    """own: the hatch's index in the ring (HALL, OLD_STATION, GENERATOR, SIGNALS); its dial shows the three OTHER addresses, nearest first on BLOW"""
+    """own: the hatch's index in the ring (PLAZA, EXCHANGE, BARN, PARLOUR); its dial shows the three OTHER addresses, nearest first on BLOW"""
     MZ = 52.0                              # mouth centre height
     # cast-iron wall plate 72 x 102 with a 20 radius opening, raised bead round the edge, bolts at the corners
     PY0, PY1, PZ0, PZ1 = -36.0, 36.0, 0.0, 104.0
