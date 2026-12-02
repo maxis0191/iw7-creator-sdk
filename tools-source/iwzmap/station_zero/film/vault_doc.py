@@ -19,13 +19,13 @@ KEEP_EXACT = ('room_cuts', 'zone_visions')
 
 
 def lean(m):
-    drop = [n for n in m.order if not (n.startswith('bv_') or n in KEEP_EXACT)]
+    """the look copy: the other zones keep their shells, gameplay and materials (the emit gates need them: nav, trim materials) but lose their lights, dressing, joinery and cameras"""
+    import re
+    keep = ('by_art', 'by_dress')
+    drop = [n for n in m.order if not n.startswith('bv_') and n not in keep and
+            re.search(r'(_lights|_dress|_racks|_items|_cams|_joinery|^lights$|^hall_dress$|^party_car|^plat_mural|train_dress)$', n)]
     for n in drop:
         m.remove_layer(n)
-    from studio import build as B      # the base's player start lies in the Cordon's zone (the Cordon's layers are dropped): the zone alone, no door
-    m.use('bv_gameplay')
-    B.zone(m, 'cordon', [-1400, 4600, -16, 2200, 5800, 892], layer='bv_gameplay', id='zone_cordon')
-    m.update('zone_vault', island=True)        # lean copy only: no door joins the Vault to the start's zone any more, so it is its own navigation island
     m.name = m.name + '_vault'
     return len(drop)
 
@@ -34,6 +34,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--base', default=BASE)
+    ap.add_argument('--whole-look', dest='whole_look', action='store_true', help='keep the whole map (default: the lean look copy, which passes the emit gates)')
     ap.add_argument('--whole', help='also write the whole-map document here')
     a = ap.parse_args(argv)
     m, rep = station_doc.build(a.base)
@@ -42,7 +43,7 @@ def main(argv=None):
         m.save(a.whole)
         print('whole', a.whole)
         m, rep = station_doc.build(a.base)
-    n = lean(m)
+    n = lean(m) if not a.whole_look else 0
     os.makedirs(a.out, exist_ok=True)
     m.save(a.out)
     print(a.out, 'dropped', n, 'layers; kept', len(m.order))
