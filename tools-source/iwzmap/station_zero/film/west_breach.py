@@ -320,7 +320,7 @@ def holes(m):
             xx = xc + R.uniform(-60.0, 60.0)
             yy = (Y1 - R.uniform(8.0, 70.0)) if side == 'n' else (Y0 + R.uniform(8.0, 70.0))
             pass
-        rubble(xc, (yw - 40.0) if side == 'n' else (yw + 40.0), 26, R, 52.0, 18.0)
+        rubble_boxes(xc, (yw - 40.0) if side == 'n' else (yw + 40.0), 26, R, 52.0, 18.0)
 
 
 def sawhorse(x, y, yaw=0.0):
@@ -340,7 +340,7 @@ def sawhorse(x, y, yaw=0.0):
             K.rbox([x - 36.0, y - 1.5, z + zz, x + 36.0, y + 1.5, z + zz + (5.0 if zz > 25.0 else 7.0)], mt, c=0.3)
 
 
-def rubble(x, y, n, R, spread=26.0, big=14.0):
+def rubble_boxes(x, y, n, R, spread=26.0, big=14.0):
     """loose broken stone as bevelled boxes in the lit stock surfaces (the stock rubble and dirt-pile models bake black), each on the tread under it"""
     for i in range(n):
         xx = x + R.uniform(-spread, spread)
@@ -358,7 +358,7 @@ def dressing(m):
         x = R.uniform(FOOT[1] + 30.0, -1380.0)
         side = Y0 + R.uniform(36.0, 70.0) if k % 2 else Y1 - R.uniform(40.0, 74.0)
         if not any(r[0] <= x <= r[2] and r[1] <= side <= r[3] for r in KEEP):
-            rubble(x, side, 9, R, 24.0)
+            rubble_boxes(x, side, 9, R, 24.0)
     S, N = Y0 + 60.0, Y1 - 60.0
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 10.0)
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 35.0, dz=31.0)
