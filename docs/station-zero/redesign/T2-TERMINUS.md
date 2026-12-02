@@ -30,3 +30,25 @@ back wall and ceiling (`creases`, offset `SZ_TERMINUS_CREASE`).
 
 `terminus2\shoot.sh <out>`: regenerate the look document (`terminus.py --look`, lean: B1's old Arcade layers dropped from the look copy), `live sync` into the open
 session of `terminus2\doc_look`, `live power on`, `live shot` each camera. Minutes per iteration: see "Route measured" below.
+
+## Route measured [m]
+
+`terminus2\shoot.sh <out> [cameras]` on the open session of `terminus2\doc_look` (lean look copy, `SZ_TERMINUS_LEAN`; B1's old Arcade layers dropped):
+cold `live start` about 5 min once; then a geometry or light change: sync 78 to 211 s (a forced real bake `--bake --force`: 186 s) + power on 19 s + 3 to 5 s a frame
+= **116 to 250 s a lit frame set** (4 to 5 cameras). The live loop's lightmap carry leaves black smears where removed surfaces were (p5: two floor blobs after the
+spills were deleted): they are not in the room, a real bake (`live sync --bake --force`) clears them (p6). The base is T1's `terminus\base_lit_nopap` (the regen
+needs runtime files a disk clean removed: ledgered below).
+
+## Iterations (frames `terminus2\p1` .. `p6`, final = `final`, sheet `final\sheet.jpg` beside the concept)
+
+p1 paper + prints + fixtures first look; p2 lamp diffusers, ridges; p3 mint softened, key 12; p4 concept camera along the long axis, west-end printed backdrop; p5 backdrop
+and spills trimmed (smears: carry); p6 forced real bake, key 18, camera on the axis, clock lights, backdrop 0.7.
+
+## Not done / open
+
+- The machine is still the stock teal-black model on a red post: warm key 18 lifts it (frame `final\term_machine.png`), it is not the concept's red projector; a recolour
+  needs a material override on the scriptable (not in Studio).
+- The far wall is a soft print of the second platform, not the concept's receding columns and fixtures printed on the paper.
+- The clock face reads dark (stock `sign_clock_04`, hands fixed).
+- Benches are only visible in `term_machine` (they stand behind the columns from the long camera).
+- The base cannot be regenerated from this worktree today (`regen.sh`: missing `iwz-stage2\level\props_g27d.json`); T1's base is reused, its module is T1's.

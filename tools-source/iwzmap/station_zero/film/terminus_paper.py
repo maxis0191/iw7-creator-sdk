@@ -97,7 +97,7 @@ def _wall(seed, cream, mint, phase, bar_phase):
     u = (np.arange(N) / PPU)[None, :] * np.ones((N, 1), np.float32)
     # bars: soft square wave, 32 cream / 32 mint, edges 2.5 units wide
     b = np.mod(v + bar_phase, 2 * BAR) / BAR                                   # 0..2
-    s = _smoothstep(0.0, 0.08, b) * (1 - _smoothstep(1.0, 1.08, b))   # mint where b in (0,1)
+    s = _smoothstep(0.0, 0.16, b) * (1 - _smoothstep(1.0, 1.16, b))   # mint where b in (0,1)
     s = np.clip(s, 0, 1)
     cream = np.array(cream, np.float32)
     mint = np.array(mint, np.float32)
@@ -119,7 +119,7 @@ def _wall(seed, cream, mint, phase, bar_phase):
     d = np.minimum(sx, SHEET - sx)
     line = np.exp(-(d / 0.55) ** 2)
     dots = (np.mod(v, 3.0) < 1.1).astype(np.float32) * np.exp(-(d / 0.9) ** 2)
-    col *= (1.0 - 0.07 * line[..., None] - 0.12 * dots[..., None])
+    pass      # T2: the joints are geometry (terminus.creases); no hairline in the picture
     # the ledger under the tint
     txt = _text_mask(int(rng.integers(0, 512)))
     col *= (1.0 - 0.22 * txt[..., None])
@@ -140,7 +140,7 @@ def times_tile():
     u = (np.arange(w) / ppu_x)[None, :] * np.ones((h, 1), np.float32)
     b = np.mod(v + 8.0, 2 * 24.0) / 24.0                                               # bars of 24 units: this is a narrow face, 8 across 192
     s = _smoothstep(0.0, 0.1, b) * (1 - _smoothstep(1.0, 1.1, b))
-    col = np.array((0.90, 0.88, 0.81), np.float32)[None, None, :] * (1 - s[..., None]) + np.array((0.76, 0.83, 0.74), np.float32)[None, None, :] * s[..., None]
+    col = np.array((0.91, 0.89, 0.83), np.float32)[None, None, :] * (1 - s[..., None]) + np.array((0.82, 0.87, 0.80), np.float32)[None, None, :] * s[..., None]
     nz = np.asarray(Image.fromarray((_tileable_noise(rng, 256, 4, 3) * 255).astype('uint8')).resize((w, h)), np.float32) / 255.0
     col *= (1.0 + (nz[..., None] - 0.5) * 0.10)
     # margins' hole rows are in the old picture: keep them from it (light holes) by copying where the old picture is much brighter than its bars (none): use ink for both
@@ -155,8 +155,8 @@ def times_tile():
 def paper_set(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     files = {}
-    spec = {'a': (11, (0.90, 0.88, 0.81), (0.76, 0.83, 0.74), 0.0, 0.0),
-            'b': (23, (0.91, 0.89, 0.82), (0.74, 0.82, 0.74), 40.0, 32.0)}
+    spec = {'a': (11, (0.91, 0.89, 0.83), (0.82, 0.87, 0.80), 0.0, 0.0),
+            'b': (23, (0.92, 0.90, 0.84), (0.80, 0.86, 0.79), 40.0, 32.0)}
     for k, (seed, cream, mint, ph, bp) in spec.items():
         wc, wn = _wall(seed, cream, mint, ph, bp)
         p = {'wall_' + k: wc, 'wall_%s_n' % k: wn,
