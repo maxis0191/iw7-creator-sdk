@@ -333,9 +333,11 @@ def sawhorse(x, y, yaw=0.0):
         for u in (-6.0, 6.0):
             px, py = at(u, v)
             K.rbox([px - 1.5, py - 1.5, z, px + 1.5, py + 1.5, z + 32.0], MAT['planks'], c=0.4)
-    for zz, mt in ((32.0, MAT['planks']), (22.0, MAT['hazardy'])):
-        a, b = at(-8.0, -36.0), at(8.0, 36.0)
-        K.rbox([min(a[0], b[0]), min(a[1], b[1]), z + zz, max(a[0], b[0]), max(a[1], b[1]), z + zz + 8.0], mt, c=0.3) if abs(c) > 0.5 else K.rbox([x - 36.0, y - 8.0, z + zz, x + 36.0, y + 8.0, z + zz + 8.0], mt, c=0.3)
+    for zz, mt in ((31.0, MAT['planks']), (20.0, MAT['hazardy'])):
+        if abs(c) > 0.5:
+            K.rbox([x - 1.5, y - 36.0, z + zz, x + 1.5, y + 36.0, z + zz + (5.0 if zz > 25.0 else 7.0)], mt, c=0.3)
+        else:
+            K.rbox([x - 36.0, y - 1.5, z + zz, x + 36.0, y + 1.5, z + zz + (5.0 if zz > 25.0 else 7.0)], mt, c=0.3)
 
 
 def dressing(m):
