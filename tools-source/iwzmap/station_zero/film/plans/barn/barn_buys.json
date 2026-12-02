@@ -1,0 +1,85 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "barn_buys",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "BARN: wall buys",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    5230,
+    1300,
+    -319
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "use",
+   "name": "lmg",
+   "kind": "iw7_ake_zml",
+   "near": [
+    5280,
+    1300,
+    -256
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:lmg.found",
+   "why": "LMG wall buy 2000",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "use:lmg.has",
+   "why": "held",
+   "eq": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    4560,
+    2150,
+    -319
+   ],
+   "yaw": 90,
+   "snap": true
+  },
+  {
+   "do": "use",
+   "name": "rifle",
+   "kind": "iw7_m4_zm",
+   "near": [
+    4560,
+    2180,
+    -256
+   ]
+  },
+  {
+   "do": "expect",
+   "that": "use:rifle.found",
+   "why": "rifle wall buy 1500",
+   "eq": 1
+  },
+  {
+   "do": "expect",
+   "that": "use:rifle.has",
+   "why": "held",
+   "eq": 1
+  }
+ ]
+}

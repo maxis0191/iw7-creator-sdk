@@ -1,0 +1,172 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "name": "barn_pit_n",
+ "about": "BARN: the pit_n spawner's zombies climb the stairs and reach the player (one plan a spawner: plan zombies of a later chase die early, ledger gamelab-plan-spawned-zombies-die-mid-chase)",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3910,
+    928,
+    -319
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "move",
+   "name": "s_down",
+   "path": [
+    [
+     3910,
+     928,
+     -319
+    ],
+    [
+     3960,
+     928,
+     -340
+    ],
+    [
+     4000,
+     928,
+     -384
+    ],
+    [
+     4400,
+     928,
+     -384
+    ]
+   ],
+   "speed": 190,
+   "leg_s": 15
+  },
+  {
+   "do": "move",
+   "name": "s_up",
+   "path": [
+    [
+     4400,
+     928,
+     -384
+    ],
+    [
+     4680,
+     928,
+     -384
+    ],
+    [
+     4740,
+     928,
+     -319
+    ]
+   ],
+   "speed": 190,
+   "leg_s": 15
+  },
+  {
+   "do": "tp",
+   "at": [
+    3910,
+    1920,
+    -319
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "move",
+   "name": "n_down",
+   "path": [
+    [
+     3910,
+     1920,
+     -319
+    ],
+    [
+     4000,
+     1920,
+     -384
+    ],
+    [
+     4400,
+     1920,
+     -384
+    ]
+   ],
+   "speed": 190,
+   "leg_s": 15
+  },
+  {
+   "do": "move",
+   "name": "n_up",
+   "path": [
+    [
+     4400,
+     1920,
+     -384
+    ],
+    [
+     4680,
+     1920,
+     -384
+    ],
+    [
+     4740,
+     1920,
+     -319
+    ]
+   ],
+   "speed": 190,
+   "leg_s": 15
+  },
+  {
+   "do": "tp",
+   "at": [
+    3800,
+    1400,
+    -319
+   ],
+   "yaw": 180,
+   "snap": true
+  },
+  {
+   "do": "spawn",
+   "tag": "pit_n",
+   "at": [
+    4400,
+    1920,
+    -384
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "pit_n",
+   "s": 80,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:pit_n.reached",
+   "why": "both zombies of the pit_n spawner climb the stairs and reach the player",
+   "eq": 2
+  }
+ ]
+}

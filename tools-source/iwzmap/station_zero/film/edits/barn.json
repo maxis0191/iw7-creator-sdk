@@ -1,36 +1,8 @@
 {
  "section": "barn",
  "about": "S-B (Car Barn, Sump)",
- "ops": [
-  {
-   "verb": "move_machine",
-   "kind": "perk_machine_run",
-   "from": [
-    2630.0,
-    2900.0,
-    -320.0
-   ],
-   "to": [
-    4000.0,
-    2166.0,
-    -320.0
-   ],
-   "yaw": 270.0,
-   "why": "Quickies: bible zone 11 (Car Barn), north wall east of D14; the base has it at (2630, 2900, -320) in the old maint corridor (NOTE: plat.json also moves perk_machine_run, to (-1900, 2382, -320); composing both is a Conflict, the lead removes one of the two moves, and the Bon Voyages swap in plat follows)"
-  }
- ],
+ "ops": [],
  "unconverted": [
-  {
-   "verb": "set",
-   "what": "door_hook_list",
-   "value": [
-    "debris_750",
-    "debris_1000",
-    "debris_1250",
-    "debris_1500"
-   ],
-   "why": "D15 (1500): the base's cp_iwz.gsc hook list stops at debris_1250 (cp_iwz3.gsc template has debris_1500); the section builds D15 at the price the build accepts, see the report"
-  },
   {
    "verb": "set",
    "what": "wheel_positions",
@@ -77,6 +49,15 @@
    5276.0,
    2060.0,
    -170.0
-  ]
+  ],
+  "quickies_needed": {
+   "at": [
+    4000.0,
+    2166.0,
+    -320.0
+   ],
+   "yaw": 270.0,
+   "note": "Quickies: the base has NO Quickies machine (perk_machine_run is Racin' Stripes, moved to Platform A West by plat.json). It must be a NEW machine ('add machine' has no verb yet): the spot is kept clear in the hall (north wall east of D14, 120 round)."
+  }
  }
 }

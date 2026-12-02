@@ -35,6 +35,8 @@ import plat_train  # noqa: E402
 import plat_dress  # noqa: E402
 import plat_items  # noqa: E402
 import plat_tunnel  # noqa: E402
+import barn_hall  # noqa: E402
+import sump_hall  # noqa: E402
 import north_post  # noqa: E402
 import north_cordon  # noqa: E402
 import west_breach  # noqa: E402
@@ -147,7 +149,10 @@ def build(base=BASE, name=NAME):
     train = plat_train.build(m)                                     # T1: the 23:47 (car 4, inside light, the bottle, train cameras)
     dress = plat_dress.build(m)                                     # P2: Platform A's places, litter, decals and six spawners
     items = plat_items.build(m, base)                               # ITEMS: zone 8/9 gameplay contents (SMG wall buy, ceiling spawner, zero stud and clock markers, Party Car, mural 1)
+    plat_tunnel.BARN = True                                          # D13 is a real door into the Car Barn (S-B)
     tunnel = plat_tunnel.build(m)                                   # the east tunnel mouth, the cess, the roller door (worker TUNNEL)
+    barn = barn_hall.build(m)                                       # S-B: the Car Barn (zone 11), D13 D14 D15
+    sump = sump_hall.build(m)                                       # S-B: the Sump (zone 14)
     npost = north_post.build(m)                                      # S-N: the Transit Police Post (D5), after the Fare Hall it opens onto
     ncord = north_cordon.build(m)                                    # S-N: the Cordon (D1, D2), the plaza above the Fare Hall's entrance stair and the Post's hoist stair
     wbr = west_breach.build(m)                                       # S-W: the Breach (D6), the ramp from the Fare Hall's west wall
@@ -166,7 +171,7 @@ def build(base=BASE, name=NAME):
         m.settings['build'] = b
         m._rev += 1
     m.name, m.title = name, 'Station Zero: the base without Pack-a-Punch + the Underpass Arcade + the Terminus (I1)'
-    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
+    return m, {'goods': done, 'terminus_layers': layers, 'l2_lights': l2, 'fare': fare, 'esc': esc, 'plat': plat, 'train': train, 'dress': dress, 'items': items, 'tunnel': tunnel, 'barn': barn, 'sump': sump, 'north_post': npost, 'north_cordon': ncord, 'west_breach': wbr, 'west_parlour': wpa, 'west_vault': wbv, 'east_cabin': ecab, 'east_hall': ehall, 'zone_visions': zv, 'post_kit': post, 'room_cuts': cuts}
 
 
 def main(argv=None):

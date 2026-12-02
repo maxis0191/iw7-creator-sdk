@@ -1,0 +1,124 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "name": "barn_sump",
+ "about": "BARN: every Sump spawner reaches the player at D15's catwalk door",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3580,
+    860,
+    -319
+   ],
+   "yaw": 270,
+   "snap": true
+  },
+  {
+   "do": "use",
+   "name": "door",
+   "kind": "debris_1500",
+   "near": [
+    3580,
+    840,
+    -296
+   ]
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4000,
+    -340,
+    -384
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4000,
+    120,
+    -416
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    3900,
+    520,
+    -416
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4460,
+    -100,
+    -416
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4636,
+    140,
+    -384
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4636,
+    460,
+    -384
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "sump",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:sump.reached",
+   "why": "all six Sump spawners (culvert, three pool, two pump vents) reach the player at the catwalk door",
+   "eq": 6
+  }
+ ]
+}
