@@ -258,10 +258,32 @@ def tents(m):
     REPORT['tents'] = {'a': [t1x, t1y], 'b_corridor': [t2x, t2y], 'decon_foam': 'static stand-in: nozzle pipe, control box, sign; no trap script'}
 
 
+HOIST = (1905.0, 4890.0)          # P3: Lodestar's third decontamination tent, against the Post's facade: the Capsule Post's PLAZA hatch stands on the facade inside it (sz_post_tubes.HATCHES, x 1905)
+
+
+def hoist_tent(m):
+    """the PLAZA hatch's tent (bible 03-TRANSPORT section 3: inside Lodestar's decontamination tent): the stock CDC canvas tent, its flap to the plaza (north), its south side the station's facade
+    where the hatch stands (x 1905, face y 4600, mouth 52 up); clip walls on the other facets, a hazard floor mark in front of the hatch, the tent's lantern"""
+    K.layer(m, 'dress')
+    tx, ty = HOIST
+    if 'cp_town_cdc_tent_01_01' in NC.PARTS:
+        K.place(m, 'cp_town_cdc_tent_01_01', tx, ty, yaw=90.0, z=Z, id='cord_tent_c')
+    r = 230.0
+    for k in range(8):                                                                    # facets 1 and 2 (north, north-west) are the flap, facet 5 (south) is the facade
+        if k in (1, 2, 5):
+            continue
+        a0, a1 = math.radians(22.5 + 45.0 * k), math.radians(22.5 + 45.0 * (k + 1))
+        xa, ya, xb, yb = tx + r * math.cos(a0), ty + r * math.sin(a0), tx + r * math.cos(a1), ty + r * math.sin(a1)
+        K.clip(m, [min(xa, xb) - 4.0, min(ya, yb) - 4.0, Z, max(xa, xb) + 4.0, max(yb, ya) + 4.0, Z + 130.0], layer='cord_joinery', id='cord_tent_c_clip_%d' % k)
+    K.rbox([tx - 62.0, CY0 + 1.0, Z, tx + 62.0, CY0 + 70.0, Z + 0.6], MAT['hazard'], c=0.3)           # the floor mark in front of the hatch
+    B.light(m, (tx, ty - 120.0, Z + 110.0), color=(0.78, 1.0, 0.8), radius=380.0, intensity=1.3, group='emergency', type='omni', zone='cordon', layer='cord_lights', id='cord_lamp_tent_c')
+    REPORT['hoist_tent'] = {'at': [tx, ty], 'hatch': [tx, CY0, Z]}
+
+
 def vehicles(m):
     K.layer(m, 'dress')
     rows = [('veh_civ_lnd_70s_taxi', 330.0, 5110.0, 4.0), ('veh_civ_lnd_70s_taxi', 470.0, 5170.0, -20.0), ('veh_civ_lnd_70s_police_sedan', -580.0, 4790.0, 100.0),
-            ('veh_civ_lnd_70s_taxi_destroyed', 1900.0, 5100.0, 70.0), ('veh_civ_lnd_70s_bus', -250.0, 5330.0, 2.0)]
+            ('veh_civ_lnd_70s_taxi_destroyed', 1700.0, 5330.0, 70.0), ('veh_civ_lnd_70s_bus', -250.0, 5330.0, 2.0)]
     for k, (mdl, x, y, yaw) in enumerate(rows):
         if mdl in NC.PARTS:
             K.place(m, mdl, x, y, yaw=yaw, z=Z, clip=True, id='cord_car_%d' % k)
@@ -321,7 +343,7 @@ def street_furniture(m):
 def lights(m):
     K.layer(m, 'lights')
     # sodium floodlight towers: the stock work-light tower with its generator, a spot aimed at the plaza from its head
-    towers = [(-900.0, 5480.0, 90.0), (-100.0, 5500.0, 80.0), (700.0, 5490.0, 100.0), (1300.0, 5470.0, 95.0), (1980.0, 5480.0, 120.0), (-1280.0, 5000.0, 25.0), (2080.0, 5000.0, 160.0)]
+    towers = [(-900.0, 5480.0, 90.0), (-100.0, 5500.0, 80.0), (700.0, 5490.0, 100.0), (1300.0, 5470.0, 95.0), (1980.0, 5480.0, 120.0), (-1280.0, 5000.0, 25.0), (2110.0, 5240.0, 160.0)]
     for k, (x, y, yaw) in enumerate(towers):
         if 'ctl_light_spotlight_generator_on' in NC.PARTS:
             K.place(m, 'ctl_light_spotlight_generator_on', x, y, yaw=yaw, z=Z, clip=True, id='cord_tower_%d' % k)
@@ -378,7 +400,7 @@ def cameras(m):
     e = Z + 62.0
     cams = [('north_cord_plaza', (-560.0, 5620.0, e), 340.0, 3.0), ('north_cord_entrance', (60.0, 5230.0, e), 245.0, 6.0), ('north_cord_stair', (-96.0, FLIGHT_Y1 - 8.0, Z + 62.0), 270.0, 14.0),
             ('north_cord_hoist', (1496.0, 5250.0, e), 270.0, 6.0), ('north_cord_tent', (-380.0, 5130.0, e), 180.0, 2.0), ('north_cord_van', (120.0, 5230.0, e), 70.0, 4.0),
-            ('north_cord_cars', (180.0, 4760.0, e), 67.0, 4.0), ('north_cord_east', (2050.0, 4800.0, e), 100.0, 4.0)]
+            ('north_cord_cars', (180.0, 4760.0, e), 67.0, 4.0), ('north_cord_east', (2050.0, 5300.0, e), 250.0, 4.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
@@ -402,6 +424,7 @@ def build(m, A=None):
     canopy(m)
     barrier_line(m)
     tents(m)
+    hoist_tent(m)
     vehicles(m)
     street_furniture(m)
     lights(m)

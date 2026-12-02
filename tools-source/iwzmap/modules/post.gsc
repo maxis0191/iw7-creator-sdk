@@ -414,17 +414,17 @@ t1_next_address( h )
 }
 
 // the name on an address plate (post_models / make_post_art COPY 'addr' carries the same four). All player-facing lines of this module are Gemini 4 Neon's,
-// verbatim, 30 Nov 2026 (C:/studio-data/sz/film/post/copy/post_copy_neon.json)
+// verbatim, 30 Nov 2026 (C:/studio-data/sz/film/post/copy/post_copy_neon.json); the four address names are Gemini 4 Neon's of 2 Dec 2026 (P3, C:/studio-data/sz/film/station/post2/copy/reply_addr.md)
 t1_label( id )
 {
-    if ( id == "HALL" )
-        return "TICKET HALL";
-    if ( id == "OLD_STATION" )
-        return "OLD PLATFORM";
-    if ( id == "GENERATOR" )
-        return "GENERATOR";
-    if ( id == "SIGNALS" )
-        return "SIGNAL CABIN";
+    if ( id == "PLAZA" )
+        return "THE CORDON";
+    if ( id == "EXCHANGE" )
+        return "EXCHANGE";
+    if ( id == "BARN" )
+        return "CAR BARN";
+    if ( id == "PARLOUR" )
+        return "THE PARLOUR";
     return id;
 }
 

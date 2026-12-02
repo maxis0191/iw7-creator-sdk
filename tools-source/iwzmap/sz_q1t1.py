@@ -258,7 +258,7 @@ def t2_zones(L):
     """(T2) the zone and cull facts of the visible ride: 4 zombies placed in the source room, the rider flies, the spawn volumes and the zombies
     alive are read before, during and at arrival (szpost_zone_ride). Four rides: one to a zone nobody visited, one home, one to a second unvisited zone, a 3 segment ride"""
     ring = RING
-    pairs = [(ring[2], ring[3]), (ring[3], ring[0]), (ring[0], ring[1]), (ring[1], ring[0])]    # GENERATOR>SIGNALS, SIGNALS>HALL, HALL>OLD_STATION, OLD_STATION>HALL on BLOW (3 segments)
+    pairs = [(ring[2], ring[3]), (ring[3], ring[0]), (ring[0], ring[1]), (ring[1], ring[0])]    # BARN>PARLOUR, PARLOUR>PLAZA, PLAZA>EXCHANGE, EXCHANGE>PLAZA (3 segments on BLOW)
     # no `doors` step: it opens every zone, and the question is what the ride does to a zone nobody has visited
     s = [{'do': 'ignore', 'on': True}, {'do': 'money', 'value': 500000}, {'do': 'dvar', 'name': 'iwz_test_hold', 'value': '1'},
          {'do': 'call', 'fn': 'szq_state', 'args': ['t_start'], 's': 1}]
@@ -288,7 +288,7 @@ def t2_zones(L):
 
 
 def t2_frames(L):
-    """(T2) a client plan: power on, HALL and OLD_STATION unsealed, one ride HALL to OLD_STATION (5 s); frames at 0.3 s (gun on), 0.5 s, 25, 50, 75 % of the
+    """(T2) a client plan: power on, the first two hatches of the ring unsealed, one ride from the first to the second (5 s); frames at 0.3 s (gun on), 0.5 s, 25, 50, 75 % of the
     ride and 0.5 s after the arrival (gun on); the time and the position of each frame are printed"""
     a, b = RING[0], RING[1]
     o = L.hatch[a]['origin']
@@ -312,7 +312,7 @@ def t2_frames(L):
 
 
 def t1_rules(L):
-    # the ring's first, second and third address (PLAZA, EXCHANGE, BARN on the 19-zone map; HALL, OLD_STATION, GENERATOR on g27)
+    # the ring's first, second and third address (PLAZA, EXCHANGE, BARN on the 19-zone map; the older nine-zone g27 line used HALL, OLD_STATION, GENERATOR)
     H0, H1, H2 = RING[0], RING[1], RING[2]
     T0, T2 = 'iwz_t1_hatch_' + H0.lower(), 'iwz_t1_hatch_' + H2.lower()
     P, B, E = L.hatch[H0], L.hatch[H2], L.hatch[H1]
@@ -680,7 +680,7 @@ def cp4_input(L):
          exp('probe:k_riding.riding', 'eq', 1, 'holding Use 1.2 s (real key) sent the rider'),
          exp('probe:k_end.arrivals', 'eq', 1, 'the rider arrived'), exp('probe:k_end.last', 'eq', to1, 'at the dialled address')]
     return {'schema': 'iw7.gamelab-plan/1', 'name': '%s_cp4_input' % L.map, 'map': L.map, 'conditions': 'quiet', 'libraries': ['szaccept', 'szpost'],
-            'about': 'CP4 real input at an unsealed HALL hatch: taps of Use turn the dial, a hold sends, the rider arrives; the prompt as captured frames.', 'steps': s + e}
+            'about': 'CP4 real input at the first unsealed hatch of the ring (PLAZA): taps of Use turn the dial, a hold sends, the rider arrives; the prompt as captured frames.', 'steps': s + e}
 
 
 def post_plans(src):
@@ -689,7 +689,8 @@ def post_plans(src):
     L = Lay(src)
     if 'quest_lever' in L.m and L.pap is not None:
         return all_plans(src)
-    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L), cp3_frames(L), cp4_frames(L), cp4_input(L), cp4_lever(L)]
+    # P3 (2 Dec 2026): the tubes are hidden behind walls, over ceilings and under floors, so the CP3 and CP4 frame plans that watch a capsule pass a room's ceiling (cp3_frames, cp4_frames) are not generated
+    return [t1_routes(L), t1_rules(L), t2_zones(L), t2_frames(L), cp4_input(L), cp4_lever(L)]
 
 
 def all_plans(src):
