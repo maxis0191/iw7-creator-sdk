@@ -194,7 +194,7 @@ def blower(m):
     for i in range(24):
         a = 2 * math.pi * (i + 0.5) / 24
         K.soup.add(MAT['bronze'], lathe(wx + 8.0, cy + 175.0 * math.cos(a), cz + 175.0 * math.sin(a), [(2.2, 0.0), (2.2, 3.0)], sides=6, axis='x'))
-    B.sign(m, text=copy_get('bv_maker', 'THE ATMOSPHERIC' + chr(10) + 'BLOWER NO. 1 - 1893'), at=(cx + 134.0, cy, cz - 118.0), normal=(1.0, 0.0, 0.0), size=(110.0, 30.0), font='bahnschrift',
+    B.sign(m, text=copy_get('bv_maker', 'THE ATMOSPHERIC' + chr(10) + 'BLOWER NO. 1 - 1893'), at=(cx + 138.5, cy, F + 13.0), normal=(1.0, 0.0, 0.0), size=(104.0, 22.0), font='bahnschrift',
            color=[0.1, 0.07, 0.03], background=[0.88, 0.78, 0.45], layer='bv_joinery', id='bv_maker_plate')
     # ducts: the trunk from the drum's top to the ceiling with flanges; the branches east and west hang under the trusses
     K.rbox([cx - 50.0, cy - 50.0, cz + 190.0, cx + 50.0, cy + 50.0, C - 26.0], S['iron'], c=1.5)
@@ -290,13 +290,13 @@ def organ(m):
     """the organ console on the north side of the drum and its pipes fanning up the west wall"""
     K.layer(m, 'joinery')
     cx, cy = -4180.0, 3440.0
-    K.rbox([cx - 50.0, cy - 24.0, F, cx + 50.0, cy + 24.0, F + 54.0], MAT['walnut'], c=1.5)
-    K.rbox([cx - 50.0, cy - 30.0, F + 54.0, cx + 50.0, cy - 6.0, F + 62.0], MAT['walnut2'], c=1.0)
+    K.rbox([cx - 50.0, cy - 24.0, F, cx + 50.0, cy + 24.0, F + 54.0], S['steel'], c=1.5)
+    K.rbox([cx - 50.0, cy - 30.0, F + 54.0, cx + 50.0, cy - 6.0, F + 62.0], S['iron'], c=1.0)
     for k in range(18):
         K.rbox([cx - 44.0 + k * 5.0, cy - 29.0, F + 62.0, cx - 40.0 + k * 5.0, cy - 12.0, F + 64.0], MAT['white'] if k % 3 else MAT['black'], c=0.1)
     for k in range(8):
         K.soup.add(MAT['brass'], lathe(cx - 40.0 + k * 11.0, cy + 8.0, F + 62.0, [(2.4, 0.0), (2.4, 28.0)], sides=8, axis='z'))
-    K.rbox([cx - 50.0, cy + 10.0, F + 62.0, cx + 50.0, cy + 24.0, F + 130.0], MAT['walnut'], c=1.5)
+    K.rbox([cx - 50.0, cy + 10.0, F + 62.0, cx + 50.0, cy + 24.0, F + 130.0], S['steel'], c=1.5)
     K.clip(m, [cx - 52.0, cy - 32.0, F, cx + 52.0, cy + 26.0, F + 130.0], id='bv_organ_clip', layer='bv_joinery')
     K.place(m, 'cp_disco_bar_stool_01', cx, cy - 44.0, yaw=90.0, z=F, id='bv_organ_stool', layer='bv_dress')
     for k in range(16):
@@ -426,11 +426,11 @@ def dressing(m):
     K.rbox([-3856.0, 2994.0, F + 1.0, -3844.0, 3010.0, F + 3.0], S['steel'], c=0.3)
     K.rbox([-3875.0, 3092.0, F, -3820.0, 3098.0, F + 36.0], S['brick2'], c=0.6)                          # the bunker's low brick cheek
     bx0, bx1, by0, by1 = -3880.0, -3822.0, 3130.0, 3260.0                                                # tool bench: top, legs, a vice, a pegboard rack with hung tools
-    K.rbox([bx0, by0, F + 32.0, bx1, by1, F + 36.0], MAT['walnut'], c=0.6)
+    K.rbox([bx0, by0, F + 32.0, bx1, by1, F + 36.0], S['steel'], c=0.6)
     for (x, y) in ((bx0 + 3.0, by0 + 3.0), (bx0 + 3.0, by1 - 3.0), (bx1 - 3.0, by0 + 3.0), (bx1 - 3.0, by1 - 3.0)):
         K.rbox([x - 2.0, y - 2.0, F, x + 2.0, y + 2.0, F + 32.0], S['iron'], c=0.3)
     K.rbox([bx0 + 6.0, by0 + 14.0, F + 36.0, bx0 + 16.0, by0 + 26.0, F + 46.0], S['iron'], c=0.8)
-    K.rbox([X1 - 3.0, by0 + 4.0, F + 60.0, X1 - 0.5, by1 - 4.0, F + 118.0], MAT['walnut2'], c=0.3)
+    K.rbox([X1 - 3.0, by0 + 4.0, F + 60.0, X1 - 0.5, by1 - 4.0, F + 118.0], S['iron'], c=0.3)
     for k in range(9):
         y = by0 + 14.0 + k * 13.0
         h = 18.0 + (k * 7) % 16
@@ -470,11 +470,70 @@ def dressing(m):
         K.soup.add(MAT['redp'], lathe(x, Y1 - 28.0, F + 100.0, [(3.0, 0.0), (3.0, 10.0), (11.0, 12.0)], sides=12, axis='z'))
 
 
+def pipework(m):
+    """steam mains along the north and west walls, risers to the ceiling, brackets and flanges; iron-framed clerestory windows in the upper bays (V1 draft 2: the upper wall was a bare plane)"""
+    K.layer(m, 'dress')
+    # west wall main (along y) at z 40 with brackets, three risers to the ceiling mains
+    W.pipe_h(K, 'y', X0 + 34.0, Y0 + 40.0, Y1 - 40.0, 40.0, 14.0, mat='ironp')
+    for y in [Y0 + 60.0 + k * 110.0 for k in range(10)]:
+        K.rbox([X0 + 2.0, y - 4.0, 32.0, X0 + 34.0, y + 4.0, 38.0], S['iron'], c=0.3)
+        K.rbox([X0 + 2.0, y - 4.0, 42.0, X0 + 34.0, y + 4.0, 48.0], S['iron'], c=0.3)
+    for y in (2700.0, 3000.0, 3300.0):
+        W.pipe_v(K, X0 + 34.0, y, 40.0, C - 36.0, 9.0, mat='ironp')
+        W.pipe_h(K, 'x', y, X0 + 34.0, X0 + 70.0, 40.0, 9.0, mat='ironp', collars=False)
+        # a valve on the branch: bonnet, stem and handwheel
+        K.soup.add(S['iron'], lathe(X0 + 60.0, y, 40.0, [(12.0, 0.0), (12.0, 14.0), (6.0, 18.0)], sides=10, axis='z'))
+        K.rbox([X0 + 58.0, y - 1.5, 58.0, X0 + 62.0, y + 1.5, 76.0], S['steel'], c=0.2)
+        W.ring_flat(K.soup, X0 + 60.0, y, 76.0, 10.0, 12.5, 2.5, MAT['bronze'], sides=18)
+    # north wall main (along x) at z 90 with brackets, a drop to the floor valve at each end
+    W.pipe_h(K, 'x', Y1 - 40.0, X0 + 60.0, X1 - 60.0, 90.0, 12.0, mat='ironp')
+    for x in [X0 + 90.0 + k * 100.0 for k in range(11)]:
+        K.rbox([x - 4.0, Y1 - 40.0, 80.0, x + 4.0, Y1 - 1.0, 84.0], S['iron'], c=0.3)
+        K.rbox([x - 4.0, Y1 - 40.0, 96.0, x + 4.0, Y1 - 1.0, 100.0], S['iron'], c=0.3)
+    # clerestory windows: iron frames with a dark pane and mullions in every bay between the piers (north and west walls)
+    for xc in [P_ + 100.0 for P_ in PIERS[:-1]]:
+        K.rbox([xc - 66.0, Y1 - 5.0, 110.0, xc + 66.0, Y1 - 1.0, 236.0], S['iron'], c=0.6)
+        K.rbox([xc - 58.0, Y1 - 6.5, 118.0, xc + 58.0, Y1 - 4.5, 228.0], MAT['black'], c=0.2)
+        for mx in (xc - 29.0, xc, xc + 29.0):
+            K.rbox([mx - 1.8, Y1 - 7.5, 118.0, mx + 1.8, Y1 - 4.0, 228.0], S['iron'], c=0.2)
+        K.rbox([xc - 58.0, Y1 - 7.5, 171.0, xc + 58.0, Y1 - 4.0, 175.0], S['iron'], c=0.2)
+    for yc in (2500.0, 2700.0, 2900.0, 3100.0, 3300.0, 3500.0):
+        K.rbox([X0 + 1.0, yc - 66.0, 110.0, X0 + 5.0, yc + 66.0, 236.0], S['iron'], c=0.6)
+        K.rbox([X0 + 4.5, yc - 58.0, 118.0, X0 + 6.5, yc + 58.0, 228.0], MAT['black'], c=0.2)
+        for my in (yc - 29.0, yc, yc + 29.0):
+            K.rbox([X0 + 4.0, my - 1.8, 118.0, X0 + 7.5, my + 1.8, 228.0], S['iron'], c=0.2)
+        K.rbox([X0 + 4.0, yc - 58.0, 171.0, X0 + 7.5, yc + 58.0, 175.0], S['iron'], c=0.2)
+
+
+def machines(m):
+    """the floor between the camera and the drum: two feed-pump foundations (brick plinth, cylinder, crosshead, flywheel), a crate-and-rack cluster, a drum cluster"""
+    K.layer(m, 'dress')
+    for k, (px, py) in enumerate(((-4000.0, 3330.0), (-4430.0, 2620.0), (-4350.0, 3250.0))):
+        if not keep_ok(px, py, 80.0):
+            continue
+        K.rbox([px - 60.0, py - 38.0, F, px + 60.0, py + 38.0, F + 28.0], S['brick2'], c=1.0)
+        K.rbox([px - 62.0, py - 40.0, F + 28.0, px + 62.0, py + 40.0, F + 33.0], S['stone'], c=0.8)
+        K.soup.add(S['iron'], lathe(px - 50.0, py, F + 33.0 + 22.0, [(18.0, 0.0), (18.0, 70.0), (13.0, 76.0)], sides=14, axis='x'))
+        K.rbox([px + 22.0, py - 10.0, F + 33.0, px + 36.0, py + 10.0, F + 62.0], S['iron'], c=0.5)
+        K.rbox([px + 20.0, py - 4.0, F + 52.0, px + 50.0, py + 4.0, F + 60.0], S['steel'], c=0.3)
+        K.soup.add(S['iron'], lathe(px + 30.0, py + 30.0, F + 33.0 + 40.0, [(36.0, 0.0), (36.0, 6.0), (6.0, 6.0), (6.0, 14.0)], sides=22, axis='y'))
+        K.rbox([px - 2.0, py + 28.0, F + 33.0, px + 4.0, py + 34.0, F + 33.0 + 40.0], S['iron'], c=0.3)
+        K.clip(m, [px - 62.0, py - 40.0, F, px + 62.0, py + 40.0, F + 80.0], id='bv_pump_clip_%d' % k, layer='bv_dress')
+        W.pipe_h(K, 'x', py - 28.0, px - 130.0, px - 60.0, F + 40.0, 6.0, mat='ironp', collars=False)
+    # a standing cluster of oil drums by the pumps
+    R = NC.rng(77)
+    for k, (x, y) in enumerate(((-4220.0, 2570.0), (-4245.0, 2595.0), (-4210.0, 2600.0), (-4470.0, 2570.0), (-4492.0, 2592.0), (-3990.0, 3235.0), (-4014.0, 3258.0), (-3975.0, 3262.0), (-4120.0, 3330.0), (-4146.0, 3350.0), (-4060.0, 3150.0), (-4086.0, 3168.0), (-4040.0, 3180.0))):
+        if keep_ok(x, y, 20.0):
+            _drum(m, x, y, [MAT['redp'], S['steel'], MAT['bluep'], S['rust']][k % 4], 20 + k)
+    if keep_ok(-4210.0, 3150.0, 45.0):
+        _mound(-4210.0, 3150.0, 46.0, 30.0, S['coal'], 31)
+
+
 def lights(m):
     """warm work lamps in pools (hung below the truss line so the beams do not smear the floor), a key on the drum"""
     K.layer(m, 'lights')
-    pools = [(-4010.0, 2500.0, 2300, 1.3, 1.3, 'bv_lamp_desk'), (-4250.0, 2450.0, 2300, 1.3, 1.3, 'bv_lamp_lever'), (-4600.0, 3120.0, 2400, 1.3, 1.5, 'bv_lamp_bay_w'),
-             (-3990.0, 2800.0, 2300, 1.2, 1.4, 'bv_lamp_door'), (-4180.0, 3380.0, 2500, 1.2, 1.3, 'bv_lamp_organ'), (-3900.0, 3150.0, 2300, 1.1, 1.2, 'bv_lamp_bench'),
+    pools = [(-4010.0, 2500.0, 2300, 1.3, 1.3, 'bv_lamp_desk'), (-4250.0, 2480.0, 2300, 2.6, 1.6, 'bv_lamp_lever'), (-4600.0, 3120.0, 2400, 2.0, 1.6, 'bv_lamp_bay_w'),
+             (-3990.0, 2800.0, 2300, 2.2, 1.6, 'bv_lamp_door'), (-4180.0, 3380.0, 2500, 1.2, 1.3, 'bv_lamp_organ'), (-3900.0, 3150.0, 2300, 1.9, 1.5, 'bv_lamp_bench'),
              (-4800.0, 2600.0, 2400, 1.0, 1.3, 'bv_lamp_sw'), (-4750.0, 3250.0, 2400, 1.0, 1.3, 'bv_lamp_nw')]
     for x, y, kelvin, inten, rad, idn in pools:
         B.fixture(m, 'pendant_warm', (x, y, 150.0), 0.0, kelvin=kelvin, intensity=inten, radius=rad, group='emergency', bake='baked', zone='vault', layer='bv_lights', id=idn)
@@ -492,7 +551,7 @@ def lights(m):
     tilt = math.degrees(math.atan2(math.hypot(d[0], d[1]), -d[2]))
     ids = B.fixture(m, 'track_spot', top, facing=yaw, kelvin=2800, intensity=1.0, group='emergency', bake='bounce', zone='vault', layer='bv_lights', id='bv_drum_key')
     m.update(ids[0], angles=[-round(tilt, 1), round(yaw, 1), 0.0])
-    m.update(ids[1], dir=[round(v / ln, 4) for v in d], intensity=float(os.environ.get('SZ_VAULT_KEY', '9.0')), radius=330.0, inner=22.0, outer=44.0)
+    m.update(ids[1], dir=[round(v / ln, 4) for v in d], intensity=float(os.environ.get('SZ_VAULT_KEY', '36.0')), radius=330.0, inner=22.0, outer=44.0)
     rod((top[0], top[1], top[2]), (top[0], top[1], C - 58.0), 0.9, S['iron'])
 
 
@@ -514,7 +573,7 @@ def cameras(m):
     K.layer(m, 'cams')
     eye = F + 60.0
     cams = [('west_vault_door', (-3840.0, 2690.0, eye), 166.0), ('west_vault_lever', (-4250.0, 2640.0, eye), 270.0), ('west_vault_wheel', (-3860.0, 3060.0, eye), 180.0),
-            ('west_vault_organ', (-4040.0, 2480.0, eye), 145.0)]
+            ('west_vault_organ', (-3860.0, 2520.0, eye), 135.0)]
     for nm, at, yaw in cams:
         B.camera(m, nm, at, yaw, pitch=0.0, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
@@ -533,6 +592,8 @@ def build(m, A=None):
     lever_wall(m)
     gallery(m)
     dressing(m)
+    pipework(m)
+    machines(m)
     lights(m)
     gameplay(m)
     cameras(m)

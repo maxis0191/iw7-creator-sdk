@@ -18,10 +18,13 @@ BASE = r'C:\studio-data\sz\film\station\integ6\st\base'
 KEEP_EXACT = ('room_cuts', 'zone_visions')
 
 
+LOOK_KEEP = ('arcade_door', 'shell', 'ceiling', 'fronts', 'south', 'hall', 'gameplay', 'cameras', 'zone_visions', 'br_shell', 'br_gameplay', 'br_cams', 'pa_shell',
+             'pa_gameplay', 'pa_cams', 'by_shell', 'by_gameplay', 'by_cams', 'sh_shell', 'sh_gameplay', 'sh_cams', 'room_cuts', 'post_hall', 'by_art')
+
+
 def lean(m):
-    """the look copy: the other zones keep every shell, clip, prop and material (the emit gates need the collision and nav) but lose their lights and cameras: the bake of a lightless area is cheap"""
-    import re
-    drop = [n for n in m.order if n in ('barn_lights', 'sump_lights', 'post_lights', 'cord_lights', 'br_lights', 'pa_lights', 'cab_lights', 'conv_lights', 'ss_lights', 'ex_lights', 'by_lights', 'sh_lights')]
+    """the look-only copy (Studio `live start --look-only`): the Vault and its neighbours (pa, by, sh, br) whole, the far zones' layers dropped; frames carry look_only:true"""
+    drop = [n for n in m.order if not (n.startswith('bv_') or n in LOOK_KEEP)]
     for n in drop:
         m.remove_layer(n)
     m.name = m.name + '_vault'
@@ -32,7 +35,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True)
     ap.add_argument('--base', default=BASE)
-    ap.add_argument('--lean', action='store_true', help='drop far zones lights (still fails the audio gate: reading only; the look doc is the whole map)')
+    ap.add_argument('--lean', action='store_true', help='the look-only copy for `live start --look-only` (30 layers); without it, the whole map')
     ap.add_argument('--whole', help='also write the whole-map document here')
     a = ap.parse_args(argv)
     m, rep = station_doc.build(a.base)
