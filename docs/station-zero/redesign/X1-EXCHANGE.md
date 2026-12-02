@@ -45,3 +45,23 @@ Racks, tape units, printer, switchboard and terminals are authored with flat pai
 for the stock-material parts was not applied to them); the relay clicking in waves, the tape reels turning, the printer printing and the green lines scrolling are static; no Strand tapes, no printer secret, no Live Rail cable drum,
 no H7 quest script; the cage door is the stock blocker (its bars are not drawn); the hatch id is still `SIGNALS` (wave 3 renames it); the Fare Hall's pier for Baker's Dozens (x 382, y 3750) is now empty; the SMG sells at 1500 like the
 platform's (1250) one: the same weapon at two prices, as the bible has it; not blind reviewed; nothing here was played in real time.
+
+## Purple cast: measured by Q1 (2 Dec 2026), not solved
+
+Purple pixel share (`film/cast_measure.py`; R and B above G by more than 8, B within 25 % of R) on `ex_aisle_a / ex_cross / ex_perk / ex_super`, one live session each, same cameras:
+
+| Variant | aisle_a | cross | perk | super |
+|---|---|---|---|---|
+| as built (draft bake) | 0.43 | 0.64 | 0.20 | 0.21 |
+| zone ambient room 0.9/0.9/0.95, warm 0.72/0.62/0.45, grey 0.62 | same to 3 digits | | | |
+| the three violet lights `light_1..3` (Converter Hall arcs) removed | 0.00 | 0.00 | 0.00 | 0.00 |
+| those lights engine-only (bake False), fresh whole-map bake | 0.43 | 0.52 | 0.19 | |
+| the same with shadows=True | 0.43 | 0.52 | 0.19 | |
+| trim `w/metal_painted_04` -> `w/metal_painted_grey_03` | 0.36 | 0.53 | 0.19 | |
+
+Frames: `C:\studio-data\sz\film\station\light\exp\{f,g,h}` (`f\{on,warm,grey}`, `g\{on,nov,sh}`, `h\{on,arcsh,mgrey}`). Reading: the room colour is not the cause; the arc lights are necessary for the purple (deleting them removes it);
+making them engine-only, shadowed, or changing the trim material does not remove it. What is not measured: how the arcs reach the racks (radius 520 against 560 or more of distance), and whether the lilac needs light and
+material together. Next probe: arcs deleted in the head, then re-added one at a time; `studio light --at <rack end-panel point> --normal` for the per-light share.
+
+Q1 follow-up (radius test, same session, `exp\i`): arcs engine-only at radius 520/520/300 against 280/280/200. Purple share: ex_aisle_a 0.436 -> 0.382, ex_cross 0.519 -> 0.520, ex_perk 0.191 -> 0.190, Car Barn `post_barn` 0.182 -> 0.182, `east_hall_long` 0.481 -> 0.481 (the hall keeps its violet; mean brightness 110.7 -> 119.1). So the arcs' radius is not what carries the violet into the Exchange and the Barn. New suspect, not tested:
+the check's VOXEL_LIGHT_LISTS warning (83,586 list entries against the 65,535 cap, same in every build of this head): the compiler over the cap lets a leaf take the list of a superset "up to 2 lights its box is outside of", so a neighbouring room's light can be listed on a leaf it does not reach. Deleting the three arcs (the old doc) changed the lists and removed the purple. Next probe: the same build with the lights of the hall that sit nearest the Exchange removed one at a time, or a budget-0 compile of the lists.

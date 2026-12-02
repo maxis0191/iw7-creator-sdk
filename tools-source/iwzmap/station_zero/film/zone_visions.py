@@ -25,6 +25,24 @@ SECTIONS = [
     {'name': 'plat', 'stock': 'cp_zmb_ghost_path',
      'keys': {'fogColor': '0.45 0.68 0.66', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.4', 'tonemapAutoExposureAdjust': '-1.45'},
      'zones': [('platform_a', (-500.0, 1900.0, -300.0))]},
+    # Q1 (2 Dec): the rest of the map. Four more spare stock names (cp_zmb_int_triton_main / _ride were the fxa / fxb calibration aliases, not used by the map; cp_zmb_bw and
+    # cp_zmb_afterlife are not named by any stock script of the dump). Same exposure family as `fare` and `plat` (-1.3 to -1.45, fog 0.4 to 0.5): only the hue of the
+    # fog (the shadow colour), its reach and the CLUT differ per family. The family of a zone is its role in 02-WORLD.md section 8.
+    {'name': 'works', 'stock': 'cp_zmb_int_triton_main',                  # cold works light: tubes on a relay floor, a police post, a signal cabin, a converter hall, a pump chamber
+     'keys': {'fogColor': '0.52 0.62 0.62', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.35'},
+     'zones': [('exchange', (3600.0, 3600.0, -300.0)), ('staff_stair', (2600.0, 3850.0, -100.0)), ('police_post', (1600.0, 4100.0, 50.0)), ('signal_cabin', (2700.0, 2050.0, -300.0)),
+               ('converter_hall', (3600.0, 2700.0, -300.0)), ('sump', (4100.0, 200.0, -400.0))]},
+    {'name': 'barn', 'stock': 'cp_zmb_int_triton_ride',                   # sodium bays over an oily floor
+     'keys': {'fogColor': '0.80 0.62 0.38', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.25'},
+     'zones': [('car_barn', (4400.0, 1500.0, -300.0))]},
+    # 'gas' (Parlour, Vault, Breach) is OFF: it aliased cp_zmb_bw, which stock weapon passives use (T1-TERMINUS.md), and the live session died twice right after it was set (Q1, 2 Dec).
+    # Those zones keep the station's grade until a free stock vision name is proven.
+    # {'name': 'gas', 'stock': 'cp_zmb_bw',                                 # Victorian gas: the Parlour, the Vault, the Breach
+    #  'keys': {'fogColor': '0.78 0.58 0.32', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.3'},
+    #  'zones': [('parlour', (-3000.0, 3000.0, -350.0)), ('vault', (-4400.0, 3000.0, -350.0)), ('breach', (-1700.0, 3200.0, -100.0))]},
+    {'name': 'fire', 'stock': 'cp_zmb_afterlife',                        # the Boneyard's barrel fire, Shelter 7's bulbs, the Cordon's sodium floods
+     'keys': {'fogColor': '0.75 0.50 0.30', 'fogColorIntensity': '0.2', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.45'},
+     'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('shelter7', (-3400.0, 4200.0, -50.0)), ('cordon', (400.0, 5200.0, 50.0))]},
 ]
 
 
