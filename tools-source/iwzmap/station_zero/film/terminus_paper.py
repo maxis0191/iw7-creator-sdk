@@ -140,7 +140,7 @@ def times_tile():
     u = (np.arange(w) / ppu_x)[None, :] * np.ones((h, 1), np.float32)
     b = np.mod(v + 8.0, 2 * 24.0) / 24.0                                               # bars of 24 units: this is a narrow face, 8 across 192
     s = _smoothstep(0.0, 0.1, b) * (1 - _smoothstep(1.0, 1.1, b))
-    col = np.array((0.89, 0.87, 0.79), np.float32)[None, None, :] * (1 - s[..., None]) + np.array((0.71, 0.80, 0.69), np.float32)[None, None, :] * s[..., None]
+    col = np.array((0.90, 0.88, 0.81), np.float32)[None, None, :] * (1 - s[..., None]) + np.array((0.76, 0.83, 0.74), np.float32)[None, None, :] * s[..., None]
     nz = np.asarray(Image.fromarray((_tileable_noise(rng, 256, 4, 3) * 255).astype('uint8')).resize((w, h)), np.float32) / 255.0
     col *= (1.0 + (nz[..., None] - 0.5) * 0.10)
     # margins' hole rows are in the old picture: keep them from it (light holes) by copying where the old picture is much brighter than its bars (none): use ink for both
@@ -155,8 +155,8 @@ def times_tile():
 def paper_set(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     files = {}
-    spec = {'a': (11, (0.89, 0.87, 0.79), (0.71, 0.80, 0.69), 0.0, 0.0),
-            'b': (23, (0.90, 0.88, 0.80), (0.69, 0.79, 0.69), 40.0, 32.0)}
+    spec = {'a': (11, (0.90, 0.88, 0.81), (0.76, 0.83, 0.74), 0.0, 0.0),
+            'b': (23, (0.91, 0.89, 0.82), (0.74, 0.82, 0.74), 40.0, 32.0)}
     for k, (seed, cream, mint, ph, bp) in spec.items():
         wc, wn = _wall(seed, cream, mint, ph, bp)
         p = {'wall_' + k: wc, 'wall_%s_n' % k: wn,

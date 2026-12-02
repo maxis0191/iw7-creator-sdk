@@ -63,6 +63,7 @@ ARRIVAL_YAW = 180.0
 SLOTS = [(ARRIVAL[0], ARRIVAL[1] + k * 48.0 - 72.0) for k in range(4)]
 AREA = [X0, Y0, ZP - 16.0, X1, Y1, ZC]                  # the Terminus box the module reads (pause, return): the whole room, the drop included
 
+CREASE_X0 = float(os.environ.get('SZ_TERMINUS_CREASE', '0'))     # where the texture's sheet joints fall in world x (measured in the first T2 frames)
 WALL_TILE = 256.0                    # T2: one tile = 256 units (8 bars of 32 units, two sheets of 128: terminus_paper.py); T1's was 128 with bars of 8
 PAPER_GLOSS = 0.12                   # matte paper
 
@@ -256,17 +257,84 @@ def folds(m, mat):
         _strip(m, (x, Y0, ZP + S + 8.0), n, YE - Y0, (0, 1, 0), 'terminus_strip_%s_bed' % s)
 
 
+def _ridge(m, mat, p0, p1, nrm, side, depth, half, id):
+    """a raised crease: a triangular prism along p0 -> p1 (a line on a surface), `half` wide each side, `depth` out along the unit normal `nrm` (into the room), render only;
+    `side` is the unit vector across the line in the surface; two faces"""
+    a0 = [p0[i] - side[i] * half for i in range(3)]
+    a1 = [p1[i] - side[i] * half for i in range(3)]
+    b0 = [p0[i] + side[i] * half for i in range(3)]
+    b1 = [p1[i] + side[i] * half for i in range(3)]
+    t0 = [p0[i] + nrm[i] * depth for i in range(3)]
+    t1 = [p1[i] + nrm[i] * depth for i in range(3)]
+    tris, uvs = [], []
+    L = math.dist(p0, p1) / WALL_TILE
+    for q in ((a0, a1, t1, t0), (t0, t1, b1, b0)):
+        e1 = [q[1][i] - q[0][i] for i in range(3)]
+        e2 = [q[2][i] - q[0][i] for i in range(3)]
+        n = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        flip = sum(n[i] * nrm[i] for i in range(3)) < 0
+        for t, u in (((q[0], q[1], q[2]), ((0, 0), (L, 0), (L, 0.02))), ((q[0], q[2], q[3]), ((0, 0), (L, 0.02), (0, 0.02)))):
+            if flip:
+                t, u = (t[0], t[2], t[1]), (u[0], u[2], u[1])
+            tris.append([list(p) for p in t])
+            uvs.append([list(c) for c in u])
+    return B.mesh(m, mat, tris=tris, uvs=uvs, mode='render', id=id)
+
+
+def creases(m, mat):
+    """T2: the sheet joints have relief: a 3.5 unit raised crease at every sheet joint of the far wall, the back wall and the ceiling (the baker gives them a lit and a shaded
+    side), where the texture draws its hairline. The texture's joints sit at x = CREASE_X0 + 128 k"""
+    m.use('terminus_folds')
+    W = mat['wall_a']
+    xs = [x for x in (CREASE_X0 + 128.0 * k for k in range(-100, 100)) if X0 + 40.0 < x < X1 - 40.0]
+    for n, x in enumerate(xs):
+        _ridge(m, W, (x, Y1, ZD + 24.0), (x, Y1, ZC - 24.0), (0, -1, 0), (1, 0, 0), 3.5, 4.0, 'terminus_crease_back_%d' % n)
+        _ridge(m, W, (x, Y0, ZP + 24.0), (x, Y0, ZC - 24.0), (0, 1, 0), (1, 0, 0), 3.5, 4.0, 'terminus_crease_screen_%d' % n)
+        _ridge(m, W, (x, Y0 + 24.0, ZC), (x, Y1 - 24.0, ZC), (0, 0, -1), (1, 0, 0), 3.5, 4.0, 'terminus_crease_ceiling_%d' % n)
+
+
 def furniture(m, mat):
     """columns of times at the station's pitch, four folded paper benches between them against the back wall"""
     m.use('terminus_furniture')
     for k, x in enumerate(COLS_X):
         B.box(m, [x - COL_W / 2, COL_Y - COL_W / 2, ZD, x + COL_W / 2, COL_Y + COL_W / 2, ZC], mat['times'],
               uv={'*': {'tile': [COL_W, 192.0]}}, id='terminus_column_%d' % (k + 1))
+    for k, x in enumerate(COLS_X):                                  # T2: a plinth and a capital with a collar on each column, a pilaster of folded paper
+        for z0, z1, w, nm in ((ZD, ZD + 14.0, 58.0, 'base'), (ZD + 14.0, ZD + 20.0, 53.0, 'base2'), (ZC - 20.0, ZC - 14.0, 53.0, 'cap2'), (ZC - 14.0, ZC, 60.0, 'cap')):
+            B.box(m, [x - w / 2, COL_Y - w / 2, z0, x + w / 2, COL_Y + w / 2, z1], mat['wall_b'], id='terminus_column_%d_%s' % (k + 1, nm))
     for k, x in enumerate(BENCH_X):
         a, b = x - 100.0, x + 100.0
         B.box(m, [a, Y1 - 40.0, ZD, b, Y1, ZD + 10.0], mat['floor'], id='terminus_bench_%d_step' % (k + 1))      # the stepped fold profile
         B.box(m, [a + 4.0, Y1 - 34.0, ZD + 10.0, b - 4.0, Y1, ZD + 18.0], mat['floor'], id='terminus_bench_%d_seat' % (k + 1))
         B.box(m, [a + 4.0, Y1 - 10.0, ZD + 18.0, b - 4.0, Y1, ZD + 44.0], mat['wall'], id='terminus_bench_%d_back' % (k + 1))
+
+
+def _spill(m, mat, c, yaw, n, step, h, depth, id):
+    """a fan-fold spill on the deck: a zigzag of `n` folds `step` apart along the direction `yaw` from c, peaks `h` high, `depth` across; render only (loose paper the
+    player walks through), both windings"""
+    ca, sa = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    def P(a, b, z):
+        return [c[0] + ca * a - sa * b, c[1] + sa * a + ca * b, ZD + z]
+    tris, uvs = [], []
+    for k in range(n):
+        a0, a1 = k * step, (k + 1) * step
+        z0, z1 = (h if k % 2 else 0.4), (0.4 if k % 2 else h)
+        q = (P(a0, 0.0, z0), P(a1, 0.0, z1), P(a1, depth, z1), P(a0, depth, z0))
+        for t, u in (((q[0], q[1], q[2]), ((0, 0), (0.05, 0), (0.05, 0.15))), ((q[0], q[2], q[3]), ((0, 0), (0.05, 0.15), (0, 0.15)))):
+            tris.append([list(p) for p in t])
+            uvs.append([list(x) for x in u])
+            tris.append([list(p) for p in (t[0], t[2], t[1])])
+            uvs.append([list(x) for x in (u[0], u[2], u[1])])
+    return B.mesh(m, mat, tris=tris, uvs=uvs, mode='render', id=id)
+
+
+def spills(m, mat):
+    """T2: loose fan-fold against the walls and under the benches, so the room is not an empty box: seven stacks, each its own length and turn"""
+    m.use('terminus_furniture')
+    rng = [(-10780.0, Y1 - 70.0, 12.0, 8, 25.0), (-10510.0, Y1 - 52.0, -8.0, 10, 8.0), (-9930.0, Y1 - 60.0, 4.0, 9, 15.0), (-9640.0, Y1 - 76.0, -14.0, 7, 5.0),
+           (-10330.0, YE + 36.0, 3.0, 6, 3.0), (-9840.0, YE + 52.0, 177.0, 7, 4.0), (-10690.0, YE + 44.0, 0.0, 5, 2.0)]
+    for k, (x, y, yaw, n, h) in enumerate(rng):
+        _spill(m, mat['floor_a' if k % 2 else 'floor_b'], (x, y), yaw, n, 12.0 + (k % 3) * 2.0, 3.0 + (k % 4) * 1.2, 22.0 + (k % 3) * 6.0, 'terminus_spill_%d' % (k + 1))
 
 
 FIELD = 280.0                       # units a footprint field: 5 across the platform, 2 deep (terminus_prints.py)
@@ -354,7 +422,7 @@ def signs_and_clock(m, mat):
     B.box(m, [cx - 1.2, cy - 1.2, cz + 30.0, cx + 1.2, cy + 1.2, ZC], mat['iron'], mode='render', id='terminus_clock_rod')
 
 
-def _lathe(m, mat, id, c, prof, seg=20, uvscale=64.0):
+def _lathe(m, mat, id, c, prof, seg=36, uvscale=64.0):
     """a body of revolution about the vertical axis through c = (x, y, z0): prof = [(radius, height), ...] from the bottom up, `seg` facets (render + collision, the
     pedestal is a solid you cannot walk through). UVs: around by arc length, up by height, in repeats of `uvscale` units"""
     tris, uvs = [], []
@@ -405,8 +473,7 @@ def light(m, mat):
             B.box(m, [x - 58.0, y - 13.0, ZC - 7.0, x + 58.0, y + 13.0, ZC], mat['wall_b'], mode='render', id='terminus_fix_%d_housing' % k)
             B.box(m, [x - 60.0, y - 15.0, ZC - 9.0, x + 60.0, y - 13.0, ZC - 7.0], mat['iron'], mode='render', id='terminus_fix_%d_lip_s' % k)
             B.box(m, [x - 60.0, y + 13.0, ZC - 9.0, x + 60.0, y + 15.0, ZC - 7.0], mat['iron'], mode='render', id='terminus_fix_%d_lip_n' % k)
-            B.sign(m, image=fixture_picture(), at=(x, y, ZC - 7.0), normal=(0, 0, -1), size=(112.0, 24.0), emissive={'color': [1.0, 0.97, 0.9], 'strength': FIX_GLOW},
-                   id='terminus_fix_%d_diffuser' % k)
+            B.box(m, [x - 54.0, y - 11.0, ZC - 9.0, x + 54.0, y + 11.0, ZC - 7.0], 'w/iwz_lamp_cool', mode='render', id='terminus_fix_%d_diffuser' % k)
             B.light(m, (x, y, ZC - 24.0), color=(1.0, 0.96, 0.86), radius=FIX_RADIUS, intensity=FIX_INTENSITY, group=LIGHT_GROUP, id='terminus_fix_%d_light' % k)
     # the beam: from the lens to the middle of the projected picture
     tx, ty, tz = SCREEN[0], SCREEN[1], SCREEN[2]
@@ -507,7 +574,7 @@ def cameras(m):
     B.camera(m, 'term_machine', (MACH[0] + 190.0, MACH[1] - 150.0, 110.0), round(math.degrees(math.atan2(150.0, -190.0)), 1), pitch=6.0, id='term_machine')
     B.camera(m, 'term_screen', (MACH[0] + 150.0, YE + 30.0, 90.0), round(math.degrees(math.atan2(Y0 - YE - 30.0, -150.0)) % 360.0, 1), pitch=-10.0,
              id='term_screen')
-    B.camera(m, 'term_concept', (MACH[0] + 250.0, MACH[1] - 160.0, 72.0), 182.0, pitch=3.0, id='term_concept')       # the concept's framing: from behind the machine down the platform, the screen wall on the left
+    B.camera(m, 'term_concept', (MACH[0] + 250.0, MACH[1] - 170.0, 78.0), 189.0, pitch=4.0, id='term_concept')       # the concept's framing: from behind the machine down the platform, the screen wall on the left
     B.camera(m, 'term_edge', (X1 - 30.0, YE + 70.0, 60.0), 182.0, pitch=12.0, id='term_edge')
 
 
@@ -555,7 +622,9 @@ def build(m):
     mat = materials(m)
     shell(m, mat)
     folds(m, mat)
+    creases(m, mat)
     furniture(m, mat)
+    spills(m, mat)
     printed(m)
     ink(m)
     signs_and_clock(m, mat)

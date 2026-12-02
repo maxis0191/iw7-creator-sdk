@@ -23,6 +23,9 @@ room, which is what this pass fixes. The frames of this pass are shot on a look 
 | 7 | the hung sign and the clock are big and read from far | 216 x 42 sign, clock scale 2.6 | 288 x 56 sign, 136 x 38 board, clock 3.2 |
 | 8 | the concept's framing | no camera like it | `term_concept` (from behind the machine, down the platform) |
 
+Also in the build: loose fan-fold spills on the deck (7 stacks), plinth and capital on the five columns, raised crease ridges at the sheet joints of the far wall,
+back wall and ceiling (`creases`, offset `SZ_TERMINUS_CREASE`).
+
 ## Route
 
 `terminus2\shoot.sh <out>`: regenerate the look document (`terminus.py --look`, lean: B1's old Arcade layers dropped from the look copy), `live sync` into the open
