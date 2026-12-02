@@ -84,7 +84,8 @@ def shell(m):
         for lo, hi, mat in STRATA:
             lo, hi = max(lo, ZB), min(hi, 330.0)
             if hi - lo > 0.5:
-                K.soup.add(mat, P.wall_face('x', plane, xs, X1, lo, hi, facing, openings=op))
+                o = [(q[0], q[1], max(q[2], lo), min(q[3], hi)) for q in op if q[2] < hi and q[3] > lo]
+                K.soup.add(mat, P.wall_face('x', plane, xs, X1, lo, hi, facing, openings=o))
     east = P.wall_face('y', X1 + 0.5, Y0, Y1, ZT, 300.0, -1, openings=[D6])
     K.soup.add(MAT['brick'], east)
     # a ragged mouth in the old wall: the Parlour's side builds its own arch; here the foot's west end is closed above the arch by the Parlour's wall
@@ -226,22 +227,27 @@ def stairdress(m):
     sx0, sx1 = STAIR[0], STAIR[1]
     length = (sx1 - sx0) / math.cos(ang)
     xm = (sx0 + sx1) / 2.0
+    gaps = {Y0 + 30.0: (-1580.0, -1390.0), Y1 - 30.0: (-1770.0, -1630.0)}          # the rail stops at the buy and at the breach cuts (torn ends)
     for y in (Y0 + 30.0, Y1 - 30.0):
-        zline = ZB + RISE + 36.0 + 0.5 * (xm - sx0)
-        slope_box((xm, y, zline), length / 2.0, 2.2, 2.2, MAT['bronze'])
-        slope_box((xm, y, zline - 24.0), length / 2.0, 1.4, 1.4, MAT['ironp'])
-        slope_box((xm, y, ZB + RISE + 3.0 + 0.5 * (xm - sx0)), length / 2.0, 3.0, 3.0, MAT['ironp'])
-        for k in range(0, STEPS, 2):
-            xk = STAIR[0] + RUN * k + 8.0
-            top = ZB + RISE * (k + 1)
-            K.rbox([xk - 1.0, y - 1.0, top, xk + 1.0, y + 1.0, top + 38.0], MAT['ironp'], c=0.3)
-    for j in range(5):
+        g0, g1 = gaps[y]
+        for a0, a1 in ((sx0, g0), (g1, sx1)):
+            xmid = (a0 + a1) / 2.0
+            ln = (a1 - a0) / math.cos(ang)
+            zl = ZB + RISE + 36.0 + 0.5 * (xmid - sx0)
+            slope_box((xmid, y, zl), ln / 2.0, 1.6, 1.6, MAT['hazardy'])
+            slope_box((xmid, y, zl - 20.0), ln / 2.0, 1.1, 1.1, MAT['steel2'])
+            for k in range(0, STEPS, 2):
+                xk = STAIR[0] + RUN * k + 8.0
+                if a0 + 4.0 < xk < a1 - 4.0:
+                    top = ZB + RISE * (k + 1)
+                    K.rbox([xk - 1.0, y - 1.0, top, xk + 1.0, y + 1.0, top + 38.0], MAT['steel2'], c=0.3)
+    for j in range(5):                                           # tube posts, a heavy post at each break
         xp = STAIR[0] + 192.0 * j - 5.0
         z0 = tz(xp)
         for y in (Y0 + 30.0, Y1 - 30.0):
-            K.rbox([xp - 4.0, y - 4.0, z0, xp + 4.0, y + 4.0, z0 + 50.0], MAT['ironp'], c=0.8)
-            K.rbox([xp - 5.0, y - 5.0, z0 + 50.0, xp + 5.0, y + 5.0, z0 + 53.0], MAT['bronze'], c=0.6)
-            K.soup.add(MAT['bronze'], W.lathe(xp, y, z0 + 53.0, [(1.0, 0.0), (4.0, 3.0), (4.5, 8.0), (1.5, 11.0)], sides=10))
+            if gaps[y][0] < xp < gaps[y][1]:
+                continue
+            K.rbox([xp - 3.0, y - 3.0, z0, xp + 3.0, y + 3.0, z0 + 52.0], MAT['steel2'], c=0.8)
 
 
 def ceiling_dress(m):
@@ -253,7 +259,7 @@ def ceiling_dress(m):
     xm = (sx0 + sx1) / 2.0
     for y in (Y0 + 135.0, Y1 - 135.0):
         slope_box((xm, y, ZB + HEAD + 0.5 * (xm - sx0) - 7.0), length / 2.0, 6.0, 7.0, MAT['planks'])
-    slope_box((xm, 3200.0, ZB + HEAD + 0.5 * (xm - sx0) - 5.0), length / 2.0, 12.0, 5.0, MAT['steel'])
+    slope_box((xm, 3285.0, ZB + HEAD + 0.5 * (xm - sx0) - 5.0), length / 2.0, 12.0, 5.0, MAT['steel'])
     for i in range(7):
         xa = -1904.0 + 96.0 * i
         for y, sag in ((Y0 + 60.0, 26.0), (Y1 - 60.0, 20.0)):
@@ -263,7 +269,9 @@ def ceiling_dress(m):
                 xs0, xs1 = xa + 96.0 * t0, xa + 96.0 * t1
                 za = cz(xs0) - 14.0 - 4.0 * sag * t0 * (1.0 - t0)
                 zb = cz(xs1) - 14.0 - 4.0 * sag * t1 * (1.0 - t1)
-                K.soup.add(MAT['black'], P.box(xs0, y - 0.9, min(za, zb) - 0.9, xs1, y + 0.9, max(za, zb) + 0.9))
+                dx, dz = xs1 - xs0, zb - za
+                ln = math.hypot(dx, dz)
+                W.obox(K.soup, MAT['black'], ((xs0 + xs1) / 2.0, y, (za + zb) / 2.0), (dx / ln, 0.0, dz / ln), (0.0, 1.0, 0.0), (-dz / ln, 0.0, dx / ln), ln / 2.0, 0.9, 0.9)
 
 
 def holes(m):
@@ -322,7 +330,7 @@ def dressing(m):
         x = R.uniform(FOOT[1] + 30.0, -1380.0)
         side = Y0 + R.uniform(36.0, 70.0) if k % 2 else Y1 - R.uniform(40.0, 74.0)
         put(m, R.choice(rubble), x, side, yaw=R.uniform(0.0, 360.0), id=K.nid('br_spoil'))
-    S, N = Y0 + 46.0, Y1 - 46.0
+    S, N = Y0 + 60.0, Y1 - 60.0
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 10.0)
     put(m, 'p7_crate_wood_01_short', -2000.0, S + 8.0, 35.0, dz=31.0)
     put(m, 'dns_sandbag01_singleflat_iw6', -1968.0, S - 6.0, 0.0)
@@ -330,8 +338,8 @@ def dressing(m):
     put(m, 'com_barrel_tan_rust', -1990.0, N + 8.0, 0.0)
     put(m, 'com_barrel_black_dirt_havok', -1960.0, N + 2.0, 0.0)
     put(m, 'com_barrel_tan_rust', -1975.0, N - 22.0, 0.0)
-    put(m, 'com_wheelbarrow', -1900.0, N + 4.0, 160.0)
-    put(m, 'cable_spool_pmars_01', -1850.0, S + 6.0, 0.0)
+    put(m, 'com_wheelbarrow', -1935.0, N + 4.0, 160.0)
+    put(m, 'cable_spool_pmars_01', -1775.0, S + 6.0, 0.0)
     put(m, 'rolled_tarp', -1790.0, N + 6.0, 95.0)
     put(m, 'com_pallet_stack', -1740.0, S + 4.0, 0.0)
     put(m, 'ch_crate64x64', -1670.0, S + 14.0, 8.0)
@@ -340,12 +348,12 @@ def dressing(m):
     put(m, 'com_barrel_fire', -1600.0, N + 6.0, 0.0)
     put(m, 'barricade_construction_sign_old_iw6', -1560.0, N + 14.0, 250.0)
     put(m, 'ammo_crate_01_dust', -1620.0, S + 4.0, 90.0)
-    put(m, 'com_janitor_bucket_mop_iw6', -1540.0, S + 24.0, 0.0)
+    put(m, 'com_janitor_bucket_mop_iw6', -1605.0, S + 8.0, 0.0)
     put(m, 'com_wooden_pallet', -1400.0, N + 8.0, 0.0)
     put(m, 'p7_crate_wood_01_short', -1360.0, N + 2.0, 30.0)
     put(m, 'dns_sandbag01_singlebent_iw6', -1340.0, S + 10.0, 10.0)
     put(m, 'construction_hardhat', -1480.0, 3290.0, 60.0)
-    put(m, 'construction_hardhat', -1815.0, 3110.0, 140.0)
+    put(m, 'construction_hardhat', -1935.0, 3125.0, 140.0)
     put(m, 'sign_wet_floor', -1760.0, 3150.0, 20.0)
     K.place(m, 'cp_disco_street_barricade_light', -2090.0, 3020.0, yaw=0.0, z=ZB, id='br_barricade_foot', clip=True)
     K.place(m, 'traffic_cone_sml_01', -2040.0, 3060.0, z=ZB, id='br_cone_a', layer='br_dress')
@@ -400,7 +408,7 @@ def gameplay(m):
 
 def cameras(m):
     K.layer(m, 'cams')
-    cams = [('west_breach_top', (-1250.0, 3200.0, 62.0), 180.0, 9.0), ('west_breach_foot', (-2040.0, 3200.0, ZB + 62.0), 0.0, -5.0),
+    cams = [('west_breach_top', (-1250.0, 3310.0, 62.0), 192.0, 9.0), ('west_breach_foot', (-2040.0, 3200.0, ZB + 62.0), 0.0, -5.0),
             ('west_breach_mid', (-1800.0, 3090.0, tz(-1800.0) + 60.0), 62.0, 2.0), ('west_breach_hoarding', (-1560.0, 3170.0, fz(-1560.0) + 62.0), 5.0, 2.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
