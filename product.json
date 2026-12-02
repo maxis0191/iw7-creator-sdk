@@ -929,6 +929,7 @@
     "tools-source/iwzmap/station_zero/film/west_copy.json",
     "tools-source/iwzmap/station_zero/film/west_parlour.py",
     "tools-source/iwzmap/station_zero/film/west_vault.py",
+    "tools-source/iwzmap/station_zero/film/zone_light.py",
     "tools-source/iwzmap/station_zero/film/zone_visions.py",
     "tools-source/iwzmap/station_zero/luma.py",
     "tools-source/iwzmap/station_zero/plans_r8/lib/sz8arc.gsc",

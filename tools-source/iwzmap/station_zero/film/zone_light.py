@@ -25,7 +25,12 @@ import sz_post_tubes as T  # noqa: E402
 ROOMS = {}
 
 # hatch -> (fixture kind, lateral offset along the plate (left of the facing direction), height over the hatch origin, kelvin or None, intensity factor, radius factor)
-HATCH_LAMPS = {}
+HATCH_LAMPS = {
+    # the Exchange's own lamp (exch_hall, ex_led_hatch: wall_led, 70 to the side, 110 up, 2800 K, emergency group) is the pattern; PLAZA, BARN and PARLOUR sat at about 0.02 luminance (P3 frames)
+    'PLAZA': ('wall_led', 72.0, 110.0, 2800, 1.0, 1.0),
+    'BARN': ('wall_led', 72.0, 110.0, 2800, 1.0, 1.0),
+    'PARLOUR': ('wall_led', 72.0, 110.0, 2800, 1.0, 1.0),
+}
 
 REPORT = {}
 
