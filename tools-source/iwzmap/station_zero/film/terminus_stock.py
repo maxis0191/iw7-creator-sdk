@@ -1,0 +1,249 @@
+"""terminus_stock: the Terminus room (T3, 2 Dec 2026) in stock IW7 surfaces and props instead of drawn paper.
+
+The panel (4.03 for the paper room) named the drawn paper itself: soft, low contrast, read as an untextured prototype. This module re-skins the same room, same
+footprint and entities, in the materials the scoring zones use (platform_a, Exchange: tile dado, grey plaster, dark floor tile, girders), dresses it with static stock
+props (no records, no networked entities) and lights it for contrast. Paper stays as accents only: the 23:47 column strips, the signs, the leader count, the reel.
+
+    build(m, T)   T is the terminus module (its constants and helpers); adds layers terminus_* to the Map
+"""
+import json
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import exch_common  # noqa: E402,F401  (loads every parts_*.json into north_common.PARTS)
+import north_common as NC  # noqa: E402
+from studio import build as B  # noqa: E402
+
+PARTS = NC.PARTS
+K = NC.Kit('terminus', None)
+
+MAT = {
+    'floor': 'w/concrete_tiles_01', 'bed': 'w/concrete_wall_12_lined_dirty', 'wall': 'w/plaster_wall_04_grey', 'wall_d': 'w/plaster_wall_04_grey_dark_02',
+    'dado': 'w/dt_tile_ceramic_white', 'dado_dmg': 'w/dt_tile_ceramic_white_dmg', 'stripe': 'w/metal_painted_dark_blue', 'ceil': 'w/plaster_wall_04_grey_dark_02',
+    'girder': 'w/metal_painted_02_dark', 'yellow': 'w/metal_painted_scratched_yellow', 'steel': 'w/metal_painted_grey_03', 'black': 'w/metal_painted_01_black',
+    'panel': 'w/plaster_wall_04_white', 'col': 'w/dt_tile_ceramic_white', 'sleeper': 'w/wood_antique_flat_trim_darkbrown_01', 'rail': 'w/metal_painted_02_dark',
+    'gravel': 'w/asphalt_01', 'curb': 'w/concrete_curb_dry_01', 'rubber': 'w/rubber_trim_black', 'diffuser': 'w/iwz_lamp_cool',
+}
+DADO_H = 96.0
+SEED = int(os.environ.get('SZ_TERMINUS_SEED', '31'))
+FIX_R = float(os.environ.get('SZ_TERMINUS_FIXR3', '125'))
+FIX_I = float(os.environ.get('SZ_TERMINUS_FIXI3', '3.2'))
+
+
+def materials(m, T):
+    mat = {'wall': MAT['panel'], 'floor': MAT['floor'], 'post': 'w/metal_painted_red_01', 'iron': MAT['black']}
+    mat['wall_a'] = mat['wall_b'] = MAT['wall']
+    mat['floor_a'] = mat['floor_b'] = MAT['floor']
+    return mat
+
+
+def place(m, model, cx, cy, yaw=0.0, z=0.0, clip=None, scale=1.0, id=None):
+    """K.place, but never fatal: an unknown model is reported (K.report) and skipped"""
+    return K.place(m, model, cx, cy, yaw=yaw, z=z, clip=clip, scale=scale, id=id)
+
+
+def hang(m, model, cx, cy, yaw, T, drop=0.0, id=None):
+    """a model whose bounds sit above its origin (a ceiling fixture): its top touches the ceiling underside (less `drop`)"""
+    p = PARTS.get(model)
+    if p is None:
+        K.report.setdefault('unknown_models', []).append(model)
+        return None
+    return K.place(m, model, cx, cy, yaw=yaw, z=T.ZC - p['maxs'][2] - drop, id=id)
+
+
+# ------------------------------------------------------------------------------------------------ the room: shell
+def shell(m, T, mat):
+    """deck, drop, walls, ceiling in stock materials (same boxes and ids as the paper shell), then the dado, the stripe, the girders, the edge, the track bed"""
+    m.use('terminus_shell')
+    halves = [(T.X0, T.XM, 'w'), (T.XM, T.X1, 'e')]
+    for a, b, s in halves:
+        B.floor(m, [a, T.YE, b, T.Y1], T.ZD, MAT['floor'], thick=T.ZD - T.ZP + 8.0, id='terminus_deck_' + s)
+        B.floor(m, [a, T.Y0, b, T.YE], T.ZP, MAT['bed'], thick=T.T, id='terminus_bed_' + s)
+        B.box(m, [a, T.Y0 - T.T, T.ZP - T.T, b, T.Y0, T.ZC + 8.0], MAT['wall'], id='terminus_screen_wall_' + s)
+        B.box(m, [a, T.Y1, T.ZD - 8.0, b, T.Y1 + T.T, T.ZC + 8.0], MAT['wall'], id='terminus_back_wall_' + s)
+        B.box(m, [a - (T.T if s == 'w' else 0.0), T.Y0 - T.T, T.ZC, b + (T.T if s == 'e' else 0.0), T.Y1 + T.T, T.ZC + 8.0], MAT['ceil'], id='terminus_ceiling_' + s)
+    for x, s in ((T.X0 - T.T, 'w'), (T.X1, 'e')):
+        B.box(m, [x, T.Y0 - T.T, T.ZP - T.T, x + T.T, T.Y1 + T.T, T.ZC + 8.0], MAT['wall'], id='terminus_end_wall_' + s)
+    for a, b, s in halves:
+        B.clip(m, [a, T.YE, T.ZD, b, T.YE + 6.0, T.ZD + 160.0], id='terminus_edge_clip_' + s)
+    skin(m, T)
+
+
+def _ring(m, T, z0, z1, mat_id, name, t=2.0, skip=()):
+    """a render-only band of thickness t on the four walls from z0 to z1 (the soup: one mesh per material)"""
+    for nm, box in (('back', [T.X0, T.Y1 - t, z0, T.X1, T.Y1, z1]), ('screen', [T.X0, T.Y0, z0, T.X1, T.Y0 + t, z1]),
+                    ('w', [T.X0, T.Y0, z0, T.X0 + t, T.Y1, z1]), ('e', [T.X1 - t, T.Y0, z0, T.X1, T.Y1, z1])):
+        if nm in skip:
+            continue
+        K.rbox(box, mat_id, c=0.3)
+
+
+def skin(m, T):
+    """the wall's second skin: white tile dado to 96 with a blue stripe, a dark plinth, the upper wall's grey plaster, a steel cornice; yellow edge, tactile strip"""
+    S = K.soup
+    # white tile dado (the deck walls: back, both ends; the far wall from the bed up) with a damaged patch here and there
+    zb = T.ZD
+    K.rbox([T.X0, T.Y1 - 2.0, zb, T.X1, T.Y1, zb + DADO_H], MAT['dado'], c=0.3)
+    K.rbox([T.X0, T.Y1 - 3.0, zb + DADO_H, T.X1, T.Y1, zb + DADO_H + 6.0], MAT['stripe'], c=0.3)          # blue stripe
+    K.rbox([T.X0, T.Y1 - 2.5, zb, T.X1, T.Y1, zb + 8.0], MAT['black'], c=0.3)                              # plinth
+    rnd = random.Random(SEED)
+    for k in range(7):                                                                                     # damaged tile patches
+        x = rnd.uniform(T.X0 + 80.0, T.X1 - 150.0)
+        K.rbox([x, T.Y1 - 2.4, zb + 8.0, x + rnd.uniform(60.0, 130.0), T.Y1, zb + DADO_H], MAT['dado_dmg'], c=0.2)
+    zs = T.ZP
+    K.rbox([T.X0, T.Y0, zs, T.X1, T.Y0 + 2.0, zs + 8.0], MAT['black'], c=0.3)
+    K.rbox([T.X0, T.Y0, zs + 8.0, T.X1, T.Y0 + 2.0, zs + 8.0 + DADO_H + 40.0 - 8.0], MAT['dado'], c=0.3)  # the far wall's tile reaches the deck's eye line
+    K.rbox([T.X0, T.Y0, zs + DADO_H + 40.0, T.X1, T.Y0 + 3.0, zs + DADO_H + 46.0], MAT['stripe'], c=0.3)
+    for nm, box in (('w', [T.X0, T.YE, zb, T.X0 + 2.0, T.Y1, zb + DADO_H]), ('e', [T.X1 - 2.0, T.YE, zb, T.X1, T.Y1, zb + DADO_H])):
+        K.rbox(box, MAT['dado'], c=0.3)
+    # the cornice under the ceiling and the girders of the old roof across the platform every 144
+    _ring(m, T, T.ZC - 10.0, T.ZC, MAT['steel'], 'cornice', t=6.0)
+    for k in range(int((T.X1 - T.X0) // 144.0) + 1):
+        x = T.X0 + 20.0 + 144.0 * k
+        if x < T.X1 - 20.0:
+            K.rbox([x - 5.0, T.Y0, T.ZC - 16.0, x + 5.0, T.Y1, T.ZC - 6.0], MAT['girder'], c=0.5)
+    # yellow safety line and the tactile strip at the platform edge, a stone nosing
+    K.rbox([T.X0, T.YE, T.ZD, T.X1, T.YE + 8.0, T.ZD + 0.8], MAT['curb'], c=0.2)
+    K.rbox([T.X0, T.YE + 8.0, T.ZD, T.X1, T.YE + 20.0, T.ZD + 0.5], MAT['yellow'], c=0.2)
+    K.rbox([T.X0, T.YE + 20.0, T.ZD, T.X1, T.YE + 36.0, T.ZD + 0.3], MAT['rubber'], c=0.1)
+    # the track bed: two rails on sleepers and a gravel hump, render only (below the edge clip)
+    for x in range(int(T.X0) + 14, int(T.X1), 28):
+        K.rbox([x - 5.0, T.Y0 + 64.0, T.ZP, x + 5.0, T.YE - 60.0, T.ZP + 5.0], MAT['sleeper'], c=0.3)
+    for y in (T.Y0 + 98.0, T.Y0 + 98.0 + 57.0):
+        K.rbox([T.X0, y - 3.0, T.ZP + 5.0, T.X1, y + 3.0, T.ZP + 12.0], MAT['rail'], c=0.4)
+    # ceiling: a hung sprinkler / cable run along the back, a duct along the front
+    K.rbox([T.X0, T.Y1 - 40.0, T.ZC - 28.0, T.X1, T.Y1 - 14.0, T.ZC - 6.0], MAT['steel'], c=0.5)         # a duct along the back
+    K.rbox([T.X0, T.Y1 - 38.0, T.ZC - 30.0, T.X1, T.Y1 - 36.0, T.ZC - 28.0], MAT['black'], c=0.2)
+
+
+# ------------------------------------------------------------------------------------------------ columns, benches, props
+def keepout(T):
+    """boxes (x0, y0, x1, y1) where nothing solid stands: Forge hull traces, the arrival slots, the machine and its use point, the columns' bases"""
+    r = [(T.MACH[0] - 70.0, T.MACH[1] - 80.0, T.MACH[0] + 70.0, T.MACH[1] + 80.0), (T.ARRIVAL[0] - 70.0, T.SLOTS[0][1] - 50.0, T.ARRIVAL[0] + 70.0, T.SLOTS[-1][1] + 50.0)]
+    for x in (-10840.0, -10600.0, -10380.0, -9980.0, -9760.0, -9560.0):
+        for y in (-4884.0, -4780.0, -4520.0):
+            r.append((x - 30.0, y - 30.0, x + 30.0, y + 30.0))
+    return r
+
+
+def columns(m, T, mat):
+    """five square tile columns with a dark base and a steel capital; the 23:47 timetable strip printed on three faces (the paper accent)"""
+    m.use('terminus_furniture')
+    for k, x in enumerate(T.COLS_X):
+        B.box(m, [x - T.COL_W / 2, T.COL_Y - T.COL_W / 2, T.ZD, x + T.COL_W / 2, T.COL_Y + T.COL_W / 2, T.ZC], MAT['col'], id='terminus_column_%d' % (k + 1))
+        for z0, z1, w, mt in ((T.ZD, T.ZD + 10.0, 53.0, 'black'), (T.ZD + DADO_H, T.ZD + DADO_H + 6.0, 51.0, 'stripe'), (T.ZC - 22.0, T.ZC, 56.0, 'steel')):
+            K.rbox([x - w / 2, T.COL_Y - w / 2, z0, x + w / 2, T.COL_Y + w / 2, z1], MAT[mt], c=0.4)
+        for nx, ny, s in ((0, -1, 's'), (1, 0, 'e'), (-1, 0, 'w')):
+            at = (x + nx * (T.COL_W / 2 + 0.2), T.COL_Y + ny * (T.COL_W / 2 + 0.2), 190.0)
+            B.decal(m, image=T._p('paper_times_column.png'), at=at, normal=(nx, ny, 0), size=(36.0, 150.0), id='terminus_times_%d_%s' % (k + 1, s))
+
+
+def dress(m, T, mat):
+    """the platform's furniture and litter: static stock props only (no records)"""
+    m.use('terminus_dress')
+    rnd = random.Random(SEED)
+    Y1 = T.Y1
+    # benches against the back wall between the columns (the stock subway bench), one bay with lockers, one with the news box and the phone
+    bench_x = list(T.BENCH_X)
+    for k, x in enumerate(bench_x):
+        if k == 1:
+            for j in range(6):
+                place(m, 'cp_disco_subway_lockers_02', x - 75.0 + j * 30.0, Y1 - 10.0, yaw=270.0, clip=True)
+            continue
+        place(m, 'cp_disco_worn_subway_bench', x, Y1 - 24.0, yaw=270.0, clip=44.0)
+    place(m, 'street_telephone_booth_old_iw6', bench_x[1] + 118.0, Y1 - 22.0, yaw=270.0, clip=True)
+    place(m, 'cp_disco_street_news_vending_01', bench_x[3] + 112.0, Y1 - 22.0, yaw=270.0, clip=True)
+    # a free-standing bench pair facing the edge, and bins by the columns
+    place(m, 'street_bench_long_iw6', -10330.0, -4452.0, yaw=270.0, clip=True)
+    place(m, 'street_bench_long_iw6', -9820.0, -4470.0, yaw=265.0, clip=True)
+    for k, x in enumerate(T.COLS_X):
+        if k in (0, 2, 4):
+            place(m, 'street_trashcan_metal_old_iw6_havok', x + 38.0, T.COL_Y - 38.0, yaw=rnd.uniform(0, 360), clip=True)
+    place(m, 'dumpster_ng_closed', -10760.0, Y1 - 4.0, yaw=0.0, clip=True)
+    # the closed fare line at the west end: gate bars across and turnstiles that no longer turn
+    for yc in (-4785.0, -4560.0):
+        place(m, 'cp_disco_2nd_subway_gate_bars_01', -10880.0, yc, yaw=0.0)
+    for k in range(3):
+        place(m, 'cp_disco_subway_turnstyle_missing_arm', -10850.0, -4680.0 - k * 36.0 + 36.0, yaw=0.0)
+    # construction barrier and cones at the east end beside the arrival, barriers and queue poles
+    place(m, 'cp_disco_subway_construction_barrier_01', -9525.0, -4500.0, yaw=0.0, clip=True)
+    place(m, 'barrier_pedestrian_01', -9540.0, -4380.0, yaw=90.0, clip=True)
+    for k in range(5):
+        place(m, 'queue_pole_iw6', -10050.0 + k * 45.0, -4905.0, yaw=0.0)
+    place(m, 'sign_wet_floor', -9880.0, -4860.0, yaw=200.0)
+    place(m, 'com_janitor_bucket_mop_iw6', -10690.0, -4400.0, yaw=30.0)
+    # wall dressing: pipes, a corkboard with the timetables, posters, exit sign, a fire extinguisher, the clock face of the stock wall clock
+    for x in (-10890.0, -10460.0, -10005.0, -9540.0):
+        place(m, 'wall_mounted_pipes_01', x, Y1 - 1.0, yaw=270.0, z=60.0)
+    for x in (-10580.0, -10110.0, -9690.0):
+        place(m, 'ch_bulletinpaperdecals_1', x, Y1 - 0.5, yaw=270.0, z=120.0)
+    place(m, 'zmb_poster_now_playing_07', -10350.0, Y1 - 4.0, yaw=270.0, z=100.0)
+    place(m, 'zmb_poster_now_playing_07', -9810.0, Y1 - 4.0, yaw=270.0, z=100.0)
+    place(m, 'clk_fire_extinguisher_lrg_scaled', -10404.0, Y1 - 4.0, yaw=270.0, z=44.0)
+    for x in (-10630.0, -9850.0):
+        hang(m, 'signage_exit_sign_emergency', x, Y1 - 5.0, 270.0, T, drop=26.0)
+    # litter: paper spills (the paper accent), bags, boxes, cans, piles; scattered on the deck clear of the keep-out boxes
+    avoid = keepout(T) + [(x - 34.0, y0 - 6.0, x + 34.0, y0 + 6.0) for x in (T.COLS_X[0],) for y0 in (T.COL_Y,)]
+    zone = [(T.X0 + 40.0, T.YE + 40.0, T.X1 - 40.0, T.Y1 - 30.0)]
+    B.prop_scatter(m, ['com_debris_paper_iw6_01', 'com_debris_paper_iw6_02', 'newspaper_stack_fn_01', 'newspaper_single_fn_01'], zone, 22, SEED, avoid=avoid, z=0.0, min_dist=60.0)
+    B.prop_scatter(m, ['cp_disco_trash_pile_01', 'cp_disco_trash_pile_02', 'com_trashbag2_black', 'com_trashbag2_green', 'misc_duffelbag_01', 'misc_duffelbag_02'], zone, 7, SEED + 1,
+                   avoid=avoid, z=0.0, min_dist=120.0)
+    B.prop_scatter(m, ['p7_box_cardboard_a_closed', 'p7_box_cardboard_b_closed', 'p7_box_cardboard_c_closed', 'p7_box_cardboard_d_closed', 'com_cardboardbox02', 'food_trash_can_soda_01',
+                       'cup_paper_open_iw6', 'food_trash_burger_box_01_open', 'office_paper_stack01_iw6', 'cp_disco_trash_pile_01'], zone, 16, SEED + 2, avoid=avoid, z=0.0, min_dist=50.0)
+    # cables along the floor at the wall foot and hanging wires from the ceiling
+    for x, y, yaw in ((-10500.0, T.Y1 - 22.0, 0.0), (-9900.0, T.Y1 - 30.0, 180.0), (-10250.0, T.YE + 60.0, 0.0)):
+        place(m, 'ground_wires_01_multicolored', x, y, yaw=yaw)
+    for x in (-10700.0, -10350.0, -9980.0, -9600.0):
+        hang(m, 'hanging_wires_01_multicolored', x, Y1 - 100.0, rnd.uniform(0, 360), T)
+
+
+# ------------------------------------------------------------------------------------------------ light
+def lights(m, T, mat):
+    """pools, not wash: ten fixtures on a 288 pitch in two staggered rows, radius FIX_R (baked, x2.5: ~310), two of them dead, the machine's key, the beam (the strongest light) and a
+    warm glow at the screen. Models: the stock hung fluorescent over each emissive housing"""
+    m.use('terminus_lights')
+    dead = {3, 8}
+    k = 0
+    for row, y in enumerate((-4790.0, -4470.0)):
+        for j in range(5):
+            x = T.X0 + 72.0 + 144.0 + 288.0 * j + (144.0 if row else 0.0)
+            if x > T.X1 - 60.0:
+                x -= 288.0 * 5
+            k += 1
+            model = 'me_lightfluohang_damaged' if k in dead else ('me_lightfluohang_on' if k % 3 else 'me_lightfluohang_onebulb')
+            hang(m, model, x, y, 90.0, T, id='terminus_fix_%d_model' % k)
+            if k in dead:
+                continue
+            B.box(m, [x - 28.0, y - 6.0, T.ZC - 16.0, x + 28.0, y + 6.0, T.ZC - 15.0], MAT['diffuser'], mode='render', id='terminus_fix_%d_diffuser' % k)
+            B.light(m, (x, y, T.ZC - 22.0), color=(1.0, 0.96, 0.84), radius=FIX_R, intensity=FIX_I, group=T.LIGHT_GROUP, id='terminus_fix_%d_light' % k)
+    # the beam
+    tx, ty, tz = T.SCREEN[0], T.SCREEN[1], T.SCREEN[2]
+    d = (tx - T.LENS[0], ty - T.LENS[1], tz - T.LENS[2])
+    ln = math.sqrt(sum(v * v for v in d))
+    half = math.degrees(math.atan2(T.SCREEN[3] / 2, ln))
+    B.light(m, T.LENS, color=(1.0, 0.74, 0.42), radius=ln * 1.5, intensity=T.BEAM, group=T.LIGHT_GROUP, type='spot',
+            dir=[round(v / ln, 4) for v in d], inner=round(half * 0.85, 1), outer=round(half * 1.3, 1), id='terminus_beam')
+    T.machine_key(m, mat)
+    # warm glow at the foot of the screen (spills onto the edge strip) and a dim cold one at each end
+    B.light(m, (tx, T.Y0 + 70.0, 30.0), color=(1.0, 0.68, 0.36), radius=130.0, intensity=3.0, group=T.LIGHT_GROUP, id='terminus_screen_glow')
+    # the reel on a white panel (a projection screen with a dark frame), then the picture in front of it
+    pw, ph = T.SCREEN[3] + 36.0, T.SCREEN[4] + 36.0
+    K.rbox([tx - pw / 2 - 5.0, T.Y0, tz - ph / 2 - 5.0, tx + pw / 2 + 5.0, T.Y0 + 3.0, tz + ph / 2 + 5.0], MAT['black'], c=0.4)
+    K.rbox([tx - pw / 2, T.Y0, tz - ph / 2, tx + pw / 2, T.Y0 + 4.0, tz + ph / 2], MAT['panel'], c=0.2)
+    B.decal(m, image=T.screen_picture(), at=(tx, T.Y0 + 4.5, tz), normal=(0, 1, 0), size=(T.SCREEN[3], T.SCREEN[4]), id='terminus_screen_picture')
+    # one cold wash at the arrival end so the slots are not in the dark
+    B.light(m, (T.ARRIVAL[0] + 40.0, T.ARRIVAL[1], 200.0), color=(0.86, 0.92, 1.0), radius=120.0, intensity=2.0, group=T.LIGHT_GROUP, id='terminus_arrival_light')
+
+
+def build(m, T, mat):
+    shell(m, T, mat)
+    columns(m, T, mat)
+    dress(m, T, mat)
+    lights(m, T, mat)
+    K.layer(m, 'shell')
+    K.flush(m)
+    return K.report

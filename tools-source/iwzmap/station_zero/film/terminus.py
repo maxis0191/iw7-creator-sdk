@@ -24,6 +24,7 @@ from studio import Map, build as B  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import terminus_paper  # noqa: E402
 import terminus_prints  # noqa: E402
+import terminus_stock  # noqa: E402
 
 ART = os.environ.get('SZ_TERMINUS_ART') or r'C:\studio-data\sz\film\art\terminus'
 DERIVED = os.environ.get('SZ_TERMINUS_DERIVED') or r'C:\studio-data\sz\film\terminus\art'     # pictures this file derives from ART
@@ -67,6 +68,8 @@ CREASE_X0 = float(os.environ.get('SZ_TERMINUS_CREASE', '0'))     # where the tex
 WALL_TILE = 256.0                    # T2: one tile = 256 units (8 bars of 32 units, two sheets of 128: terminus_paper.py); T1's was 128 with bars of 8
 PAPER_GLOSS = 0.12                   # matte paper
 
+# T3: stock surfaces and props (terminus_stock.py) instead of the drawn paper; SZ_TERMINUS_STOCK=0 builds T2's paper room
+STOCK = os.environ.get('SZ_TERMINUS_STOCK', '1') != '0'
 LIGHT_GROUP = 'emergency'            # lit-first base: every lamp baked (PLAN decision 3)
 # the machine's key (I1, 28 Nov): T1's key (3.0, baked + a runtime row at x1,000) left the body at 0.13 of the paper: the scriptable takes baked light only
 # through the light grid, and a plain runtime row is about 1/27 of the baker's light (L1's calibration). Now a stock track spot hung on a rod, ABOVE-FRONT on
@@ -371,6 +374,19 @@ def printed(m):
             B.decal(m, image=dots, at=(x - 95.0, Y0, ZP + 54.0), normal=(0, 1, 0), size=(100.0, 8.0), id='terminus_leader_dots_%d' % num)
 
 
+def printed_stock(m):
+    """T3: the paper that stays: four fresh pairs at the arrival, the leader count 8 to 2 on the far wall's tile (in front of the 2 unit tile skin)"""
+    m.use('terminus_print')
+    for k, (x, y) in enumerate(SLOTS):
+        B.decal(m, image=_p('footprints_fresh.png'), at=(x - 20.0, y, ZD), normal=(0, 0, 1), size=(28.0, 28.0), rot=180.0, id='terminus_steps_fresh_%d' % (k + 1))
+    dots = leader_dots()
+    for k, num in enumerate(range(8, 1, -1)):
+        x = X1 - 120.0 - k * 190.0
+        B.decal(m, image=_p('leader_%d.png' % num), at=(x, Y0 + 2.4, ZP + 54.0), normal=(0, 1, 0), size=(46.0, 46.0), id='terminus_leader_%d' % num)
+        if num > 2:
+            B.decal(m, image=dots, at=(x - 95.0, Y0 + 2.4, ZP + 54.0), normal=(0, 1, 0), size=(100.0, 8.0), id='terminus_leader_dots_%d' % num)
+
+
 def leader_dots():
     """a row of round ink dots (the leader between two numbers): 100 x 8 units, 4 px a unit"""
     from PIL import Image, ImageDraw
@@ -640,6 +656,16 @@ def build(m):
     vision(m)
     mat = None
     m.use('terminus_materials')
+    if STOCK:
+        mat = terminus_stock.materials(m, sys.modules[__name__])
+        printed_stock(m)
+        signs_and_clock(m, mat)
+        machine(m, mat)
+        gameplay(m)
+        cameras(m)
+        rep = terminus_stock.build(m, sys.modules[__name__], mat)
+        m.settings.setdefault('_t3', {})['report'] = rep
+        return [n for n in m.order if n.startswith('terminus_')]
     mat = materials(m)
     shell(m, mat)
     folds(m, mat)
@@ -670,6 +696,10 @@ def main(argv=None):
     for n in [n for n in m.order if n.startswith('terminus_')]:
         m.remove_layer(n)
     build(m)
+    from studio import fixtures as FX
+    miss = FX.use_kit(m)                       # T3: the stock props' models come from other zones' dumps: name them in the kit
+    if miss:
+        print('MODELS NO DUMP HOLDS:', miss)
     os.makedirs(a.out, exist_ok=True)
     for f in glob.glob(os.path.join(a.b1, '*.png')):          # the B1 layers' own pictures, beside map.json
         dst = os.path.join(a.out, os.path.basename(f))
