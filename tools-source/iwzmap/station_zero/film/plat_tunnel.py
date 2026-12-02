@@ -457,7 +457,7 @@ def spawners(m):
         B.prop(m, 'com_trashbag2_black', (3470.0, 1560.0, CESS_Z), yaw=40.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_bag')
     if not BARN:      # in the doorway of D13 once the Barn stands behind it
         B.prop(m, 'hanging_wires_01_multicolored', (3484.0, 1488.0, -150.0), yaw=0.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed_wires')
-    ids.append(B.spawner(m, (3455.0, 1500.0, CESS_Z), 180.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
+    ids.append(B.spawner(m, (3455.0, 1500.0, CESS_Z), 270.0, layer='plat_tunnel_gameplay', id='tun_spawn_bed'))
     # the wall vent on the cess wall at x 2900: a black frame, the stock vent grille, two bars; the floor point 48 out on the cess
     x, zb, zt = 2900.0, CESS_Z + 6.0, CESS_Z + 46.0
     S.add(BLACK, P.bevel_box(x - 34.0, Y0, zb - 3.0, x + 34.0, Y0 + 2.4, zt + 3.0, c=0.4, top=0.4))
