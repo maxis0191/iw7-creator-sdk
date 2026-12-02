@@ -295,10 +295,9 @@ def base_nav(plan):
             good = [min(cols, key=lambda i: abs((i + 0.5) * 32 - (bx0 + bx1) / 2))]
         rep['bay%d_cols' % n] = [(i + 0.5) * 32 for i in good]
         for i in good:
-            if True:
-                for j in js:
-                    if (i, j) not in have:
-                        rows.append([i, j, -320.41, dn])
+            for j in js:
+                if (i, j) not in have:
+                    rows.append([i, j, -320.41, dn])
         for r in rows:
             have.add((r[0], r[1]))
         plan['cells'] += rows
