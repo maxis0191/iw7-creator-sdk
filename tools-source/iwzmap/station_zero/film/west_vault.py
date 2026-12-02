@@ -529,6 +529,47 @@ def machines(m):
         _mound(-4210.0, 3150.0, 46.0, 30.0, S['coal'], 31)
 
 
+def wheel_floor(m):
+    """the floor in front of the plinth (wheel camera): a rope-and-post barrier along the plinth front, a tool cart with spare parts, a coiled hose and chain, oil stains and floor grates"""
+    K.layer(m, 'dress')
+    bx = -4290.0
+    ys = [2800.0, 2870.0, 2935.0, 3065.0, 3130.0, 3200.0]
+    for y in ys:                                                                   # iron posts with turned caps
+        K.rbox([bx - 3.0, y - 3.0, F, bx + 3.0, y + 3.0, F + 40.0], S['iron'], c=0.4)
+        K.soup.add(MAT['bronze'], lathe(bx, y, F + 40.0, [(4.5, 0.0), (4.5, 3.0), (2.5, 6.0)], sides=10, axis='z'))
+    for a, b in zip(ys[:-1], ys[1:]):                                              # a rope hung between each pair, sagging to the middle
+        ym = (a + b) / 2.0
+        K.rbox([bx - 1.0, a, F + 34.0, bx + 1.0, ym, F + 37.0], MAT['redp'], c=0.2)
+        K.rbox([bx - 1.0, ym, F + 33.0, bx + 1.0, b, F + 36.0], MAT['redp'], c=0.2)
+    # a tool cart with spare parts (clipped), beside the lane
+    tx, ty = -4130.0, 3125.0
+    if keep_ok(tx, ty, 50.0):
+        K.rbox([tx - 38.0, ty - 18.0, F + 14.0, tx + 38.0, ty + 18.0, F + 18.0], S['iron'], c=0.5)
+        K.rbox([tx - 38.0, ty - 18.0, F + 18.0, tx + 38.0, ty - 15.0, F + 30.0], S['iron'], c=0.3)
+        K.rbox([tx - 38.0, ty + 15.0, F + 18.0, tx + 38.0, ty + 18.0, F + 30.0], S['iron'], c=0.3)
+        for wx_, wy_ in ((tx - 30.0, ty - 14.0), (tx + 30.0, ty - 14.0), (tx - 30.0, ty + 14.0), (tx + 30.0, ty + 14.0)):
+            K.soup.add(MAT['black'], lathe(wx_, wy_ - 2.0, F + 7.0, [(7.0, 0.0), (7.0, 4.0)], sides=12, axis='y'))
+        rod((tx - 40.0, ty - 14.0, F + 18.0), (tx - 52.0, ty - 14.0, F + 48.0), 1.2, S['iron'])
+        rod((tx - 40.0, ty + 14.0, F + 18.0), (tx - 52.0, ty + 14.0, F + 48.0), 1.2, S['iron'])
+        rod((tx - 52.0, ty - 14.0, F + 48.0), (tx - 52.0, ty + 14.0, F + 48.0), 1.2, S['iron'])
+        K.soup.add(S['steel'], lathe(tx - 20.0, ty, F + 20.0, [(5.0, 0.0), (5.0, 26.0)], sides=10, axis='x'))
+        K.soup.add(S['rust'], lathe(tx + 10.0, ty - 6.0, F + 20.0, [(6.0, 0.0), (6.0, 14.0)], sides=10, axis='z'))
+        K.rbox([tx + 16.0, ty + 2.0, F + 18.0, tx + 34.0, ty + 12.0, F + 28.0], S['steel'], c=0.5)
+        K.clip(m, [tx - 55.0, ty - 20.0, F, tx + 40.0, ty + 20.0, F + 50.0], id='bv_cart_clip', layer='bv_dress')
+    # a coil of hose and a coil of chain on the floor
+    for i, (r0, r1) in enumerate(((10.0, 15.0), (15.0, 20.0), (20.0, 25.0))):
+        W.ring_flat(K.soup, -4000.0, 3125.0, F + i * 5.0, r0, r1, 5.0, S['iron'], sides=20)
+    for i, (r0, r1) in enumerate(((6.0, 10.0), (10.0, 14.0), (14.0, 18.0), (6.0, 10.0))):
+        W.ring_flat(K.soup, -4215.0, 3175.0, F + i * 3.5, r0, r1, 3.5, S['steel'], sides=16)
+    # oil stains (flat dark patches) and two floor grates
+    for (x, y, a, b) in ((-4160.0, 2900.0, 34.0, 20.0), (-4050.0, 3030.0, 26.0, 16.0), (-4230.0, 3070.0, 40.0, 22.0)):
+        K.rbox([x - a, y - b, F + 0.3, x + a, y + b, F + 0.6], MAT['black'], c=0.1)
+    for (x, y) in ((-4150.0, 2870.0), (-4040.0, 3195.0)):
+        K.rbox([x - 36.0, y - 20.0, F, x + 36.0, y + 20.0, F + 1.4], S['grate'], c=0.2)
+        K.rbox([x - 38.0, y - 22.0, F, x + 38.0, y - 20.0, F + 1.8], S['iron'], c=0.2)
+        K.rbox([x - 38.0, y + 20.0, F, x + 38.0, y + 22.0, F + 1.8], S['iron'], c=0.2)
+
+
 def lights(m):
     """warm work lamps in pools (hung below the truss line so the beams do not smear the floor), a key on the drum"""
     K.layer(m, 'lights')
@@ -594,6 +635,7 @@ def build(m, A=None):
     dressing(m)
     pipework(m)
     machines(m)
+    wheel_floor(m)
     lights(m)
     gameplay(m)
     cameras(m)
