@@ -18,8 +18,12 @@ import west_common as W  # noqa: E402
 from west_common import B, P, MAT, copy_get, lathe, strata_face  # noqa: E402
 import north_common as NC  # noqa: E402
 import hall_body as HB  # noqa: E402
+import parlour_furnish as PF  # noqa: E402
 
 K = NC.Kit('pa', None)
+MAT['carpet_r'] = 'w/carpet_pattern_05_red'
+MAT['carpet_g'] = 'w/carpet_pattern_03'
+MAT['carpet_b'] = 'w/carpet_office_01'
 REPORT = K.report
 LAYERS = ('pa_shell', 'pa_joinery', 'pa_dress', 'pa_lights', 'pa_gameplay', 'pa_cams')
 
@@ -298,50 +302,32 @@ def voyage_bay(m):
 
 
 def dressing(m):
-    K.layer(m, 'dress')
-    R = NC.rng(1893)
-    # wood and velvet furniture islands: ottomans, a table with a vase, a rug of paper: brass luggage trolley, the trunks of the last passengers
-    K.place(m, 'p7_coffee_table_round_wood_01', -3560.0, 2760.0, yaw=0.0, z=F, id='pa_table_a', clip=True)
-    K.place(m, 'cp_disco_restaurant_chair_lod0', -3600.0, 2736.0, yaw=45.0, z=F, id='pa_chair_a', layer='pa_dress')
-    K.place(m, 'cp_disco_restaurant_chair_lod0', -3520.0, 2790.0, yaw=225.0, z=F, id='pa_chair_b', layer='pa_dress')
-    K.place(m, 'dub_flower_vase_set_02', -3560.0, 2760.0, z=F + 22.0, id='pa_vase', layer='pa_dress')
-    K.place(m, 'couch_modern_ottoman', -3560.0, 3260.0, yaw=0.0, z=F, id='pa_ottoman_a', clip=True)
-    K.place(m, 'couch_modern_ottoman', -2330.0, 2780.0, yaw=90.0, z=F, id='pa_ottoman_b', clip=True)
-    for k, (x, y, yw) in enumerate(((-3700.0, 2640.0, 10.0), (-3690.0, 2662.0, 80.0), (-2118.0, 2640.0, 0.0), (-3000.0, 3350.0, 20.0))):
-        K.place(m, 'misc_luxury_bag_0%d' % (1 + k % 3), x, y, yaw=yw, z=F, id='pa_trunk_%d' % k, clip=True)
-    K.place(m, 'crate_wood_closed_iw6', -2140.0, 2690.0, yaw=20.0, z=F, id='pa_crate_a', clip=True)
-    K.place(m, 'plant_potted_palm_01_s0p8', -3770.0, 3380.0, z=F, id='pa_palm_nw', clip=True)
-    K.place(m, 'plant_potted_palm_01_s0p8', -2090.0, 3390.0, z=F, id='pa_palm_ne', clip=True)
-    K.place(m, 'p7_picture_frame_large_01', -3480.0, 2603.0, yaw=90.0, z=F + 160.0, id='pa_frame_a', layer='pa_dress')
-    K.place(m, 'p7_picture_frame_large_01', -2620.0, 2603.0, yaw=90.0, z=F + 160.0, id='pa_frame_b', layer='pa_dress')
-    K.place(m, 'decor_wall_clock_02', -3200.0, 3398.0, yaw=270.0, z=F + 250.0, id='pa_wallclock', layer='pa_dress')
-    # sheets of paper and ledgers: the dispatch desk's litter, a spilled ledger, and an inkstand
-    paper = [p for p in ('com_debris_paper_iw6_01', 'com_debris_paper_iw6_02', 'office_paper_piece01_iw6', 'afr_paper_memo_static') if p in NC.PARTS]
-    for _ in range(14):
-        K.place(m, R.choice(paper), R.uniform(-2900.0, -2540.0), R.uniform(2950.0, 3130.0), yaw=R.uniform(0, 360), z=F + 0.2, id=K.nid('pa_lit')) if paper else None
-    # dust sheets thrown over two velvet benches along the south wall: grey boxes
-    for x in (-3400.0, -2260.0):
-        K.rbox([x - 40.0, Y0 + 30.0, F, x + 40.0, Y0 + 56.0, F + 22.0], MAT['velvet'], c=2.0)
-        K.rbox([x - 40.0, Y0 + 30.0, F + 22.0, x + 40.0, Y0 + 40.0, F + 38.0], MAT['velvet'], c=2.0)
-        K.clip(m, [x - 40.0, Y0 + 30.0, F, x + 40.0, Y0 + 56.0, F + 24.0], id=K.nid('pa_bench_clip'), layer='pa_joinery')
+    """P1: the furnished salon (parlour_furnish.py)"""
+    PF.furnish(m, sys.modules[__name__])
     K.layer(m, 'dress')
 
 
 # ------------------------------------------------------------------------------------------------ light
 def lights(m):
+    """P1: motivated warm light. Chandeliers (omni) over every island, a lamp on every table (pools on the floor), the wall sconces turned down (the hard cones read painted),
+    a spill into the Vault doorway so the far end is not a black void, a soft wash on the fork wall and the parcel wall."""
     K.layer(m, 'lights')
-    for k, (x, y) in enumerate(((-3450.0, 2900.0), (-3040.0, 2900.0), (-2650.0, 3060.0))):
-        B.fixture(m, 'chandelier', (x, y, C), 0.0, kelvin=2700, intensity=1.1, radius=1.3, group='power', bake='baked', zone='parlour', layer='pa_lights', id='pa_chandelier_%d' % k)
-    # the converted gas fittings: wall sconces on the pilasters, warm, on the power
+    ch = ((-3450.0, 2900.0), (-3040.0, 2900.0), (-2650.0, 3060.0), (-3660.0, 3170.0), (-3250.0, 3250.0), (-2850.0, 3230.0), (-2430.0, 2860.0), (-2200.0, 3180.0), (-3300.0, 2730.0))
+    for k, (x, y) in enumerate(ch):
+        B.fixture(m, 'chandelier', (x, y, C), 0.0, kelvin=2700, intensity=0.95, radius=1.25, group='power', bake='baked', zone='parlour', layer='pa_lights', id='pa_chandelier_%d' % k)
     for k, (x, y, face) in enumerate(((-3720.0, Y0 + 12.0, 90.0), (-3090.0, Y0 + 12.0, 90.0), (-2350.0, Y0 + 12.0, 90.0), (-3330.0, Y1 - 12.0, 270.0), (-2950.0, Y1 - 12.0, 270.0), (-2550.0, Y1 - 12.0, 270.0))):
-        B.fixture(m, 'wall_sconce', (x, y, F + 150.0), face, kelvin=2500 + 100 * k, intensity=0.9, radius=1.1, group='power' if k % 2 == 0 else 'emergency', bake='baked', zone='parlour',
+        B.fixture(m, 'wall_sconce', (x, y, F + 150.0), face, kelvin=2500 + 100 * k, intensity=0.4, radius=0.8, group='power' if k % 2 == 0 else 'emergency', bake='baked', zone='parlour',
                   layer='pa_lights', id='pa_sconce_%d' % k)
-    B.fixture(m, 'desk_lamp', (-2830.0, 3034.0, F + 39.0), 0.0, kelvin=2600, intensity=0.9, radius=0.9, group='emergency', bake='baked', zone='parlour', layer='pa_lights', id='pa_lamp_dispatch_a')
-    B.fixture(m, 'desk_lamp', (-2610.0, 3034.0, F + 39.0), 0.0, kelvin=2600, intensity=0.9, radius=0.9, group='emergency', bake='baked', zone='parlour', layer='pa_lights', id='pa_lamp_dispatch_b')
-    B.fixture(m, 'desk_lamp', (-3020.0, Y0 + 26.0, F + 43.0), 0.0, kelvin=2800, intensity=0.9, radius=0.9, group='emergency', bake='baked', zone='parlour', layer='pa_lights', id='pa_lamp_ticket')
+    # table lamps: the lamp model stands on each table (parlour_furnish); the pool is an omni at the lamp, low and warm
+    for k, (x, y) in enumerate(((-2440.0, 2850.0), (-2640.0, 3225.0), (-3170.0, 3215.0), (-2880.0, 3255.0), (-3400.0, 3180.0), (-3400.0, 2790.0), (-3020.0, Y0 + 26.0), (-2830.0, 3034.0), (-2610.0, 3034.0))):
+        B.light(m, (x, y, F + 70.0), color=(1.0, 0.78, 0.5), radius=210.0, intensity=0.55, group='power', type='omni', name='pa_lamp_pool_%d' % k, zone='parlour', layer='pa_lights', id='pa_lamp_light_%d' % k)
     B.fixture(m, 'lantern', (X0 + 84.0, 3170.0, F + 2.0), 0.0, kelvin=2200, intensity=0.8, radius=0.8, bake='baked', zone='parlour', layer='pa_lights', id='pa_lantern_capsule')
     B.fixture(m, 'hanging_lantern', (-2150.0, 3200.0, C), 0.0, kelvin=2600, intensity=0.8, radius=1.0, group='emergency', bake='baked', zone='parlour', layer='pa_lights', id='pa_hang_mouth')
     B.fixture(m, 'beacon_wall', (-2510.0, Y0 + 1.0, F + 130.0), 90.0, group='emergency', bake='baked', zone='parlour', layer='pa_lights', id='pa_beacon_hatch')
+    # the far end: the Vault's doorway lit from inside (a warm omni just beyond the bronze doors), the fork wall and the parcel wall washed softly
+    B.light(m, (X0 - 70.0, 2750.0, F + 130.0), color=(1.0, 0.74, 0.42), radius=300.0, intensity=0.9, group='power', type='omni', name='pa_vault_glow', zone='parlour', layer='pa_lights', id='pa_vault_glow')
+    B.light(m, (-3520.0, 3340.0, F + 240.0), color=(1.0, 0.8, 0.52), radius=170.0, intensity=0.55, group='power', type='omni', name='pa_fork_wash', zone='parlour', layer='pa_lights', id='pa_fork_wash')
+    B.light(m, (-2100.0, 2865.0, F + 200.0), color=(1.0, 0.8, 0.52), radius=190.0, intensity=0.55, group='power', type='omni', name='pa_parcel_wash', zone='parlour', layer='pa_lights', id='pa_parcel_wash')
 
 
 # ------------------------------------------------------------------------------------------------ gameplay
@@ -371,7 +357,8 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     cams = [('west_parlour_breach', (-2090.0, 3200.0, F + 62.0), 180.0, 2.0), ('west_parlour_desk', (-3450.0, 3300.0, F + 62.0), 345.0, 4.0), ('west_parlour_horn', (-2700.0, 2680.0, F + 62.0), 160.0, 3.0),
-            ('west_parlour_forks', (-3520.0, 2700.0, F + 62.0), 85.0, 6.0), ('west_parlour_hatch', (-2508.0, 3260.0, F + 62.0), 270.0, 6.0), ('west_parlour_d10', (-3000.0, 2780.0, F + 62.0), 190.0, 2.0)]
+            ('west_parlour_forks', (-3520.0, 2700.0, F + 62.0), 85.0, 6.0), ('west_parlour_hatch', (-2508.0, 3260.0, F + 62.0), 270.0, 6.0), ('west_parlour_d10', (-3000.0, 2780.0, F + 62.0), 190.0, 2.0),
+            ('west_parlour_wide', (-3740.0, 2700.0, F + 62.0), 12.0, 2.0), ('west_parlour_tables', (-2100.0, 2660.0, F + 62.0), 155.0, 3.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
