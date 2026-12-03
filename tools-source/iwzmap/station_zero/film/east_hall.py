@@ -350,13 +350,13 @@ def upper(m):
     for wy in (HY0 + 14.0, HY1 - 14.0):
         for k in range(10):
             put(m, 'cable_tray_wires_straight', 3270.0 + 80.0 * k, wy, z=ZD + 268.0, yaw=90.0)
-    boards = ((3640.0, HY0, 90.0, 'hall_board_a', 'LOAD SHEDDING RULES'), (3970.0, HY0, 90.0, 'hall_board_b', 'RESTART PROCEDURE'),
-              (3600.0, HY1, 270.0, 'hall_board_c', 'EARTHING AND TESTING'), (3300.0, HY1, 270.0, 'hall_board_d', 'SHIFT LOG'))
+    boards = ((3640.0, HY0, 90.0, 'hall_board_a', 'LOAD SHEDDING'+chr(10)+'RULES'), (3970.0, HY0, 90.0, 'hall_board_b', 'RESTART'+chr(10)+'PROCEDURE'),
+              (3600.0, HY1, 270.0, 'hall_board_c', 'EARTHING'+chr(10)+'AND TESTING'), (3300.0, HY1, 270.0, 'hall_board_d', 'SHIFT'+chr(10)+'LOG'))
     for x, wy, yaw, key, default in boards:
         nrm = (0.0, 1.0, 0.0) if wy == HY0 else (0.0, -1.0, 0.0)
         wy2 = wy + 0.6 * nrm[1]
-        K.rbox([x - 31.0, wy2 - (0.0 if nrm[1] > 0 else 3.0), ZD + 160.0, x + 31.0, wy2 + (3.0 if nrm[1] > 0 else 0.0), ZD + 206.0], MAT['wood'], c=0.5)
-        B.sign(m, text=EC.copy(key, default), at=(x, wy2 + 3.2 * nrm[1], ZD + 183.0), normal=nrm, size=(54.0, 38.0), font='georgia', color=[0.1, 0.08, 0.06],
+        K.rbox([x - 34.0, wy2 - (0.0 if nrm[1] > 0 else 3.0), ZD + 160.0, x + 34.0, wy2 + (3.0 if nrm[1] > 0 else 0.0), ZD + 210.0], MAT['wood'], c=0.5)
+        B.sign(m, text=EC.copy(key, default), at=(x, wy2 + 3.2 * nrm[1], ZD + 183.0), normal=nrm, size=(60.0, 44.0), font='georgia', color=[0.1, 0.08, 0.06],
                background=[0.88, 0.84, 0.7], layer='conv_joinery', id='conv_sign_' + key)
     put(m, 'decor_wall_clock_02', 3017.0 + 0.0, 2870.0, z=ZD + 258.0 - 8.564 * 3, yaw=0.0, scale=3.0)
     put(m, 'decor_wall_clock_02', 4175.0, 2880.0, z=ZD + 258.0 - 8.564 * 3, yaw=180.0, scale=3.0)
