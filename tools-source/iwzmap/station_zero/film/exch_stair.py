@@ -329,27 +329,26 @@ def dressing(m):
     K.place(m, 'fac_trash_bin', 2888.0, 3772.0, yaw=0.0, z=F, id='ss_bin', clip=True)
     K.place(m, 'hjk_clipboard_wpaper', 2862.0, 3750.0, yaw=30.0, z=F + 33.0, id='ss_clipboard', layer='ss_dress')
     # the flight, render only (no collision, nothing solid on the treads): staff fled down here. A cap, a boot, a clipboard, a dropped lantern with its light, scuffs
-    put(m, 'construction_hardhat', 2792.0, YC + 16.0, tread_top(2792.0), yaw=40.0, scale=1.2, tag='ss_cap')
-    put(m, 'boots_civ_miner_01_static', 2728.0, YC - 22.0, tread_top(2728.0), yaw=-30.0, scale=1.0, tag='ss_boot')
+    put(m, 'medical_bag_supply', 2792.0, YC + 16.0, tread_top(2792.0), yaw=40.0, scale=1.5, tag='ss_satchel')
     put(m, 'hjk_clipboard_wpaper', 2760.0, YC + 6.0, tread_top(2760.0), yaw=65.0, tag='ss_card')
-    B.fixture(m, 'lantern', (2424.0, YC - HW + 12.0, tread_top(2424.0)), 0.0, group='flicker', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_lantern_dropped', intensity=0.45, radius=0.7)
+    B.fixture(m, 'lantern', (2424.0, YC - HW + 12.0, tread_top(2424.0)), 0.0, group='flicker', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_lantern_dropped', intensity=0.22, radius=0.35)
     for k, (x, dy, rot) in enumerate(((2268.0, -6.0, 10.0), (2380.0, 12.0, 70.0), (2490.0, -22.0, 120.0), (2574.0, 14.0, 20.0), (2664.0, -10.0, 150.0), (2744.0, 26.0, 60.0), (2820.0, -14.0, 100.0))):
         B.decal(m, material='w/dirt_water_stain_01', at=(XF - 16.0 * int((XF - x) // 16.0) - 8.0, YC + dy, tread_top(x) + 0.4), normal=(0.0, 0.0, 1.0), size=(10.0, 12.0), rot=rot, id='ss_scuff_%d' % k)
     # the dock: a toppled chair near the south wall, a wedge jammed under the cage door
-    put(m, 'p7_cai_chair_wood', 2960.0, 3770.0, F + 11.0, angles=[0.0, 40.0, 90.0], tag='ss_chair_toppled')
     wedge = NC.prism_xz(3848.0, 3862.0, [(XE - 12.0, F), (XE - 1.0, F), (XE - 1.0, F + 2.6), (XE - 11.6, F + 0.3)])
-    K.soup.add(MAT['wood2'], wedge)
+    K.soup.add(MAT['wood'], wedge)
 
 
 # ------------------------------------------------------------------------------------------------ lights
 def lights(m):
     K.layer(m, 'lights')
     # caged bulkhead lamps on the walls (cool and warm pools down the flight, darker between): south wall, north wall, south wall; one on the landing
-    for k, (x, wall, kel) in enumerate(((2330.0, 0, 2700), (2490.0, 1, 4300), (2690.0, 1, 3800), (2800.0, 0, 2800))):
+    for k, (x, wall, kel) in enumerate(((2330.0, 0, 2700), (2400.0, 1, 4300), (2690.0, 1, 4000), (2800.0, 0, 4000))):
         y = YC - HW if wall == 0 else YC + HW
         B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=0.8, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
                   id='ss_bulkhead_%d' % k)
-    B.fixture(m, 'bulkhead', (2216.0, 3770.5, 120.0), 90.0, kelvin=3000, intensity=0.7, radius=0.8, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_landing')
+    B.fixture(m, 'bulkhead', (2760.0, YC + HW, floor_z(2760.0) + 92.0), 270.0, kelvin=4000, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_foot')
+    B.fixture(m, 'bulkhead', (2216.0, 3770.5, 120.0), 90.0, kelvin=4000, intensity=0.7, radius=0.8, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_landing')
     B.fixture(m, 'caged_bar', (2880.0, 3740.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
     B.fixture(m, 'caged_bar', (2930.0, 3760.0, CEIL_APRON), 90.0, kelvin=3300, intensity=0.9, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_b')
     B.fixture(m, 'bulkhead', (XE - 0.5, 3770.0, F + 150.0), 180.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulk_door')
