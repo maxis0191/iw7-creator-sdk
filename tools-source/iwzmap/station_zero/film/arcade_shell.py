@@ -124,7 +124,7 @@ def bx(m, id, box, mat, mode=None, uv=None):
 
 SOUP = None                 # AC1: render-only boxes are collected here as bevelled solids (shellparts.bevel_box), one mesh object a material, flushed by build()
 PIERS = []                  # the shop piers' triangles (one layered mesh, flushed by build())
-NO_SOUP = {'hk_lasts_end_a'}        # ids a later step removes by name stay boxes
+NO_SOUP = {'hk_lasts_end_a', 'cs_copier_0_bar', 'cs_copier_1_bar'}        # ids a later step removes by name stay boxes
 
 
 def rbox(m, id, box, mat, uv=None):
@@ -205,14 +205,14 @@ def hall(m):
 # ceiling modules (48 x 48) from the south-west inner corner
 GX0, GY0, MOD = XW, YS, 48.0
 NI, NJ = int(math.ceil((XE - XW) / MOD - 1e-6)), int(math.ceil((BULK_Y - YS) / MOD - 1e-6))
-LIVE = [(2, 1), (10, 1), (18, 1), (26, 1), (34, 1), (6, 8), (22, 8), (34, 8), (14, 4), (30, 4), (6, 5), (22, 5)]      # 12 pools (pass 1: 7 read as a black lid); AC1: ten rows of 48, the hall is 480 deep
-DEAD = [(6, 1), (14, 1), (30, 1), (2, 8), (14, 8), (18, 8), (30, 8), (10, 5), (26, 5)]
+LIVE = [(2, 1), (18, 1), (26, 1), (34, 1), (22, 8), (34, 8), (30, 4), (6, 5), (22, 5)]      # 12 pools (pass 1: 7 read as a black lid); AC1: ten rows of 48, the hall is 480 deep
+DEAD = [(6, 1), (14, 1), (30, 1), (2, 8), (14, 8), (18, 8), (30, 8), (10, 5), (26, 5), (10, 1), (6, 8), (14, 4)]
 HOLES = [(14, 3), (22, 3), (31, 6), (5, 6), (35, 3), (19, 7)]      # none over the colonnade girder (y 3846..3874: row 2)                   # missing panels: the black plenum
 STAINS = [(3, 3), (8, 6), (12, 2), (17, 7), (21, 3), (27, 6), (29, 2), (33, 7)]
 
 
 FILL_LANE, FILL_MID, FILL_SOUTH, FILL_TUBE = (float(v) for v in os.environ.get('L1_FILL', '0.15,0.2,0.3,0.6').split(','))
-FILL_VARY = (1.0, 0.7, 1.15, 0.8, 0.95, 1.1, 0.75, 1.2, 0.85, 1.0, 0.7, 0.9)     # per live panel: a failing ceiling is not even
+FILL_VARY = (1.0, 0.7, 1.15, 0.8, 0.95, 1.1, 0.75, 1.2, 0.85)     # per live panel: a failing ceiling is not even
 
 
 def fill_k(k, j):
@@ -646,6 +646,9 @@ def heel_key(m):
     # L1, goods worker's request (28 Nov): the stall read "repair counter"; the tagged shoes on the pegboard (y 4410, z 40..150) must be the lit
     # thing: a tungsten spot under the stall's ceiling just behind the counter, aimed at the pegboard's middle, seen under the shutter (z 42..120)
     aim(m, fix(m, 'spot_can', (cx + 30.0, Y1 + 34.0, UNIT_H), role=nm, key=True, kelvin=2700, intensity=1.3, radius=0.8), (cx + 10.0, peg_y - 1.0, 92.0))
+    # LP-arcade: the card's hero prop. The steel grille jams across the west three quarters of the stall's opening, the lost property hatch (x -1420) left clear (it spans 220 from its origin, 108 high, 14 deep), in front of the counter
+    # and the work lamp; the curtain above it stays half down. Origin at the west end of its run (yaw 270: it spans +x).
+    B.prop(m, 'cp_disco_storefront_security_gate', (-1624.0, Y1 - 10.0, 0.0), yaw=270.0, layer='fronts', id='hk_grille')
     # the service passage east of the row (staff door to the hall), the Heel & Key back door opens into it
     B.room(m, [-1320.0, Y1, 0.0, X1, YB, UNIT_H], MAT['back'], MAT['back_floor'], MAT['slab'],
            openings=[('s', -1300.0, -1236.0, 0.0, 96.0), ('w', 4500.0, 4564.0, 0.0, 96.0)], id='room_service')
@@ -800,6 +803,9 @@ def gameplay(m):
     rbox(m, 'hk_hatch_tray', [-1412.0, 4293.0, 46.0, -1380.0, 4297.0, 48.0], MAT['alu'])
     B.sign(m, text='UNCLAIMED - 312', at=(-1396.0, 4296.9, 76.0), normal=(0.0, -1.0, 0.0), size=(40.0, 6.0), font='bahnschrift', color=[0.95, 0.94, 0.88], background=[0.12, 0.12, 0.14],
            layer='gameplay', id='hk_hatch_sign')
+    # LP-arcade: the card's found text, hand-lettered on a card pinned inside the hatch (the card's own words)
+    B.sign(m, text='UNCLAIMED - 312.'+chr(10)+'COLLECT WITH RECEIPT'+chr(10)+'AT HEEL & KEY.', at=(-1396.0, 4296.9, 64.0), normal=(0.0, -1.0, 0.0), size=(46.0, 17.0), font='bahnschrift', color=[0.2, 0.17, 0.12],
+           background=[0.85, 0.8, 0.66], layer='gameplay', id='hk_hatch_card')
     B.marker(m, 'egg_hatch', (-1400.0, 4296.0, 0.0), name='lost_property_hatch', yaw=270.0, layer='gameplay', id='arc_marker_egg_hatch')
     REPORT['egg_hatch'] = [-1400.0, 4296.0, 0.0]
 

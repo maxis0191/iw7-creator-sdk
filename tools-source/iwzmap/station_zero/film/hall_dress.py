@@ -109,8 +109,8 @@ def build(A, m):
     n0 = sum(1 for o in m.objects() if o['kind'] == 'prop')
     G, YS, XW, XE, COLS, CY = A.GRID_Z, A.YS, A.XW, A.XE, A.COLS, A.COL_Y
     # ---- the ceiling: a hung-tube row with its dead ones (one a bay), the cables through the missing panels
-    tube_models = ['me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb', 'me_lightfluohang', 'me_lightfluohang_on', 'me_lightfluohang_damaged', 'me_lightfluohang',
-                   'me_lightfluohang_onebulb', 'me_lightfluohang_damaged', 'me_lightfluohang_on', 'me_lightfluohang_onebulb', 'me_lightfluohang_damaged', 'me_lightfluohang']
+    tube_models = ['me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_on', 'me_lightfluohang_damaged', 'me_lightfluohang',
+                   'me_lightfluohang_damaged', 'me_lightfluohang_damaged', 'me_lightfluohang_on', 'me_lightfluohang_damaged', 'me_lightfluohang_damaged', 'me_lightfluohang']      # LP-arcade: only tubes 4 and 9 are lit (and carry a light, l2_lights.lp_lamps); the one-bulb ones are dead
     for k, mdl in enumerate(tube_models):
         x = -2870.0 + 135.0 * k
         B.prop(m, mdl, (x, 4190.0, G - 0.4), yaw=90.0, layer=LAYER, id='dr_tube_%d' % k)
