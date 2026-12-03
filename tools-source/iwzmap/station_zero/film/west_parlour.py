@@ -157,7 +157,7 @@ def horn(m):
     hx, hy = -3300.0, 2900.0
     K.rbox([hx - 40.0, hy - 28.0, F, hx + 36.0, hy + 28.0, F + 22.0], MAT['walnut'], c=1.2)
     K.soup.add(MAT['copper'], lathe(hx - 30.0, hy, F + 66.0, [(8.0, 0.0), (11.0, 40.0), (16.0, 80.0), (27.0, 115.0), (54.0, 160.0)], sides=20, axis='x'))
-    K.soup.add(MAT['black'], lathe(hx + 130.4, hy, F + 66.0, [(44.0, 0.0), (44.0, 6.2)], sides=20, axis='x'))
+    K.soup.add(MAT['black'], lathe(hx + 130.4, hy, F + 66.0, [(30.0, 0.0), (30.0, 6.2)], sides=20, axis='x'))
     K.soup.add(MAT['bronze'], lathe(hx + 128.0, hy, F + 66.0, [(54.0, 0.0), (56.0, 4.0), (56.0, 8.0)], sides=20, axis='x'))
     for dy in (-20.0, 20.0):
         K.rbox([hx - 4.0, hy + dy - 3.0, F + 22.0, hx + 4.0, hy + dy + 3.0, F + 66.0], MAT['brass'], c=0.4)
@@ -332,6 +332,7 @@ def lights(m):
     B.light(m, (-3740.0, 2960.0, F + 260.0), color=(1.0, 0.8, 0.52), radius=300.0, intensity=0.9, group='power', type='omni', name='pa_west_wash', zone='parlour', layer='pa_lights', id='pa_west_wash')
     B.light(m, (X1 + 70.0, 3210.0, F + 110.0), color=(1.0, 0.78, 0.5), radius=420.0, intensity=1.8, group='power', type='omni', name='pa_mouth_glow', zone='parlour', layer='pa_lights', id='pa_mouth_glow')
     B.light(m, (-2910.0, 2700.0, F + 120.0), color=(1.0, 0.8, 0.52), radius=200.0, intensity=0.8, group='power', type='omni', name='pa_ticket_wash', zone='parlour', layer='pa_lights', id='pa_ticket_wash')
+    B.light(m, (-3250.0, 2860.0, F + 140.0), color=(1.0, 0.8, 0.52), radius=200.0, intensity=0.9, group='power', type='omni', name='pa_horn_light', zone='parlour', layer='pa_lights', id='pa_horn_light')
     B.light(m, (-3520.0, 3340.0, F + 240.0), color=(1.0, 0.8, 0.52), radius=170.0, intensity=0.55, group='power', type='omni', name='pa_fork_wash', zone='parlour', layer='pa_lights', id='pa_fork_wash')
     B.light(m, (-2125.0, 2780.0, F + 235.0), color=(1.0, 0.8, 0.5), radius=230.0, intensity=1.0, group='power', type='omni', name='pa_parcel_top_a', zone='parlour', layer='pa_lights', id='pa_parcel_top_a')
     B.light(m, (-2125.0, 2960.0, F + 235.0), color=(1.0, 0.8, 0.5), radius=230.0, intensity=1.0, group='power', type='omni', name='pa_parcel_top_b', zone='parlour', layer='pa_lights', id='pa_parcel_top_b')
