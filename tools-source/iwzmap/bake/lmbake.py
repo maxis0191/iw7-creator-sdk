@@ -101,6 +101,11 @@ def norm(v):
     return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 
 
+def cross3(a, b):
+    # np.cross on single 3-vectors costs ~20 us; the same products in the same order, plain arithmetic
+    return np.array([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]])
+
+
 def snap(v, eps=2e-3):
     a = np.abs(v)
     if a.max() > 1 - eps:
@@ -165,7 +170,7 @@ def build_charts(w, texel):
         seen = {}
         keep = []
         for a, b, c in tri:
-            g = np.cross(pos[b] - pos[a], pos[c] - pos[a])
+            g = cross3(pos[b] - pos[a], pos[c] - pos[a])
             if np.linalg.norm(g) < 1e-9: continue
             key = tuple(sorted((a, b, c)))
             facing = np.dot(g, nrm[a] + nrm[b] + nrm[c]) > 0
@@ -203,15 +208,15 @@ def build_charts(w, texel):
             vs = sorted({v for t in tris for v in t})
             # layout frame from the geometry (exact plane; near-axis vectors snapped), shading frame from the
             # packed vertex normal/tangent the shader decodes (D is encoded in that frame)
-            n = snap(norm(sum(np.cross(pos[b] - pos[a], pos[c] - pos[a]) for a, b, c in tris)))
+            n = snap(norm(sum(cross3(pos[b] - pos[a], pos[c] - pos[a]) for a, b, c in tris)))
             t0 = tan[vs[0]] - n * np.dot(tan[vs[0]], n)
             if np.linalg.norm(t0) < 1e-6:
-                t0 = np.cross(n, [0, 0, 1] if abs(n[2]) < 0.9 else [1, 0, 0])
+                t0 = cross3(n, [0, 0, 1] if abs(n[2]) < 0.9 else [1, 0, 0])
             t0 = snap(norm(t0))
             sgn = -1.0 if tw[vs[0]] > 0 else 1.0       # shader: bitangent = cross(N, T) * (w > 0 ? -1 : 1)
-            bt = sgn * np.cross(n, t0)
+            bt = sgn * cross3(n, t0)
             sn = norm(nrm[vs[0]]); st = norm(tan[vs[0]])
-            sb = sgn * np.cross(sn, st)
+            sb = sgn * cross3(sn, st)
             P = pos[vs]
             s2 = P @ t0; r2 = P @ bt
             s0, s1, r0, r1 = s2.min(), s2.max(), r2.min(), r2.max()
@@ -354,13 +359,13 @@ def pack(charts):
 def chart_texels(charts, w, W, H):
     """Texel centres, frames and coverage of every chart; vertex lightmap coordinates."""
     verts = w['verts']
+    pos = verts['pos'].astype(np.float64)
     rows = []
     for ci, c in enumerate(charts):
         ii, jj = np.meshgrid(np.arange(c['ns']), np.arange(c['nr']), indexing='xy')
         s = c['s0'] + (ii.ravel() + 0.5) * c['ts']; r = c['r0'] + (jj.ravel() + 0.5) * c['tr']
         p = s[:, None] * c['t'] + r[:, None] * c['b'] + c['d'] * c['n']
         # coverage: texel centre inside a chart triangle (2D), with a small tolerance
-        pos = verts['pos'].astype(np.float64)
         inside = np.zeros(len(s), bool)
         for a, b, cc in c['tris']:
             P = np.array([[pos[v] @ c['t'], pos[v] @ c['b']] for v in (a, b, cc)])
