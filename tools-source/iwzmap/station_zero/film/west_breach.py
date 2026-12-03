@@ -66,7 +66,7 @@ def shell(m):
     K.layer(m, 'shell')
     B.floor(m, [X0 - 16.0, Y0, FOOT[1], Y1], ZB, MAT['concrete_d'], id='br_floor_foot')
     B.floor(m, [TOP[0], Y0, X1, Y1], ZT, MAT['concrete_d'], id='br_floor_top')
-    B.stair(m, ((FOOT[1] + 0.0), (Y0 + Y1) / 2.0, ZB), 0.0, STEPS, RISE, RUN, MAT['curb'], width=Y1 - Y0, name='br_ramp', layer='br_shell', id='br_ramp')
+    B.stair(m, ((FOOT[1] + 0.0), (Y0 + Y1) / 2.0, ZB), 0.0, STEPS, RISE, RUN, MAT['concrete_d'], width=Y1 - Y0, name='br_ramp', layer='br_shell', id='br_ramp')
     # side walls: collision + strata faces; the east wall carries D6
     B.wall(m, [X0 - 16.0, Y0 - WT, -420.0, X1, Y0, 320.0], MAT['brick'], axis='x', mode='collision', id='br_wall_s')
     B.wall(m, [X0 - 16.0, Y1, -420.0, X1, Y1 + WT, 320.0], MAT['brick'], axis='x', mode='collision', id='br_wall_n')

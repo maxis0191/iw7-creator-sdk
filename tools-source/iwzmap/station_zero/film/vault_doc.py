@@ -36,6 +36,7 @@ def main(argv=None):
     ap.add_argument('--out', required=True)
     ap.add_argument('--base', default=BASE)
     ap.add_argument('--lean', action='store_true', help='the look-only copy for `live start --look-only` (30 layers); without it, the whole map')
+    ap.add_argument('--grade', help='a zone_visions section: the lit vision takes that grade (the frames of the Vault are shot under it)')
     ap.add_argument('--whole', help='also write the whole-map document here')
     a = ap.parse_args(argv)
     m, rep = station_doc.build(a.base)
@@ -45,6 +46,9 @@ def main(argv=None):
         print('whole', a.whole)
         m, rep = station_doc.build(a.base)
     n = lean(m) if a.lean else 0
+    if a.grade:
+        import zone_visions
+        zone_visions.look_copy(m, a.grade)
     os.makedirs(a.out, exist_ok=True)
     m.save(a.out)
     print(a.out, 'dropped', n, 'layers; kept', len(m.order))
