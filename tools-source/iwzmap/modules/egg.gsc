@@ -12,7 +12,13 @@
 //   23:52 the Police Post Pell's brass punch on the duty desk (a STAND-IN: the Night Inspector boss does not exist, the punch lies on the desk), hold Use to punch the token
 //   23:53 the Car Barn    the foreman's pay phone: it rings only on a round's last zombie; lift it (hold Use), listen 3 s, hang up (hold Use)
 //   23:54 the Converter   the DO NOT RESTART tag of G-2 (hold Use takes it) pinned on the bypass feed breaker (hold Use): the bypass lamps go dark
-// The other five minutes are slice 3. A minute may be done in any order; the board counts them: "047 - DUE 00:00 - NOW 23:4x".
+// Slice 3 (Q4) adds the last five:
+//   23:55 the Exchange   the empty ZERO CORE bay: seat the core card from Shelter 7 (hold Use; without the card a refusal); the line printer tears off the manifest (paper drops at the printer)
+//   23:56 Shelter 7      the warden's log on the desk: sign it ALL CLEAR (hold Use); the desk drawer slides out with the core card (a carried item, Tab: ITEMS)
+//   23:57 the Boneyard   the Kings' cyan can in the stash (hold Use takes it), then the crown stencil on car 6 is finished (three painted pieces appear)
+//   23:58 Bellows Vault  with power on: the six stops of the organ console set in Vayle's order (a STAND-IN order: the six notebook pages do not exist in the map), then play the Departure Note: the blower lamps light
+//   23:59 the Parlour    capsule No. 12: every living player holds Use on it once, then the lid opens (a script model turns) and Strand's eighth tape lies inside (a pickup)
+// A minute may be done in any order (23:55 needs the core card of 23:56); the board counts them: "047 - DUE 00:00 - NOW 23:xx".
 // "The Terminus is open": level.iwz_q1.armed (the 19-zone line's Q1, modules/quest.gsc: the Handle fitted) or, on the film line that has no
 // Q1, level.iwz_terminus (modules/terminus.gsc) armed. "The road is set": level.iwz_q1.road_set; on a line without Q1 the road gate is the
 // Terminus being open. Both are read as data: this module calls nothing of the other modules or of the level script by path, so the same file
@@ -71,6 +77,51 @@ init()
     q.breakerent = undefined;
     q.lamps = [];
     q.lit = 0;
+    q.log = "standing";
+    q.drawer = "shut";
+    q.card = "none";
+    q.core = "empty";
+    q.manifest = "attached";
+    q.can = "stash";
+    q.crown = "stencil";
+    q.stopseq = [ 4, 2, 6, 1, 5, 3 ];
+    q.stopset = [];
+    for ( i = 0; i < 6; i++ )
+        q.stopset[i] = 0;
+    q.stops = 0;
+    q.stopfails = 0;
+    q.note = "unplayed";
+    q.blower = "still";
+    q.blowlit = 0;
+    q.capsule = "sealed";
+    q.claims = [];
+    q.claimed = 0;
+    q.lid = "shut";
+    q.tape = "none";
+    q.items = "";
+    q.pagevis = 0;
+    q.cardvis = 0;
+    q.seatvis = 0;
+    q.crownshown = 0;
+    q.tapevis = 0;
+    q.logent = undefined;
+    q.paperent = undefined;
+    q.drawerent = undefined;
+    q.cardent = undefined;
+    q.coreent = undefined;
+    q.seatent = undefined;
+    q.sheets = [];
+    q.canent = undefined;
+    q.crownent = undefined;
+    q.crownparts = [];
+    q.stopents = [];
+    q.knobs = [];
+    q.stoplamps = [];
+    q.playent = undefined;
+    q.blowlamps = [];
+    q.capent = undefined;
+    q.lident = undefined;
+    q.tapeent = undefined;
     q2_tab();
     q2_log( "INIT markers=" + q.markers.size );
     level thread q2_main();
@@ -184,8 +235,14 @@ q2_main()
     q2_spawn_punch();
     q2_spawn_phone();
     q2_spawn_bypass();
+    q2_spawn_log();
+    q2_spawn_core();
+    q2_spawn_can();
+    q2_spawn_organ();
+    q2_spawn_capsule();
     q2_log( "PLACED token=" + isdefined( q.tokenent ) + " report=" + isdefined( q.reportent ) + " ribbon=" + isdefined( q.ribbonent ) + " lever=" + isdefined( q.leverent )
-        + " hatch=" + isdefined( q.hatchent ) + " punch=" + isdefined( q.punchent ) + " phone=" + isdefined( q.phoneent ) + " tag=" + isdefined( q.tagent ) + " breaker=" + isdefined( q.breakerent ) );
+        + " hatch=" + isdefined( q.hatchent ) + " punch=" + isdefined( q.punchent ) + " phone=" + isdefined( q.phoneent ) + " tag=" + isdefined( q.tagent ) + " breaker=" + isdefined( q.breakerent )
+        + " log=" + isdefined( q.logent ) + " core=" + isdefined( q.coreent ) + " can=" + isdefined( q.canent ) + " crown=" + isdefined( q.crownent ) + " stops=" + q.stopents.size + " capsule=" + isdefined( q.capent ) );
     while ( !q2_terminus_open() )
         wait 0.5;
     q.opened = 1;
@@ -214,6 +271,21 @@ q2_refresh_hints()
         q.tagent sethintstring( q2_hint( "Hold Use to remove the tag from G-2" ) );
     if ( isdefined( q.breakerent ) && q.done["23:54"] == 0 )
         q.breakerent sethintstring( q2_hint( "Hold Use to tag the bypass feed breaker" ) );
+    // slice 3: the card lines' hints, verbatim
+    if ( isdefined( q.logent ) && q.done["23:56"] == 0 )
+        q.logent sethintstring( q2_hint( "Sign the warden's log ALL CLEAR" ) );
+    if ( isdefined( q.coreent ) && q.done["23:55"] == 0 )
+        q.coreent sethintstring( q2_hint( "Seat the core card in ZERO" ) );
+    if ( isdefined( q.canent ) && q.can == "stash" )
+        q.canent sethintstring( q2_hint( "Take the cyan can; finish the crown" ) );
+    if ( isdefined( q.crownent ) && q.done["23:57"] == 0 )
+        q.crownent sethintstring( q2_hint( "Take the cyan can; finish the crown" ) );
+    foreach ( e in q.stopents )
+        e sethintstring( q2_hint( "Set stops and play the Departure Note" ) );
+    if ( isdefined( q.playent ) && q.done["23:58"] == 0 )
+        q.playent sethintstring( q2_hint( "Set stops and play the Departure Note" ) );
+    if ( isdefined( q.capent ) && q.done["23:59"] == 0 )
+        q.capent sethintstring( q2_hint( "Claim your number on the glass" ) );
 }
 
 // before the token is taken a minute's object tells what is missing (PLACEHOLDER COPY: Neon)
@@ -327,7 +399,45 @@ q2_tab()
     else
         t = "ZERO TOKEN - NOT TAKEN - MINUTES " + q.count + "/12";
     q.tab = t;
-    q2_log( "TAB " + t );
+    q2_log( "TAB " + t + " items=" + q.items );
+}
+
+// the carried items (the Tab screen lists them under the token): the core card, the Kings' can, Strand's eighth tape
+q2_items()
+{
+    q = level.iwz_q2;
+    t = "";
+    if ( q.card == "carried" )
+        t += "CORE CARD";
+    if ( q.can == "carried" )
+    {
+        if ( t != "" )
+            t += ", ";
+        t += "KINGS' CYAN CAN";
+    }
+    if ( q.tape == "taken" )
+    {
+        if ( t != "" )
+            t += ", ";
+        t += "STRAND'S EIGHTH TAPE";
+    }
+    q.items = t;
+    q2_log( "ITEMS " + t );
+}
+
+// a script model with no use point
+q2_prop( model, origin, angles, name )
+{
+    e = spawn( "script_model", origin );
+    e setmodel( model );
+    e.angles = angles;
+    e.targetname = name;
+    return e;
+}
+
+q2_power_on()
+{
+    return scripts\engine\utility::is_true( scripts\engine\utility::flag_exist( "power_on" ) && scripts\engine\utility::flag( "power_on" ) );
 }
 
 // a minute is done: the token's notch, the board, the card's board line
@@ -1041,5 +1151,601 @@ q2_breaker_use()
         }
         q2_log( "BYPASS lamps dark (" + q.lit + " lit)" );
         q2_minute( "23:54", "Moved the DO NOT RESTART tag from Generator G-2 to the bypass breaker and cut Lodestar's shortcut feed.", "BYPASS FEED: DE-ENERGIZED", p );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------- slice 3 (Q4): 23:56 Shelter 7, the warden's log and the desk drawer
+
+// a minute's object is used before the token: the same refusal for all of slice 3
+q2_need_token( p )
+{
+    if ( level.iwz_q2.token == "taken" )
+        return 0;
+    q2_refuse( p, "token", "YOU NEED THE ZERO TOKEN" );
+    return 1;
+}
+
+q2_spawn_log()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_log" );
+    if ( !isdefined( m ) )
+        return;
+    // the marker is the warden's desk, on its floor; the 1961 ledger lies on the steel top (z +31), the signed page is a loose sheet that appears over it after the signing.
+    // The drawer is a tray under the top that slides out toward the chair; the core card lies in it (hidden until the drawer is open).
+    l = q2_usable( "com_office_book_red_flat", m[3] + ( 6, 6, 32 ), m[4], "iwz_q2_log", "Needs the Zero token (Fare Hall token booth)" );
+    q.logent = l;
+    pg = q2_prop( "office_paper_piece01_iw6", m[3] + ( 6, 6, 33.5 ), ( 0, m[4] + 20, 0 ), "iwz_q2_log_page" );
+    pg hide();
+    q.paperent = pg;
+    d = q2_prop( "metal_serving_tray_01", m[3] + ( 12, -10, 22 ), ( 0, m[4], 0 ), "iwz_q2_drawer" );
+    d.iwz_shut = d.origin;
+    d.iwz_open = d.origin + anglestoforward( ( 0, m[4], 0 ) ) * 26;
+    q.drawerent = d;
+    c = q2_usable( "zombies_clipboard_wpaper", d.origin + ( 0, 0, 3 ), m[4], "iwz_q2_corecard", "Needs the Zero token (Fare Hall token booth)" );
+    c.iwz_shut = c.origin;
+    c.iwz_open = c.origin + anglestoforward( ( 0, m[4], 0 ) ) * 26;
+    c makeunusable();
+    c hide();
+    q.cardent = c;
+    l thread q2_log_use();
+    c thread q2_card_use();
+}
+
+q2_log_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:56"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 2 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "HOLD USE TO SIGN THE LOG", 1.5 );
+            continue;
+        }
+        q.log = "clear";
+        self makeunusable();
+        q.paperent show();
+        q.pagevis = 1;
+        q2_sound( self, "zmb_shooting_gal_bell" );
+        q2_log( "LOG signed ALL CLEAR by=" + p.name );
+        q2_minute( "23:56", "Signed ALL CLEAR in the 1961 warden's log, ending Shelter 7's watch. Recovered ZERO's core card from the desk drawer.", "SHELTER 7: ALL CLEAR", p );
+        level thread q2_drawer_open();
+    }
+}
+
+// the drawer slides out and the card lies in it: a carried item once taken
+q2_drawer_open()
+{
+    q = level.iwz_q2;
+    q.drawer = "open";
+    q.drawerent moveto( q.drawerent.iwz_open, 0.7, 0.2, 0.2 );
+    q.cardent show();
+    q.cardvis = 1;
+    q.cardent moveto( q.cardent.iwz_open, 0.7, 0.2, 0.2 );
+    wait 0.8;
+    q.card = "found";
+    q.cardent makeusable();
+    q.cardent sethintstring( "Hold Use to take the core card" );
+    q2_log( "DRAWER open: the core card lies in it" );
+}
+
+q2_card_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.card != "found" || q2_downed( p ) )
+            continue;
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 1 );
+        self.iwz_busy = undefined;
+        if ( !ok || q.card != "found" )
+            continue;
+        q.card = "carried";
+        self makeunusable();
+        self hide();
+        q2_local_sound( p, "zmb_item_pickup" );
+        q2_items();
+        // PLACEHOLDER COPY (Neon)
+        q2_msg_all( "CORE CARD TAKEN: ZERO'S MISSING BAY", 3 );
+        q2_log( "CARD taken by=" + p.name );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------- 23:55 the Exchange: the core card seated, the manifest torn
+
+q2_spawn_core()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_core" );
+    mp = q2_marker( "egg_printer" );
+    if ( isdefined( m ) )
+    {
+        // the empty ZERO CORE bay of the rack (its front faces the marker's yaw): the use point is the bay's middle (z +48); the card seats into it
+        b = q2_usable( "tag_origin", m[3] + ( 0, 0, 48 ), m[4], "iwz_q2_core", "Needs the Zero token (Fare Hall token booth)" );
+        q.coreent = b;
+        s = q2_prop( "zombies_clipboard_wpaper", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -4 + ( 0, 0, 48 ), ( 0, m[4], 0 ), "iwz_q2_core_card" );
+        s hide();
+        q.seatent = s;
+        b thread q2_core_use();
+    }
+    if ( isdefined( mp ) )
+    {
+        // the fan-fold manifest: three sheets come out of the printer's front slot when it tears off and fall in folds to the floor
+        for ( k = 0; k < 3; k++ )
+        {
+            e = q2_prop( "vfx_debris_paper_torn_a_01", mp[3] + ( -14 + 14 * k, -2, 29 ), ( 0, mp[4] + 90, 0 ), "iwz_q2_manifest" );
+            e.iwz_start = e.origin;
+            e hide();
+            q.sheets[q.sheets.size] = e;
+        }
+    }
+}
+
+q2_core_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:55"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( q.card != "carried" )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_refuse( p, "nocard", "THE BAY IS EMPTY. ZERO'S CORE CARD IS NOT WITH YOU" );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 2 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "HOLD USE TO SEAT THE CORE CARD", 1.5 );
+            continue;
+        }
+        q.core = "seated";
+        q.card = "seated";
+        self makeunusable();
+        q.seatent show();
+        q.seatvis = 1;
+        q2_items();
+        q2_sound( self, "zmb_shooting_gal_bell" );
+        q2_log( "CORE seated by=" + p.name );
+        level thread q2_manifest_tear();
+        q2_minute( "23:55", "Seated the core card from Shelter 7 into ZERO's empty bay. The line printer tore off the manifest, though run 047 remained open.", "CORE SEATED: MANIFEST TORN", p );
+    }
+}
+
+// the printer tears the manifest: sheets appear at the slot and drop to the floor, one after the other
+q2_manifest_tear()
+{
+    q = level.iwz_q2;
+    wait 0.5;
+    q.manifest = "torn";
+    foreach ( e in q.sheets )
+    {
+        e show();
+        // out of the slot and onto the heap of fan-fold that lies round the printer (21 to 24 high there: the sheets end on top of it, not under it)
+        e moveto( ( e.origin[0], e.origin[1] - 30 - randomint( 8 ), e.origin[2] - 3 ), 0.6 + randomfloat( 0.3 ), 0.1, 0.3 );
+        e rotateroll( -30 + randomint( 60 ), 0.7 );
+        wait 0.4;
+    }
+    q2_log( "MANIFEST torn: " + q.sheets.size + " sheets dropped at the printer" );
+}
+
+// ---------------------------------------------------------------------------------------------- 23:57 the Boneyard: the Kings' can, the crown on car 6
+
+q2_spawn_can()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_can" );
+    mc = q2_marker( "egg_crown" );
+    if ( isdefined( m ) )
+    {
+        // the Kings' cyan can stands on the stash's footlocker (z +21; the film's baked can is gone: this model is the one that leaves). STAND-IN model: a soda can, not cyan.
+        c = q2_usable( "food_trash_can_soda_01", m[3] + ( 0, 0, 21 ), m[4], "iwz_q2_can", "Needs the Zero token (Fare Hall token booth)" );
+        q.canent = c;
+        c thread q2_can_use();
+    }
+    if ( !isdefined( mc ) )
+        return;
+    // the crown on car 6's door side: the use point is the stencil's middle; the finished crown is three painted pieces (STAND-IN: a loose sheet model each) that appear one by one
+    u = q2_usable( "tag_origin", mc[3], mc[4], "iwz_q2_crown", "Needs the Zero token (Fare Hall token booth)" );
+    q.crownent = u;
+    fwd = anglestoforward( ( 0, mc[4], 0 ) );
+    run = anglestoforward( ( 0, mc[4] + 90, 0 ) );
+    for ( k = 0; k < 3; k++ )
+    {
+        e = q2_prop( "office_paper_piece01_iw6", mc[3] + run * ( -16 + 16 * k ) + fwd * 1.5 + ( 0, 0, 8 - 6 * ( k % 2 ) ), ( 90, mc[4], 0 ), "iwz_q2_crown_part" );
+        e hide();
+        q.crownparts[q.crownparts.size] = e;
+    }
+    u thread q2_crown_use();
+}
+
+q2_can_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.can != "stash" || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 1 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "HOLD USE TO TAKE THE CAN", 1.5 );
+            continue;
+        }
+        q.can = "carried";
+        self makeunusable();
+        self hide();
+        q2_local_sound( p, "zmb_item_pickup" );
+        q2_items();
+        q2_log( "CAN taken by=" + p.name );
+        // PLACEHOLDER COPY (Neon)
+        q2_msg_all( "THE KINGS' LAST CAN: CYAN", 3 );
+        q2_refresh_hints();
+    }
+}
+
+q2_crown_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:57"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( q.can != "carried" )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_refuse( p, "nocan", "THE STENCIL NEEDS PAINT. THE KINGS' LAST CAN IS IN THEIR STASH" );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 3 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "KEEP HOLDING USE TO FINISH THE CROWN", 1.5 );
+            continue;
+        }
+        q.crown = "done";
+        q.can = "used";
+        self makeunusable();
+        q2_items();
+        q2_local_sound( p, "zmb_wheel_spin_tick" );
+        foreach ( e in q.crownparts )
+        {
+            e show();
+            q.crownshown++;
+            wait 0.4;
+        }
+        q2_sound( self, "zmb_shooting_gal_bell" );
+        q2_log( "CROWN finished on car 6 by=" + p.name + " parts=" + q.crownparts.size );
+        q2_minute( "23:57", "With the Kings' last cyan can from mural 5, the crown stencil was completed on car 6. The sacked livery painters finally signed the last clean train.", "LIVERY MARKING COMPLETE", p );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------- 23:58 Bellows Vault: the six stops, the Departure Note
+
+q2_spawn_organ()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_organ" );
+    mb = q2_marker( "egg_blower" );
+    if ( isdefined( m ) )
+    {
+        // the marker is the console's clip face (y 3408 less 2, on the floor, facing the player): the six stops' use points are invisible, in front of the clip (a use point behind it draws no
+        // prompt), at z +66; the knobs are six props (the stock panel switch model of the levers) on the keyboard 16 behind them. A knob pulls out toward the player when its stop is set;
+        // an indicator lamp on the back housing over each lights with it
+        fwd = anglestoforward( ( 0, m[4], 0 ) );
+        run = anglestoforward( ( 0, m[4] + 90, 0 ) );
+        for ( k = 0; k < 6; k++ )
+        {
+            o = m[3] + run * ( -45 + 15 * k ) + ( 0, 0, 66 );
+            e = q2_usable( "tag_origin", o, m[4], "iwz_q2_stop" + ( k + 1 ), "Needs the Zero token (Fare Hall token booth)" );
+            e.iwz_k = k;
+            kn = q2_prop( "icbm_electricpanel_switch_02", o - fwd * 16, ( 0, m[4], 0 ), "iwz_q2_stopknob" );
+            kn.iwz_base = kn.origin;
+            kn.iwz_pull = kn.origin + fwd * 6;
+            q.knobs[q.knobs.size] = kn;
+            q.stopents[q.stopents.size] = e;
+            l = q2_prop( "mp_dart_lightfluo", m[3] + run * ( -45 + 15 * k ) - fwd * 44 + ( 0, 0, 112 ), ( 0, m[4], 0 ), "iwz_q2_stoplamp" );
+            q.stoplamps[q.stoplamps.size] = l;
+            e thread q2_stop_use();
+        }
+        pk = q2_usable( "tag_origin", m[3] + run * 45 + ( 0, 0, 66 ), m[4], "iwz_q2_play", "Needs the Zero token (Fare Hall token booth)" );
+        q.playent = pk;
+        pk thread q2_play_use();
+    }
+    if ( !isdefined( mb ) )
+        return;
+    // the blower's three lamps (the film has no switched light group: models, dark until the Note, as the bypass lamps)
+    for ( k = 0; k < 3; k++ )
+    {
+        l = q2_prop( "mp_dart_lightfluo", mb[3] + ( 0, -18 + 18 * k, 0 ), ( 0, mb[4], 0 ), "iwz_q2_blowlamp" );
+        q.blowlamps[q.blowlamps.size] = l;
+    }
+}
+
+q2_stop_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:58"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( !q2_power_on() )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_refuse( p, "nopower", "THE CONSOLE IS DEAD. THE VAULT HAS NO POWER" );
+            continue;
+        }
+        if ( q.stopset[self.iwz_k] == 1 || q.stops >= 6 )
+            continue;
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 0.5 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+            continue;
+        want = q.stopseq[q.stops] - 1;
+        if ( self.iwz_k != want )
+        {
+            q.stopfails++;
+            q2_stops_reset( "wrong stop " + ( self.iwz_k + 1 ) + " (wanted " + ( want + 1 ) + ")" );
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "THE STOPS SLIP BACK. WRONG ORDER", 2.5 );
+            q2_local_sound( p, "purchase_deny" );
+            continue;
+        }
+        q.stopset[self.iwz_k] = 1;
+        q.stops++;
+        q.knobs[self.iwz_k] moveto( q.knobs[self.iwz_k].iwz_pull, 0.25 );
+        q.stoplamps[self.iwz_k] setmodel( "mp_dart_lightfluo_on" );
+        q2_sound( self, "zmb_wheel_spin_tick" );
+        q2_log( "STOP " + ( self.iwz_k + 1 ) + " set (" + q.stops + "/6)" );
+    }
+}
+
+// a wrong stop: every knob goes back in and every indicator is dark
+q2_stops_reset( why )
+{
+    q = level.iwz_q2;
+    for ( i = 0; i < 6; i++ )
+    {
+        if ( q.stopset[i] == 1 )
+            q.knobs[i] moveto( q.knobs[i].iwz_base, 0.25 );
+        q.stopset[i] = 0;
+        q.stoplamps[i] setmodel( "mp_dart_lightfluo" );
+    }
+    q.stops = 0;
+    q2_log( "STOPS reset: " + why );
+}
+
+q2_play_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:58"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( !q2_power_on() )
+        {
+            q2_refuse( p, "nopower", "THE CONSOLE IS DEAD. THE VAULT HAS NO POWER" );
+            continue;
+        }
+        if ( q.stops < 6 )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_refuse( p, "stops", "THE NOTE NEEDS ALL SIX STOPS SET" );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 1.5 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "HOLD USE TO PLAY THE DEPARTURE NOTE", 1.5 );
+            continue;
+        }
+        q.note = "played";
+        self makeunusable();
+        q2_sound( self, "trap_waterfall_valve" );
+        q2_log( "NOTE the Departure Note plays by=" + p.name );
+        // the blower breathes: its lamps light one after another, flicker once and hold
+        foreach ( l in q.blowlamps )
+        {
+            l setmodel( "mp_dart_lightfluo_on" );
+            q.blowlit++;
+            wait 0.4;
+        }
+        q.blower = "breathing";
+        q2_log( "BLOWER lamps lit (" + q.blowlit + ")" );
+        q2_minute( "23:58", "With power restored, the six stops matched Vayle's notebook and the Departure Note sounded. The Bellows finished the breath Vayle held since 1897.", "BELLOWS PRESSURE RELEASED", p );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------- 23:59 the Parlour: capsule No. 12
+
+q2_spawn_capsule()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_capsule" );
+    if ( !isdefined( m ) )
+        return;
+    // capsule No. 12 on its cradle (the baked copper pill; its middle is the use point, z +56, on the room side of the marker). The lid is a script model on the pill's top (STAND-IN: a brass tray),
+    // hinged along the capsule's axis: it turns up when every living player has claimed a number; Strand's eighth tape (a film can, STAND-IN) lies where the lid was (the baked pill is
+    // solid, a tape inside it would be buried), shown when the lid is open.
+    c = q2_usable( "tag_origin", m[3] + ( 0, 0, 56 ), m[4], "iwz_q2_capsule", "Needs the Zero token (Fare Hall token booth)" );
+    q.capent = c;
+    // the lid is hinged: an invisible pivot on the pill's far edge (the hinge line along the capsule's axis, 30 behind the use point's line, on top), the tray linked to it 30 out
+    pv = q2_prop( "tag_origin", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -60 + ( 0, 0, 84 ), ( 0, m[4], 0 ), "iwz_q2_lid" );
+    lid = q2_prop( "metal_serving_tray_01", pv.origin + anglestoforward( ( 0, m[4], 0 ) ) * 30 + ( 0, 0, 2 ), ( 0, m[4], 0 ), "iwz_q2_lidtray" );
+    lid linkto( pv );
+    q.lident = pv;
+    t = q2_usable( "cp_rave_projector_reel", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 90 ), m[4], "iwz_q2_tape", "Needs the Zero token (Fare Hall token booth)" );
+    t makeunusable();
+    t hide();
+    q.tapeent = t;
+    c thread q2_capsule_use();
+    t thread q2_tape_use();
+}
+
+// every living, standing player has claimed his number
+q2_all_claimed()
+{
+    q = level.iwz_q2;
+    n = 0;
+    foreach ( p in level.players )
+    {
+        if ( !isdefined( p ) || !isalive( p ) || q2_downed( p ) )
+            continue;
+        n++;
+        if ( !isdefined( q.claims[p.name] ) )
+            return 0;
+    }
+    return n > 0;
+}
+
+q2_capsule_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:59"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q2_need_token( p ) )
+            continue;
+        if ( isdefined( q.claims[p.name] ) )
+        {
+            // a player who claimed and uses it again: if the others have left or fallen since, the lid opens now
+            if ( q2_all_claimed() )
+            {
+                q2_capsule_open( self, p );
+                continue;
+            }
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "YOUR NUMBER IS ALREADY ON THE GLASS", 2 );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 2 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            // PLACEHOLDER COPY (Neon)
+            q2_msg( p, "HOLD USE TO CLAIM YOUR NUMBER", 1.5 );
+            continue;
+        }
+        q.claims[p.name] = 1;
+        q.claimed++;
+        q2_local_sound( p, "zmb_item_pickup" );
+        // PLACEHOLDER COPY (Neon)
+        q2_msg( p, "YOUR NUMBER IS ON THE GLASS", 3 );
+        q2_log( "CLAIM by=" + p.name + " claimed=" + q.claimed );
+        if ( !q2_all_claimed() )
+            continue;
+        q2_capsule_open( self, p );
+    }
+}
+
+q2_capsule_open( ent, p )
+{
+    q = level.iwz_q2;
+    if ( q.capsule == "open" )
+        return;
+    q.capsule = "open";
+    q.lid = "open";
+    ent makeunusable();
+    q.lident rotatepitch( -105, 1.4 );
+    q2_sound( ent, "trap_waterfall_valve" );
+    q2_log( "LID opens: every living player claimed (" + q.claimed + ")" );
+    wait 1.5;
+    q.tapeent show();
+    q.tapevis = 1;
+    q.tape = "inside";
+    q.tapeent makeusable();
+    q.tapeent sethintstring( "Hold Use to take Strand's eighth tape" );
+    q2_minute( "23:59", "Each rider claimed their number on the inside glass of Capsule No. 12. The lid opened to reveal Dr. Imogen Strand's eighth tape.", "CAPSULE NO. 12 OPENED", p );
+}
+
+q2_tape_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.tape != "inside" || q2_downed( p ) )
+            continue;
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 1 );
+        self.iwz_busy = undefined;
+        if ( !ok || q.tape != "inside" )
+            continue;
+        q.tape = "taken";
+        self makeunusable();
+        self hide();
+        q2_local_sound( p, "zmb_item_pickup" );
+        q2_items();
+        q2_log( "TAPE Strand's eighth tape taken by=" + p.name );
     }
 }

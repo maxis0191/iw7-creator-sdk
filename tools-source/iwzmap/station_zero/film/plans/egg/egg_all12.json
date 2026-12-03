@@ -1,0 +1,1234 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_all12",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q4: the token and all twelve minutes in a mixed order (23:56 before 23:55, the rest shuffled): count, board NOW, Tab n/12 and the order kept after each minute.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_hold",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q01"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_hold",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x56a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "card"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "card_hold",
+   "ent": "iwz_q2_corecard",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x56b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q02"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_hold",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q03"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_hold",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x55"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q04"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop4",
+   "ent": "iwz_q2_stop4",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop2",
+   "ent": "iwz_q2_stop2",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop6"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop6",
+   "ent": "iwz_q2_stop6",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop1",
+   "ent": "iwz_q2_stop1",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop5"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop5",
+   "ent": "iwz_q2_stop5",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop3",
+   "ent": "iwz_q2_stop3",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x58a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "play"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "play_hold",
+   "ent": "iwz_q2_play",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x58b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q05"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_hold",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q06"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "hatch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "hatch_hold",
+   "ent": "iwz_q2_hatch",
+   "near": [
+    -1400.0,
+    4296.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q07"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "can"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "can_hold",
+   "ent": "iwz_q2_can",
+   "near": [
+    -3052.0,
+    2514.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x57a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "crown"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "crown_hold",
+   "ent": "iwz_q2_crown",
+   "near": [
+    3330.0,
+    1421.0,
+    -226.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x57b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q08"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_hold",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "breaker"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker_hold",
+   "ent": "iwz_q2_breaker",
+   "near": [
+    4146.0,
+    2750.0,
+    -320.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q09"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "capsule"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "capsule_hold",
+   "ent": "iwz_q2_capsule",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 3
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x59a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tape"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tape_hold",
+   "ent": "iwz_q2_tape",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x59b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q10"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q11"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "pha"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "phone"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_lift",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phb"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_hang",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phc"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 0.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "q12"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:q01.m52",
+   "eq": 1,
+   "why": "23:52 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q01.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q01.now",
+   "eq": "23:52",
+   "why": "NOW 23:52"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q01.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:52",
+   "why": "the board shows NOW 23:52"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q01.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line reads 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q02.m56",
+   "eq": 1,
+   "why": "23:56 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q02.count",
+   "eq": 2,
+   "why": "MINUTES 2/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q02.now",
+   "eq": "23:56",
+   "why": "NOW 23:56"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q02.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:56",
+   "why": "the board shows NOW 23:56"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q02.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_2/12",
+   "why": "the Tab line reads 2/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q03.m48",
+   "eq": 1,
+   "why": "23:48 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q03.count",
+   "eq": 3,
+   "why": "MINUTES 3/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q03.now",
+   "eq": "23:48",
+   "why": "NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q03.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:48",
+   "why": "the board shows NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q03.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_3/12",
+   "why": "the Tab line reads 3/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q04.m55",
+   "eq": 1,
+   "why": "23:55 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q04.count",
+   "eq": 4,
+   "why": "MINUTES 4/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q04.now",
+   "eq": "23:55",
+   "why": "NOW 23:55"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q04.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:55",
+   "why": "the board shows NOW 23:55"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q04.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_4/12",
+   "why": "the Tab line reads 4/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q05.m58",
+   "eq": 1,
+   "why": "23:58 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q05.count",
+   "eq": 5,
+   "why": "MINUTES 5/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q05.now",
+   "eq": "23:58",
+   "why": "NOW 23:58"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q05.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:58",
+   "why": "the board shows NOW 23:58"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q05.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_5/12",
+   "why": "the Tab line reads 5/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q06.m51",
+   "eq": 1,
+   "why": "23:51 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q06.count",
+   "eq": 6,
+   "why": "MINUTES 6/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q06.now",
+   "eq": "23:51",
+   "why": "NOW 23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q06.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:51",
+   "why": "the board shows NOW 23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q06.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_6/12",
+   "why": "the Tab line reads 6/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q07.m50",
+   "eq": 1,
+   "why": "23:50 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q07.count",
+   "eq": 7,
+   "why": "MINUTES 7/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q07.now",
+   "eq": "23:50",
+   "why": "NOW 23:50"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q07.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:50",
+   "why": "the board shows NOW 23:50"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q07.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_7/12",
+   "why": "the Tab line reads 7/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q08.m57",
+   "eq": 1,
+   "why": "23:57 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q08.count",
+   "eq": 8,
+   "why": "MINUTES 8/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q08.now",
+   "eq": "23:57",
+   "why": "NOW 23:57"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q08.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:57",
+   "why": "the board shows NOW 23:57"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q08.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_8/12",
+   "why": "the Tab line reads 8/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q09.m54",
+   "eq": 1,
+   "why": "23:54 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q09.count",
+   "eq": 9,
+   "why": "MINUTES 9/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q09.now",
+   "eq": "23:54",
+   "why": "NOW 23:54"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q09.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:54",
+   "why": "the board shows NOW 23:54"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q09.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_9/12",
+   "why": "the Tab line reads 9/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q10.m59",
+   "eq": 1,
+   "why": "23:59 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q10.count",
+   "eq": 10,
+   "why": "MINUTES 10/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q10.now",
+   "eq": "23:59",
+   "why": "NOW 23:59"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q10.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:59",
+   "why": "the board shows NOW 23:59"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q10.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_10/12",
+   "why": "the Tab line reads 10/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q11.m49",
+   "eq": 1,
+   "why": "23:49 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q11.count",
+   "eq": 11,
+   "why": "MINUTES 11/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q11.now",
+   "eq": "23:49",
+   "why": "NOW 23:49"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q11.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:49",
+   "why": "the board shows NOW 23:49"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q11.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_11/12",
+   "why": "the Tab line reads 11/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.m53",
+   "eq": 1,
+   "why": "23:53 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.count",
+   "eq": 12,
+   "why": "MINUTES 12/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.now",
+   "eq": "23:53",
+   "why": "NOW 23:53"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:53",
+   "why": "the board shows NOW 23:53"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_12/12",
+   "why": "the Tab line reads 12/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.order",
+   "eq": "23:52+23:56+23:48+23:55+23:58+23:51+23:50+23:57+23:54+23:59+23:49+23:53",
+   "why": "the order they were done in is kept (23:56 before 23:55)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.refused",
+   "eq": 0,
+   "why": "nothing was refused on the way"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.count",
+   "eq": 12,
+   "why": "MINUTES 12/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_12/12",
+   "why": "the Tab line reads 12/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.lit",
+   "eq": 0,
+   "why": "the bypass lamps are dark"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.blowlit",
+   "eq": 3,
+   "why": "the blower lamps are lit"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.crownshown",
+   "eq": 3,
+   "why": "the crown is finished"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.sheetsout",
+   "eq": 3,
+   "why": "the manifest tore off"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.drawout",
+   "eq": 26,
+   "why": "the drawer is out"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.tape",
+   "eq": "taken",
+   "why": "the tape is taken"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.ribdown",
+   "eq": 4,
+   "why": "the ribbon lies on the floor"
+  },
+  {
+   "do": "expect",
+   "that": "probe:q12.keyvis",
+   "eq": 0,
+   "why": "the key is in the hatch"
+  }
+ ]
+}

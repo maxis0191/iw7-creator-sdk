@@ -496,6 +496,8 @@ def build(m, A=None):
     B.zone(m, 'tunnel_e', [X0, 1200.0, -400.0, X1 + (20.0 if BARN else 0.0), 1600.0, -80.0], probe=[0.34, 0.36, 0.35, 0.6], layer='plat_tunnel', id='zone_tunnel_e')
     B.link(m, 'platform_a', 'tunnel_e', layer='plat_tunnel', id='link_platform_a_tunnel_e')
     B.marker(m, 'zone_vision', (3000.0, 1300.0, -380.0), name='cp_zmb_ghost_path', layer='plat_tunnel', id='zone_vision_plat_tunnel_e')       # the `plat` section vision (zone_visions.SECTIONS)
+    # minute 23:57 (modules/egg.gsc): the crown stencil on car 6 (the Party Car, origin x 3135.5), door side (south, y 1421 = 1488 - 66.5 - 0.5), beside the door bay (car-local x -158..-70)
+    B.marker(m, 'egg_crown', (3330.0, 1421.0, -226.0), name='car6_crown', yaw=270.0, layer='plat_tunnel', id='plat_marker_egg_crown')
     lining(m)
     floor_and_solids(m)
     cess(m)

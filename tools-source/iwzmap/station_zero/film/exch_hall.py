@@ -194,6 +194,8 @@ def racks(m):
         B.sign(m, text=copy_get('ex_core_tag', 'CORE BAY - SIGNED OUT\nNO RETURN - 31 DEC 84'), at=(xc + sg * (RACK_D / 2.0 + 0.5), cy, F + 48.0), normal=(float(sg), 0.0, 0.0), size=(28.0, 20.0),
                font='impact', color=[0.95, 0.9, 0.7], background=[0.55, 0.06, 0.06], layer='ex_racks', id='ex_core_tag')
         B.fixture(m, 'beacon_wall', (xc + sg * (RACK_D / 2.0 + 0.5), cy + 13.0, F + 78.0), 0.0 if sg > 0 else 180.0, group='emergency', bake='baked', zone='exchange', layer='ex_lights', id='ex_core_beacon')
+        # minute 23:55 (modules/egg.gsc): the empty ZERO CORE bay's front, on the floor, facing the aisle (the bay is the middle of the rack, z +34..+62)
+        B.marker(m, 'egg_core', (xc + sg * (RACK_D / 2.0), cy, F), name='zero_core_bay', yaw=0.0 if sg > 0 else 180.0, layer='ex_gameplay', id='ex_marker_egg_core')
     # floor lines: a yellow safety line along both sides of each rack segment, 4 wide, 2 in front of the plinth
     for row, xc in enumerate(ROW_X):
         for si, (ya, yb) in enumerate(ROW_SEGS[row]):
@@ -485,6 +487,7 @@ def print_room(m):
         zk = F + 28.0 - k * 3.0
         K.rbox([px - 26.0, py - 22.0 - 5.0 - k * 4.0, max(F + 1.0, zk - 0.5), px + 26.0, py - 22.0 - 1.0 - k * 4.0, max(F + 1.6, zk)], MAT['paper'] if k % 2 else MAT['greenbar'], c=0.01)
     K.clip(m, [px - 42.0, py - 24.0, F, px + 42.0, py + 24.0, F + 58.0], id='ex_printer_clip', layer='ex_joinery')
+    B.marker(m, 'egg_printer', (px, py - 22.0, F), name='line_printer_slot', yaw=270.0, layer='ex_gameplay', id='ex_marker_egg_printer')       # minute 23:55: the output slot's floor point (the manifest tears off here)
     B.sign(m, text='LINE PRINTER\nZERO / 132 COL', at=(px - 20.0, py - 21.6, F + 22.0), normal=(0.0, -1.0, 0.0), size=(34.0, 8.0), font='bahnschrift', color=[0.1, 0.1, 0.1], background=[0.88, 0.78, 0.45],
            layer='ex_joinery', id='ex_printer_plate')
     # the paper: a height field over the whole room, fan-fold ridges and green-bar stripes, 8 at the walls to 24 deep near the printer (knee-deep at 20), render only

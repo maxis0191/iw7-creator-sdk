@@ -56,6 +56,41 @@ szegg_buntz()
     return int( level.iwz_q2.buntingent.origin[2] );
 }
 
+// slice 3 (Q4): how far the drawer is out, how many manifest sheets left the printer's slot
+szegg_drawer()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( q.drawerent ) )
+        return "none";
+    return int( distance( q.drawerent.origin, q.drawerent.iwz_shut ) );
+}
+
+szegg_sheets()
+{
+    n = 0;
+    foreach ( e in level.iwz_q2.sheets )
+    {
+        if ( isdefined( e ) && distance( e.origin, e.iwz_start ) > 20 )
+            n++;
+    }
+    return n;
+}
+
+szegg_items()
+{
+    if ( level.iwz_q2.items == "" )
+        return "none";
+    return szegg_us( level.iwz_q2.items );
+}
+
+szegg_lid()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( q.lident ) )
+        return "none";
+    return int( q.lident.angles[0] );
+}
+
 // the whole state of Q2 and what it reads of the others, one line, plus the tested player's place
 szegg_state( name )
 {
@@ -79,6 +114,12 @@ szegg_state( name )
             + " tab=" + szegg_us( q.tab );
         foreach ( l in q.labels )
             line += " m" + getsubstr( l, 3, 5 ) + "=" + q.done[l];
+        line += " log=" + q.log + " drawer=" + q.drawer + " drawout=" + szegg_drawer() + " card=" + q.card + " core=" + q.core + " manifest=" + q.manifest + " sheets=" + q.sheets.size + " sheetsout=" + szegg_sheets()
+            + " pagevis=" + q.pagevis + " cardvis=" + q.cardvis + " seatvis=" + q.seatvis + " can=" + q.can + " crown=" + q.crown + " crownparts=" + q.crownparts.size + " crownshown=" + q.crownshown
+            + " stops=" + q.stops + " stopfails=" + q.stopfails + " note=" + q.note + " blower=" + q.blower + " blowlit=" + q.blowlit + " blowlamps=" + q.blowlamps.size
+            + " capsule=" + q.capsule + " claimed=" + q.claimed + " lid=" + q.lid + " lidang=" + szegg_lid() + " tape=" + q.tape + " tapevis=" + q.tapevis + " items=" + szegg_items();
+        line += " has_log=" + isdefined( q.logent ) + " has_core=" + isdefined( q.coreent ) + " has_can=" + isdefined( q.canent ) + " has_crown=" + isdefined( q.crownent ) + " has_stops=" + q.stopents.size
+            + " has_play=" + isdefined( q.playent ) + " has_capsule=" + isdefined( q.capent ) + " has_tape=" + isdefined( q.tapeent );
         line += " has_token=" + isdefined( q.tokenent ) + " has_report=" + isdefined( q.reportent ) + " has_ribbon=" + isdefined( q.ribbonent ) + " has_lever=" + isdefined( q.leverent )
             + " has_hatch=" + isdefined( q.hatchent ) + " has_punch=" + isdefined( q.punchent ) + " has_phone=" + isdefined( q.phoneent ) + " has_tag=" + isdefined( q.tagent ) + " has_breaker=" + isdefined( q.breakerent );
     }
@@ -108,6 +149,24 @@ szegg_go( which )
         e = q.tagent;
     else if ( which == "breaker" )
         e = q.breakerent;
+    else if ( which == "log" )
+        e = q.logent;
+    else if ( which == "card" )
+        e = q.cardent;
+    else if ( which == "core" )
+        e = q.coreent;
+    else if ( which == "can" )
+        e = q.canent;
+    else if ( which == "crown" )
+        e = q.crownent;
+    else if ( which == "play" )
+        e = q.playent;
+    else if ( which == "capsule" )
+        e = q.capent;
+    else if ( which == "tape" )
+        e = q.tapeent;
+    else if ( getsubstr( which, 0, 4 ) == "stop" && which.size == 5 )
+        e = q.stopents[int( getsubstr( which, 4, 5 ) ) - 1];
     if ( !isdefined( e ) )
     {
         print( "[IWZ local] GL PROBE name=go_" + which + " found=0" );

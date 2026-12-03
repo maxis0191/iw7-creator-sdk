@@ -1,0 +1,403 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min55",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q4 minute 23:55, the Exchange: the bay refuses without the token and without the core card of 23:56; a tap does not seat; a hold seats the card and the printer tears off the manifest (sheets drop); board NOW 23:55 after 23:56.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_notoken",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_nocard",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_hold",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c2a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "card"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "card_hold",
+   "ent": "iwz_q2_corecard",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c2b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_tap",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_hold",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "c4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:c0.core",
+   "eq": "empty",
+   "why": "the bay stays empty without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c0.has_core",
+   "eq": 1,
+   "why": "the bay is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c1.core",
+   "eq": "empty",
+   "why": "without the card the bay refuses"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c1.card",
+   "eq": "none",
+   "why": "no card yet"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c1.refused",
+   "ge": 2,
+   "why": "the second refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c1.manifest",
+   "eq": "attached",
+   "why": "the manifest is still on the printer"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c1.sheetsout",
+   "eq": 0,
+   "why": "no sheet moved"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c2b.card",
+   "eq": "carried",
+   "why": "the card from 23:56 is carried"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c3.core",
+   "eq": "empty",
+   "why": "a tap does not seat the card"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c3.seatvis",
+   "eq": 0,
+   "why": "no card in the bay"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.core",
+   "eq": "seated",
+   "why": "a hold seats the core card"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.seatvis",
+   "eq": 1,
+   "why": "the card shows in the bay"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.card",
+   "eq": "seated",
+   "why": "the card is no longer carried"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.items",
+   "eq": "none",
+   "why": "nothing is carried any more"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.manifest",
+   "eq": "torn",
+   "why": "the printer tore off the manifest"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.sheetsout",
+   "eq": 3,
+   "why": "three manifest sheets left the slot and fell (read from the entities)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.m55",
+   "eq": 1,
+   "why": "23:55 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.count",
+   "eq": 2,
+   "why": "MINUTES 2/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.now",
+   "eq": "23:55",
+   "why": "NOW 23:55"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:55",
+   "why": "the board shows NOW 23:55"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_2/12",
+   "why": "the Tab line reads 2/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:c4.order",
+   "eq": "23:56+23:55",
+   "why": "the order they were done in is kept"
+  }
+ ]
+}
