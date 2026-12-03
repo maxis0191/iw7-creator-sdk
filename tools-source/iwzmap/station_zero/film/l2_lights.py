@@ -22,7 +22,7 @@ def _f(name, default):
     return float(os.environ.get(name, default))
 
 
-TROF_ROW = _f('L2_TROF', 0.2)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
+TROF_ROW = _f('L2_TROF', 0.4)            # strength of a bright troffer, document units (x 27,000 = the engine row; stock median 0.41, 90th percentile 1.04)
 TROF_RADIUS = _f('L2_TROF_R', 360.0)
 TROF_CONE = (_f('L2_TROF_IN', 14.0), _f('L2_TROF_OUT', 30.0))
 POOL_K = _f('L2_POOL_K', 0.5)           # the four pools' strength against what they were
@@ -191,10 +191,10 @@ def end_walls(m, A):
 
 
 LP_POOL = {   # shop: (x, y, z) of the pool's lamp = a lit stock model of the shop front (a bulb strip under its fascia; Needle Drop's west strip), colour, strength factor, outward side
-    'needle_drop': ((-2725.0, 4286.0, 163.0), (1.0, 0.62, 0.3), 0.8),
-    'copy_stop': ((-2305.0, 4264.0, 168.0), (0.9, 0.95, 1.0), 0.8),
-    'hole_nine': ((-1862.0, 4264.0, 168.0), (1.0, 0.7, 0.62), 0.7),
-    'heel_key': ((-1532.0, 4264.0, 168.0), (1.0, 0.72, 0.45), 0.8),
+    'needle_drop': ((-2725.0, 4286.0, 163.0), (1.0, 0.62, 0.3), 0.55),
+    'copy_stop': ((-2305.0, 4264.0, 168.0), (0.9, 0.95, 1.0), 0.55),
+    'hole_nine': ((-1862.0, 4264.0, 168.0), (1.0, 0.7, 0.62), 0.5),
+    'heel_key': ((-1532.0, 4264.0, 168.0), (1.0, 0.72, 0.45), 0.55),
 }
 LP_SPILL = {  # shop: (x, y, z) at a lit model of the shop's front (its OPEN neon, a wall lamp, a pier bulkhead), aim side
     'needle_drop': ((-2740.0, 4306.0, 90.0), 0.3),
@@ -232,7 +232,7 @@ def lp_lamps(m, A):
             dx = 0.35 if cx > org[0] else -0.35 if cx < org[0] else 0.0
             d = (dx, -1.0, -0.1)
             ln = math.sqrt(sum(c * c for c in d))
-            m.update(lid, origin=list(org), dir=[round(c / ln, 4) for c in d], intensity=round(SPILL_I * 0.7, 3), **({'color': [1.0, 0.64, 0.66]} if nm == 'hole_nine' else {}))
+            m.update(lid, origin=list(org), dir=[round(c / ln, 4) for c in d], intensity=round(SPILL_I * 0.45, 3), **({'color': [1.0, 0.64, 0.66]} if nm == 'hole_nine' else {}))
     lp_sources(m, A, B)
     m.use('lights')
     y = A.YS
