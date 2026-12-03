@@ -224,24 +224,6 @@
   },
   {
    "do": "spawn",
-   "tag": "z_annex_floor",
-   "at": [
-    590,
-    3700,
-    1
-   ],
-   "count": 2,
-   "place": false
-  },
-  {
-   "do": "chase",
-   "tag": "z_annex_floor",
-   "s": 70,
-   "reach": 96,
-   "allow_partial": true
-  },
-  {
-   "do": "spawn",
    "tag": "z_vent_e1",
    "at": [
     930,
@@ -268,12 +250,6 @@
    "do": "expect",
    "that": "chase:z_booth_e.reached",
    "why": "zombies from z_booth_e reach the player in the Fare Hall",
-   "eq": 2
-  },
-  {
-   "do": "expect",
-   "that": "chase:z_annex_floor.reached",
-   "why": "zombies from z_annex_floor reach the player in the Fare Hall",
    "eq": 2
   },
   {

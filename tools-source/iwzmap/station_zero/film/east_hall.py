@@ -519,8 +519,9 @@ def gameplay(m):
         B.decal(m, image=plat_items.chalk_png('shotgun'), at=(3960.0, HY1 - 0.8, ZD + 66.0), normal=(0.0, -1.0, 0.0), size=(80.0, 40.0), layer='conv_gameplay', id='conv_chalk_shotgun')
     except Exception as e:
         REPORT.setdefault('notes', []).append('chalk decal skipped: %s' % e)
+    # conformance (K1, 3 Dec 2026): the bible's 10 (02-WORLD zone 12: cable trenches, louvres, ceiling): a second trench mouth at the trench's east end, facing west along the grating (x 3240..4100, y 2470..2500)
     sp = [('conv_spawn_floor_a', (3500.0, 2420.0, ZD), 90.0, 'ground'), ('conv_spawn_floor_b', (4000.0, 2800.0, ZD), 180.0, 'ground'), ('conv_spawn_floor_c', (3850.0, 2400.0, ZD), 90.0, 'ground'),
-          ('conv_spawn_trench', (3400.0, 2485.0, ZD), 0.0, 'ground'), ('conv_spawn_louvre_e', (HX1 - 24.0, 2880.0, ZD), 180.0, 'wall'), ('conv_spawn_louvre_n', (3600.0, HY1 - 24.0, ZD), 270.0, 'wall'),
+          ('conv_spawn_trench', (3400.0, 2485.0, ZD), 0.0, 'ground'), ('conv_spawn_trench_b', (3990.0, 2485.0, ZD), 180.0, 'ground'), ('conv_spawn_louvre_e', (HX1 - 24.0, 2880.0, ZD), 180.0, 'wall'), ('conv_spawn_louvre_n', (3600.0, HY1 - 24.0, ZD), 270.0, 'wall'),
           ('conv_spawn_ceiling_a', (3600.0, 2500.0, ZT), 270.0, 'ceiling'), ('conv_spawn_ceiling_b', (3900.0, 2760.0, ZT), 270.0, 'ceiling'), ('conv_spawn_vestibule', (3096.0, 3080.0, ZD), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='conv_gameplay', id=idn)

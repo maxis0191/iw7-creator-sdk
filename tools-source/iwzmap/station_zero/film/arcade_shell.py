@@ -788,6 +788,11 @@ def gameplay(m):
     for k, (x, y) in enumerate(((-2330.0, 3800.0), (-1560.0, 3800.0))):          # two floor drains in the south lane (AC1: y 3640 -> 3800, the lane is 91 wide)
         B.prop(m, 'grate_industrial_64_64_02', (x + 16.0, y - 16.0, 0.3), yaw=0.0, scale=0.5, layer='south', id='drain_%d' % k)
         B.spawner(m, (x, y, 0.0), 90.0, layer='gameplay', id='spawn_drain_%d' % (k + 1))
+    # conformance (K1, 3 Dec 2026): the bible's 12 (02-WORLD zone 4: shop back rooms, ceiling panels, floor drains) had no ceiling panels: two of the ceiling's missing panels (HOLES (31, 6) and (5, 6),
+    # the black plenum, away from the banner and the bunting wires) are the ceiling spawners' mouths, over the open concourse
+    for k, hole in enumerate(((31, 6), (5, 6))):
+        x0, y0, x1, y1 = module(*hole)
+        B.spawner(m, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, GRID_Z), 270.0, kind='ceiling', layer='gameplay', id='spawn_panel_%d' % (k + 1))
 
 
 def cameras(m):

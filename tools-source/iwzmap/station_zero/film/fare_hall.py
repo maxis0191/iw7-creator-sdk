@@ -862,7 +862,7 @@ def gameplay(m):
     B.link(m, 'ticket_hall', 'fare_annex')
     B.wallbuy(m, (XW + 6.0, 3600.0, 0.0), 'shotgun', 750, 0.0, layer='fare_gameplay', id='fare_buy_shotgun')
     B.wallbuy(m, (100.0, YS + 6.0, 0.0), 'smg', 1250, 90.0, layer='fare_gameplay', id='fare_buy_smg')
-    B.spawner(m, (590.0, 3700.0, 0.0), 180.0, id='fare_spawn_annex_floor')
+    # conformance (K1, 3 Dec 2026): the annex floor spawner at (590, 3700) is gone: 15 built against the bible's 14, and it faced the pier at x 480 with 110 to go; the two ceiling hatches stay
     B.spawner(m, (930.0, 3500.0, 0.0), 180.0, kind='wall', id='fare_spawn_vent_e1')
     B.spawner(m, (920.0, 4320.0, 0.0), 180.0, kind='wall', id='fare_spawn_vent_e2')
     B.spawner(m, (560.0, 3600.0, 320.0), 270.0, kind='ceiling', id='fare_spawn_hatch')

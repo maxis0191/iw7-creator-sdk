@@ -45,7 +45,7 @@ def apply(m, BH):
               (BH.IX0, 1300.0, 5000.0, 1500.0),                              # the road, D13 to the buffer stop
               (5100.0, 1000.0, 5280.0, 1110.0), (4990.0, 1890.0, 5170.0, 1995.0),      # the paint store's and the office's doors
               (BH.IX0, 1600.0, BH.IX1, 1860.0)]                              # the north half's crossing: the lane between the road and the wheel bay                              # under the crane's hook
-    spawn_pts = [(4160.0, 840.0), (3800.0, 864.0), (5190.0, 905.0), (5200.0, 1130.0), (5240.0, 2060.0), (5000.0, 1600.0), (4560.0, 1500.0), (5236.0, 1620.0), (4880.0, 2136.0), (4540.0, 1400.0), (4956.0, 1300.0)]
+    spawn_pts = [(4160.0, 840.0), (3800.0, 864.0), (5190.0, 905.0), (5200.0, 1130.0), (5240.0, 2060.0), (5000.0, 1600.0), (4560.0, 1500.0), (5236.0, 1620.0), (4880.0, 2136.0), (4540.0, 1400.0), (4956.0, 1300.0), (3950.0, 1550.0), (4250.0, 1650.0)]
     # fixed things standing already: columns, racks, benches (their boxes)
     for x in BH.COLS_X:
         for y in BH.COLS_Y:
