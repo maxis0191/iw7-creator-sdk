@@ -50,6 +50,8 @@ CORE = (3, 1)                                    # row 3, segment 1: the rack wi
 AISLE_X = [3335.0 + 90.0 * k for k in range(6)]
 # trench b's ground spawner stands in aisle E: it was at y 3436, 6 units from the cross pass of row 5 (y 3430..3490), and its zombies walked east into the pass's rack corner and pinned
 # (Forge x1_ex_a, 2 Dec 2026: chase 1 of 2); y 3376 is the middle of the aisle's cell row 105, 54 from the pass, so the path runs south down the aisle
+# the real cause (W2 trace, 3 Dec 2026, integ8 run 20261203-032053-0502-x1_ex_a): a ground spawner's zombie climbs out walking along the spawner's yaw (trench a and c, yaw 90, walk +y at
+# speed 23..53); b had yaw 0, so it walked +x out of the aisle (nav x 3680..3712) into the rack of row 5 at x 3729 and pinned. The nav is whole (BFS: spawner cell reaches the player's cell). Yaw 270 = south, down the aisle.
 TRENCH_B_Y = 3376.0
 
 
@@ -546,7 +548,7 @@ def lights(m):
 def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'exchange', [X0, Y0, F - 16.0, X1 + WT, Y1 + WT, C + 14.0], layer='ex_gameplay', id='zone_exchange')
-    sp = [('ex_spawn_trench_a', (3425.0, 3612.0, F), 90.0, 'ground'), ('ex_spawn_trench_b', (3695.0, TRENCH_B_Y, F), 0.0, 'ground'), ('ex_spawn_trench_c', (3500.0, 3302.0, F), 90.0, 'ground'),
+    sp = [('ex_spawn_trench_a', (3425.0, 3612.0, F), 90.0, 'ground'), ('ex_spawn_trench_b', (3695.0, TRENCH_B_Y, F), 270.0, 'ground'), ('ex_spawn_trench_c', (3500.0, 3302.0, F), 90.0, 'ground'),
           ('ex_spawn_riser_s', (3695.0, Y0 + 54.0, F), 90.0, 'wall'), ('ex_spawn_riser_n', (3695.0, Y1 - 54.0, F), 270.0, 'wall'), ('ex_spawn_tape', (X1 - 54.0, 3700.0, F), 180.0, 'wall'),
           ('ex_spawn_print', (4140.0, 3940.0, F), 180.0, 'ground'), ('ex_spawn_lobby', (3100.0, 3700.0, F), 0.0, 'ground'), ('ex_spawn_pass', (3885.0, 3600.0, F), 270.0, 'ground'),
           ('ex_spawn_tray_a', (3515.0, 3720.0, C), 270.0, 'ceiling'), ('ex_spawn_tray_b', (3785.0, 3440.0, C), 270.0, 'ceiling'), ('ex_spawn_north', (3460.0, 3950.0, F), 270.0, 'ground')]
