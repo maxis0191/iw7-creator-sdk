@@ -1,6 +1,6 @@
 # Platform A West
 **Why the room exists:** Opened in 1931, Platform A's west end holds the Rapid's chainage zero, a brass stud under a hanging clock. On 31 December 1984 it was dressed with red carpet and stanchions for the Zero Line inauguration.
-**At 23:47:** Chairman Royce Dellinger finished his remarks on the red carpet and boarded car 1 with the 308 guests and 4 crew of the Midnight Service. As run 047 cleared the west end toward the OLD STATION tunnel, the platform clock froze at 23:47:00.
+**At 23:47:** Chairman Royce Dellinger finished his remarks on the red carpet and boarded car 1 with the 308 guests and 4 crew of the Midnight Service. As run 047 pulled out eastward from Platform A into the east bypass, the platform clock froze at 23:47:00.
 **Hero prop:** `sign_clock_04` - The hanging clock directly above the brass chainage-zero stud, stopped at 23:47:00 beneath a black-on-amber "STATION ZERO" sign.
 **Supporting details:**
 1. `cp_disco_mic_stand_tall` - A microphone stand on the red carpet between stanchions where Dellinger addressed the inauguration crowd.

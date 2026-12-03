@@ -7,9 +7,9 @@
 2. `cp_disco_film_reel_case` - metal film can beside ZERO TAPE UNIT 02, wax-pencilled "VOICE OF THE RAPID · THREE-TONE LOOP".
 3. `sign_clock_04` - wall clock above the printer doorway, hands stopped at 23:47:00.
 **Found text:** "DO NOT PULL CORE ON LIVE RUN. LS&T." - yellow tape across the empty bay.
-**The held breath:** ZERO cannot record a failure, so its printer feeds fan-fold manifests until the missing core card closes run 047.
+**The held breath:** ZERO cannot record a failure, so the core bay stays empty and the fan-fold manifest stays open on the line printer.
 **Minute 23:55 - object and placement:** the core rack's empty bay, one open slot marked ZERO CORE with bare connector pins, placed at (3420, 3620, -288) in the last aisle before the printer room, facing west so players face east.
 **Player lines:**
 - Hint: "Seat the core card in ZERO"
-- Tab entry: "Seated the core card from Shelter 7 into ZERO's empty bay. The line printer tore off the manifest and closed run 047."
-- Board: "047 · DUE 00:00 · NOW 23:55" / "MANIFEST CLOSED"
+- Tab entry: "Seated the core card from Shelter 7 into ZERO's empty bay. The line printer tore off the manifest, though run 047 remained open."
+- Board: "047 · DUE 00:00 · NOW 23:55" / "CORE SEATED · MANIFEST TORN"
