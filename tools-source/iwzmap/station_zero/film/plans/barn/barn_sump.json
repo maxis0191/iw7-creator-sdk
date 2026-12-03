@@ -7,7 +7,7 @@
   "szi1"
  ],
  "name": "barn_sump",
- "about": "BARN: every Sump spawner reaches the player at D15's catwalk door",
+ "about": "BARN: all ten Sump spawners reaches the player at D15's catwalk door",
  "steps": [
   {
    "do": "waves",
@@ -108,6 +108,50 @@
    "place": false
   },
   {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    3960,
+    640,
+    -416
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4440,
+    560,
+    -416
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4636,
+    -120,
+    -384
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
+   "do": "spawn",
+   "tag": "sump",
+   "at": [
+    4040,
+    744,
+    -112
+   ],
+   "count": 1,
+   "place": false
+  },
+  {
    "do": "chase",
    "tag": "sump",
    "s": 90,
@@ -117,8 +161,8 @@
   {
    "do": "expect",
    "that": "chase:sump.reached",
-   "why": "all six Sump spawners (culvert, three pool, two pump vents) reach the player at the catwalk door",
-   "eq": 6
+   "why": "all ten Sump spawners (culvert, five pool, three pump-wall vents, the hatch) reach the player at the catwalk door",
+   "eq": 10
   }
  ]
 }
