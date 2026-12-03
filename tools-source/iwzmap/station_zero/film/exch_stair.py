@@ -345,9 +345,9 @@ def lights(m):
     # caged bulkhead lamps on the walls (cool and warm pools down the flight, darker between): south wall, north wall, south wall; one on the landing
     for k, (x, wall, kel) in enumerate(((2330.0, 0, 2700), (2400.0, 1, 4300), (2690.0, 1, 4000), (2800.0, 0, 4000))):
         y = YC - HW if wall == 0 else YC + HW
-        B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=0.8, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
+        B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
                   id='ss_bulkhead_%d' % k)
-    B.fixture(m, 'bulkhead', (2760.0, YC + HW, floor_z(2760.0) + 92.0), 270.0, kelvin=4000, intensity=1.0, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_foot')
+    B.fixture(m, 'bulkhead', (2790.0, YC + HW, floor_z(2790.0) + 54.0), 270.0, kelvin=4000, intensity=1.2, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_foot')
     B.fixture(m, 'bulkhead', (2216.0, 3770.5, 120.0), 90.0, kelvin=4000, intensity=0.7, radius=0.8, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_landing')
     B.fixture(m, 'caged_bar', (2880.0, 3740.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
     B.fixture(m, 'caged_bar', (2930.0, 3760.0, CEIL_APRON), 90.0, kelvin=3300, intensity=0.9, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_b')
