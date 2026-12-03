@@ -868,6 +868,12 @@ def gameplay(m):
     B.spawner(m, (560.0, 3600.0, 320.0), 270.0, kind='ceiling', id='fare_spawn_hatch')
     B.spawner(m, (620.0, 4300.0, 0.0), 180.0, id='fare_spawn_floor_ne')
     B.spawner(m, (-300.0, 4340.0, 0.0), 270.0, id='fare_spawn_floor_booth')
+    # Q2 (docs/station-zero/zones/fare_hall.md, modules/egg.gsc): the Zero token's use point on the west booth's counter (the authored disc under its dome, zero_token: floor point, the module stands 52 above it,
+    # on the plinth top at 48) and the inauguration ribbon: the middle of the wide gate's ribbon (x -696..-504, the baked ribbon at y 3276, 64 high), running along x
+    m.use('fare_gameplay')
+    B.marker(m, 'egg_token', (-516.0, 4372.0, 0.0), name='zero_token', yaw=270.0, layer='fare_gameplay', id='fare_marker_egg_token')
+    B.marker(m, 'egg_ribbon', (-600.0, 3276.0, 0.0), name='gate_ribbon', yaw=0.0, layer='fare_gameplay', id='fare_marker_egg_ribbon')
+    REPORT['egg_markers'] = {'token': [-516.0, 4372.0, 0.0], 'ribbon': [-600.0, 3276.0, 0.0]}
     vent(m, XE - 1.6, 3500.0, 'x') if False else None
     for y in (3500.0, 4320.0):                                       # the east wall's vents (the wall spawners above face west out of them)
         SOUP.add(MAT['black'], P.bevel_box(XE - 1.4, y - 30.0, 2.0, XE - 0.3 + 0.0, y + 30.0, 46.0, c=0.4, top=0.4))

@@ -1,0 +1,11 @@
+{
+ "section": "egg",
+ "ops": [
+  {
+   "verb": "add_module",
+   "name": "egg",
+   "after": "cp_iwz_zero_stud::init();",
+   "note": "Q2, the Thirteen Minutes, slice 1 (modules/egg.gsc): the Zero token, 23:48 the Cordon report, 23:49 the Fare Hall ribbon, 23:51 lever 47"
+  }
+ ]
+}

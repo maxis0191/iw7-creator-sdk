@@ -393,6 +393,12 @@ def gameplay(m):
     for x, y in ((-300.0, 5700.0), (1300.0, 5720.0)):                                       # the two storm gratings the floor spawners come out of
         B.prop(m, 'grate_industrial_64_64_02', (x - 16.0, y - 16.0, Z + 0.3), yaw=0.0, scale=0.5, layer='cord_dress', id='cord_grate_%d' % int(x)) if 'grate_industrial_64_64_02' in NC.PARTS else None
     REPORT['spawners'] = [s[0] for s in sp]
+    # Q2 minute 23:48 (docs/station-zero/zones/cordon.md, modules/egg.gsc): the Transit Cop's report in the typewriter, on a desk against the north wall of tent 2's foam corridor (the walls are at
+    # y 5068 and 5192; the desk, 96 along x by 32 deep, leaves 80 of walkway). The marker is the floor point under the desk; the module's usable stands 36 above it, on the desktop.
+    # The typewriter is a stand-in (no stock typewriter model exists in the dumps): the module spawns the stock tape recorder there.
+    K.place(m, 'lab_desk_02', -930.0, 5168.0, yaw=90.0, z=Z, clip=True, id='cord_desk_report', layer='cord_dress')
+    B.marker(m, 'egg_typewriter', (-930.0, 5168.0, Z), name='report', yaw=270.0, layer='cord_gameplay', id='cord_marker_egg_typewriter')
+    REPORT['egg_typewriter'] = [-930.0, 5168.0, Z]
 
 
 def cameras(m):

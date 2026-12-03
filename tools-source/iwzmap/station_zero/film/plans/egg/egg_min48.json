@@ -1,0 +1,226 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min48",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q2 minute 23:48, the Cordon: the typewriter does nothing without the token, a tap does not type, a hold reprints the report CARRIER; board NOW 23:48.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_notoken",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "m0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_tap",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "m1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_hold",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "m2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:m0.report",
+   "eq": "GAS",
+   "why": "the report says GAS and stays so without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m0.m48",
+   "eq": 0,
+   "why": "no minute without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m1.report",
+   "eq": "GAS",
+   "why": "a tap does not type"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.report",
+   "eq": "CARRIER",
+   "why": "held Use reprints the report with CARRIER"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.m48",
+   "eq": 1,
+   "why": "the minute 23:48 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.now",
+   "eq": "23:48",
+   "why": "NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:48",
+   "why": "the board shows 047 - DUE 00:00 - NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:m2.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line"
+  }
+ ]
+}

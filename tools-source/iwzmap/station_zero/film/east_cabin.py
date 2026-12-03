@@ -219,6 +219,11 @@ def gameplay(m):
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='cab_gameplay', id=idn)
     REPORT['spawners'] = [s[0] for s in sp]
+    # Q2 minute 23:51 (docs/station-zero/zones/signal_cabin.md, modules/egg.gsc): lever 47, a ninth lever in a dead slot of the frame (slot 38 of 40, x = LEVER_X0 + 8 * 38, neither a working slot nor next to the
+    # diagram's plates); the frame's own levers are drawn (render only), this marker is the floor point in front of the slot, the module's usable stands 40 above it. The film's frame carries no Q1 lever markers.
+    lx = LEVER_X0 + LEVER_PITCH * 38
+    B.marker(m, 'egg_lever', (lx, YN - 12.0, ZC), name='lever_47', yaw=270.0, layer='cab_gameplay', id='cab_marker_egg_lever47')
+    REPORT['egg_lever47'] = [lx, YN - 12.0, ZC]
 
 
 def cameras(m):

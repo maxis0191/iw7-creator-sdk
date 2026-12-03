@@ -1,0 +1,208 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min51",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q2 minute 23:51, the Signal Cabin: lever 47 does not move without the token, a tap does not move it, a hold sets it back to danger; board NOW 23:51.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_notoken",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "l0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_tap",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "l1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_hold",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "l2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:l0.lever47",
+   "eq": "pulled",
+   "why": "lever 47 stays pulled over without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l1.lever47",
+   "eq": "pulled",
+   "why": "a tap does not move it"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l2.lever47",
+   "eq": "danger",
+   "why": "held Use sets lever 47 back to danger"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l2.m51",
+   "eq": 1,
+   "why": "the minute 23:51 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l2.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:l2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:51",
+   "why": "the board shows NOW 23:51"
+  }
+ ]
+}

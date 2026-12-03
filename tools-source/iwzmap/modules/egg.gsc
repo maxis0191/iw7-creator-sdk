@@ -1,0 +1,575 @@
+// sz_modules: opt-in
+// Station Zero, package Q2: the Thirteen Minutes (iw7-creator-sdk docs/station-zero/15-THIRTEEN-MINUTES.md), slice 1.
+// Once the Terminus is open (the Pack-a-Punch road is done) the players take the Zero token at the Fare Hall token booth (hold Use);
+// the token carries the twelve minutes 23:48 .. 23:59 (Tab: ZERO TOKEN, MINUTES n/12), each a small act in its zone. Slice 1 builds three:
+//   23:48 the Cordon      the Transit Cop's typewriter: hold Use, the report reprints with CARRIER instead of GAS
+//   23:49 the Fare Hall   the inauguration ribbon across the platform gate: melee it (a damage trigger on the ribbon model; the melee swing is also read,
+//                         as modules/zero_stud.gsc does, for a model that takes no knife hit), the bunting falls
+//   23:51 the Signal Cabin lever 47, the lone lever left pulled over (a ninth lever: the frame of 40 has eight working levers, 47 is none of them):
+//                         hold Use, only after the road is set
+// The other nine minutes are slices 2 and 3. A minute may be done in any order; the board counts them: "047 - DUE 00:00 - NOW 23:4x".
+// "The Terminus is open": level.iwz_q1.armed (the 19-zone line's Q1, modules/quest.gsc: the Handle fitted) or, on the film line that has no
+// Q1, level.iwz_terminus (modules/terminus.gsc) armed. "The road is set": level.iwz_q1.road_set; on a line without Q1 the road gate is the
+// Terminus being open. Both are read as data: this module calls nothing of the other modules or of the level script by path, so the same file
+// runs from the map zone (scripts/cp/maps/<map>/<map>_egg.gsc) or as a server custom script on a built map.
+// Version 1: stand-in stock models (no stock typewriter exists: the tape recorder stands for it), stock sounds, the card lines of
+// docs/station-zero/zones/*.md (copy by Gemini Neon, read by the lead; marked where this file adds a line of its own). The Tab screen is LUI and
+// not built: its content is level.iwz_q2.tab (strings), printed on every change. Every state change prints "[IWZ level] Q2 ..."; the
+// whole state is level.iwz_q2 (read as data by the gamelab library szegg).
+// Test entries (lab sessions only, dvar "gamelab" set): iwz_test_hold 1 = a Use counts as held, 0 = a tap (shared with Q1);
+// iwz_test_melee 1 = the melee button counts as held (a headless bot cannot swing).
+
+init()
+{
+    if ( getdvar( "mapname" ) != "cp_iwz" || isdefined( level.iwz_q2 ) )
+        return;
+    q = spawnstruct();
+    level.iwz_q2 = q;
+    q.labels = [ "23:48", "23:49", "23:50", "23:51", "23:52", "23:53", "23:54", "23:55", "23:56", "23:57", "23:58", "23:59" ];
+    q.done = [];
+    foreach ( l in q.labels )
+        q.done[l] = 0;
+    q.count = 0;
+    q.order = "";
+    q.now = "23:47";
+    q.opened = 0;
+    q.token = "none";
+    q.report = "GAS";
+    q.ribbon = "tied";
+    q.bunting = "hung";
+    q.lever47 = "pulled";
+    q.refused = 0;
+    q.events = 0;
+    q.board = "";
+    q.tab = "";
+    q.markers = q2_markers();
+    q.tokenent = undefined;
+    q.reportent = undefined;
+    q.ribbonent = undefined;
+    q.leverent = undefined;
+    q2_tab();
+    q2_log( "INIT markers=" + q.markers.size );
+    level thread q2_main();
+}
+
+// filled by the emit (sz_modules.py): [ kind, id, zone, origin, yaw ( , lo, hi ) ]
+q2_markers()
+{
+    m = [];
+    //@MARKERS@
+    return m;
+}
+
+q2_marker( kind )
+{
+    foreach ( m in level.iwz_q2.markers )
+    {
+        if ( m[0] == kind )
+            return m;
+    }
+    return undefined;
+}
+
+q2_log( text )
+{
+    level.iwz_q2.events++;
+    print( "[IWZ level] Q2 " + text + " t=" + gettime() );
+}
+
+// ---------------------------------------------------------------------------------------------- gates (read as data)
+
+// the Terminus is open: Q1's Handle is fitted (armed), or the film line's Terminus module is armed (power; its state leaves "unarmed")
+q2_terminus_open()
+{
+    if ( isdefined( level.iwz_q1 ) )
+        return level.iwz_q1.armed == 1 || level.iwz_q1.visits > 0;
+    if ( isdefined( level.iwz_terminus ) )
+        return level.iwz_terminus.state != "init" && level.iwz_terminus.state != "unarmed" && level.iwz_terminus.state != "no_terminus";
+    return 0;
+}
+
+// the road is set: Q1's three lit levers pulled; without Q1 the Terminus being open stands for it
+q2_road_set()
+{
+    if ( isdefined( level.iwz_q1 ) )
+        return level.iwz_q1.road_set == 1;
+    return q2_terminus_open();
+}
+
+q2_downed( p )
+{
+    return scripts\engine\utility::is_true( p.inlaststand );
+}
+
+// a Use held for 'seconds' by a player who stays near and on his feet; lab sessions can answer for a bot (no buttons)
+q2_hold( p, ent, seconds )
+{
+    if ( ( getdvar( "gamelab" ) != "" || getdvar( "soak_driver" ) == "1" ) && getdvar( "iwz_test_hold" ) != "" )
+        return getdvarint( "iwz_test_hold" ) == 1;
+    t = 0;
+    while ( t < seconds )
+    {
+        if ( !isdefined( p ) || !isalive( p ) || q2_downed( p ) || !p usebuttonpressed() || distance( p.origin, ent.origin ) > 140 )
+            return 0;
+        wait 0.05;
+        t += 0.05;
+    }
+    return 1;
+}
+
+q2_sound( ent, alias )
+{
+    if ( isdefined( level.iwz_q2.sounds[alias] ) && level.iwz_q2.sounds[alias] )
+        ent playsound( alias );
+}
+
+q2_local_sound( p, alias )
+{
+    if ( isdefined( level.iwz_q2.sounds[alias] ) && level.iwz_q2.sounds[alias] )
+        p playlocalsound( alias );
+}
+
+q2_usable( model, origin, yaw, name, hint )
+{
+    e = spawn( "script_model", origin );
+    e setmodel( model );
+    e.angles = ( 0, yaw, 0 );
+    e.targetname = name;
+    e makeusable();
+    e sethintstring( hint );
+    return e;
+}
+
+// ---------------------------------------------------------------------------------------------- main
+
+q2_main()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    level thread q2_players();
+    wait 1;
+    q.sounds = [];
+    names = [ "zmb_item_pickup", "purchase_deny", "zmb_challenge_complete", "zmb_wheel_spin_tick", "trap_waterfall_valve", "zmb_shooting_gal_bell" ];
+    foreach ( n in names )
+        q.sounds[n] = soundexists( n );
+    q2_spawn_token();
+    q2_spawn_report();
+    q2_spawn_ribbon();
+    q2_spawn_lever();
+    q2_log( "PLACED token=" + isdefined( q.tokenent ) + " report=" + isdefined( q.reportent ) + " ribbon=" + isdefined( q.ribbonent ) + " lever=" + isdefined( q.leverent ) );
+    while ( !q2_terminus_open() )
+        wait 0.5;
+    q.opened = 1;
+    if ( isdefined( q.tokenent ) )
+        q.tokenent sethintstring( "Hold Use to take the Zero token" );
+    q2_log( "OPEN the Terminus is open: the Zero token can be taken" );
+    q2_refresh_hints();
+}
+
+q2_refresh_hints()
+{
+    q = level.iwz_q2;
+    if ( isdefined( q.reportent ) && q.done["23:48"] == 0 )
+        q.reportent sethintstring( q2_hint( "Type the true cause on the report" ) );
+    if ( isdefined( q.ribbonent ) && q.done["23:49"] == 0 )
+        q.ribbonent sethintstring( q2_hint( "Cut the inauguration ribbon" ) );
+    if ( isdefined( q.leverent ) && q.done["23:51"] == 0 )
+        q.leverent sethintstring( q2_hint( "Set lever 47 back to danger" ) );
+}
+
+// before the token is taken a minute's object tells what is missing (PLACEHOLDER COPY: Neon)
+q2_hint( text )
+{
+    q = level.iwz_q2;
+    if ( q.token != "taken" )
+        return "Needs the Zero token (Fare Hall token booth)";
+    return text;
+}
+
+// ---------------------------------------------------------------------------------------------- per-player text
+
+// the board line and one message line per player; the board stands below Q1's line when Q1 runs (y 22 is Q1's)
+q2_players()
+{
+    level endon( "game_ended" );
+    foreach ( p in level.players )
+        p thread q2_player_hud();
+    for ( ;; )
+    {
+        level waittill( "connected", p );
+        p thread q2_player_hud();
+    }
+}
+
+q2_player_hud()
+{
+    self endon( "disconnect" );
+    if ( isdefined( self.iwz_q2_board ) )
+        return;
+    y = 22;
+    if ( isdefined( level.iwz_q1 ) )
+        y = 40;
+    b = newclienthudelem( self );
+    b.x = 0;
+    b.y = y;
+    b.alignx = "center";
+    b.aligny = "top";
+    b.horzalign = "center";
+    b.vertalign = "top";
+    b.fontscale = 1.1;
+    b.color = ( 1, 0.78, 0.35 );
+    b.alpha = 0.9;
+    b.sort = 2;
+    b.hidewheninmenu = 1;
+    b settext( level.iwz_q2.board );
+    self.iwz_q2_board = b;
+    m = newclienthudelem( self );
+    m.x = 0;
+    m.y = 124;
+    m.alignx = "center";
+    m.aligny = "middle";
+    m.horzalign = "center";
+    m.vertalign = "middle";
+    m.fontscale = 1.3;
+    m.color = ( 1, 1, 1 );
+    m.alpha = 0;
+    m.sort = 3;
+    m.hidewheninmenu = 1;
+    m settext( "" );
+    self.iwz_q2_msg = m;
+}
+
+q2_board( text )
+{
+    level.iwz_q2.board = text;
+    q2_log( "BOARD " + text );
+    foreach ( p in level.players )
+    {
+        if ( isdefined( p.iwz_q2_board ) )
+            p.iwz_q2_board settext( text );
+    }
+}
+
+q2_msg( p, text, seconds )
+{
+    if ( !isdefined( p ) || !isdefined( p.iwz_q2_msg ) )
+        return;
+    p notify( "iwz_q2_msg" );
+    p.iwz_q2_msg settext( text );
+    p.iwz_q2_msg.alpha = 1;
+    p thread q2_msg_fade( seconds );
+}
+
+q2_msg_fade( seconds )
+{
+    self endon( "disconnect" );
+    self endon( "iwz_q2_msg" );
+    wait seconds;
+    if ( isdefined( self.iwz_q2_msg ) )
+    {
+        self.iwz_q2_msg fadeovertime( 0.5 );
+        self.iwz_q2_msg.alpha = 0;
+    }
+}
+
+q2_msg_all( text, seconds )
+{
+    foreach ( p in level.players )
+        q2_msg( p, text, seconds );
+}
+
+// the Tab entry of the quest (the Tab screen is LUI, not built: the strings are the data it will show)
+q2_tab()
+{
+    q = level.iwz_q2;
+    t = "";
+    if ( q.token == "taken" )
+        t = "ZERO TOKEN - MINUTES " + q.count + "/12";
+    else
+        t = "ZERO TOKEN - NOT TAKEN - MINUTES " + q.count + "/12";
+    q.tab = t;
+    q2_log( "TAB " + t );
+}
+
+// a minute is done: the token's notch, the board, the card's board line
+q2_minute( label, tabline, boardline, p )
+{
+    q = level.iwz_q2;
+    if ( q.done[label] == 1 )
+        return;
+    q.done[label] = 1;
+    q.count++;
+    if ( q.order != "" )
+        q.order += ",";
+    q.order += label;
+    q.now = label;
+    q2_tab();
+    q2_log( "MINUTE " + label + " by=" + p.name + " minutes=" + q.count + "/12 tab=" + tabline );
+    q2_board( "047 - DUE 00:00 - NOW " + label );
+    q2_msg_all( boardline, 4 );
+}
+
+// ---------------------------------------------------------------------------------------------- the Zero token (H10)
+
+q2_spawn_token()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_token" );
+    if ( !isdefined( m ) )
+        return;
+    // the token itself is the film's authored disc under its dome; this is its use point (invisible)
+    q.tokenent = q2_usable( "tag_origin", m[3] + ( 0, 0, 52 ), m[4], "iwz_q2_token", "The booth is shut: the Terminus is closed" );
+    q.tokenent thread q2_token_use();
+}
+
+q2_token_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.token == "taken" || q2_downed( p ) )
+            continue;
+        if ( !q.opened )
+        {
+            q.refused++;
+            q2_msg( p, "THE BOOTH IS SHUT: THE TERMINUS IS CLOSED", 2.5 );
+            q2_local_sound( p, "purchase_deny" );
+            q2_log( "REFUSED token why=closed by=" + p.name );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 1.5 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            q2_msg( p, "HOLD USE TO TAKE THE ZERO TOKEN", 1.5 );
+            continue;
+        }
+        q.token = "taken";
+        self makeunusable();
+        q2_local_sound( p, "zmb_item_pickup" );
+        q2_msg_all( "THE ZERO TOKEN: ITS HOLE IS WHERE THE BAR SHOULD BE", 4 );
+        q2_tab();
+        q2_log( "TOKEN taken by=" + p.name );
+        q2_board( "047 - DUE 00:00 - NOW " + q.now );
+        q2_refresh_hints();
+    }
+}
+
+// a minute's object is used before its turn: why not (the same refusal for all three)
+q2_refuse( p, why, text )
+{
+    q = level.iwz_q2;
+    q.refused++;
+    q2_msg( p, text, 2.5 );
+    q2_local_sound( p, "purchase_deny" );
+    q2_log( "REFUSED why=" + why + " by=" + p.name );
+}
+
+// ---------------------------------------------------------------------------------------------- 23:48 the Cordon: the report
+
+q2_spawn_report()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_typewriter" );
+    if ( !isdefined( m ) )
+        return;
+    // no stock typewriter model exists in the dumps: the tape recorder of cp_town stands for it (a hero stand-in, version 1)
+    q.reportent = q2_usable( "cp_town_tape_recorder", m[3] + ( 0, 0, 36 ), m[4], "iwz_q2_report", "Needs the Zero token (Fare Hall token booth)" );
+    q.reportent thread q2_report_use();
+}
+
+q2_report_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:48"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q.token != "taken" )
+        {
+            q2_refuse( p, "token", "YOU NEED THE ZERO TOKEN" );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        q2_local_sound( p, "zmb_wheel_spin_tick" );
+        ok = q2_hold( p, self, 3 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            q2_msg( p, "KEEP HOLDING USE TO TYPE", 1.5 );
+            continue;
+        }
+        q.report = "CARRIER";
+        self makeunusable();
+        q2_sound( self, "zmb_shooting_gal_bell" );
+        q2_log( "REPORT reprinted GAS -> CARRIER by=" + p.name );
+        q2_minute( "23:48", "Reprinted the Transit Cop's report on Lodestar letterhead to read CARRIER, ending Port Halcyon's gas-leak cover story.", "INCIDENT CAUSE - CARRIER", p );
+    }
+}
+
+// ---------------------------------------------------------------------------------------------- 23:49 the Fare Hall: the ribbon
+
+q2_spawn_ribbon()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_ribbon" );
+    if ( !isdefined( m ) )
+        return;
+    // the ribbon: the stock queue rope at the middle of the gate (the film's baked ribbon, 192 across, is render only); a damage trigger on the
+    // model and, for the whole gate, the swing read below (the marker is the middle of the ribbon, its yaw the way it runs)
+    e = spawn( "script_model", m[3] + ( 0, 0, 58 ) );
+    e setmodel( "queue_pole_rope_b_iw6" );
+    e.angles = ( 0, m[4], 0 );
+    e.targetname = "iwz_q2_ribbon";
+    e setcandamage( 1 );
+    q.ribbonent = e;
+    q.ribbonent thread q2_ribbon_damage();
+    level thread q2_ribbon_swing();
+}
+
+// the model took a blow: a melee one cuts it
+q2_ribbon_damage()
+{
+    level endon( "game_ended" );
+    self endon( "death" );
+    for ( ;; )
+    {
+        self waittill( "damage", amount, attacker, dir, point, mod );
+        if ( !isdefined( mod ) || !isdefined( attacker ) || !isplayer( attacker ) )
+            continue;
+        if ( issubstr( mod, "MELEE" ) )
+            q2_ribbon_cut( attacker, "damage" );
+    }
+}
+
+// the swing itself, read as the zero stud does (a new press of the melee button, aimed at the ribbon, within reach): a model with no collision takes no knife hit
+q2_ribbon_swing()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        if ( q.done["23:49"] == 1 || !isdefined( q.ribbonent ) )
+            return;
+        foreach ( p in level.players )
+        {
+            if ( isdefined( p ) && isalive( p ) )
+                p q2_melee_watch();
+        }
+        wait 0.05;
+    }
+}
+
+q2_melee_watch()
+{
+    held = self meleebuttonpressed();
+    if ( getdvar( "gamelab" ) != "" && getdvarint( "iwz_test_melee" ) == 1 )
+        held = 1;
+    was = isdefined( self.iwz_q2_held ) && self.iwz_q2_held;
+    self.iwz_q2_held = held;
+    if ( !held || was || q2_downed( self ) )
+        return;
+    r = level.iwz_q2.ribbonent;
+    if ( !isdefined( r ) )
+        return;
+    eye = self geteye();
+    fwd = anglestoforward( self getplayerangles() );
+    // the nearest point of the ribbon (a segment 192 long about the middle, along its yaw)
+    run = anglestoforward( ( 0, r.angles[1], 0 ) );
+    t = vectordot( eye - r.origin, run );
+    if ( t > 96 )
+        t = 96;
+    if ( t < -96 )
+        t = -96;
+    near = r.origin + run * t;
+    if ( distance( eye, near ) > 100 )
+        return;
+    if ( vectordot( fwd, vectornormalize( near - eye ) ) < 0.6 )
+        return;
+    q2_ribbon_cut( self, "swing" );
+}
+
+q2_ribbon_cut( p, how )
+{
+    q = level.iwz_q2;
+    if ( q.done["23:49"] == 1 || q.ribbon == "cut" )
+        return;
+    if ( q.token != "taken" )
+    {
+        q2_refuse( p, "token", "YOU NEED THE ZERO TOKEN" );
+        return;
+    }
+    q.ribbon = "cut";
+    q.bunting = "fallen";
+    if ( isdefined( q.ribbonent ) )
+    {
+        q.ribbonent rotatepitch( 70, 0.6 );
+        q.ribbonent setcandamage( 0 );
+    }
+    q2_sound( q.ribbonent, "zmb_shooting_gal_bell" );
+    q2_log( "RIBBON cut how=" + how + " by=" + p.name );
+    q2_minute( "23:49", "Severed the uncut inauguration ribbon at the platform gate, dropping the gala bunting and finishing Dellinger's stalled ceremony.", "INAUGURATION - CONCLUDED", p );
+}
+
+// ---------------------------------------------------------------------------------------------- 23:51 the Signal Cabin: lever 47
+
+q2_spawn_lever()
+{
+    q = level.iwz_q2;
+    m = q2_marker( "egg_lever" );
+    if ( !isdefined( m ) )
+        return;
+    // lever 47: the frame has forty levers, eight working (Q1's) and lever 47 a ninth in a dead slot; the stock panel switch, left pulled over
+    l = q2_usable( "icbm_electricpanel_switch_02", m[3] + ( 0, 0, 40 ), m[4], "iwz_q2_lever47", "Needs the Zero token (Fare Hall token booth)" );
+    l.iwz_base = l.angles;
+    l.angles = l.iwz_base + ( 0, 0, 70 );
+    q.leverent = l;
+    l thread q2_lever_use();
+}
+
+q2_lever_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q.done["23:51"] == 1 || q2_downed( p ) )
+            continue;
+        if ( q.token != "taken" )
+        {
+            q2_refuse( p, "token", "YOU NEED THE ZERO TOKEN" );
+            continue;
+        }
+        if ( !q2_road_set() )
+        {
+            q2_refuse( p, "road", "THE ROAD IS NOT SET: LEVER 47 WILL NOT MOVE" );
+            continue;
+        }
+        if ( isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 2 );
+        self.iwz_busy = undefined;
+        if ( !ok )
+        {
+            q2_msg( p, "HOLD USE TO SET LEVER 47 BACK", 1.5 );
+            continue;
+        }
+        q.lever47 = "danger";
+        self rotateto( self.iwz_base, 0.5 );
+        self makeunusable();
+        q2_sound( self, "trap_waterfall_valve" );
+        q2_log( "LEVER47 danger by=" + p.name );
+        q2_minute( "23:51", "Lever 47 was returned to danger in the order shown by the eight moving levers. The signal road behind run 047 finally closed.", "LEVER 47 RESTORED TO DANGER", p );
+    }
+}
