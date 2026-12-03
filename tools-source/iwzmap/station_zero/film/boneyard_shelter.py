@@ -30,6 +30,13 @@ DOOR = (3836.0, 3964.0, 0.0, 112.0)             # the Arcade wall's opening: y r
 STAIR_X0 = -3200.0                              # the foot of the stair (floor level); it climbs east to the sill at x -3000
 ROW_X = (-3560.0, -3240.0)
 BUNK_Y = [4010.0 + 84.0 * k for k in range(8)]
+CAGE_I, CAGE_R = 1.0, 1.0                      # LP tunables: the caged bars (catalogue 0.405 / 154 x these)
+BULK_I, BULK_R = 1.0, 1.0
+KEY_I, KEY_R = 2.5, 2.0
+RED_I = 1.0
+POSTER_BG = 0.72                                # the posters' paper, as a share of the printed yellow (yellowed and flat, no burn)
+PAPER = [round(c * POSTER_BG, 3) for c in (0.93, 0.85, 0.6)]
+PAPER_V = [round(c * POSTER_BG, 3) for c in (0.9, 0.82, 0.58)]
 PAINT = MAT['paint_c']
 GREEN = MAT['green']
 
@@ -186,15 +193,15 @@ def posters(m):
     pts = [(3990.0, 'sh_poster_a', 'ON THE SIREN - SEAL THE BLAST DOOR'), (4150.0, 'sh_poster_b', 'DO NOT OPEN THE DOOR FOR ANY KNOCKING'), (4578.0, 'sh_poster_d', 'KEEP SILENCE IN THE BUNKS')]
     for y, nm, d in pts:
         B.sign(m, text=copy_get(nm, d), at=(X0 + 0.5, y, F + 110.0), normal=(1.0, 0.0, 0.0), size=(230.0, 112.0) if nm == 'sh_poster_d' else (150.0, 86.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
-               background=[0.93, 0.85, 0.6], layer='sh_joinery', id=nm)
+               background=PAPER, layer='sh_joinery', id=nm)
     B.sign(m, text=copy_get('sh_poster_c', 'FALLOUT DUST KILLS - LEAVE COATS OUTSIDE'), at=(X0 + 0.5, 3760.0, F + 130.0), normal=(1.0, 0.0, 0.0), size=(110.0, 66.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
-           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_c')
-    B.sign(m, text=copy_get('sh_poster_e', 'WAIT FOR THE ALL-CLEAR'), at=(X1 - 0.5, 4060.0, F + 140.0), normal=(-1.0, 0.0, 0.0), size=(190.0, 100.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
-           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_e')
+           background=PAPER, layer='sh_joinery', id='sh_poster_c')
+    B.sign(m, text=copy_get('sh_poster_e', 'REMAIN SHELTERED UNTIL WARDEN LOGS ALL CLEAR'), at=(X1 - 0.5, 4060.0, F + 140.0), normal=(-1.0, 0.0, 0.0), size=(190.0, 100.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
+           background=PAPER, layer='sh_joinery', id='sh_poster_e')
     B.sign(m, text=copy_get('sh_poster_f', 'REMAIN BELOW 14 DAYS'), at=(X1 - 0.5, 4240.0, F + 140.0), normal=(-1.0, 0.0, 0.0), size=(150.0, 86.0), font='bahnschrift', color=[0.18, 0.14, 0.05],
-           background=[0.93, 0.85, 0.6], layer='sh_joinery', id='sh_poster_f')
+           background=PAPER, layer='sh_joinery', id='sh_poster_f')
     B.sign(m, text=copy_get('sh_vayle', 'PLANNERS NOTE - THE TUNNEL WAS FOUND IN 1893 - J. VAYLE'), at=(X0 + 0.5, 4350.0, F + 110.0), normal=(1.0, 0.0, 0.0), size=(240.0, 72.0), font='georgia',
-           color=[0.18, 0.1, 0.05], background=[0.9, 0.82, 0.58], layer='sh_joinery', id='sh_poster_vayle')
+           color=[0.18, 0.1, 0.05], background=PAPER_V, layer='sh_joinery', id='sh_poster_vayle')
     K.rbox([X0 + 0.2, 4226.0, F + 76.0, X0 + 1.4, 4230.0, F + 144.0], MAT['wood'], c=0.2)
     K.rbox([X0 + 0.2, 4462.0, F + 76.0, X0 + 1.4, 4466.0, F + 144.0], MAT['wood'], c=0.2)
     B.marker(m, 'vayle_page', (X0 + 12.0, 4350.0, F + 108.0), name='vayle_page_2', yaw=0.0, layer='sh_joinery', id='sh_marker_vayle')
@@ -224,7 +231,12 @@ def dressing(m):
     K.place(m, 'cable_spool_pmars_01', -3330.0, Y1 - 60.0, yaw=0.0, z=F, id='sh_cable_drum', clip=True)
     K.place(m, 'tool_cabinet_02_iw6', -3180.0, Y0 + 20.0, yaw=90.0, z=F, id='sh_tool_cabinet', clip=True)
     K.place(m, 'dns_locker_set_01', -3600.0, Y0 + 14.0, yaw=90.0, z=F, id='sh_lockers', clip=True)
-    K.place(m, 'com_filecabinetblackclosed', -3480.0, Y0 + 14.0, yaw=90.0, z=F, id='sh_filing', clip=True)
+    # card item 3: the black file cabinet by the stair (the ramp), stencilled on the wall over it; the cleaners' shift slips are in it
+    K.place(m, 'com_filecabinetblackclosed', -3090.0, Y0 + 14.0, yaw=90.0, z=F, id='sh_filing', clip=True)
+    B.decal(m, text='SHELTER 7 - 1961', font='bahnschrift', color=[0.04, 0.04, 0.04], at=(-3090.0, Y0 + 0.5, F + 66.0), normal=(0.0, 1.0, 0.0), size=(70.0, 9.0), layer='sh_dress', id='sh_stencil_filing')
+    # card item 1: one lower bunk unmade, the 1985 cleaners' last shift (a tangled jumpsuit for the blanket, a pillow of shirts)
+    K.place(m, 'clothing_jumpsuit_ground_tangled_dirty', ROW_X[0], BUNK_Y[1] + 6.0, yaw=20.0, z=F + 23.0, id='sh_unmade_blanket', layer='sh_dress')
+    K.place(m, 'p7_debris_clothing_tshirts_01_dirty', ROW_X[0], BUNK_Y[1] - 26.0, yaw=90.0, z=F + 23.0, id='sh_unmade_pillow', layer='sh_dress')
     K.place(m, 'clk_fire_extinguisher_lrg_scaled', -3300.0, Y0 + 2.0, yaw=90.0, z=F + 40.0, id='sh_extinguisher', layer='sh_dress')
     for k, (x, y) in enumerate(((-3500.0, 3780.0), (-3400.0, 3790.0), (-3640.0, 3800.0))):
         K.place(m, 'misc_duffelbag_0%d' % (1 + k % 2), x, y, yaw=R.uniform(0, 360), z=F, id='sh_duffel_%d' % k, clip=True)
@@ -265,15 +277,28 @@ def decals(m):
 
 
 def lights(m):
+    """LP-shelter7 (3 Dec 2026): a 1961 civil-defence bunker woken by 1985 cleaners. The shelter has its own emergency circuit (hand-cranked set, no station power): caged ceiling bars,
+    cold white, baked only (group emergency, no engine row: nothing here moves or switches), some of them dead (the cleaners' bulbs never replaced); the warden's desk lamp is the one
+    warm key (stock vintage desk lamp on the radio table, bounce mode with a shadow); the red emergency lamp over the blast door; a caged bulkhead in the stair pocket."""
     K.layer(m, 'lights')
-    # bare bulbs in the aisles (yellow), on the power; a hand lamp on the radio table and a red lamp over the stair (the dark state)
-    for k, (x, y) in enumerate(((-3400.0, 3860.0), (-3400.0, 4100.0), (-3400.0, 4340.0), (-3400.0, 4580.0), (-3700.0, 4200.0), (-3100.0, 4200.0), (-3700.0, 4560.0), (-3100.0, 4560.0))):
-        B.fixture(m, 'bare_bulb', (x, y, CS), 0.0, kelvin=2300, intensity=0.9, radius=1.0, group='power', bake='baked', zone='shelter7', layer='sh_lights', id='sh_bulb_%d' % k)
-    B.fixture(m, 'lantern', (-3770.0, 3770.0, F + 31.0), 0.0, kelvin=2100, intensity=1.0, radius=1.0, bake='baked', zone='shelter7', layer='sh_lights', id='sh_hand_lamp')
-    B.fixture(m, 'emergency_wall', (X1 - 1.0, 3815.0, F + 170.0), 180.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_door')
-    B.fixture(m, 'emergency_wall', (-3400.0, Y1 - 1.0, F + 160.0), 270.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_vent')
+    # caged ceiling bars (underside of the x ribs at CS - 8): lit ones along the middle aisle and the side aisles, dead ones between
+    lit = [(-3400.0, 3880.0), (-3400.0, 4340.0), (-3700.0, 4040.0), (-3100.0, 4200.0), (-3700.0, 4440.0), (-3100.0, 4600.0)]
+    for k, (x, y) in enumerate(lit):
+        B.fixture(m, 'caged_bar', (x, y, CS - 8.0), 0.0, kelvin=5200, intensity=CAGE_I, radius=CAGE_R, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_cage_%d' % k)
+    for k, (mdl, x, y, dz) in enumerate((('me_lightfluohang_damaged', -3400.0, 4120.0, 0.0), ('me_lightfluohang', -3400.0, 4580.0, -13.22), ('me_lightfluohang_damaged', -3700.0, 4240.0, 0.0), ('me_lightfluohang', -3100.0, 4000.0, -13.22))):
+        K.place(m, mdl, x, y, yaw=0.0, z=CS - 8.0 + dz, id='sh_dead_cage_%d' % k, layer='sh_lights')
+    # dead bulkheads on the long walls (the off model of the lamp), one lit caged bulkhead in the stair pocket over the tool cabinet
+    for k, (x, y, fc) in enumerate(((X0, 4290.0, 0.0), (X0, 4470.0, 0.0), (X1, 4380.0, 180.0), (-3640.0, Y1, 270.0))):
+        B.prop(m, 'cs_cargoship_wall_light_off', (x, y, F + 150.0), yaw=fc + 90.0, layer='sh_lights', id='sh_dead_bulkhead_%d' % k)
+    B.fixture(m, 'bulkhead', (-3130.0, Y0, F + 150.0), 90.0, kelvin=5000, intensity=BULK_I, radius=BULK_R, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_bulkhead_pocket')
+    # the warden's desk lamp: the warm key. Bounce mode: the engine draws its pool and shadows (the radio, the chair, the locker), the lightmap keeps the bounce
+    B.fixture(m, 'desk_lamp', (-3752.0, 3796.0, F + 31.0), 0.0, kelvin=2500, intensity=KEY_I, radius=KEY_R, group='emergency', bake='bounce', zone='shelter7', layer='sh_lights', id='sh_desk_lamp')
+    for lid in ('sh_desk_lamp_l1',):
+        m.update(lid, shadows=True)
+    # the blast door and the hatch keep their red emergency lamps
+    B.fixture(m, 'emergency_wall', (X1 - 1.0, 3815.0, F + 170.0), 180.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_door', intensity=RED_I)
+    B.fixture(m, 'emergency_wall', (-3400.0, Y1 - 1.0, F + 160.0), 270.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_red_vent', intensity=RED_I)
     B.fixture(m, 'exit_sign', (-3760.0, Y1 - 1.0, F + 140.0), 270.0, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_exit_hatch')
-    B.fixture(m, 'caged_bar', (-3700.0, 4040.0, CS), 0.0, group='power', bake='baked', zone='shelter7', layer='sh_lights', id='sh_cage_a')
 
 
 def gameplay(m):

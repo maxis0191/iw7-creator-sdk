@@ -32,7 +32,8 @@ SECTIONS = [
      'keys': {'fogColor': '0.52 0.62 0.62', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.35'},
      'zones': [('exchange', (3600.0, 3600.0, -300.0)), ('staff_stair', (2600.0, 3850.0, -100.0)), ('police_post', (1600.0, 4100.0, 50.0)), ('signal_cabin', (2700.0, 2050.0, -300.0)),
                ('converter_hall', (3600.0, 2700.0, -300.0)), ('sump', (4100.0, 200.0, -400.0)),
-               ('breach', (-1700.0, 3200.0, -100.0))]},      # G2 (3 Dec): the Breach (cold work light) leaves the default lit vision
+               ('breach', (-1700.0, 3200.0, -100.0)),
+               ('shelter7', (-3400.0, 4200.0, -50.0))]},      # LP-shelter7 (3 Dec): a 1961 bunker lit by cold caged bars, the warden's lamp the one warm key: the works family, not the fire grade (cold shadow, warm pool). G2 (3 Dec): the Breach (cold work light) leaves the default lit vision
     {'name': 'barn', 'stock': 'cp_zmb_int_triton_ride',                   # sodium bays over an oily floor
      'keys': {'fogColor': '0.80 0.62 0.38', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.25'},
      'zones': [('car_barn', (4400.0, 1500.0, -300.0)), ('vault', (-4400.0, 3000.0, -350.0)),
@@ -50,7 +51,7 @@ SECTIONS = [
     #  'zones': [('parlour', (-3000.0, 3000.0, -350.0)), ('vault', (-4400.0, 3000.0, -350.0)), ('breach', (-1700.0, 3200.0, -100.0))]},
     {'name': 'fire', 'stock': 'cp_zmb_afterlife',                        # the Boneyard's barrel fire, Shelter 7's bulbs, the Cordon's sodium floods
      'keys': {'fogColor': '0.75 0.50 0.30', 'fogColorIntensity': '0.2', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.45'},
-     'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('shelter7', (-3400.0, 4200.0, -50.0)), ('cordon', (400.0, 5200.0, 50.0))]},
+     'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('cordon', (400.0, 5200.0, 50.0))]},
 ]
 
 
