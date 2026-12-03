@@ -47,9 +47,11 @@ LIT_VISION = {
 # 3.125), each with motivated fixture fill for the black floor (arcade_shell.py column lamps, sump_hall.py / sump_furnish.py pool reach); boneyard -0.375 (p50 0.146, clip
 # 0.77 %), exchange -0.875 (p50 0.215, clip 0.57 %), converter_hall -0.625 (p50 0.162), parlour -0.75 (p50 0.166). LEVELS.md's model suggested larger cuts (exchange -1.75,
 # converter_hall -0.875, parlour -1.0): these are the lead's smaller steps, to land near p50 0.115 without overshooting with the 4th bounce added in the same build.
+# integ15: lift the Arcade shadows and cut the Boneyard highlights and the median in Exchange, Converter Hall and Parlour.
+# Sump keeps its level. Only the hoist and bench lanterns are dimmed in sump_furnish.py.
 ZONE_LIGHT_LEVEL = {
-    'arcade': 3.5, 'boneyard': -1.0, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.625, 'cordon': 1.5, 'esc_east': 0.75,
-    'exchange': -1.25, 'fare_annex': 0.875, 'parlour': -5.25, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+    'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+    'exchange': -1.75, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
     'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 3.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
 }
 
