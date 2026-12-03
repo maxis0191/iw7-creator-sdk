@@ -200,9 +200,9 @@ def furnish(m, SH):
 
     # ------------------------------------------------------------------ light: pools of it on the water. A sagging string of party bulbs across the pool and work lamps at the stations
     # pools on the water: three work lamps hung low over the pool on chains, and one rim light on the back (east) wall
-    for k, (lx, ly) in enumerate(((3960.0, 430.0), (3960.0, -80.0), (4470.0, 330.0))):
-        B.fixture(m, 'bare_bulb', (lx, ly, -170.0), 0.0, kelvin=3200, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=0.9, radius=1.2)
-        ch, _u = SH.G.cylinder((lx, ly, -170.0), (lx, ly, -66.0), 1.2, segs=6)
+    for k, (lx, ly) in enumerate(((3960.0, 430.0), (3960.0, -80.0))):  # lead 3 Dec: third bulb dropped, bulbs lower and tighter so they pool on the water, not a disc on the vault
+        B.fixture(m, 'bare_bulb', (lx, ly, -240.0), 0.0, kelvin=3200, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=0.9, radius=0.7)
+        ch, _u = SH.G.cylinder((lx, ly, -240.0), (lx, ly, -66.0), 1.2, segs=6)
         S.add(SH.MAT['black'], ch)
     for k, ry in enumerate((140.0, 300.0, 460.0)):
         B.fixture(m, 'wall_led', (ex, ry, -290.0), 180.0, kelvin=3000, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_rim_east_%d' % k, intensity=0.3, radius=0.7)
