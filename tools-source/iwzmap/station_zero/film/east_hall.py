@@ -241,7 +241,7 @@ def density(m):
     for k, nm in enumerate(('p7_crate_wood_01_tall', 'ch_crate32x48', 'ammo_crate_01_dust')):
         put(m, nm, 3830.0 + 40.0 * k, HY1 - 30.0, yaw=R.choice((0.0, 90.0)), clip=True)
     put(m, 'com_pallet_stack', 3640.0, 2940.0, clip=True)
-    for x, y, nm in ((3170.0, 2958.0, 'equipment_oil_barrel_military_01_blue_dustable'), (3195.0, 2965.0, 'com_barrel_black'), (3150.0, 2970.0, 'com_barrel_green_dirt'),
+    for x, y, nm in ((3290.0, 2760.0, 'equipment_oil_barrel_military_01_blue_dustable'), (3320.0, 2775.0, 'com_barrel_black'), (3300.0, 2800.0, 'com_barrel_green_dirt'),
                      (4070.0, 2245.0, 'com_barrel_fire'), (4166.0, 2250.0, 'com_barrel_black_dirt_havok'), (3050.0, 2770.0, 'com_barrel_white_rust')):
         put(m, nm, x, y, yaw=R.uniform(0, 360), clip=True)
     put(m, 'p7_shelf_industrial_gray_48', 3030.0, 2800.0, clip=True)
