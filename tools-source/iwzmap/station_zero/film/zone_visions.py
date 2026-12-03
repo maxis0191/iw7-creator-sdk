@@ -75,6 +75,9 @@ def _put(a, flag, sep, item, key):
 def apply(m):
     """the variants and aliases in the document's settings and the zone markers in a layer `zone_visions`; returns the section names"""
     a = _dark_args(m)
+    own = m.settings.setdefault('light_rules', {}).setdefault('own_grade', [])
+    if 'terminus' not in own:
+        own.append('terminus')                  # its vision is set by modules/terminus.gsc (the `term` variant), not by a zone_vision marker: `studio check` DEFAULT_GRADE
     m.add_layer('zone_visions')
     m.use('zone_visions')
     done = []

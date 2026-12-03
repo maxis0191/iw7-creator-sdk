@@ -64,6 +64,8 @@ def lights(F, m):
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         hung = inbay(x, y)
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+    # the bay's ceiling is raised over the zone box (ticket_hall tops at 336): `studio check` LIGHT_ABOVE_CEILING reads it from the document's settings
+    m.settings.setdefault('light_rules', {}).setdefault('raised', {}).setdefault('ticket_hall', []).append([F.BAY[0], F.BAY[1], F.BAY[2], F.BAY[3], F.RZ])
     # floor pools: narrow shadowed spots (20 / 40) from the coffers, a grid between the columns (F5 point 2: the floor must come up, the ceiling not)
     for k, (x, y) in enumerate(((-330.0, 3480.0), (-110.0, 3480.0), (340.0, 3480.0), (-330.0, 3700.0), (-110.0, 3700.0), (340.0, 3700.0), (-330.0, 4060.0), (-110.0, 4060.0), (340.0, 4060.0),
                                 (-330.0, 4300.0), (-110.0, 4300.0), (340.0, 4300.0), (30.0, 3720.0), (30.0, 4040.0))):
