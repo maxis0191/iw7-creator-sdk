@@ -117,8 +117,8 @@ def shell(m):
         run((XW, b), (XW, a))                                                    # west wall, north to south (room on the left = +x)
     for a, b in HB.spans(XW, 1361.0, []):
         run((b, 4376.0), (a, 4376.0))                                            # the closet's south face, east to west (room on the left = -y)
-    # the suspended ceiling, render only; holes at the two ceiling spawners
-    holes = [[1180.0, 4130.0, 1220.0, 4170.0], [1700.0, 3880.0, 1740.0, 3920.0]]
+    # the suspended ceiling, render only; holes at the four ceiling spawners
+    holes = [[1180.0, 4130.0, 1220.0, 4170.0], [1700.0, 3880.0, 1740.0, 3920.0], [1230.0, 3940.0, 1270.0, 3980.0], [1940.0, 4080.0, 1980.0, 4120.0]]
     # (a 60 wide cove along the west wall and the D2 vestibule x 1361..1700 north of y 4376 keep the full 256: D5 and D2 are 224 and 232 high, a 168 ceiling would cut their openings)
     for k, rect in enumerate(([1060.0, YS, XE, 4376.0], [1700.0, 4376.0, XE, YN])):
         hs = [h for h in holes if rect[0] <= h[0] and h[2] <= rect[2] and rect[1] <= h[1] and h[3] <= rect[3]]
@@ -384,7 +384,8 @@ def lights(m):
 # ------------------------------------------------------------------------------------------------ gameplay
 def gameplay(m):
     K.layer(m, 'gameplay')
-    B.zone(m, 'police_post', [X0, Y0, -16.0, X1, Y1, H + 14.0], layer='post_gameplay', id='zone_police_post')
+    # K1 (3 Dec 2026): the box ends 1 short of the facade's outer face (y 4600), the plane the Cordon's box starts on: the PLAZA hatch on that face is the Cordon's (the equal boxes tied and the smaller, this one, took it)
+    B.zone(m, 'police_post', [X0, Y0, -16.0, X1, Y1 - 1.0, H + 14.0], layer='post_gameplay', id='zone_police_post')
     # D5: the public counter's door in the Fare Hall's east wall (fare_annex <-> the post)
     B.door(m, 'd_annex_post', [984.0, D5[0], 0.0, 1000.0, D5[1], D5[3]], 1000, zones=['fare_annex', 'police_post'], layer='post_gameplay', id='door_D5')
     B.wallbuy(m, (1620.0, ARM[1] + 6.0, 0.0), 'rifle', 1500, 90.0, layer='post_gameplay', id='post_buy_rifle')
@@ -397,12 +398,17 @@ def gameplay(m):
         REPORT.setdefault('notes', []).append('chalk decals skipped: %s' % e)
     sp = [('post_spawn_cell', (2130.0, 4400.0, 0.0), 180.0, 'wall'), ('post_spawn_vent_s', (1880.0, 3670.0, 0.0), 90.0, 'wall'),
           ('post_spawn_hatch_lobby', (1200.0, 4150.0, H), 270.0, 'ceiling'), ('post_spawn_hatch_duty', (1720.0, 3900.0, H), 270.0, 'ceiling'),
-          ('post_spawn_locker', (2110.0, 4220.0, 0.0), 180.0, 'ground'), ('post_spawn_drain', (1090.0, 3760.0, 0.0), 0.0, 'ground')]
+          ('post_spawn_locker', (2110.0, 4220.0, 0.0), 180.0, 'ground'), ('post_spawn_drain', (1090.0, 3760.0, 0.0), 0.0, 'ground'),
+          # conformance (K1, 3 Dec 2026): the bible's 10 (02-WORLD zone 6): two more ceiling tiles, a wall vent in the lobby's west wall, a second south vent east of the armoury
+          ('post_spawn_hatch_lockers', (1960.0, 4100.0, H), 270.0, 'ceiling'), ('post_spawn_hatch_counter', (1250.0, 3960.0, H), 270.0, 'ceiling'),
+          ('post_spawn_vent_w', (1054.0, 4250.0, 0.0), 0.0, 'wall'), ('post_spawn_vent_s2', (2040.0, 3670.0, 0.0), 90.0, 'wall')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='post_gameplay', id=idn)
-    # the vent grilles the two wall spawners come out of
+    # the vent grilles the four wall spawners come out of
     K.rbox([XE - 1.4, 4370.0, 4.0, XE - 0.3, 4430.0, 50.0], MAT['black'], c=0.3)
     K.rbox([1850.0, YS + 0.3, 4.0, 1910.0, YS + 1.4, 50.0], MAT['black'], c=0.3)
+    K.rbox([XW + 0.3, 4220.0, 4.0, XW + 1.4, 4280.0, 50.0], MAT['black'], c=0.3)                        # the lobby's west wall vent (post_spawn_vent_w)
+    K.rbox([2010.0, YS + 0.3, 4.0, 2070.0, YS + 1.4, 50.0], MAT['black'], c=0.3)                       # the second south vent (post_spawn_vent_s2)
     REPORT['spawners'] = [s[0] for s in sp]
 
 

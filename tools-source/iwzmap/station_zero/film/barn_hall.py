@@ -493,6 +493,7 @@ def gameplay(m):
     ids.append(_spawn(m, (5240.0, 2060.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_office'))                # the foreman's office
     ids.append(_spawn(m, (5000.0, 1600.0, FZ), 180.0, layer='barn_gameplay', id='barn_spawn_road'))
     ids.append(_spawn(m, (4560.0, 1500.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor'))
+    ids.append(_spawn(m, (3950.0, 1550.0, FZ), 0.0, layer='barn_gameplay', id='barn_spawn_floor_w'))                  # conformance (K1, 3 Dec 2026): the roller door's dark, the wheel bay's open west floor (bible 14)
     ids.append(_spawn(m, (4400.0, 928.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_s'))                  # out of the south inspection pit
     ids.append(_spawn(m, (4400.0, 1920.0, PZ), 0.0, layer='barn_gameplay', id='barn_spawn_pit_n'))                 # out of the north pit
     ids.append(_spawn(m, (4160.0, 840.0, PZ), 90.0, layer='barn_gameplay', id='barn_spawn_drain'))                 # up the drain channel into the south pit
@@ -509,7 +510,7 @@ def gameplay(m):
             S.add(MAT['vent'], P.quad((x - 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zb), (x + 32.0, y + sg * 4.2, zt), (x - 32.0, y + sg * 4.2, zt)))
         ids.append(_spawn(m, (fx, fy, FZ), yaw, kind='wall', layer='barn_gameplay', id='barn_spawn_vent_%d' % k))
     # ceiling hatch: a duct stub from the deck (the drop moves the body about 128 below the origin)
-    for k, (x, y) in enumerate(((4540.0, 1400.0), (4956.0, 1300.0))):
+    for k, (x, y) in enumerate(((4540.0, 1400.0), (4956.0, 1300.0), (4250.0, 1650.0))):                       # the third roof light (K1, 3 Dec 2026, bible 14) over the open floor between the pits
         h = 22.0
         S.add(MAT['steel'], _box(x - h, y - h, -180.0, x + h, y + h, CZ, c=0.8, top=0.8))
         S.add(MAT['black'], _box(x - h - 4.0, y - h - 4.0, -184.0, x + h + 4.0, y + h + 4.0, -178.0, c=0.6, top=0.6))
