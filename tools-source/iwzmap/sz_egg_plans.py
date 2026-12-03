@@ -534,7 +534,7 @@ def egg_pages(P):
         s += act('page%d' % n, 'page%d_read' % n, P, s=1)
     s += [st('p4')]
     e = [exp('probe:p0.pageplaced', 'eq', 6, 'six page read points are placed'), exp('probe:p0.pagecount', 'eq', 0, 'no page is read yet'), exp('probe:p0.token', 'eq', 'none', 'no token on the way'),
-         exp('probe:p1.pagecount', 'eq', 1, 'page 4 is read without the token'), exp('probe:p1.pageorder', 'eq', '4', 'the journal keeps page 4'),
+         exp('probe:p1.pagecount', 'eq', 1, 'page 4 is read without the token'), exp('probe:p1.pageorder', 'eq', 4, 'the journal keeps page 4 (one page: the probe reads a number)'),
          exp('probe:p2.pagecount', 'eq', 1, 'a page read twice counts once'), exp('probe:p2.pagereads', 'eq', 2, 'the second read is still shown'),
          exp('probe:p3.pagecount', 'eq', 1, 'a tap reads nothing'),
          exp('probe:p4.pagecount', 'eq', 6, 'all six pages read'), exp('probe:p4.found', 'eq', 'PAGES_6/6', 'the Tab FOUND line'), exp('probe:p4.pageorder', 'eq', '4+2+6+1+5+3', 'the order read is kept'),
