@@ -13,6 +13,12 @@
       egg_min53       23:53 the Car Barn: the pay phone rings only on a round's last zombie (lab dvar); lift, listen 3 s, hang up
       egg_min54       23:54 the Converter Hall: G-2's tag taken, pinned on the bypass breaker, the bypass lamps dark
       egg_all7        the token and all seven minutes in a mixed order
+      egg_min55       23:55 the Exchange: the core card (from 23:56) seated in the ZERO CORE bay, the printer tears off the manifest (sheets drop)
+      egg_min56       23:56 Shelter 7: the warden's log signed ALL CLEAR, the drawer slides out, the core card is taken (a carried item)
+      egg_min57       23:57 the Boneyard: the Kings' cyan can taken, the crown on car 6 finished (three painted pieces appear)
+      egg_min58       23:58 Bellows Vault: power on, the six stops in the stand-in order, the Departure Note, the blower lamps light
+      egg_min59       23:59 the Parlour: capsule No. 12, every living player claims a number, the lid turns, Strand's eighth tape is taken
+      egg_all12       the token and all twelve minutes in a mixed order (23:56 before 23:55)
   The plans run on the whole-map usermap (forge run <plan> --usermap <folder> --library-dir <this SDK's gamelab_lib>); the library szaccept
   (iw7-paris-server ops/gamelab/lib) powers the generator, szegg (gamelab_lib) reads level.iwz_q2. Marker places are read from the
   layout.json of the emitted map when --layout is given, else the constants of the film files (north_cordon.py, fare_hall.py, east_cabin.py).
@@ -33,10 +39,21 @@ DEFAULTS = {            # kind: origin (the floor point the module reads), as th
     'egg_phone': [5090.0, 2183.0, -320.0],            # the foreman's glass office, north wall (inner face y 2184), west of the desk
     'egg_g2tag': [3520.0, 2930.0, -320.0],            # G-2's east end (its clip ends at x 3516)
     'egg_bypass': [4146.0, 2750.0, -320.0],           # switchboard panel 8 (y 2720..2780) on the east wall
+    # slice 3 (Q4); each snapped to the film's real geometry (the cards' coordinates differ: see the report)
+    'egg_log': [-3770.0, 3770.0, -96.0],              # the warden's steel desk (the radio table, x -3790..-3750, y 3740..3800, top z -65), floor point
+    'egg_core': [3549.0, 3595.0, -320.0],             # row 3 segment 1's middle rack (x 3549..3571), its west front, the empty bay z -286..-258
+    'egg_printer': [4040.0, 3878.0, -320.0],          # the line printer's output slot (south face), print room
+    'egg_can': [-3052.0, 2514.0, -384.0],             # the stash's footlocker lid (z +21), north-east corner of the camp
+    'egg_crown': [3330.0, 1421.0, -226.0],            # car 6's door side (south skin y 1421), beside the door bay
+    'egg_organ': [-4180.0, 3422.0, -384.0],           # the organ console's keyboard (x -4230..-4130, y 3410..3434)
+    'egg_blower': [-4302.0, 3000.0, -110.0],          # the blower drum's east face (x -4308), over its middle
+    'egg_capsule': [-3706.0, 3170.0, -384.0],         # capsule No. 12's room side (the pill at x -3738, y 3094..3246, z -328)
 }
-YAWS = {'egg_token': 270, 'egg_typewriter': 270, 'egg_ribbon': 0, 'egg_lever': 270, 'egg_hatch': 270, 'egg_punch': 0, 'egg_phone': 270, 'egg_g2tag': 0, 'egg_bypass': 180}
+YAWS = {'egg_token': 270, 'egg_typewriter': 270, 'egg_ribbon': 0, 'egg_lever': 270, 'egg_hatch': 270, 'egg_punch': 0, 'egg_phone': 270, 'egg_g2tag': 0, 'egg_bypass': 180,
+         'egg_log': 0, 'egg_core': 180, 'egg_printer': 270, 'egg_can': 270, 'egg_crown': 270, 'egg_organ': 270, 'egg_blower': 0, 'egg_capsule': 0}
 ZONES = {'egg_token': 'fare_hall', 'egg_typewriter': 'cordon', 'egg_ribbon': 'fare_hall', 'egg_lever': 'signal_cabin', 'egg_hatch': 'arcade', 'egg_punch': 'police_post', 'egg_phone': 'car_barn',
-         'egg_g2tag': 'converter_hall', 'egg_bypass': 'converter_hall'}
+         'egg_g2tag': 'converter_hall', 'egg_bypass': 'converter_hall', 'egg_log': 'shelter7', 'egg_core': 'exchange', 'egg_printer': 'exchange', 'egg_can': 'boneyard', 'egg_crown': 'tunnel_e',
+         'egg_organ': 'vault', 'egg_blower': 'vault', 'egg_capsule': 'parlour'}
 BOARD0 = '047_-_DUE_00:00_-_NOW_'      # a probe has no spaces: the board's spaces are written "_"
 
 
@@ -260,8 +277,183 @@ def egg_all7(P):
     return plan('egg_all7', 'Q3: the token and all seven minutes in the mixed order 23:54, 23:50, 23:53, 23:49, 23:52, 23:48, 23:51: count n after each, the board NOW, the Tab line and the order kept.', s + e)
 
 
+STOPSEQ = [4, 2, 6, 1, 5, 3]            # the stand-in order of the six stops (modules/egg.gsc q.stopseq): Vayle's notebook pages do not exist in the map yet
+
+
+def pick(who, name, P, key, s=2):
+    """walk to an object and use it: go + use (the use step fires the object's trigger)"""
+    return [go(who), use(name, TARGET[who], P[key], s)]
+
+
+TARGET = {'token': 'iwz_q2_token', 'log': 'iwz_q2_log', 'card': 'iwz_q2_corecard', 'core': 'iwz_q2_core', 'can': 'iwz_q2_can', 'crown': 'iwz_q2_crown', 'play': 'iwz_q2_play', 'capsule': 'iwz_q2_capsule',
+          'tape': 'iwz_q2_tape'}
+for _k in range(1, 7):
+    TARGET['stop%d' % _k] = 'iwz_q2_stop%d' % _k
+PLACE = {'log': 'egg_log', 'card': 'egg_log', 'core': 'egg_core', 'can': 'egg_can', 'crown': 'egg_crown', 'play': 'egg_organ', 'capsule': 'egg_capsule', 'tape': 'egg_capsule'}
+for _k in range(1, 7):
+    PLACE['stop%d' % _k] = 'egg_organ'
+
+
+def act(who, name, P, s=2):
+    return [go(who), use(name, TARGET[who], P[PLACE[who]], s)]
+
+
+def wait(s):
+    return {'do': 'wait', 's': s}
+
+
+def log_steps(P, tag):
+    """sign the log (a hold), wait for the drawer, take the core card: probes tag+'a' (signed, drawer sliding), tag+'b' (the card carried)"""
+    return [hold(1)] + act('log', 'log_hold', P) + [wait(2), st(tag + 'a')] + act('card', 'card_hold', P) + [st(tag + 'b')]
+
+
+def core_steps(P, tag):
+    return [hold(1)] + act('core', 'core_hold', P) + [wait(3), st(tag)]
+
+
+def can_steps(P, tag):
+    """take the can, finish the crown: probes tag+'a' (can carried), tag+'b' (crown done)"""
+    return [hold(1)] + act('can', 'can_hold', P) + [st(tag + 'a')] + act('crown', 'crown_hold', P, s=4) + [wait(1.5), st(tag + 'b')]
+
+
+def vault_steps(P, tag):
+    """the six stops in the stand-in order and the Note: probes tag+'a' (six set), tag+'b' (the Note played, the blower lamps lit)"""
+    steps = [hold(1)]
+    for k in STOPSEQ:
+        steps += act('stop%d' % k, 'stop%d' % k, P, s=1)
+    steps += [st(tag + 'a')] + act('play', 'play_hold', P) + [wait(2), st(tag + 'b')]
+    return steps
+
+
+def capsule_steps(P, tag):
+    """claim the number, the lid opens, take the tape: probes tag+'a' (lid open, tape inside), tag+'b' (tape taken)"""
+    return [hold(1)] + act('capsule', 'capsule_hold', P, s=3) + [wait(3), st(tag + 'a')] + act('tape', 'tape_hold', P) + [st(tag + 'b')]
+
+
+def minute_expect(n, p, lab, count, order=None):
+    e = [exp('probe:%s.m%s' % (p, lab[3:5]), 'eq', 1, lab + ' is filled'), exp('probe:%s.count' % p, 'eq', count, 'MINUTES %d/12' % count),
+         exp('probe:%s.now' % p, 'eq', lab, 'NOW ' + lab), exp('probe:%s.board' % p, 'eq', BOARD0 + lab, 'the board shows NOW ' + lab),
+         exp('probe:%s.tab' % p, 'eq', 'ZERO_TOKEN_-_MINUTES_%d/12' % count, 'the Tab line reads %d/12' % count)]
+    if order:
+        e.append(exp('probe:%s.order' % p, 'eq', order, 'the order they were done in is kept'))
+    return e
+
+
+def egg_min56(P):
+    s = head() + power() + act('log', 'log_notoken', P) + [st('g0')] + take_token(P) + [hold(0)] + act('log', 'log_tap', P) + [st('g1'), hold(1)] + act('log', 'log_hold', P) + [wait(2), st('g2')] + act('card', 'card_hold', P) + [st('g3')]
+    e = [exp('probe:g0.log', 'eq', 'standing', 'the log stands by without the token'), exp('probe:g0.refused', 'ge', 1, 'the refusal is counted'), exp('probe:g0.has_log', 'eq', 1, 'the log is placed'),
+         exp('probe:g0.drawer', 'eq', 'shut', 'the drawer is shut'), exp('probe:g0.drawout', 'eq', 0, 'the drawer tray has not moved'), exp('probe:g0.pagevis', 'eq', 0, 'no signed page yet'),
+         exp('probe:g1.log', 'eq', 'standing', 'a tap does not sign'), exp('probe:g1.drawer', 'eq', 'shut', 'a tap does not open the drawer'),
+         exp('probe:g2.log', 'eq', 'clear', 'a hold signs ALL CLEAR'), exp('probe:g2.pagevis', 'eq', 1, 'the signed page lies on the ledger'),
+         exp('probe:g2.drawer', 'eq', 'open', 'the drawer slides out'), exp('probe:g2.drawout', 'eq', 26, 'the tray is 26 out (read from the entity)'), exp('probe:g2.cardvis', 'eq', 1, 'the core card lies in the drawer'),
+         exp('probe:g2.card', 'eq', 'found', 'the card waits to be taken'), exp('probe:g3.card', 'eq', 'carried', 'a hold takes the card (a carried item)'), exp('probe:g3.items', 'eq', 'CORE_CARD', 'the Tab screen lists the core card')]
+    e += minute_expect(56, 'g2', '23:56', 1, '23:56')
+    return plan('egg_min56', 'Q4 minute 23:56, Shelter 7: the warden\'s log is not signed without the token or by a tap; a hold signs ALL CLEAR, the drawer slides out with the core card, the card is taken and listed on the Tab; board NOW 23:56.', s + e)
+
+
+def egg_min55(P):
+    s = head() + power() + act('core', 'core_notoken', P) + [st('c0')] + take_token(P) + act('core', 'core_nocard', P) + [st('c1')] + log_steps(P, 'c2') + [hold(0)] + act('core', 'core_tap', P) + [st('c3')] + core_steps(P, 'c4')
+    e = [exp('probe:c0.core', 'eq', 'empty', 'the bay stays empty without the token'), exp('probe:c0.has_core', 'eq', 1, 'the bay is placed'), exp('probe:c0.refused', 'ge', 1, 'the refusal is counted'),
+         exp('probe:c1.core', 'eq', 'empty', 'without the card the bay refuses'), exp('probe:c1.card', 'eq', 'none', 'no card yet'), exp('probe:c1.refused', 'ge', 2, 'the second refusal is counted'),
+         exp('probe:c1.manifest', 'eq', 'attached', 'the manifest is still on the printer'), exp('probe:c1.sheetsout', 'eq', 0, 'no sheet moved'),
+         exp('probe:c2b.card', 'eq', 'carried', 'the card from 23:56 is carried'),
+         exp('probe:c3.core', 'eq', 'empty', 'a tap does not seat the card'), exp('probe:c3.seatvis', 'eq', 0, 'no card in the bay'),
+         exp('probe:c4.core', 'eq', 'seated', 'a hold seats the core card'), exp('probe:c4.seatvis', 'eq', 1, 'the card shows in the bay'), exp('probe:c4.card', 'eq', 'seated', 'the card is no longer carried'),
+         exp('probe:c4.items', 'eq', 'none', 'nothing is carried any more'), exp('probe:c4.manifest', 'eq', 'torn', 'the printer tore off the manifest'),
+         exp('probe:c4.sheetsout', 'eq', 3, 'three manifest sheets left the slot and fell (read from the entities)')]
+    e += minute_expect(55, 'c4', '23:55', 2, '23:56+23:55')
+    return plan('egg_min55', 'Q4 minute 23:55, the Exchange: the bay refuses without the token and without the core card of 23:56; a tap does not seat; a hold seats the card and the printer tears off the manifest (sheets drop); board NOW 23:55 after 23:56.', s + e)
+
+
+def egg_min57(P):
+    s = head() + power() + act('can', 'can_notoken', P) + [st('k0')] + take_token(P) + act('crown', 'crown_nocan', P) + [st('k1'), hold(0)] + act('can', 'can_tap', P) + [st('k2')] + can_steps(P, 'k3')
+    e = [exp('probe:k0.can', 'eq', 'stash', 'the can stays in the stash without the token'), exp('probe:k0.has_can', 'eq', 1, 'the can is placed'), exp('probe:k0.has_crown', 'eq', 1, 'the crown is placed'),
+         exp('probe:k0.refused', 'ge', 1, 'the refusal is counted'), exp('probe:k0.crownparts', 'eq', 3, 'the crown is three pieces'), exp('probe:k0.crownshown', 'eq', 0, 'none shown yet'),
+         exp('probe:k1.crown', 'eq', 'stencil', 'without the can the crown stays a stencil'), exp('probe:k1.refused', 'ge', 2, 'the second refusal is counted'),
+         exp('probe:k2.can', 'eq', 'stash', 'a tap does not take the can'),
+         exp('probe:k3a.can', 'eq', 'carried', 'a hold takes the can'), exp('probe:k3a.items', 'eq', 'KINGS\'_CYAN_CAN', 'the Tab screen lists the can'), exp('probe:k3a.m57', 'eq', 0, 'not done until the crown is finished'),
+         exp('probe:k3b.crown', 'eq', 'done', 'the crown is finished'), exp('probe:k3b.crownshown', 'eq', 3, 'all three painted pieces are shown'), exp('probe:k3b.can', 'eq', 'used', 'the can is spent'),
+         exp('probe:k3b.items', 'eq', 'none', 'nothing carried')]
+    e += minute_expect(57, 'k3b', '23:57', 1, '23:57')
+    return plan('egg_min57', 'Q4 minute 23:57, the Boneyard: the can needs the token and a hold; the crown on car 6 needs the can; the painted pieces appear; board NOW 23:57.', s + e)
+
+
+def egg_min58(P):
+    o = P['egg_organ']
+    s = head() + power() + act('stop4', 'stop_notoken', P, s=1) + [st('v0')] + take_token(P) + act('play', 'play_early', P) + [st('v1'), hold(1)] + act('stop1', 'stop_wrong', P, s=1) + [st('v2')] + act('stop4', 'stop_first', P, s=1) + [st('v3')] + act('stop4', 'stop_again', P, s=1) + [st('v4')] + vault_steps(P, 'v5')
+    e = [exp('probe:v0.stops', 'eq', 0, 'no stop is set without the token'), exp('probe:v0.has_stops', 'eq', 6, 'six stops are placed'), exp('probe:v0.has_play', 'eq', 1, 'the play key is placed'),
+         exp('probe:v0.blowlamps', 'eq', 3, 'three blower lamps'), exp('probe:v0.blowlit', 'eq', 0, 'the blower lamps are dark'), exp('probe:v0.refused', 'ge', 1, 'the refusal is counted'),
+         exp('probe:v1.note', 'eq', 'unplayed', 'the Note does not play with no stops set'), exp('probe:v1.refused', 'ge', 2, 'the second refusal is counted'),
+         exp('probe:v2.stops', 'eq', 0, 'a wrong first stop sets nothing'), exp('probe:v2.stopfails', 'eq', 1, 'the wrong stop is counted'),
+         exp('probe:v3.stops', 'eq', 1, 'the right first stop (4) takes'), exp('probe:v4.stops', 'eq', 1, 'a set stop is not set twice'),
+         exp('probe:v5a.stops', 'eq', 6, 'six stops set in the stand-in order 4 2 6 1 5 3'), exp('probe:v5a.m58', 'eq', 0, 'not done until the Note is played'),
+         exp('probe:v5b.note', 'eq', 'played', 'the Departure Note is played'), exp('probe:v5b.blowlit', 'eq', 3, 'the blower lamps are lit (the visible change in the vault)'), exp('probe:v5b.blower', 'eq', 'breathing', 'the blower breathes')]
+    e += minute_expect(58, 'v5b', '23:58', 1, '23:58')
+    return plan('egg_min58', 'Q4 minute 23:58, Bellows Vault: with power on the six stops are set in the stand-in order (a wrong stop resets, nothing without the token), then the Note is played and the blower lamps light; board NOW 23:58.', s + e)
+
+
+def egg_min59(P):
+    s = head() + power() + act('capsule', 'cap_notoken', P) + [st('z0')] + take_token(P) + [hold(0)] + act('capsule', 'cap_tap', P) + [st('z1')] + capsule_steps(P, 'z2')
+    e = [exp('probe:z0.capsule', 'eq', 'sealed', 'the capsule stays sealed without the token'), exp('probe:z0.has_capsule', 'eq', 1, 'the capsule is placed'), exp('probe:z0.has_tape', 'eq', 1, 'the tape is placed'),
+         exp('probe:z0.refused', 'ge', 1, 'the refusal is counted'), exp('probe:z0.tapevis', 'eq', 0, 'the tape is not shown'),
+         exp('probe:z1.claimed', 'eq', 0, 'a tap does not claim a number'), exp('probe:z1.capsule', 'eq', 'sealed', 'still sealed'),
+         exp('probe:z2a.claimed', 'eq', 1, 'the one living player claimed his number'), exp('probe:z2a.capsule', 'eq', 'open', 'the lid is open'), exp('probe:z2a.lid', 'eq', 'open', 'lid state'),
+         exp('probe:z2a.lidang', 'ne', 0, 'the lid model turned (read from the entity)'), exp('probe:z2a.tape', 'eq', 'inside', 'the tape lies inside'), exp('probe:z2a.tapevis', 'eq', 1, 'the tape is shown'),
+         exp('probe:z2b.tape', 'eq', 'taken', 'a hold takes the tape'), exp('probe:z2b.items', 'eq', 'STRAND\'S_EIGHTH_TAPE', 'the Tab screen lists the tape')]
+    e += minute_expect(59, 'z2a', '23:59', 1, '23:59')
+    return plan('egg_min59', 'Q4 minute 23:59, the Parlour: the capsule needs the token and a hold from every living player (one player here); the lid turns, the tape lies inside and is taken; board NOW 23:59.', s + e)
+
+
+# the twelve minutes in a mixed order: 23:56 before 23:55, the rest shuffled; one block of steps per minute (the probe names are the minute's label)
+ORDER12 = ['23:52', '23:56', '23:48', '23:55', '23:58', '23:51', '23:50', '23:57', '23:54', '23:59', '23:49', '23:53']
+
+
+def block12(lab, P):
+    r, l, w, h, u, f, t, b = P['egg_typewriter'], P['egg_lever'], P['egg_ribbon'], P['egg_hatch'], P['egg_punch'], P['egg_phone'], P['egg_g2tag'], P['egg_bypass']
+    if lab == '23:48':
+        return [go('report'), use('report_hold', 'iwz_q2_report', r)]
+    if lab == '23:49':
+        return [go('ribbon'), {'do': 'call', 'fn': 'szegg_swing', 's': 2}]
+    if lab == '23:50':
+        return [go('hatch'), use('hatch_hold', 'iwz_q2_hatch', h)]
+    if lab == '23:51':
+        return [go('lever'), use('lever_hold', 'iwz_q2_lever47', l)]
+    if lab == '23:52':
+        return [go('punch'), use('punch_hold', 'iwz_q2_punch', u)]
+    if lab == '23:53':
+        return phone_steps(P, 'ph')
+    if lab == '23:54':
+        return [go('tag'), use('tag_hold', 'iwz_q2_g2tag', t), go('breaker'), use('breaker_hold', 'iwz_q2_breaker', b, s=4)]
+    if lab == '23:55':
+        return core_steps(P, 'x55')
+    if lab == '23:56':
+        return log_steps(P, 'x56')
+    if lab == '23:57':
+        return can_steps(P, 'x57')
+    if lab == '23:58':
+        return vault_steps(P, 'x58')
+    if lab == '23:59':
+        return capsule_steps(P, 'x59')
+
+
+def egg_all12(P):
+    s = head() + power() + take_token(P)
+    e = []
+    for i, lab in enumerate(ORDER12):
+        n = 'q%02d' % (i + 1)
+        s += block12(lab, P) + [wait(0.5), st(n)]
+        e += minute_expect(i, n, lab, i + 1, None)
+    e += [exp('probe:q12.order', 'eq', '+'.join(ORDER12), 'the order they were done in is kept (23:56 before 23:55)'), exp('probe:q12.refused', 'eq', 0, 'nothing was refused on the way'),
+          exp('probe:q12.count', 'eq', 12, 'MINUTES 12/12'), exp('probe:q12.tab', 'eq', 'ZERO_TOKEN_-_MINUTES_12/12', 'the Tab line reads 12/12'),
+          exp('probe:q12.lit', 'eq', 0, 'the bypass lamps are dark'), exp('probe:q12.blowlit', 'eq', 3, 'the blower lamps are lit'), exp('probe:q12.crownshown', 'eq', 3, 'the crown is finished'),
+          exp('probe:q12.sheetsout', 'eq', 3, 'the manifest tore off'), exp('probe:q12.drawout', 'eq', 26, 'the drawer is out'), exp('probe:q12.tape', 'eq', 'taken', 'the tape is taken'),
+          exp('probe:q12.ribdown', 'eq', 4, 'the ribbon lies on the floor'), exp('probe:q12.keyvis', 'eq', 0, 'the key is in the hatch')]
+    return plan('egg_all12', 'Q4: the token and all twelve minutes in a mixed order (23:56 before 23:55, the rest shuffled): count, board NOW, Tab n/12 and the order kept after each minute.', s + e)
+
+
 def all_plans(P):
-    return [egg_token(P), egg_min48(P), egg_min49(P), egg_min50(P), egg_min51(P), egg_min52(P), egg_min53(P), egg_min54(P), egg_three(P), egg_all7(P)]
+    return [egg_token(P), egg_min48(P), egg_min49(P), egg_min50(P), egg_min51(P), egg_min52(P), egg_min53(P), egg_min54(P), egg_three(P), egg_all7(P),
+            egg_min55(P), egg_min56(P), egg_min57(P), egg_min58(P), egg_min59(P), egg_all12(P)]
 
 
 def emit_module(out, P):

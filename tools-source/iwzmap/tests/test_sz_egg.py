@@ -36,6 +36,14 @@ MARKERS = [
     {'kind': 'egg_phone', 'id': '', 'zone': 'car_barn', 'origin': [5090, 2183, -320], 'yaw': 270},
     {'kind': 'egg_g2tag', 'id': '', 'zone': 'converter_hall', 'origin': [3520, 2930, -320], 'yaw': 0},
     {'kind': 'egg_bypass', 'id': '', 'zone': 'converter_hall', 'origin': [4146, 2750, -320], 'yaw': 180},
+    {'kind': 'egg_log', 'id': '', 'zone': 'shelter7', 'origin': [-3770, 3770, -96], 'yaw': 0},
+    {'kind': 'egg_core', 'id': '', 'zone': 'exchange', 'origin': [3549, 3595, -320], 'yaw': 180},
+    {'kind': 'egg_printer', 'id': '', 'zone': 'exchange', 'origin': [4040, 3878, -320], 'yaw': 270},
+    {'kind': 'egg_can', 'id': '', 'zone': 'boneyard', 'origin': [-3052, 2514, -384], 'yaw': 270},
+    {'kind': 'egg_crown', 'id': '', 'zone': 'tunnel_e', 'origin': [3330, 1421, -226], 'yaw': 270},
+    {'kind': 'egg_organ', 'id': '', 'zone': 'vault', 'origin': [-4180, 3422, -384], 'yaw': 270},
+    {'kind': 'egg_blower', 'id': '', 'zone': 'vault', 'origin': [-4302, 3000, -110], 'yaw': 0},
+    {'kind': 'egg_capsule', 'id': '', 'zone': 'parlour', 'origin': [-3706, 3170, -384], 'yaw': 0},
 ]
 UTIL = ("is_true( v ) { return isdefined( v ) && v; }\n"
         "flag_exist( n ) { return isdefined( level.flags ) && isdefined( level.flags[n] ); }\n"
@@ -43,6 +51,7 @@ UTIL = ("is_true( v ) { return isdefined( v ) && v; }\n"
 SETUP = ("none_yet() { level.flags = []; }\n"
          "terminus( s ) { level.iwz_terminus = spawnstruct(); level.iwz_terminus.state = s; }\n"
          "enemies( n ) { level.test_enemies = []; for ( i = 0; i < n; i++ ) level.test_enemies[i] = i; }\n"
+         "power( v ) { level.flags[\"power_on\"] = v; }\n"
          "q1( armed, road ) { level.iwz_q1 = spawnstruct(); level.iwz_q1.armed = armed; level.iwz_q1.road_set = road; level.iwz_q1.visits = 0; }\n")
 
 
@@ -82,6 +91,7 @@ def make_vm(markers=MARKERS, melee_held=None):
     B['istouching'] = lambda vm_, o, *a: 0
     B['moveto'] = lambda vm_, o, p, *a: o.f.__setitem__('origin', tuple(p))
     B['rotateroll'] = lambda vm_, o, *a: None
+    B['rotatepitch'] = lambda vm_, o, *a: o.f.__setitem__('angles', (o.f['angles'][0] + a[0], o.f['angles'][1], o.f['angles'][2]))
     B['hide'] = lambda vm_, o, *a: o.f.__setitem__('hidden', 1)
     B['show'] = lambda vm_, o, *a: o.f.__setitem__('hidden', 0)
     B['setdvar'] = lambda vm_, o, k, v: vm_.dvars.__setitem__(str(k).lower(), str(v))
@@ -132,7 +142,8 @@ class Tables(unittest.TestCase):
                 if s.get('do') == 'expect':
                     self.assertIn(s['that'].split(':', 1)[1].split('.')[0], probes, (pl['name'], s['that']))
             json.dumps(pl)
-        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min50', 'egg_min51', 'egg_min52', 'egg_min53', 'egg_min54', 'egg_three', 'egg_all7'])
+        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min50', 'egg_min51', 'egg_min52', 'egg_min53', 'egg_min54', 'egg_three', 'egg_all7',
+                         'egg_min55', 'egg_min56', 'egg_min57', 'egg_min58', 'egg_min59', 'egg_all12'])
 
     def test_plan_places_follow_a_layout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -145,12 +156,22 @@ class Tables(unittest.TestCase):
     def test_film_markers_are_written(self):
         film = os.path.join(HERE, 'station_zero', 'film')
         for f, kinds in (('north_cordon.py', ['egg_typewriter']), ('fare_hall.py', ['egg_token', 'egg_ribbon']), ('east_cabin.py', ['egg_lever']), ('arcade_shell.py', ['egg_hatch']),
-                         ('north_post.py', ['egg_punch']), ('barn_hall.py', ['egg_phone']), ('east_hall.py', ['egg_g2tag', 'egg_bypass'])):
+                         ('north_post.py', ['egg_punch']), ('barn_hall.py', ['egg_phone']), ('east_hall.py', ['egg_g2tag', 'egg_bypass']),
+                         ('boneyard_shelter.py', ['egg_log']), ('exch_hall.py', ['egg_core', 'egg_printer']), ('boneyard_yard.py', ['egg_can']), ('plat_tunnel.py', ['egg_crown']),
+                         ('west_vault.py', ['egg_organ', 'egg_blower']), ('west_parlour.py', ['egg_capsule'])):
             src = open(os.path.join(film, f), encoding='utf-8').read()
             for k in kinds:
                 self.assertIn("B.marker(m, '%s'" % k, src)
         self.assertIn('egg', open(os.path.join(film, 'edits', 'ORDER'), encoding='utf-8').read().split())
         self.assertEqual(json.load(open(os.path.join(film, 'edits', 'egg.json')))['ops'][0]['name'], 'egg')
+        # the baked props the scripted objects replace are gone from the film files
+        self.assertNotIn("id='sh_ledger_closed'", open(os.path.join(film, 'boneyard_shelter.py'), encoding='utf-8').read())
+
+    def test_every_marker_kind_has_a_default_yaw_and_zone(self):
+        for k in sz_egg_plans.DEFAULTS:
+            self.assertIn(k, sz_egg_plans.YAWS)
+            self.assertIn(k, sz_egg_plans.ZONES)
+        self.assertEqual(sorted(m['kind'] for m in MARKERS), sorted(sz_egg_plans.DEFAULTS))
 
 
 @unittest.skipUnless(HAVE_VM, 'gscvm (C:/forge) not found')
@@ -404,6 +425,182 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'order'), '23:54,23:50,23:53,23:49,23:52,23:48,23:51')
         self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 7/12')
         self.assertEqual(self.vm.errors, [])
+
+    # ------------------------------------------------------------------------------------------ slice 3 (Q4)
+    def test_slice3_places_its_objects(self):
+        self.assertEqual(self.vm.errors, [])
+        for n in ('iwz_q2_log', 'iwz_q2_corecard', 'iwz_q2_core', 'iwz_q2_can', 'iwz_q2_crown', 'iwz_q2_play', 'iwz_q2_capsule', 'iwz_q2_tape', 'iwz_q2_stop1', 'iwz_q2_stop6'):
+            usable(self.vm, n)
+        self.assertEqual(len([e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_manifest']), 3)
+        self.assertEqual(len([e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_blowlamp']), 3)
+        self.assertEqual(len([e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_crown_part']), 3)
+
+    def test_minutes_55_to_59_need_the_token(self):
+        self.power_on()
+        self.vm.call(r'test\setup', 'power', [1])
+        for n in ('iwz_q2_log', 'iwz_q2_core', 'iwz_q2_can', 'iwz_q2_crown', 'iwz_q2_stop1', 'iwz_q2_play', 'iwz_q2_capsule'):
+            use(self.vm, n, self.p)
+        self.assertEqual(q2(self.vm, 'count'), 0)
+        self.assertEqual(q2(self.vm, 'refused'), 7)
+        self.assertEqual((q2(self.vm, 'log'), q2(self.vm, 'can'), q2(self.vm, 'stops'), q2(self.vm, 'capsule')), ('standing', 'stash', 0, 'sealed'))
+
+    def sign_and_take(self):
+        use(self.vm, 'iwz_q2_log', self.p)
+        self.vm.run_for(1.5)
+        use(self.vm, 'iwz_q2_corecard', self.p)
+
+    def test_minute_2356_log_drawer_and_card(self):
+        self.open_and_token()
+        self.vm.dvars['iwz_test_hold'] = '0'
+        use(self.vm, 'iwz_q2_log', self.p)
+        self.assertEqual(q2(self.vm, 'log'), 'standing')
+        self.vm.dvars['iwz_test_hold'] = '1'
+        d = usable(self.vm, 'iwz_q2_drawer')
+        x0 = d.f['origin']
+        use(self.vm, 'iwz_q2_log', self.p)
+        self.vm.run_for(1.5)
+        self.assertEqual(q2(self.vm, 'log'), 'clear')
+        self.assertEqual(q2(self.vm, 'pagevis'), 1)
+        self.assertEqual(q2(self.vm, 'drawer'), 'open')
+        self.assertEqual(round(vec_len(tuple(a - b for a, b in zip(d.f['origin'], x0)))), 26)       # the tray slid 26 out
+        self.assertEqual(q2(self.vm, 'card'), 'found')
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:56')
+        use(self.vm, 'iwz_q2_corecard', self.p)
+        self.assertEqual(q2(self.vm, 'card'), 'carried')
+        self.assertEqual(q2(self.vm, 'items'), 'CORE CARD')
+        self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 1/12')            # the carried item is its own Tab line, the minutes line keeps its text
+        self.assertEqual(self.vm.errors, [])
+
+    def test_minute_2355_needs_the_card_from_2356(self):
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_core', self.p)                                          # no card yet
+        self.assertEqual(q2(self.vm, 'core'), 'empty')
+        self.assertEqual(q2(self.vm, 'refused'), 1)
+        self.assertEqual(q2(self.vm, 'seatvis'), 0)
+        self.sign_and_take()
+        self.vm.dvars['iwz_test_hold'] = '0'
+        use(self.vm, 'iwz_q2_core', self.p)
+        self.assertEqual(q2(self.vm, 'core'), 'empty')
+        self.vm.dvars['iwz_test_hold'] = '1'
+        sheets = [e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_manifest']
+        z0 = [e.f['origin'][2] for e in sheets]
+        use(self.vm, 'iwz_q2_core', self.p)
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'core'), 'seated')
+        self.assertEqual(q2(self.vm, 'card'), 'seated')
+        self.assertEqual(q2(self.vm, 'seatvis'), 1)
+        self.assertEqual(q2(self.vm, 'manifest'), 'torn')
+        self.assertTrue(all(e.f['origin'][2] < z - 20 for e, z in zip(sheets, z0)))      # the paper dropped at the printer
+        self.assertEqual(q2(self.vm, 'items'), '')
+        self.assertEqual(q2(self.vm, 'order'), '23:56,23:55')
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:55')
+        self.assertEqual(q2(self.vm, 'count'), 2)
+        self.assertEqual(self.vm.errors, [])
+
+    def test_minute_2357_can_then_crown(self):
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_crown', self.p)                                         # no can
+        self.assertEqual(q2(self.vm, 'crown'), 'stencil')
+        self.assertEqual(q2(self.vm, 'refused'), 1)
+        use(self.vm, 'iwz_q2_can', self.p)
+        self.assertEqual(q2(self.vm, 'can'), 'carried')
+        self.assertEqual(q2(self.vm, 'items'), "KINGS' CYAN CAN")
+        use(self.vm, 'iwz_q2_can', self.p)                                           # the can is gone: a second use changes nothing
+        use(self.vm, 'iwz_q2_crown', self.p)
+        self.vm.run_for(1.5)
+        self.assertEqual(q2(self.vm, 'crown'), 'done')
+        self.assertEqual(q2(self.vm, 'crownshown'), 3)
+        self.assertEqual(q2(self.vm, 'can'), 'used')
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:57')
+        self.assertEqual(self.vm.errors, [])
+
+    def stops(self, order):
+        for k in order:
+            use(self.vm, 'iwz_q2_stop%d' % k, self.p)
+
+    def test_minute_2358_needs_power_the_order_and_all_six(self):
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_stop4', self.p)                                         # no power
+        self.assertEqual(q2(self.vm, 'stops'), 0)
+        self.assertEqual(q2(self.vm, 'refused'), 1)
+        self.vm.call(r'test\setup', 'power', [1])
+        self.stops([1])                                                              # wrong first stop
+        self.assertEqual((q2(self.vm, 'stops'), q2(self.vm, 'stopfails')), (0, 1))
+        self.stops([4, 2])
+        self.assertEqual(q2(self.vm, 'stops'), 2)
+        use(self.vm, 'iwz_q2_play', self.p)                                          # not all six
+        self.assertEqual(q2(self.vm, 'note'), 'unplayed')
+        self.stops([3])                                                              # wrong third: everything resets
+        self.assertEqual((q2(self.vm, 'stops'), q2(self.vm, 'stopfails')), (0, 2))
+        self.stops([4, 2, 6, 1, 5, 3])
+        self.assertEqual(q2(self.vm, 'stops'), 6)
+        self.assertEqual(q2(self.vm, 'count'), 0)
+        use(self.vm, 'iwz_q2_play', self.p)
+        self.vm.run_for(2)
+        self.assertEqual(q2(self.vm, 'note'), 'played')
+        self.assertEqual(q2(self.vm, 'blowlit'), 3)
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:58')
+        self.assertEqual(self.vm.errors, [])
+
+    def test_minute_2359_every_living_player_claims_then_the_lid_opens(self):
+        bob = self.vm.world.add_player('Bob')
+        self.open_and_token()
+        lid = usable(self.vm, 'iwz_q2_lid')
+        a0 = lid.f['angles'][0]
+        use(self.vm, 'iwz_q2_capsule', self.p)
+        self.assertEqual(q2(self.vm, 'claimed'), 1)
+        self.assertEqual(q2(self.vm, 'capsule'), 'sealed')                          # Bob has not claimed
+        use(self.vm, 'iwz_q2_capsule', self.p)                                      # the same player twice does not count twice
+        self.assertEqual(q2(self.vm, 'claimed'), 1)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'tapevis'), 0)
+        use(self.vm, 'iwz_q2_capsule', bob)
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'claimed'), 2)
+        self.assertEqual(q2(self.vm, 'capsule'), 'open')
+        self.assertNotEqual(lid.f['angles'][0], a0)                                 # the lid turned
+        self.assertEqual(q2(self.vm, 'tape'), 'inside')
+        self.assertEqual(q2(self.vm, 'tapevis'), 1)
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:59')
+        use(self.vm, 'iwz_q2_tape', bob)
+        self.assertEqual(q2(self.vm, 'tape'), 'taken')
+        self.assertEqual(q2(self.vm, 'items'), "STRAND'S EIGHTH TAPE")
+        self.assertEqual(self.vm.errors, [])
+
+    def test_all_twelve_in_a_mixed_order(self):
+        self.vm.call(r'test\setup', 'enemies', [4])
+        self.vm.call(r'test\setup', 'power', [1])
+        self.open_and_token()
+        order = []
+        def done(lab):
+            order.append(lab)
+            self.assertEqual(q2(self.vm, 'count'), len(order))
+        use(self.vm, 'iwz_q2_punch', self.p); self.vm.run_for(1); done('23:52')
+        self.sign_and_take(); done('23:56')
+        use(self.vm, 'iwz_q2_report', self.p); done('23:48')
+        use(self.vm, 'iwz_q2_core', self.p); self.vm.run_for(3); done('23:55')
+        self.stops([4, 2, 6, 1, 5, 3]); use(self.vm, 'iwz_q2_play', self.p); self.vm.run_for(2); done('23:58')
+        use(self.vm, 'iwz_q2_lever47', self.p); done('23:51')
+        use(self.vm, 'iwz_q2_hatch', self.p); self.vm.run_for(1); done('23:50')
+        use(self.vm, 'iwz_q2_can', self.p); use(self.vm, 'iwz_q2_crown', self.p); self.vm.run_for(1.5); done('23:57')
+        use(self.vm, 'iwz_q2_g2tag', self.p); use(self.vm, 'iwz_q2_breaker', self.p); self.vm.run_for(2); done('23:54')
+        use(self.vm, 'iwz_q2_capsule', self.p); self.vm.run_for(3); done('23:59')
+        self.vm.notify(usable(self.vm, 'iwz_q2_ribbon'), 'damage', [100, self.p, (0, 0, 0), (0, 0, 0), 'MOD_MELEE']); self.vm.run_for(0.3); done('23:49')
+        self.vm.call(r'test\setup', 'enemies', [1]); self.vm.run_for(1)
+        use(self.vm, 'iwz_q2_phone', self.p); self.vm.run_for(3.5); use(self.vm, 'iwz_q2_phone', self.p); done('23:53')
+        self.assertEqual(q2(self.vm, 'order'), ','.join(order))
+        self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 12/12')
+        self.assertEqual(q2(self.vm, 'refused'), 0)
+        self.assertLess(order.index('23:56'), order.index('23:55'))
+        self.assertEqual(self.vm.errors, [])
+
+    def test_library_state_line_slice3(self):
+        self.open_and_token()
+        self.sign_and_take()
+        self.vm.call(r'test\szegg', 'szegg_state', ['y'], self_obj=self.p)
+        line = [t for k, t in self.vm.output if k == 'print' and 'GL PROBE name=y' in t][-1]
+        for want in ('log=clear', 'drawer=open', 'drawout=26', 'card=carried', 'items=CORE_CARD', 'm56=1', 'm55=0', 'has_log=1', 'has_stops=6', 'sheets=3', 'sheetsout=0', 'tape=none', 'lidang=0'):
+            self.assertIn(want, line)
 
     def test_library_state_line(self):
         self.open_and_token()

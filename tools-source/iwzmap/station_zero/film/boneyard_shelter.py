@@ -183,7 +183,8 @@ def lobby(m):
     K.rbox([tx - 0.6, ty - 18.0, F + 44.0, tx + 0.6, ty - 17.0, F + 78.0], MAT['alu'], c=0.1)
     K.place(m, 'lag_portable_radio', tx - 4.0, ty + 18.0, z=F + 31.0, yaw=90.0, id='sh_radio_small', layer='sh_dress')
     K.place(m, 'p7_cai_chair_wood', tx + 36.0, ty, yaw=180.0, z=F, id='sh_radio_chair', layer='sh_dress')
-    K.place(m, 'com_office_book_red_flat', tx + 6.0, ty + 6.0, yaw=75.0, z=F + 31.0, id='sh_ledger_closed', layer='sh_dress')       # the warden's ledger, closed (render only; the minute-23:56 log is the egg's object)
+    # the warden's ledger is the egg's scripted log (modules/egg.gsc, minute 23:56: a script model on the desk top, an open page after the signing, the drawer and the core card): no baked ledger here
+    B.marker(m, 'egg_log', (tx, ty, F), name='warden_log', yaw=0.0, layer='sh_gameplay', id='sh_marker_egg_log')
     K.place(m, 'characters_accessories_pencil', tx + 2.0, ty - 4.0, yaw=20.0, z=F + 31.0, id='sh_pencil', layer='sh_dress')
     B.sign(m, text=copy_get('sh_radio', 'CD NET - STANDBY - 640 AND 1240'), at=(tx + 12.4, ty - 8.0, F + 50.0), normal=(1.0, 0.0, 0.0), size=(30.0, 5.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
            background=[0.8, 0.9, 0.8], layer='sh_joinery', id='sh_sign_radio')
