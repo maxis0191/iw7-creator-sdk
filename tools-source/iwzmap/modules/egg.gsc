@@ -1475,7 +1475,7 @@ q2_spawn_organ()
     if ( isdefined( m ) )
     {
         // the marker is the console's clip face (y 3408 less 2, on the floor, facing the player): the six stops' use points are invisible, in front of the clip (a use point behind it draws no
-        // prompt), at z +66; the knobs are six props (a stock key model each, STAND-IN) on the keyboard 16 behind them. A knob pulls out toward the player when its stop is set;
+        // prompt), at z +66; the knobs are six props (the stock panel switch model of the levers) on the keyboard 16 behind them. A knob pulls out toward the player when its stop is set;
         // an indicator lamp on the back housing over each lights with it
         fwd = anglestoforward( ( 0, m[4], 0 ) );
         run = anglestoforward( ( 0, m[4] + 90, 0 ) );
@@ -1484,7 +1484,7 @@ q2_spawn_organ()
             o = m[3] + run * ( -45 + 15 * k ) + ( 0, 0, 66 );
             e = q2_usable( "tag_origin", o, m[4], "iwz_q2_stop" + ( k + 1 ), "Needs the Zero token (Fare Hall token booth)" );
             e.iwz_k = k;
-            kn = q2_prop( "cp_disco_subway_locker_key", o - fwd * 16, ( 0, m[4], 0 ), "iwz_q2_stopknob" );
+            kn = q2_prop( "icbm_electricpanel_switch_02", o - fwd * 16, ( 0, m[4], 0 ), "iwz_q2_stopknob" );
             kn.iwz_base = kn.origin;
             kn.iwz_pull = kn.origin + fwd * 6;
             q.knobs[q.knobs.size] = kn;
@@ -1630,10 +1630,12 @@ q2_spawn_capsule()
     // solid, a tape inside it would be buried), shown when the lid is open.
     c = q2_usable( "tag_origin", m[3] + ( 0, 0, 56 ), m[4], "iwz_q2_capsule", "Needs the Zero token (Fare Hall token booth)" );
     q.capent = c;
-    lid = q2_prop( "metal_serving_tray_01", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 86 ), ( 0, m[4], 0 ), "iwz_q2_lid" );
-    lid.iwz_ang = lid.angles;
-    q.lident = lid;
-    t = q2_usable( "cp_disco_film_reel_case", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 90 ), m[4], "iwz_q2_tape", "Needs the Zero token (Fare Hall token booth)" );
+    // the lid is hinged: an invisible pivot on the pill's far edge (the hinge line along the capsule's axis, 30 behind the use point's line, on top), the tray linked to it 30 out
+    pv = q2_prop( "tag_origin", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -60 + ( 0, 0, 84 ), ( 0, m[4], 0 ), "iwz_q2_lid" );
+    lid = q2_prop( "metal_serving_tray_01", pv.origin + anglestoforward( ( 0, m[4], 0 ) ) * 30 + ( 0, 0, 2 ), ( 0, m[4], 0 ), "iwz_q2_lidtray" );
+    lid linkto( pv );
+    q.lident = pv;
+    t = q2_usable( "cp_rave_projector_reel", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 90 ), m[4], "iwz_q2_tape", "Needs the Zero token (Fare Hall token booth)" );
     t makeunusable();
     t hide();
     q.tapeent = t;

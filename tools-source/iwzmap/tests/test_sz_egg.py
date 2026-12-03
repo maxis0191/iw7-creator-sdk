@@ -90,6 +90,7 @@ def make_vm(markers=MARKERS, melee_held=None):
     B['setplayerangles'] = lambda vm_, o, *a: o.f.__setitem__('angles', a[0])
     B['istouching'] = lambda vm_, o, *a: 0
     B['moveto'] = lambda vm_, o, p, *a: o.f.__setitem__('origin', tuple(p))
+    B['linkto'] = lambda vm_, o, *a: None
     B['rotateroll'] = lambda vm_, o, *a: None
     B['rotatepitch'] = lambda vm_, o, *a: o.f.__setitem__('angles', (o.f['angles'][0] + a[0], o.f['angles'][1], o.f['angles'][2]))
     B['hide'] = lambda vm_, o, *a: o.f.__setitem__('hidden', 1)
