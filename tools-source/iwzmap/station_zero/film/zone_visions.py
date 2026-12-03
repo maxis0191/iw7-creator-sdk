@@ -31,10 +31,18 @@ SECTIONS = [
     {'name': 'works', 'stock': 'cp_zmb_int_triton_main',                  # cold works light: tubes on a relay floor, a police post, a signal cabin, a converter hall, a pump chamber
      'keys': {'fogColor': '0.52 0.62 0.62', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.35'},
      'zones': [('exchange', (3600.0, 3600.0, -300.0)), ('staff_stair', (2600.0, 3850.0, -100.0)), ('police_post', (1600.0, 4100.0, 50.0)), ('signal_cabin', (2700.0, 2050.0, -300.0)),
-               ('converter_hall', (3600.0, 2700.0, -300.0)), ('sump', (4100.0, 200.0, -400.0))]},
+               ('converter_hall', (3600.0, 2700.0, -300.0)), ('sump', (4100.0, 200.0, -400.0)),
+               ('breach', (-1700.0, 3200.0, -100.0))]},      # G2 (3 Dec): the Breach (cold work light) leaves the default lit vision
     {'name': 'barn', 'stock': 'cp_zmb_int_triton_ride',                   # sodium bays over an oily floor
      'keys': {'fogColor': '0.80 0.62 0.38', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.25'},
-     'zones': [('car_barn', (4400.0, 1500.0, -300.0)), ('vault', (-4400.0, 3000.0, -350.0))]},       # P1 (3 Dec): the Vault joins the warm thin-fog grade (it had the default lit vision: fog 0.65 / density 30 + exposure -1.5 = a sepia veil)
+     'zones': [('car_barn', (4400.0, 1500.0, -300.0)), ('vault', (-4400.0, 3000.0, -350.0)),
+               ('parlour', (-3000.0, 3000.0, -350.0))]},     # G2 (3 Dec): the Parlour (gilt gas, warm) leaves the default lit vision       # P1 (3 Dec): the Vault joins the warm thin-fog grade (it had the default lit vision: fog 0.65 / density 30 + exposure -1.5 = a sepia veil)
+    # G2 (3 Dec): the Arcade (sodium + neon) had the default lit vision (fog 0.65 / density 30). It takes its own thin-fog grade on the last unused stock name: `cp_zmb_int_basement`
+    # (named by no script of the dump; only cp_zmb.csv and the cp_zmb ents mention it). `last_stand_cp_zmb` and `cp_zmb` are the game's own and stay untouched, so no further spare name exists:
+    # the Breach and the Parlour share the nearest family (works / barn, fog 0.45) instead of a name of their own.
+    {'name': 'neon', 'stock': 'cp_zmb_int_basement',
+     'keys': {'fogColor': '0.72 0.56 0.50', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.35', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.35'},
+     'zones': [('arcade', (-2300.0, 4100.0, 50.0))]},
     # 'gas' (Parlour, Vault, Breach) is OFF: it aliased cp_zmb_bw, which stock weapon passives use (T1-TERMINUS.md), and the live session died twice right after it was set (Q1, 2 Dec).
     # Those zones keep the station's grade until a free stock vision name is proven.
     # {'name': 'gas', 'stock': 'cp_zmb_bw',                                 # Victorian gas: the Parlour, the Vault, the Breach
@@ -67,6 +75,9 @@ def _put(a, flag, sep, item, key):
 def apply(m):
     """the variants and aliases in the document's settings and the zone markers in a layer `zone_visions`; returns the section names"""
     a = _dark_args(m)
+    own = m.settings.setdefault('light_rules', {}).setdefault('own_grade', [])
+    if 'terminus' not in own:
+        own.append('terminus')                  # its vision is set by modules/terminus.gsc (the `term` variant), not by a zone_vision marker: `studio check` DEFAULT_GRADE
     m.add_layer('zone_visions')
     m.use('zone_visions')
     done = []

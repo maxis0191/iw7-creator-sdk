@@ -64,10 +64,15 @@ def lights(F, m):
     for k, (x, y) in enumerate([(x, y) for y in (3330, 3700, 4020, 4400) for x in (-1050, -770, -480, -190, 100, 390, 680, 960) if (x + y) % 3 != 0][:26]):        # the dead tubes
         hung = inbay(x, y)
         B.prop(m, ('me_lightfluohang_damaged', 'me_lightfluohang', 'me_lightfluohang_onebulb')[k % 3], (x, y, 330.0 if hung else F.BEAM[0] + 0.5), yaw=90.0 * (k % 2), layer='fare_lights', id='fare_deadtube_%d' % k)
+    # the bay's ceiling is raised over the zone box (ticket_hall tops at 336): `studio check` LIGHT_ABOVE_CEILING reads it from the document's settings
+    m.settings.setdefault('light_rules', {}).setdefault('raised', {}).setdefault('ticket_hall', []).append([F.BAY[0], F.BAY[1], F.BAY[2], F.BAY[3], F.RZ])
     # floor pools: narrow shadowed spots (20 / 40) from the coffers, a grid between the columns (F5 point 2: the floor must come up, the ceiling not)
     for k, (x, y) in enumerate(((-330.0, 3480.0), (-110.0, 3480.0), (340.0, 3480.0), (-330.0, 3700.0), (-110.0, 3700.0), (340.0, 3700.0), (-330.0, 4060.0), (-110.0, 4060.0), (340.0, 4060.0),
                                 (-330.0, 4300.0), (-110.0, 4300.0), (340.0, 4300.0), (30.0, 3720.0), (30.0, 4040.0))):
-        spot(m, 'fare_pool_%d' % k, (x, y, F.RZ - 8.0), (x, y, 0.0), (1.0, 0.92, 0.78), 0.34, radius=520.0, inner=20.0, outer=40.0)
+        # G2 (3 Dec): each pool is a visible recessed downlight in the coffered ceiling (stock `light_interior_ceiling_recessed_03`), its engine spot just under the lamp:
+        # it was a bare spot 8 under the coffers with no lamp (L2 audit L2_LIGHT_ABOVE_CEILING / SOURCELESS_LIGHT). Same cone, radius, shadows and strength.
+        ids = B.fixture(m, 'downlight', (x, y, F.RZ), 0.0, bake='bounce', id='fare_pool_%d' % k, **g)
+        key(m, ids, 0.34, radius=520.0, inner=20.0, outer=40.0, color=(1.0, 0.92, 0.78))
         n += 1
     # the cove light: warm spots on the ledge of the raised bay, aimed up at the coffers (weak: the ceiling stays darker than the floor), the lit strip does the rest
     bx0, by0, bx1, by1 = F.BAY
