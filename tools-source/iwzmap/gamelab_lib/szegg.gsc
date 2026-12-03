@@ -195,7 +195,13 @@ szegg_ending( name )
     weapon = self getcurrentweapon();
     tier = 0;
     if ( weapon != "none" )
+    {
         tier = self scripts\cp\cp_weapon::get_weapon_level( weapon );
+        weapon = getweaponbasename( weapon );    // perks rebuild a held weapon with attachments (iw7_fhr_zm+doubletap+...): report the weapon, not its build
+    }
+    weps = "";
+    foreach ( w in self getweaponslistall() )
+        weps = weps + w + ",";
     detail = "none";
     if ( q.board_detail != "" )
         detail = szegg_us( q.board_detail );
@@ -206,8 +212,29 @@ szegg_ending( name )
         + " board=" + szegg_us( q.board ) + " detail=" + detail + " tab=" + szegg_us( q.tab_terminus )
         + " clock=" + q.clock + " complete=" + q.complete + " card=" + card + " gate=" + isdefined( q.fareent )
         + " fare=" + isdefined( self.iwz_q2_fare ) + " fares=" + q.fares + " returned=" + q.returned_fares + " tape_segment=" + q.tape_segment
-        + " tier=" + tier + " weapon=" + weapon + " perks=" + self gl_perks()
+        + " tier=" + tier + " weapon=" + weapon + " weps=" + szegg_us( weps ) + " perks=" + self gl_perks()
         + " quiet_wave=" + q.quiet_wave + " quiet_peak=" + q.quiet_peak + " wave=" + level.wave_num );
+}
+
+// An engine bot never finishes a weapon switch by itself (gamelab_rt gl_give). Finish the switch the game asked for, to a weapon
+// the player already holds with this base name; never give one, so a weapon the game did not return stays missing.
+szegg_hand( base )
+{
+    target = undefined;
+    foreach ( w in self getweaponslistall() )
+    {
+        if ( getweaponbasename( w ) == base )
+            target = w;
+    }
+    if ( !isdefined( target ) )
+        return;
+    for ( n = 0; n < 20 && self getcurrentweapon() != target; n++ )
+    {
+        if ( n == 0 && level.gl_headless )
+            self setspawnweapon( target );
+        self switchtoweaponimmediate( target );
+        wait 0.1;
+    }
 }
 
 // Set the normal per-weapon PaP level for the FHR given by the plan. Fare validation still uses the real inventory and PaP getter.

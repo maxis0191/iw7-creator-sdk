@@ -472,7 +472,10 @@ def egg_min00(P):
           {'do': 'take', 'give': 'iw7_fhr_zm'}, use('base_refused', 'iwz_q2_fare', fare, s=1), ending('base_refused'),
           {'do': 'call', 'fn': 'szegg_fare_fixture', 's': 1}, hold(0), use('fare_tap', 'iwz_q2_fare', fare, s=1), ending('tap'),
           {'do': 'waves', 'on': True}, hold(1), use('fare_paid', 'iwz_q2_fare', fare, s=1), ending('doors'),
-          wait(3), ending('arrival'), wait(4), ending('clear'), wait(55), ending('closed')]
+          # egg.gsc q2_arrive: DOORS CLOSED holds 4 s (wait 2 + wait 2), ARRIVED holds 4 s, then PLATFORM CLEAR.
+          # Probe arrival mid-window (+5 s) and clear after the 8 s mark (+9 s).
+          wait(5), ending('arrival'), wait(4),
+          {'do': 'call', 'fn': 'szegg_hand', 'args': ['iw7_fhr_zm'], 's': 1}, ending('clear'), wait(55), ending('closed')]
     expected = [
         ('locked', 'ending', 'eq', 'locked', 'Terminus starts locked'),
         ('armed', 'ending', 'eq', 'armed', 'the last capsule notch arms Terminus'),

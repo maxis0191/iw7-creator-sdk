@@ -778,7 +778,7 @@
   },
   {
    "do": "wait",
-   "s": 3
+   "s": 5
   },
   {
    "do": "call",
@@ -791,6 +791,14 @@
   {
    "do": "wait",
    "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szegg_hand",
+   "args": [
+    "iw7_fhr_zm"
+   ],
+   "s": 1
   },
   {
    "do": "call",
