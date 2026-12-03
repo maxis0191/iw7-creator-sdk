@@ -223,11 +223,11 @@ def furnish(m, SH):
 
     # ------------------------------------------------------------------ light: pools of it on the water. A sagging string of party bulbs across the pool and work lamps at the stations
     for k, y in enumerate((-190.0, 10.0, 210.0, 410.0, 610.0)):
-        B.fixture(m, 'string_bulbs', (3860.0, y, -104.0), 90.0, kelvin=2400, intensity=0.3, radius=1.2, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_party_a_%d' % k)
+        B.fixture(m, 'string_bulbs', (3860.0, y, -104.0), 90.0, kelvin=2400, intensity=0.1, radius=1.2, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_party_a_%d' % k)
     for k, y in enumerate((-190.0, 10.0, 210.0, 410.0, 610.0)):
-        B.fixture(m, 'string_bulbs', (4480.0, y, -104.0), 90.0, kelvin=2400, intensity=0.3, radius=1.2, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_party_b_%d' % k)
+        B.fixture(m, 'string_bulbs', (4480.0, y, -104.0), 90.0, kelvin=2400, intensity=0.1, radius=1.2, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_party_b_%d' % k)
     B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench')
-    B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.6)
-    B.fixture(m, 'hanging_lantern', (tx, 175.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.5)
+    B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.4)
+    B.fixture(m, 'hanging_lantern', (tx, 175.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.2)
     SH.REPORT['furnish'] = {'placed': F.placed, 'skipped': F.skipped, 'unknown': sorted(set(F.unknown)), 'by_model': F.n}
     return F

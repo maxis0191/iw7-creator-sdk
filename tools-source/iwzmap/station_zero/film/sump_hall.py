@@ -96,7 +96,7 @@ def shell(m):
 
 
 def water(m):
-    """the water (S1): see sump_art. TEST (draft 1 only): four strips of the pool with four candidate surfaces, to learn which one reads in a lit room"""
+    """the water (S1): see sump_art. one own material over the whole pool (draft 0 tested four strips: black base+stock blend stays black, the own glossy rippled material reads)"""
     m.use('sump_dress')
     import sump_art as SA
     x0, y0, x1, y1 = POOL
@@ -106,7 +106,7 @@ def water(m):
         c, g, n = SA.water(nm, 1.0 if nm == 'sump_water' else 1.9)
         mats[nm] = B.material(m, nm, color=c, normal=n, gloss=g, tile=192.0, layer='sump_dress', id='mat_' + nm)
     w = (x1 - x0) / 4.0
-    parts = [(MAT['wet'], True), (mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False)]
+    parts = [(mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False)]
     w = (x1 - x0) / 4.0
     for k, (mat, sheen) in enumerate(parts):
         xa, xb = x0 + w * k, x0 + w * (k + 1)
