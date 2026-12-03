@@ -96,16 +96,25 @@ def shell(m):
 
 
 def water(m):
-    """the water: a render-only plane at -440 (ankle deep over the pool floor): a black wet base and a stock puddle decal material over it (the stock water materials need per-vertex data a generated surface lacks)"""
+    """the water (S1): see sump_art. TEST (draft 1 only): four strips of the pool with four candidate surfaces, to learn which one reads in a lit room"""
     m.use('sump_dress')
+    import sump_art as SA
     x0, y0, x1, y1 = POOL
     z = WATER
-    B.mesh(m, MAT['wet'], tris=P.quad((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)), mode='render', id='sump_water_base')
-    for k in range(5):
-        xa = x0 + (x1 - x0) / 5.0 * k
-        xb = x0 + (x1 - x0) / 5.0 * (k + 1)
-        B.mesh(m, MAT['water'], tris=P.quad((xa, y0, z + 0.4), (xb, y0, z + 0.4), (xb, y1, z + 0.4), (xa, y1, z + 0.4)), mode='render', id='sump_water_sheen_%d' % k)
-    REPORT['water'] = {'plane': [x0, y0, x1, y1, z], 'materials': [MAT['wet'], MAT['water']]}
+    mats = {}
+    for nm in ('sump_water', 'sump_water_hi'):
+        c, g, n = SA.water(nm, 1.0 if nm == 'sump_water' else 1.9)
+        mats[nm] = B.material(m, nm, color=c, normal=n, gloss=g, tile=192.0, layer='sump_dress', id='mat_' + nm)
+    w = (x1 - x0) / 4.0
+    parts = [(MAT['wet'], True), (None, False), (mats['sump_water'], False), (mats['sump_water_hi'], False)]
+    for k, (mat, sheen) in enumerate(parts):
+        xa, xb = x0 + w * k, x0 + w * (k + 1)
+        if mat:
+            B.mesh(m, mat, tris=P.quad((xa, y0, z), (xb, y0, z), (xb, y1, z), (xa, y1, z)), mode='render', id='sump_water_base_%d' % k)
+        sh = MAT['water'] if (sheen or mat is None) else None
+        if sh:
+            B.mesh(m, sh, tris=P.quad((xa, y0, z + 0.4), (xb, y0, z + 0.4), (xb, y1, z + 0.4), (xa, y1, z + 0.4)), mode='render', id='sump_water_sheen_%d' % k)
+    REPORT['water'] = {'plane': [x0, y0, x1, y1, z], 'test_strips': True}
 
 
 def brick_and_tide(m):
@@ -215,10 +224,6 @@ def props(m):
     BH.place(m, 'milk_crate_red_iw6', IX0 + 28.0, 100.0, z=CAT, yaw=0.0, layer='sump_dress', id='sump_crate_b')
     BH.place(m, 'com_barrel_black', IX1 - 30.0, -330.0, z=CAT, layer='sump_dress', id='sump_barrel_a', clip=True)
     BH.place(m, 'ladder_metal_leaning', 3700.0, IY0 + 12.0, z=CAT, yaw=90.0, layer='sump_dress', id='sump_ladder')
-    # things in the water: a clipboard, balloons, a skate (stock), a tyre (the gala's litter reached the drain)
-    for k, (mdl, x, y) in enumerate((('com_clipboard', 3900.0, -120.0), ('p7_cup_coffee_mug', 4010.0, 200.0), ('com_debris_paper_iw6_01', 3800.0, 420.0), ('com_junktire', 3750.0, 60.0),
-                                       ('com_magazine_english_single_01_dyn', 4400.0, -200.0), ('p7_bottle_glass_wine_broken_01', 4100.0, 560.0), ('newspaper_stack_fn_01', 3960.0, 620.0), ('com_trashbag2_black', 4200.0, -120.0))):
-        BH.place(m, mdl, x, y, z=WATER, yaw=rng.uniform(0, 360), layer='sump_dress', id='sump_float_%d' % k)
     # the culvert mouth in the south wall: a dark arched recess with a bent grille and a rope hanging from the vault
     cx = 4050.0
     S.add(MAT['black'], P.box(cx - 50.0, IY0 - 16.0, CAT, cx + 50.0, IY0 - 15.0, CAT + 96.0, skip=('y0', 'y1')))
@@ -285,6 +290,8 @@ def build(m, A=None):
     signs(m)
     lights(m)
     gameplay(m)
+    import sump_furnish as SF
+    SF.furnish(m, sys.modules[__name__])
     HB.put_soup(m, S, 'sump_mesh', 'sump_dress')
     m.use('sump_cams')
     for nm, eye, yaw, pitch in CAMS:
