@@ -36,7 +36,7 @@ SECTIONS = [
     {'name': 'barn', 'stock': 'cp_zmb_int_triton_ride',                   # sodium bays over an oily floor
      'keys': {'fogColor': '0.80 0.62 0.38', 'fogColorIntensity': '0.22', 'fogMaxOpacity': '0.45', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.25'},
      'zones': [('car_barn', (4400.0, 1500.0, -300.0)), ('vault', (-4400.0, 3000.0, -350.0)),
-               ('parlour', (-3000.0, 3000.0, -350.0))]},     # G2 (3 Dec): the Parlour (gilt gas, warm) leaves the default lit vision       # P1 (3 Dec): the Vault joins the warm thin-fog grade (it had the default lit vision: fog 0.65 / density 30 + exposure -1.5 = a sepia veil)
+               ('parlour', (-3000.0, 3000.0, -350.0)), ('shelter7', (-3400.0, 4200.0, -50.0))]},       # LP-shelter7 (3 Dec): a 1961 bunker, warm strips and the warden's lamp: the barn family (not fire, whose fog is orange; not works, whose cold fog made the fill blue)     # G2 (3 Dec): the Parlour (gilt gas, warm) leaves the default lit vision       # P1 (3 Dec): the Vault joins the warm thin-fog grade (it had the default lit vision: fog 0.65 / density 30 + exposure -1.5 = a sepia veil)
     # G2 (3 Dec): the Arcade (sodium + neon) had the default lit vision (fog 0.65 / density 30). It takes its own thin-fog grade on the last unused stock name: `cp_zmb_int_basement`
     # (named by no script of the dump; only cp_zmb.csv and the cp_zmb ents mention it). `last_stand_cp_zmb` and `cp_zmb` are the game's own and stay untouched, so no further spare name exists:
     # the Breach and the Parlour share the nearest family (works / barn, fog 0.45) instead of a name of their own.
@@ -50,7 +50,7 @@ SECTIONS = [
     #  'zones': [('parlour', (-3000.0, 3000.0, -350.0)), ('vault', (-4400.0, 3000.0, -350.0)), ('breach', (-1700.0, 3200.0, -100.0))]},
     {'name': 'fire', 'stock': 'cp_zmb_afterlife',                        # the Boneyard's barrel fire, Shelter 7's bulbs, the Cordon's sodium floods
      'keys': {'fogColor': '0.75 0.50 0.30', 'fogColorIntensity': '0.2', 'fogMaxOpacity': '0.5', 'fogDensity': '1000', 'fogStartDist': '60', 'tonemapAutoExposureAdjust': '-1.45'},
-     'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('shelter7', (-3400.0, 4200.0, -50.0)), ('cordon', (400.0, 5200.0, 50.0))]},
+     'zones': [('boneyard', (-3100.0, 1900.0, -300.0)), ('cordon', (400.0, 5200.0, 50.0))]},
 ]
 
 
