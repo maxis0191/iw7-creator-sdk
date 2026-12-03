@@ -1,8 +1,11 @@
-"""Small CPU ray tracer for the lightmap baker: triangle BVH (median split) and numba kernels.
+"""Lightmap ray tracer with a shared triangle BVH, Numba CPU kernels and optional CUDA dispatch.
 
 Triangles are one-sided for shading but block rays from both sides. All kernels are parallel over rays.
 """
+from functools import lru_cache, wraps
 import math
+import os
+import warnings
 import numpy as np
 from numba import njit, prange
 
@@ -41,6 +44,8 @@ def build_bvh(v0, v1, v2):
 
 
 class Scene:
+    """Triangle geometry and BVH arrays, kept fixed for the lifetime of the scene."""
+
     def __init__(self, v0, v1, v2):
         self.v0 = np.ascontiguousarray(v0, np.float64)
         self.v1 = np.ascontiguousarray(v1, np.float64)
@@ -224,10 +229,8 @@ def gather_rays(pos, nrm, tu, tv, nrays, seed, v0, v1, v2, bmin, bmax, left, rig
     return tri, bu, bv, dist, side
 
 
-@njit(parallel=True, cache=True, fastmath=True)
-def sphere_rays(pos, nrays, seed, v0, v1, v2, bmin, bmax, left, right, start, count, order):
-    """Uniform sphere rays from points (light grid samples): directions, hits, barycentrics, side."""
-    n = pos.shape[0]
+@njit(cache=True, fastmath=True)
+def _sphere_directions(nrays, seed):
     dirs = np.zeros((nrays, 3))
     sq = int(math.sqrt(nrays))
     for k in range(nrays):
@@ -237,6 +240,14 @@ def sphere_rays(pos, nrays, seed, v0, v1, v2, bmin, bmax, left, right, start, co
             r1 = _hash(k, seed); r2 = _hash(k + 3, seed)
         z = 1.0 - 2.0 * r2; s = math.sqrt(max(0.0, 1.0 - z * z)); phi = 6.2831853 * r1
         dirs[k, 0] = s * math.cos(phi); dirs[k, 1] = s * math.sin(phi); dirs[k, 2] = z
+    return dirs
+
+
+@njit(parallel=True, cache=True, fastmath=True)
+def sphere_rays(pos, nrays, seed, v0, v1, v2, bmin, bmax, left, right, start, count, order):
+    """Uniform sphere rays from points (light grid samples): directions, hits, barycentrics, side."""
+    n = pos.shape[0]
+    dirs = _sphere_directions(nrays, seed)
     tri = np.full((n, nrays), -1, np.int32)
     bu = np.zeros((n, nrays), np.float32); bv = np.zeros((n, nrays), np.float32)
     side = np.zeros((n, nrays), np.int8)
@@ -270,3 +281,46 @@ def visible(p, q, v0, v1, v2, bmin, bmax, left, right, start, count, order):
         t, ti, u, v = trace(o, d, l - 0.5, True, v0, v1, v2, bmin, bmax, left, right, start, count, order)
         out[i] = ti < 0
     return out
+
+
+@lru_cache(maxsize=1)
+def _load_gpu():
+    try:
+        import rt_gpu
+    except (ImportError, OSError, RuntimeError) as err:
+        return None, err
+    try:
+        rt_gpu.check_available()
+    except rt_gpu.CUDA_ERRORS as err:
+        return None, err
+    return rt_gpu, None
+
+
+def _with_gpu(cpu):
+    @wraps(cpu)
+    def dispatch(*args, **kwargs):
+        backend = os.environ.get("IWZ_RT_BACKEND", "auto").strip().lower()
+        if backend == "cpu":
+            return cpu(*args, **kwargs)
+        if backend not in ("auto", "gpu"):
+            raise ValueError("IWZ_RT_BACKEND must be auto, cpu or gpu")
+        gpu, err = _load_gpu()
+        if gpu is None:
+            if backend == "gpu":
+                raise RuntimeError(f"IWZ_RT_BACKEND=gpu is unavailable: {err}") from err
+        else:
+            try:
+                return getattr(gpu, cpu.__name__)(*args, **kwargs)
+            except gpu.CUDA_ERRORS as err:
+                if backend == "gpu":
+                    raise
+                warnings.warn(f"CUDA {cpu.__name__} failed; falling back to Numba: {err}",
+                              RuntimeWarning, stacklevel=2)
+        return cpu(*args, **kwargs)
+    return dispatch
+
+
+direct_light = _with_gpu(direct_light)
+gather_rays = _with_gpu(gather_rays)
+sphere_rays = _with_gpu(sphere_rays)
+visible = _with_gpu(visible)
