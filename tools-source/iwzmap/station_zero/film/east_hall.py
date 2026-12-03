@@ -179,38 +179,7 @@ def rectifier(m, cx, cy, tag):
     K.rbox([cx - 3.0, cy - 3.0, ZD + 200.0, cx + 3.0, cy + 3.0, ZT - 30.0], MAT['black'], c=0.8)
 
 
-# ------------------------------------------------------------------------------------------------ the rotary converters
-def rotary(m, cx, cy, tag):
-    """a rotary converter (AC motor and DC dynamo on one shaft) lying along x: baseplate, yoke, commutator with its brush ring, exciter, bearing pedestals, a terminal box with its cables to the roof"""
-    z0 = ZD + 14.0
-    zc = z0 + 36.0
-    K.solid(m, [cx - 88.0, cy - 48.0, ZD, cx + 88.0, cy + 48.0, ZD + 14.0], MAT['girder'], clip_h=ZD + 84.0, id='conv_rot_%s_clip' % tag, layer='conv_joinery')
-    K.rbox([cx - 92.0, cy - 52.0, ZD, cx + 92.0, cy + 52.0, ZD + 4.0], MAT['black'], c=1.0)
-    for dx in (-80.0, 80.0):
-        for dy in (-40.0, 40.0):
-            K.rbox([cx + dx - 3.0, cy + dy - 3.0, ZD + 14.0, cx + dx + 3.0, cy + dy + 3.0, ZD + 18.0], MAT['brass'], c=0.6)                  # anchor bolts
-    K.soup.add(MAT['steel'], EC.rod((cx - 44.0, cy, zc), (cx + 26.0, cy, zc), 36.0, n=12))                      # the yoke
-    K.soup.add(MAT['girder'], EC.rod((cx - 46.0, cy, zc), (cx - 44.0, cy, zc), 38.0, n=12))
-    K.soup.add(MAT['girder'], EC.rod((cx + 26.0, cy, zc), (cx + 30.0, cy, zc), 38.0, n=12))
-    K.soup.add(MAT['brass'], EC.rod((cx + 30.0, cy, zc), (cx + 52.0, cy, zc), 27.0, n=12))                      # the commutator
-    K.soup.add(MAT['black'], EC.rod((cx + 52.0, cy, zc), (cx + 58.0, cy, zc), 30.0, n=12))                      # the brush ring
-    K.soup.add(MAT['steel2'], EC.rod((cx - 76.0, cy, zc), (cx - 46.0, cy, zc), 22.0, n=10))                     # the exciter
-    K.soup.add(MAT['chrome'], EC.rod((cx - 84.0, cy, zc), (cx + 70.0, cy, zc), 5.0, n=8))                       # the shaft
-    for xx in (cx - 62.0, cx + 64.0):
-        K.rbox([xx - 8.0, cy - 20.0, z0, xx + 8.0, cy + 20.0, zc - 4.0], MAT['girder'], c=1.0)                    # a bearing pedestal
-    for k in range(6):
-        a = math.radians(30.0 + 60.0 * k)
-        yy, zz = cy + 33.0 * math.cos(a), zc + 33.0 * math.sin(a)
-        K.rbox([cx + 42.0, yy - 2.5, zz - 2.5, cx + 58.0, yy + 2.5, zz + 2.5], MAT['cream'], c=0.5)                  # a brush holder on its porcelain
-    K.rbox([cx - 24.0, cy - 16.0, zc + 36.0, cx + 8.0, cy + 16.0, zc + 50.0], MAT['black'], c=1.0)               # the terminal box
-    for dy in (-8.0, 0.0, 8.0):
-        K.soup.add(MAT['black'], EC.rod((cx - 8.0, cy + dy, zc + 50.0), (cx - 8.0, cy + dy, ZT - 26.0), 2.5, n=6))   # the cables up to the tray
-    K.rbox([cx - 96.0, cy - 56.0, ZD + 0.3, cx + 96.0, cy - 52.0, ZD + 0.8], MAT['hazard'], c=0.1)
-    K.rbox([cx - 96.0, cy + 52.0, ZD + 0.3, cx + 96.0, cy + 56.0, ZD + 0.8], MAT['hazard'], c=0.1)
-    B.sign(m, text=EC.copy('hall_conv_' + tag, 'CONVERTER ' + tag.upper()), at=(cx, cy + 48.5, ZD + 40.0), normal=(0.0, 1.0, 0.0), size=(40.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
-           background=[0.1, 0.1, 0.12], layer='conv_joinery', id='conv_sign_rot_' + tag)
-
-
+# ------------------------------------------------------------------------------------------------ machines, upper walls
 def crane(m):
     """an overhead travelling crane: two runway beams along the long walls on hangers, the bridge across at x 3800, a trolley, a hoist with its chain and hook; hangs between the girders, over nothing walkable"""
     K.layer(m, 'joinery')
@@ -313,8 +282,8 @@ def density2(m):
     for y in (2790.0, 2810.0, 2830.0, 2850.0):
         floor_run(m, (4176.0, y), (4176.0, y), ZD + 4.0, 'girder')
     # rubber mats under the converters and before the cages
-    for cx in (3300.0, 3480.0):
-        K.rbox([cx - 100.0, 2240.0 + 62.0, ZD + 0.2, cx + 100.0, 2240.0 + 122.0, ZD + 0.8], MAT['rubber'], c=0.2)
+    for cx in (3400.0,):
+        K.rbox([cx - 150.0, 2240.0 + 112.0, ZD + 0.2, cx + 150.0, 2240.0 + 162.0, ZD + 0.8], MAT['rubber'], c=0.2)
     for cx, cy, _ in CAGES:
         K.rbox([cx - 90.0, cy - 90.0, ZD + 0.2, cx + 90.0, cy + 90.0, ZD + 0.7], MAT['rubber'], c=0.2)
     # floor clusters off the lanes: NE (spare insulators, a trolley), SE, the stair foot
@@ -340,11 +309,57 @@ def density2(m):
     put(m, 'com_barrel_black_dirt_havok', 3420.0, 2625.0, clip=True)
     put(m, 'equipment_oil_barrel_military_01_blue_dustable', 3440.0, 2640.0, clip=True)
     put(m, 'com_barrel_green_dirt', 3410.0, 2650.0, clip=True)
-    put(m, 'sign_wet_floor', 3560.0, 2470.0, yaw=30.0)
     put(m, 'ctl_light_spotlight_generator_on', 4075.0, 2335.0, yaw=0.0, clip=True)
     put(m, 'p7_cai_work_table_metal_03_red', 3250.0, 2430.0, yaw=0.0, clip=True)
     put(m, 'veh_parts_large_toolbox', 3250.0, 2420.0, z=ZD + 36.0)
     put(m, 'equipment_industrial_toolbox_01', 3250.0, 2445.0, z=ZD + 36.0)
+
+
+def machines(m):
+    """the south wall's converter: a second G-2 class set (the stock `iwz_g2_genset`, turned to face the hall) on its own base, cables and an exhaust to the roof, a plate; replaces the procedural rotary converters (lead d3: flat grey boxes)"""
+    K.layer(m, 'joinery')
+    _kit(m)
+    gx, gy = 3400.0, 2290.0
+    B.prop(m, 'iwz_g2_genset', (gx, gy, ZD), yaw=180.0, clip=[-176.0, -58.0, 0.0, 118.0, 56.0, 100.0], layer='conv_dress', id='conv_g2_south')
+    K.soup.add(MAT['steel2'], EC.rod((gx + 48.0, gy, -219.0), (gx + 48.0, gy, ZT), 9.0, n=8))
+    K.rbox([gx + 36.0, gy - 12.0, -224.0, gx + 60.0, gy + 12.0, -214.0], MAT['girder'], c=0.8)
+    for dy in (-12.0, 0.0, 12.0):
+        K.soup.add(MAT['black'], EC.rod((gx - 60.0, gy + dy, ZD + 120.0), (gx - 60.0, gy + dy, ZT - 26.0), 2.5, n=6))
+    B.sign(m, text=EC.copy('hall_conv_a', 'CONVERTER 1'), at=(gx, gy + 59.5, ZD + 30.0), normal=(0.0, 1.0, 0.0), size=(40.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
+           background=[0.1, 0.1, 0.12], layer='conv_joinery', id='conv_sign_rot_a')
+    # the stair's open east side: a sloped panelled cladding with a handrail so the stepped block reads as a built stair (z along the slope: 8 per 16)
+    pts = [(2392.0, ZD), (2392.0, ZC), (2712.0, ZD)]
+    K.soup.add(MAT['girder'], EC.NC.prism_yz(3184.0, 3188.0, pts))
+    K.clip(m, [3184.0, 2392.0, ZD, 3188.0, 2712.0, ZC], layer='conv_joinery', id='conv_stair_clad_clip')
+    for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+        y = 2392.0 + 320.0 * t
+        K.soup.add(MAT['girder'], EC.rod((3186.0, y, ZC - 160.0 * t), (3186.0, y, ZC - 160.0 * t + 40.0), 1.6, n=6))
+    K.soup.add(MAT['steel2'], EC.rod((3186.0, 2392.0, ZC + 40.0), (3186.0, 2712.0, ZD + 40.0), 1.8, n=6))
+    K.soup.add(MAT['steel2'], EC.rod((3186.0, 2392.0, ZC + 20.0), (3186.0, 2712.0, ZD + 20.0), 1.4, n=6))
+
+
+def upper(m):
+    """the upper wall layer over the conduits: a painted frieze band, framed instruction boards, wall clocks, cable racks"""
+    K.layer(m, 'dress')
+    z0 = ZD + 292.0
+    band = [(0.2, z0), (1.0, z0), (1.0, z0 + 16.0), (0.2, z0 + 16.0)]
+    line = [(0.2, z0 + 16.0), (1.6, z0 + 16.0), (1.6, z0 + 19.0), (0.2, z0 + 19.0)]
+    for a, b in (((HX0, HY0), (HX1, HY0)), ((HX1, HY0), (HX1, HY1)), ((HX1, HY1), (3184.0, HY1)), ((HX0, HY1), (HX0, 2392.0))):
+        K.soup.add(MAT['bluep'], P.strip(a, b, band))
+        K.soup.add(MAT['brass'], P.strip(a, b, line))
+    for wy in (HY0 + 14.0, HY1 - 14.0):
+        for k in range(10):
+            put(m, 'cable_tray_wires_straight', 3270.0 + 80.0 * k, wy, z=ZD + 268.0, yaw=90.0)
+    boards = ((3640.0, HY0, 90.0, 'hall_board_a', 'LOAD SHEDDING RULES'), (3970.0, HY0, 90.0, 'hall_board_b', 'RESTART PROCEDURE'),
+              (3600.0, HY1, 270.0, 'hall_board_c', 'EARTHING AND TESTING'), (3300.0, HY1, 270.0, 'hall_board_d', 'SHIFT LOG'))
+    for x, wy, yaw, key, default in boards:
+        nrm = (0.0, 1.0, 0.0) if wy == HY0 else (0.0, -1.0, 0.0)
+        wy2 = wy + 0.6 * nrm[1]
+        K.rbox([x - 31.0, wy2 - (0.0 if nrm[1] > 0 else 3.0), ZD + 160.0, x + 31.0, wy2 + (3.0 if nrm[1] > 0 else 0.0), ZD + 206.0], MAT['wood'], c=0.5)
+        B.sign(m, text=EC.copy(key, default), at=(x, wy2 + 3.2 * nrm[1], ZD + 183.0), normal=nrm, size=(54.0, 38.0), font='georgia', color=[0.1, 0.08, 0.06],
+               background=[0.88, 0.84, 0.7], layer='conv_joinery', id='conv_sign_' + key)
+    put(m, 'decor_wall_clock_02', 3017.0 + 0.0, 2870.0, z=ZD + 258.0 - 8.564 * 3, yaw=0.0, scale=3.0)
+    put(m, 'decor_wall_clock_02', 4175.0, 2880.0, z=ZD + 258.0 - 8.564 * 3, yaw=180.0, scale=3.0)
 
 
 def switchboard(m):
@@ -535,8 +550,7 @@ def build(m, A=None):
     shell(m)
     for cx, cy, tag in CAGES:
         rectifier(m, cx, cy, tag)
-    rotary(m, 3300.0, 2290.0, 'a')
-    rotary(m, 3480.0, 2290.0, 'b')
+    machines(m)
     crane(m)
     switchboard(m)
     breaker(m)
@@ -545,6 +559,7 @@ def build(m, A=None):
     dressing(m)
     density(m)
     density2(m)
+    upper(m)
     lights(m)
     gameplay(m)
     cameras(m)
