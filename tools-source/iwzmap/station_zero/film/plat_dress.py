@@ -416,7 +416,7 @@ def spawners(m):
     m.use('plat_gameplay')
     S = P.Soup()
     ids = []
-    for k, x in enumerate((-1700.0, -1100.0, -2050.0, -500.0)):                                                  # (K1, 3 Dec 2026: ballast 3 and 4 for the bible's 14 in the west half) ballast: a heap of ballast and rubble 90 behind the spawn, against the far wall
+    for k, x in enumerate((-1700.0, -1100.0, -2050.0, -2200.0)):                                                  # (K1, 3 Dec 2026: ballast 3 and 4 for the bible's 14 in the west half) ballast: a heap of ballast and rubble 90 behind the spawn, against the far wall
         for dx, dy, yw, sc in ((-8.0, 1226.0, 130.0, 2.0), (22.0, 1222.0, 10.0, 1.8), (-44.0, 1234.0, 70.0, 1.5), (46.0, 1236.0, 200.0, 1.6), (6.0, 1240.0, 300.0, 1.2)):
             place('debris_concrete_rubble_sm_11', x + dx, dy, yaw=yw + 40.0 * k, z=PIT, scale=sc, tag='ballast_rubble', layer='plat_gameplay')
         ids.append(B.spawner(m, (x, 1300.0, PIT), 90.0, layer='plat_gameplay', id='plat_spawn_ballast_%d' % (k + 1)))
@@ -441,7 +441,7 @@ def spawners(m):
     place('p7_debris_asphalt_and_dirt_pile', -1640.0, 2150.0, yaw=20.0, z=FZ, scale=0.5, tag='grate_dirt', layer='plat_gameplay')
     ids.append(B.spawner(m, (-1600.0, 2120.0, Z0), 270.0, layer='plat_gameplay', id='plat_spawn_kiosk_grate'))
     HB.put_soup(m, S, 'plat_spawn_src', 'plat_gameplay')
-    for x in (-1700.0, -1100.0, -2050.0, -500.0):
+    for x in (-1700.0, -1100.0, -2050.0, -2200.0):
         keep(x - 52.0, 1248.0, x + 52.0, 1352.0)
     REPORT['spawners'] = {'added': len(ids), 'ids': ids, 'vent_x_shift': 'brief x -2140 and -1000 stand inside the base benches clip boxes: grilles at -2190 and -880'}
 
