@@ -106,7 +106,8 @@ def water(m):
         c, g, n = SA.water(nm, 1.0 if nm == 'sump_water' else 1.9)
         mats[nm] = B.material(m, nm, color=c, normal=n, gloss=g, tile=192.0, layer='sump_dress', id='mat_' + nm)
     w = (x1 - x0) / 4.0
-    parts = [(MAT['wet'], True), (None, False), (mats['sump_water'], False), (mats['sump_water_hi'], False)]
+    parts = [(MAT['wet'], True), (mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False)]
+    w = (x1 - x0) / 4.0
     for k, (mat, sheen) in enumerate(parts):
         xa, xb = x0 + w * k, x0 + w * (k + 1)
         if mat:
