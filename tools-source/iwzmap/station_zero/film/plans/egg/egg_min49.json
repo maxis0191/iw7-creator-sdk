@@ -1,0 +1,246 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min49",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q2 minute 23:49, the Fare Hall: the ribbon is not cut by a bullet or without the token; a melee swing (read as the zero stud is) with the token cuts it, the bunting falls, board NOW 23:49.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_shoot",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "r0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "r1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_shoot",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "r2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "r3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.ribbon",
+   "eq": "tied",
+   "why": "a bullet does not cut the ribbon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r1.ribbon",
+   "eq": "tied",
+   "why": "a blow without the token does not cut it"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r1.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r2.ribbon",
+   "eq": "tied",
+   "why": "a bullet still does not cut it with the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.ribbon",
+   "eq": "cut",
+   "why": "a melee blow with the token cuts the ribbon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.bunting",
+   "eq": "fallen",
+   "why": "the gala bunting falls"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.ribparts",
+   "eq": 4,
+   "why": "the ribbon is four script models across the gate"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.ribdown",
+   "eq": 0,
+   "why": "the ribbon hangs from the posts"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.buntz",
+   "ge": 100,
+   "why": "the gala bunting hangs above the gate"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r2.ribdown",
+   "eq": 0,
+   "why": "a bullet moves nothing"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.ribdown",
+   "eq": 4,
+   "why": "the cut drops all four pieces to the floor (read from the entities)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.buntz",
+   "le": 60,
+   "why": "the bunting came down"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.m49",
+   "eq": 1,
+   "why": "the minute 23:49 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:49",
+   "why": "the board shows NOW 23:49"
+  }
+ ]
+}

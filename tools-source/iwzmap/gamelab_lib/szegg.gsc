@@ -1,0 +1,177 @@
+// Station Zero Q2 (the Thirteen Minutes, slice 1): a gamelab library for plans that read modules/egg.gsc (plan field "libraries": ["szaccept", "szegg"]).
+// It lives in the SDK, not in iw7-paris-server ops/gamelab/lib: run it with  forge run --library-dir <this folder> ... (the folder is added to the
+// plan compiler's libraries for the run). It reads the state the module keeps (level.iwz_q2) and prints "GL PROBE name=<name> key=value" lines
+// (expectations probe:<name>.<key>). It calls nothing of the module by path. Strings have no spaces in a probe: the board's spaces are written "_".
+
+szegg_un( v )
+{
+    if ( !isdefined( v ) )
+        return "undef";
+    return v;
+}
+
+szegg_us( s )
+{
+    out = "";
+    for ( i = 0; i < s.size; i++ )
+    {
+        c = s[i];
+        if ( c == " " )
+            c = "_";
+        if ( c == "," )
+            c = "+";
+        out += c;
+    }
+    return out;
+}
+
+szegg_vol( p )
+{
+    if ( !isdefined( p ) || !isdefined( level.spawn_volume_array ) )
+        return "none";
+    foreach ( name, v in level.spawn_volume_array )
+    {
+        if ( isdefined( v ) && p istouching( v ) )
+            return name;
+    }
+    return "none";
+}
+
+// how many ribbon pieces lie on the floor (the visible effect of the cut, read from the entities), and the bunting's height
+szegg_down()
+{
+    n = 0;
+    foreach ( e in level.iwz_q2.ribbonparts )
+    {
+        if ( isdefined( e ) && e.origin[2] < 40 )
+            n++;
+    }
+    return n;
+}
+
+szegg_buntz()
+{
+    if ( !isdefined( level.iwz_q2.buntingent ) )
+        return "none";
+    return int( level.iwz_q2.buntingent.origin[2] );
+}
+
+// the whole state of Q2 and what it reads of the others, one line, plus the tested player's place
+szegg_state( name )
+{
+    q = level.iwz_q2;
+    line = "[IWZ local] GL PROBE name=" + name + " q2=" + isdefined( q ) + " px=" + int( self.origin[0] ) + " py=" + int( self.origin[1] ) + " pz=" + int( self.origin[2] )
+        + " volume=" + szegg_vol( self ) + " power=" + scripts\engine\utility::is_true( scripts\engine\utility::flag_exist( "power_on" ) && scripts\engine\utility::flag( "power_on" ) );
+    if ( isdefined( level.iwz_terminus ) )
+        line += " term=" + level.iwz_terminus.state;
+    else
+        line += " term=none";
+    if ( isdefined( level.iwz_q1 ) )
+        line += " q1road=" + level.iwz_q1.road_set + " q1armed=" + level.iwz_q1.armed;
+    else
+        line += " q1road=none q1armed=none";
+    if ( isdefined( q ) )
+    {
+        line += " open=" + q.opened + " token=" + q.token + " count=" + q.count + " now=" + q.now + " board=" + szegg_us( q.board ) + " order=" + szegg_us( q.order )
+            + " report=" + q.report + " ribbon=" + q.ribbon + " bunting=" + q.bunting + " lever47=" + q.lever47 + " refused=" + q.refused + " qevents=" + q.events
+            + " key=" + q.key + " keyvis=" + q.keyvis + " punch=" + q.punch + " phone=" + q.phone + " rings=" + q.rings + " listened=" + q.listened + " tag=" + q.tag + " bypass=" + q.bypass + " lit=" + q.lit
+            + " ribparts=" + q.ribbonparts.size + " ribdown=" + szegg_down() + " buntz=" + szegg_buntz()
+            + " tab=" + szegg_us( q.tab );
+        foreach ( l in q.labels )
+            line += " m" + getsubstr( l, 3, 5 ) + "=" + q.done[l];
+        line += " has_token=" + isdefined( q.tokenent ) + " has_report=" + isdefined( q.reportent ) + " has_ribbon=" + isdefined( q.ribbonent ) + " has_lever=" + isdefined( q.leverent )
+            + " has_hatch=" + isdefined( q.hatchent ) + " has_punch=" + isdefined( q.punchent ) + " has_phone=" + isdefined( q.phoneent ) + " has_tag=" + isdefined( q.tagent ) + " has_breaker=" + isdefined( q.breakerent );
+    }
+    print( line );
+}
+
+// the tested player to the front of an object of the module (on the floor, facing it); which: token, report, ribbon, lever, hatch, punch, phone, tag, breaker
+szegg_go( which )
+{
+    q = level.iwz_q2;
+    e = undefined;
+    if ( which == "token" )
+        e = q.tokenent;
+    else if ( which == "report" )
+        e = q.reportent;
+    else if ( which == "ribbon" )
+        e = q.ribbonent;
+    else if ( which == "lever" )
+        e = q.leverent;
+    else if ( which == "hatch" )
+        e = q.hatchent;
+    else if ( which == "punch" )
+        e = q.punchent;
+    else if ( which == "phone" )
+        e = q.phoneent;
+    else if ( which == "tag" )
+        e = q.tagent;
+    else if ( which == "breaker" )
+        e = q.breakerent;
+    if ( !isdefined( e ) )
+    {
+        print( "[IWZ local] GL PROBE name=go_" + which + " found=0" );
+        return;
+    }
+    // 56 in front of it along its yaw (the object's own facing is where a player stands to use it)
+    yaw = e.angles[1];
+    if ( which == "ribbon" )
+        yaw = yaw + 90;
+    if ( which == "tag" && isdefined( q.tagent ) )
+        yaw = q.tagent.angles[1];                         // the ribbon runs along its yaw: stand beside it, on the hall side (north of the gate line)
+    spot = e.origin + anglestoforward( ( 0, yaw, 0 ) ) * 56;
+    g = playerphysicstrace( spot + ( 0, 0, 32 ), spot - ( 0, 0, 120 ) );
+    self setvelocity( ( 0, 0, 0 ) );
+    self setorigin( g );
+    self setplayerangles( ( 0, yaw + 180, 0 ) );
+    wait 0.3;
+    print( "[IWZ local] GL PROBE name=go_" + which + " found=1 dist=" + int( distance( self.origin, e.origin ) ) );
+}
+
+// the knife: a melee blow on the ribbon's model through the stock damage path
+szegg_hit()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( q.ribbonent ) )
+    {
+        print( "[IWZ local] GL PROBE name=hit found=0" );
+        return;
+    }
+    q.ribbonent dodamage( 100, self.origin, self, self, "MOD_MELEE" );
+    wait 0.5;
+    print( "[IWZ local] GL PROBE name=hit found=1 ribbon=" + q.ribbon );
+}
+
+// a blow that is not a melee one (a bullet): the ribbon is not cut by it
+szegg_shoot()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( q.ribbonent ) )
+        return;
+    q.ribbonent dodamage( 100, self.origin, self, self, "MOD_PISTOL_BULLET" );
+    wait 0.5;
+    print( "[IWZ local] GL PROBE name=shoot ribbon=" + q.ribbon );
+}
+
+// the swing read: the melee button held for a second (the dvar is the module's lab entry), as a bot cannot press it
+szegg_swing()
+{
+    setdvar( "iwz_test_melee", "1" );
+    wait 1;
+    setdvar( "iwz_test_melee", "0" );
+    wait 0.3;
+    print( "[IWZ local] GL PROBE name=swing ribbon=" + level.iwz_q2.ribbon );
+}
+
+// stand in for a Q1 that has done its road (a lab state set on the 19-zone line's data structure; never on the film line)
+szegg_q1_road( v )
+{
+    if ( !isdefined( level.iwz_q1 ) )
+    {
+        print( "[IWZ local] GL PROBE name=q1_road found=0" );
+        return;
+    }
+    level.iwz_q1.road_set = v;
+    level.iwz_q1.armed = v;
+    print( "[IWZ local] GL PROBE name=q1_road found=1 road=" + v );
+}

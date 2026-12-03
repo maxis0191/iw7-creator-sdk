@@ -1,0 +1,232 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_token",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q2 the Zero token: the booth is shut until the Terminus is open, a tap does not take it, a hold does; the board starts at 23:47 and the Tab line reads MINUTES 0/12.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "s0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token_closed",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "closed"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "open"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token_tap",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tap"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token_hold",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "taken"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:s0.q2",
+   "eq": 1,
+   "why": "the egg module runs on this map"
+  },
+  {
+   "do": "expect",
+   "that": "probe:s0.has_token",
+   "eq": 1,
+   "why": "the token use point is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:s0.token",
+   "eq": "none",
+   "why": "the token starts in the booth"
+  },
+  {
+   "do": "expect",
+   "that": "probe:s0.open",
+   "eq": 0,
+   "why": "closed before the Terminus is open"
+  },
+  {
+   "do": "expect",
+   "that": "probe:closed.token",
+   "eq": "none",
+   "why": "the booth refuses before the Terminus is open"
+  },
+  {
+   "do": "expect",
+   "that": "probe:closed.refused",
+   "eq": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:open.open",
+   "eq": 1,
+   "why": "the power opens the Terminus and the egg"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tap.token",
+   "eq": "none",
+   "why": "a tap does not take the token (hold Use)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:taken.token",
+   "eq": "taken",
+   "why": "the hold takes the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:taken.count",
+   "eq": 0,
+   "why": "no minute yet"
+  },
+  {
+   "do": "expect",
+   "that": "probe:taken.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:47",
+   "why": "the board counts from 23:47"
+  },
+  {
+   "do": "expect",
+   "that": "probe:taken.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_0/12",
+   "why": "the Tab line: ZERO TOKEN, MINUTES 0/12"
+  }
+ ]
+}

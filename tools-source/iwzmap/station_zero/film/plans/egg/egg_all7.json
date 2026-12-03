@@ -1,0 +1,589 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_all7",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q3: the token and all seven minutes in the mixed order 23:54, 23:50, 23:53, 23:49, 23:52, 23:48, 23:51: count n after each, the board NOW, the Tab line and the order kept.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_hold",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "breaker"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker_hold",
+   "ent": "iwz_q2_breaker",
+   "near": [
+    4146.0,
+    2750.0,
+    -320.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "hatch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "hatch_hold",
+   "ent": "iwz_q2_hatch",
+   "near": [
+    -1400.0,
+    4296.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "pha"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "phone"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_lift",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phb"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_hang",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phc"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_hold",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a5"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_hold",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a6"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_hold",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "a7"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:a1.count",
+   "eq": 1,
+   "why": "the minute 1 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a1.now",
+   "eq": "23:54",
+   "why": "NOW 23:54"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a1.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:54",
+   "why": "the board shows NOW 23:54"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a1.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line reads 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a1.m54",
+   "eq": 1,
+   "why": "23:54 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a2.count",
+   "eq": 2,
+   "why": "the minute 2 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a2.now",
+   "eq": "23:50",
+   "why": "NOW 23:50"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:50",
+   "why": "the board shows NOW 23:50"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a2.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_2/12",
+   "why": "the Tab line reads 2/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a2.m50",
+   "eq": 1,
+   "why": "23:50 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a3.count",
+   "eq": 3,
+   "why": "the minute 3 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a3.now",
+   "eq": "23:53",
+   "why": "NOW 23:53"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a3.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:53",
+   "why": "the board shows NOW 23:53"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a3.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_3/12",
+   "why": "the Tab line reads 3/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a3.m53",
+   "eq": 1,
+   "why": "23:53 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a4.count",
+   "eq": 4,
+   "why": "the minute 4 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a4.now",
+   "eq": "23:49",
+   "why": "NOW 23:49"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a4.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:49",
+   "why": "the board shows NOW 23:49"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a4.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_4/12",
+   "why": "the Tab line reads 4/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a4.m49",
+   "eq": 1,
+   "why": "23:49 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a5.count",
+   "eq": 5,
+   "why": "the minute 5 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a5.now",
+   "eq": "23:52",
+   "why": "NOW 23:52"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a5.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:52",
+   "why": "the board shows NOW 23:52"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a5.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_5/12",
+   "why": "the Tab line reads 5/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a5.m52",
+   "eq": 1,
+   "why": "23:52 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a6.count",
+   "eq": 6,
+   "why": "the minute 6 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a6.now",
+   "eq": "23:48",
+   "why": "NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a6.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:48",
+   "why": "the board shows NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a6.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_6/12",
+   "why": "the Tab line reads 6/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a6.m48",
+   "eq": 1,
+   "why": "23:48 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.count",
+   "eq": 7,
+   "why": "the minute 7 of 7 (mixed order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.now",
+   "eq": "23:51",
+   "why": "NOW 23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:51",
+   "why": "the board shows NOW 23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_7/12",
+   "why": "the Tab line reads 7/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.m51",
+   "eq": 1,
+   "why": "23:51 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.order",
+   "eq": "23:54+23:50+23:53+23:49+23:52+23:48+23:51",
+   "why": "the order they were done in is kept"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.refused",
+   "eq": 0,
+   "why": "nothing was refused on the way"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.ribdown",
+   "eq": 4,
+   "why": "the ribbon lies on the floor"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.keyvis",
+   "eq": 0,
+   "why": "the key is in the hatch"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.lit",
+   "eq": 0,
+   "why": "the bypass lamps are dark"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.phone",
+   "eq": "done",
+   "why": "the phone is hung up"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.m55",
+   "eq": 0,
+   "why": "the slice-3 minutes are not touched"
+  },
+  {
+   "do": "expect",
+   "that": "probe:a7.m59",
+   "eq": 0,
+   "why": "23:59 is not touched"
+  }
+ ]
+}

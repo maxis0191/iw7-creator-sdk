@@ -793,6 +793,15 @@ def gameplay(m):
     for k, hole in enumerate(((31, 6), (5, 6))):
         x0, y0, x1, y1 = module(*hole)
         B.spawner(m, ((x0 + x1) / 2.0, (y0 + y1) / 2.0, GRID_Z), 270.0, kind='ceiling', layer='gameplay', id='spawn_panel_%d' % (k + 1))
+    # Q3 minute 23:50 (docs/station-zero/zones/arcade.md, modules/egg.gsc): Heel & Key's lost property hatch. The card's x (-1810) is outside the stall (x -1640..-1320): the hatch is a board on the counter's front edge,
+    # east of the marksman buy's board (x -1530..-1450), in the plane of the stall clip's south face (y 4300): a use point behind the clip draws no prompt. The marker is the floor point in front of the board
+    # (the module stands the tagged skate key, a script model, on the board's tray 56 above it; a hold sends it into the hatch). The card's line is on the board.
+    rbox(m, 'hk_hatch_board', [-1420.0, 4297.0, 44.0, -1372.0, 4300.0, 84.0], MAT['alu_black'])
+    rbox(m, 'hk_hatch_tray', [-1412.0, 4293.0, 46.0, -1380.0, 4297.0, 48.0], MAT['alu'])
+    B.sign(m, text='UNCLAIMED - 312', at=(-1396.0, 4296.9, 76.0), normal=(0.0, -1.0, 0.0), size=(40.0, 6.0), font='bahnschrift', color=[0.95, 0.94, 0.88], background=[0.12, 0.12, 0.14],
+           layer='gameplay', id='hk_hatch_sign')
+    B.marker(m, 'egg_hatch', (-1400.0, 4296.0, 0.0), name='lost_property_hatch', yaw=270.0, layer='gameplay', id='arc_marker_egg_hatch')
+    REPORT['egg_hatch'] = [-1400.0, 4296.0, 0.0]
 
 
 def cameras(m):

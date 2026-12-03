@@ -525,6 +525,11 @@ def gameplay(m):
           ('conv_spawn_ceiling_a', (3600.0, 2500.0, ZT), 270.0, 'ceiling'), ('conv_spawn_ceiling_b', (3900.0, 2760.0, ZT), 270.0, 'ceiling'), ('conv_spawn_vestibule', (3096.0, 3080.0, ZD), 270.0, 'ground')]
     for idn, at, yaw, kind in sp:
         B.spawner(m, at, yaw, kind=kind, layer='conv_gameplay', id=idn)
+    # Q3 minute 23:54 (docs/station-zero/zones/converter_hall.md, modules/egg.gsc): the card's north-wall switchboard is the east wall's (x 4156..4184, eight panels y 2300..2780): the bypass feed is panel 8
+    # (y 2720..2780, centre 2750), its knife switch handle at x about 4150; the marker is the floor point in front of it (the module stands the breaker handle 88 above it, three bypass lamps above the cornice).
+    # G-2's tag: the baked plate (conv_sign_g2_tag) stays on the north wall; the DO NOT RESTART tag itself is a script model at G-2's east end (clip ends x 3516), wired to the frame, the module moves it.
+    B.marker(m, 'egg_bypass', (4146.0, 2750.0, ZD), name='bypass_breaker', yaw=180.0, layer='conv_gameplay', id='conv_marker_egg_bypass')
+    B.marker(m, 'egg_g2tag', (3520.0, 2930.0, ZD), name='g2_tag', yaw=0.0, layer='conv_gameplay', id='conv_marker_egg_g2tag')
     # the louvres the two wall spawners come out of, and the ceiling trays' mouths
     K.rbox([HX1 - 1.4, 2850.0, ZD + 4.0, HX1 - 0.3, 2910.0, ZD + 50.0], MAT['black'], c=0.3)
     K.rbox([3570.0, HY1 - 1.4, ZD + 4.0, 3630.0, HY1 - 0.3, ZD + 50.0], MAT['black'], c=0.3)

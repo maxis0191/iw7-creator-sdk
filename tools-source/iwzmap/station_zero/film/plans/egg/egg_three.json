@@ -1,0 +1,227 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_three",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q2 slice 1: the token and the three minutes in the order 23:51, 23:49, 23:48: count 3/12, the order kept, the board and the Tab line.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_hold",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "t1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "t2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_hold",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "t3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:t1.count",
+   "eq": 1,
+   "why": "the first minute (any order)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t1.now",
+   "eq": "23:51",
+   "why": "NOW 23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t2.count",
+   "eq": 2,
+   "why": "the second"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:49",
+   "why": "NOW is the last minute filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.count",
+   "eq": 3,
+   "why": "MINUTES 3/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.order",
+   "eq": "23:51+23:49+23:48",
+   "why": "the order they were done in is kept"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:48",
+   "why": "the board shows NOW 23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_3/12",
+   "why": "the Tab line reads 3/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.m48",
+   "eq": 1,
+   "why": "23:48"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.m49",
+   "eq": 1,
+   "why": "23:49"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.m51",
+   "eq": 1,
+   "why": "23:51"
+  },
+  {
+   "do": "expect",
+   "that": "probe:t3.m50",
+   "eq": 0,
+   "why": "the others are not touched"
+  }
+ ]
+}
