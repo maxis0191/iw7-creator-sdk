@@ -30,7 +30,7 @@ DOOR = (3836.0, 3964.0, 0.0, 112.0)             # the Arcade wall's opening: y r
 STAIR_X0 = -3200.0                              # the foot of the stair (floor level); it climbs east to the sill at x -3000
 ROW_X = (-3560.0, -3240.0)
 BUNK_Y = [4010.0 + 84.0 * k for k in range(8)]
-CAGE_I, CAGE_R = 2.4, 0.8                      # LP tunables: the caged bars (catalogue 0.405 / 154 x these)
+CAGE_I, CAGE_R = 3.8, 0.8                      # LP tunables: the caged bars (catalogue 0.405 / 154 x these)
 BULK_I, BULK_R = 1.0, 1.0
 KEY_I, KEY_R = 2.5, 2.0
 RED_I = 0.5
@@ -183,6 +183,8 @@ def lobby(m):
     K.rbox([tx - 0.6, ty - 18.0, F + 44.0, tx + 0.6, ty - 17.0, F + 78.0], MAT['alu'], c=0.1)
     K.place(m, 'lag_portable_radio', tx - 4.0, ty + 18.0, z=F + 31.0, yaw=90.0, id='sh_radio_small', layer='sh_dress')
     K.place(m, 'p7_cai_chair_wood', tx + 36.0, ty, yaw=180.0, z=F, id='sh_radio_chair', layer='sh_dress')
+    K.place(m, 'com_office_book_red_flat', tx + 6.0, ty + 6.0, yaw=75.0, z=F + 31.0, id='sh_ledger_closed', layer='sh_dress')       # the warden's ledger, closed (render only; the minute-23:56 log is the egg's object)
+    K.place(m, 'characters_accessories_pencil', tx + 2.0, ty - 4.0, yaw=20.0, z=F + 31.0, id='sh_pencil', layer='sh_dress')
     B.sign(m, text=copy_get('sh_radio', 'CD NET - STANDBY - 640 AND 1240'), at=(tx + 12.4, ty - 8.0, F + 50.0), normal=(1.0, 0.0, 0.0), size=(30.0, 5.0), font='bahnschrift', color=[0.08, 0.08, 0.08],
            background=[0.8, 0.9, 0.8], layer='sh_joinery', id='sh_sign_radio')
 
@@ -294,9 +296,9 @@ def lights(m):
     # caged ceiling bars (underside of the x ribs at CS - 8): lit ones along the middle aisle and the side aisles, dead ones between
     lit = [(-3400.0, 3880.0), (-3400.0, 4340.0), (-3700.0, 4040.0), (-3100.0, 4200.0), (-3700.0, 4440.0), (-3100.0, 4600.0)]
     for k, (x, y) in enumerate(lit):
-        B.fixture(m, 'industrial_strip', (x, y, CS - 8.0), 90.0, kelvin=4000, intensity=CAGE_I, radius=CAGE_R, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_cage_%d' % k)
+        B.fixture(m, 'industrial_strip', (x, y, CS - 8.0), 90.0, kelvin=4000, intensity=CAGE_I, radius=CAGE_R, group='emergency', bake='bounce', zone='shelter7', layer='sh_lights', id='sh_cage_%d' % k)
     for k in range(len(lit)):
-        m.update('sh_cage_%d_l1' % k, inner=20.0, outer=48.0)
+        m.update('sh_cage_%d_l1' % k, inner=12.0, outer=34.0, shadows=True)
     for k, (mdl, x, y, dz) in enumerate((('me_lightfluohang_damaged', -3400.0, 4120.0, 0.0), ('me_lightfluohang', -3400.0, 4580.0, -13.22), ('me_lightfluohang_damaged', -3700.0, 4240.0, 0.0), ('me_lightfluohang', -3100.0, 4000.0, -13.22))):
         K.place(m, mdl, x, y, yaw=0.0, z=CS - 8.0 + dz, id='sh_dead_cage_%d' % k, layer='sh_lights')
     # dead bulkheads on the long walls (the off model of the lamp), one lit caged bulkhead in the stair pocket over the tool cabinet
@@ -315,7 +317,7 @@ def lights(m):
 
 def gameplay(m):
     K.layer(m, 'gameplay')
-    B.zone(m, 'shelter7', [X0, Y0, F - 16.0, X1, Y1, CS + 14.0], probe=[0.30, 0.28, 0.24, 0.35], layer='sh_gameplay', id='zone_shelter7')
+    B.zone(m, 'shelter7', [X0, Y0, F - 16.0, X1, Y1, CS + 14.0], probe=[0.20, 0.19, 0.17, 0.25], layer='sh_gameplay', id='zone_shelter7')
     B.door(m, 'd_arcade_shelter', [X1, DOOR[0], 0.0, X1 + WT, DOOR[1], DOOR[3]], 1250, zones=['arcade', 'shelter7'], layer='sh_gameplay', id='door_D7')
     B.wheel(m, (-3400.0, Y0 + 24.0, F), 90.0, layer='sh_gameplay', id='wheel_shelter7')
     B.wallbuy(m, (X0 + 6.0, 3830.0, F), 'heavy_shotgun', 1500, 0.0, layer='sh_gameplay', id='sh_buy_heavy_shotgun')
