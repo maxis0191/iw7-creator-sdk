@@ -283,6 +283,51 @@ def density(m):
            background=[0.95, 0.78, 0.1], layer='conv_joinery', id='conv_sign_staff')
 
 
+def floor_run(m, a, b, z, mat, r=2.2, n=6):
+    K.soup.add(MAT[mat], EC.rod((a[0], a[1], z), (b[0], b[1], z), r, n=n))
+
+
+def density2(m):
+    """second density pass (C1 draft 2): switchgear cabinets on the long walls, conduit and cable runs at three heights, floor clusters off the lanes, rubber mats under the machines"""
+    K.layer(m, 'dress')
+    # air ducts along both long walls over the cable runs, wall fans, shut-off panels
+    for wy, yaw in ((HY0 + 16.0, 0.0), (HY1 - 16.0, 0.0)):
+        for k in range(7):
+            put(m, 'duct_metal_rectangle_straight_128', 3280.0 + 128.0 * k + 64.0, wy, z=ZT - 112.0, yaw=yaw)
+    put(m, 'misc_wall_mounted_fan_01', 3600.0, HY0 + 14.0, z=ZD + 150.0, yaw=90.0)
+    put(m, 'emergency_shutoff_sm_panel_01', 4000.0, HY0 + 2.0, z=ZD + 120.0, yaw=90.0)
+    put(m, 'wall_mounted_pipes_01', 3060.0, HY1 - 10.0, z=ZD + 100.0, yaw=270.0)
+    # conduit and cable runs along the long walls: three heights, dark and one copper pair, with brackets
+    for wy, sgn in ((HY0, 1.0), (HY1, -1.0)):
+        for zz, mat, r in ((ZD + 128.0, 'girder', 2.0), (ZD + 136.0, 'girder', 2.0), (ZD + 214.0, 'copper', 2.6), (ZD + 222.0, 'copper', 2.6)):
+            floor_run(m, (3210.0 if wy == HY0 else 3530.0, wy + sgn * 4.0), (4030.0, wy + sgn * 4.0), zz, mat, r=r)
+        for x in [3260.0 + 120.0 * k for k in range(7)]:
+            K.rbox([x - 3.0, wy + (0.0 if sgn > 0 else -8.0), ZD + 120.0, x + 3.0, wy + (8.0 if sgn > 0 else 0.0), ZD + 230.0], MAT['steel2'], c=0.3)
+    # east wall: conduits down from the roof to the board
+    for y in (2790.0, 2810.0, 2830.0, 2850.0):
+        floor_run(m, (4176.0, y), (4176.0, y), ZD + 4.0, 'girder')
+    # rubber mats under the converters and before the cages
+    for cx in (3300.0, 3480.0):
+        K.rbox([cx - 100.0, 2240.0 + 62.0, ZD + 0.2, cx + 100.0, 2240.0 + 122.0, ZD + 0.8], MAT['rubber'], c=0.2)
+    for cx, cy, _ in CAGES:
+        K.rbox([cx - 90.0, cy - 90.0, ZD + 0.2, cx + 90.0, cy + 90.0, ZD + 0.7], MAT['rubber'], c=0.2)
+    # floor clusters off the lanes: NE (spare insulators, a trolley), SE, the stair foot
+    put(m, 'crr_industrial_cart_sm', 3720.0, 2810.0, yaw=0.0, clip=True)
+    put(m, 'electric_insulator_01', 3680.0, 2840.0, clip=True)
+    put(m, 'electric_insulator_01', 3720.0, 2850.0, clip=True)
+    put(m, 'com_pallet_stack', 3790.0, 2830.0, yaw=90.0, clip=True)
+    put(m, 'com_wooden_pallet', 4090.0, 2420.0, clip=True)
+    put(m, 'com_barrel_black', 4085.0, 2420.0, z=ZD + 7.0)
+    put(m, 'com_barrel_tan_rust', 4100.0, 2440.0, z=ZD + 7.0)
+    put(m, 'p7_crate_wood_01_short', 4140.0, 2420.0, clip=True)
+    put(m, 'p7_crate_wood_01_tall', 4140.0, 2455.0, clip=True)
+    put(m, 'machinery_generator_portable_01', 4110.0, 2380.0, yaw=90.0, clip=True)
+    put(m, 'ctl_light_spotlight_generator_on', 3160.0, 2780.0, yaw=0.0, clip=True)
+    put(m, 'p7_cai_work_table_metal_03_red', 3250.0, 2430.0, yaw=0.0, clip=True)
+    put(m, 'veh_parts_large_toolbox', 3250.0, 2420.0, z=ZD + 36.0)
+    put(m, 'equipment_industrial_toolbox_01', 3250.0, 2445.0, z=ZD + 36.0)
+
+
 def switchboard(m):
     """eight black marble panels on the east wall: brass meters, knife switches on porcelain; the fifth panel is the Flashover trap's (static stand-in: its switch, lamp and plate, no script)"""
     K.layer(m, 'joinery')
@@ -458,7 +503,7 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3560.0, 2420.0, ZD + 62.0), 60.0, 4.0),
-            ('east_hall_board', (3980.0, 2540.0, ZD + 62.0), 0.0, 2.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
+            ('east_hall_board', (3900.0, 2540.0, ZD + 62.0), 0.0, -14.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
             ('east_hall_conv', (3760.0, 2450.0, ZD + 62.0), 190.0, 3.0), ('east_hall_crane', (3400.0, 2800.0, ZD + 62.0), 15.0, 14.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
@@ -480,6 +525,7 @@ def build(m, A=None):
     busbars(m)
     dressing(m)
     density(m)
+    density2(m)
     lights(m)
     gameplay(m)
     cameras(m)
