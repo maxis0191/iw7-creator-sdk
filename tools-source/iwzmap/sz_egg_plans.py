@@ -371,7 +371,7 @@ def egg_min57(P):
          exp('probe:k0.refused', 'ge', 1, 'the refusal is counted'), exp('probe:k0.crownparts', 'eq', 3, 'the crown is three pieces'), exp('probe:k0.crownshown', 'eq', 0, 'none shown yet'),
          exp('probe:k1.crown', 'eq', 'stencil', 'without the can the crown stays a stencil'), exp('probe:k1.refused', 'ge', 2, 'the second refusal is counted'),
          exp('probe:k2.can', 'eq', 'stash', 'a tap does not take the can'),
-         exp('probe:k3a.can', 'eq', 'carried', 'a hold takes the can'), exp('probe:k3a.items', 'eq', 'KINGS\'_CYAN_CAN', 'the Tab screen lists the can'), exp('probe:k3a.m57', 'eq', 0, 'not done until the crown is finished'),
+         exp('probe:k3a.can', 'eq', 'carried', 'a hold takes the can'), exp('probe:k3a.items', 'eq', 'KINGS\'_CYAN_PAINT_CAN', 'the Tab screen lists the can'), exp('probe:k3a.m57', 'eq', 0, 'not done until the crown is finished'),
          exp('probe:k3b.crown', 'eq', 'done', 'the crown is finished'), exp('probe:k3b.crownshown', 'eq', 3, 'all three painted pieces are shown'), exp('probe:k3b.can', 'eq', 'used', 'the can is spent'),
          exp('probe:k3b.items', 'eq', 'none', 'nothing carried')]
     e += minute_expect(57, 'k3b', '23:57', 1, '23:57')
@@ -399,7 +399,7 @@ def egg_min59(P):
          exp('probe:z1.claimed', 'eq', 0, 'a tap does not claim a number'), exp('probe:z1.capsule', 'eq', 'sealed', 'still sealed'),
          exp('probe:z2a.claimed', 'eq', 1, 'the one living player claimed his number'), exp('probe:z2a.capsule', 'eq', 'open', 'the lid is open'), exp('probe:z2a.lid', 'eq', 'open', 'lid state'),
          exp('probe:z2a.lidang', 'ne', 0, 'the lid model turned (read from the entity)'), exp('probe:z2a.tape', 'eq', 'inside', 'the tape lies inside'), exp('probe:z2a.tapevis', 'eq', 1, 'the tape is shown'),
-         exp('probe:z2b.tape', 'eq', 'taken', 'a hold takes the tape'), exp('probe:z2b.items', 'eq', 'STRAND\'S_EIGHTH_TAPE', 'the Tab screen lists the tape')]
+         exp('probe:z2b.tape', 'eq', 'taken', 'a hold takes the tape'), exp('probe:z2b.items', 'eq', 'DR._STRAND\'S_TAPE_8', 'the Tab screen lists the tape')]
     e += minute_expect(59, 'z2a', '23:59', 1, '23:59')
     return plan('egg_min59', 'Q4 minute 23:59, the Parlour: the capsule needs the token and a hold from every living player (one player here); the lid turns, the tape lies inside and is taken; board NOW 23:59.', s + e)
 
