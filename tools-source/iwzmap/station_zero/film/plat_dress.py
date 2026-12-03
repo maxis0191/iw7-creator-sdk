@@ -420,9 +420,6 @@ def spawners(m):
         for dx, dy, yw, sc in ((-8.0, 1226.0, 130.0, 2.0), (22.0, 1222.0, 10.0, 1.8), (-44.0, 1234.0, 70.0, 1.5), (46.0, 1236.0, 200.0, 1.6), (6.0, 1240.0, 300.0, 1.2)):
             place('debris_concrete_rubble_sm_11', x + dx, dy, yaw=yw + 40.0 * k, z=PIT, scale=sc, tag='ballast_rubble', layer='plat_gameplay')
         ids.append(B.spawner(m, (x, 1300.0, PIT), 90.0, layer='plat_gameplay', id='plat_spawn_ballast_%d' % (k + 1)))
-    # CH1 (3 Dec 2026): the pit's only climb-outs are the wells (x -2112..-1904 and 1904..2112), so the zombies of the heap at x -500 walked about 1,900 units and were culled at 45 s
-    # before they reached the deck. A short flight on the pit's north wall beside that heap: from the pit ledge (z -368, y 1472) to the deck (z -320, y 1568), 6 x (8 x 16)
-    B.stair(m, (-500.0, 1472.0, -368.0), 90.0, 6, 8.0, 16.0, MAT['concrete'], width=128.0, name='plat_pit_climb_4', layer='plat_gameplay', id='plat_pit_climb_4')
     # the tunnel's dark: inside platform_a just east of the tunnel's door frame (x -2400); cables hang at the frame, rubble at its foot; the dark is the tunnel itself
     for k, yy in enumerate((1466.0, 1512.0)):
         place('hanging_wires_01_multicolored', -2390.0, yy, yaw=0.0, z=-330.0, tag='tunnel_wires', layer='plat_gameplay')
