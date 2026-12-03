@@ -13,7 +13,10 @@ LIT_VISION = {
     'veilStrength': '0.04',
     'fogMaxOpacity': '0.65',   # R7: 0.95 -> 0.65 (R7-LOOK: fog was the haze; 0.65 puts all_ps 43 and floor_ps 12.7 at stock's 37-40 / 9-12)
     'fogDensity': '30',
-    'tonemapAutoExposureAdjust': '-1.5',   # R7: with the thinner fog the frame is brighter; -1.5 keeps lum 0.068 (stock 0.057-0.065)
+    # W5 (3 Dec 2026): exposure LOCKED (finding X1: auto exposure re-exposes every view to the same mean, p50 0.17-0.18, so a lighting pass cannot show; locked at -2 the
+    # Arcade's bright and dim views split to 0.128 / 0.070, no clipping). The old auto adjust -1.5 (R7: lum 0.068) is inert once tonemapAuto is 0 and is dropped.
+    'tonemapAuto': '0',
+    'tonemapExposureAdjust': '-2.0',
     'tonemapGrainStrength': '0',           # R7: cp_zmb's 0.08 doubled the frame's high-frequency noise (grain_hp 0.0076 against stock 0.0035); stock cp_disco is 0
     'volumetricAmbientBrightness': '0.2',
     'volumetricAirDensity': '0.02',
