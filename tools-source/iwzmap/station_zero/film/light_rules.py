@@ -35,16 +35,18 @@ LIT_VISION = {
 
 # X2 (3 Dec 2026): the light level of each zone, in stops (a light's intensity x 2^k). Source: C:/studio-data/sz/film/station/integ12/proof/k_choose.py + LEVELS.md, the W5
 # model (integ11/proof/exposure.py: pooled luma of the integ11 frames -> linear scene value through sRGB and iwz_tonemap's curve, x 2^k, back) at each zone's CURRENT locked
-# section exposure. Priority: p5 >= 0.015 and share over 0.95 <= 0.5 % first; then p50 nearest 0.11; k clamped to [-4, +3] in 1/8 steps. Per-zone exposure is impossible (no
+# section exposure. Priority: p5 >= 0.015 and share over 0.95 <= 0.5 % first, then p50 nearest 0.11. The original search used [-4, +3] in 1/8 steps.
+# Lighting polish refines that table against the measured integ12 histograms (proof/exposure_integ12.json); Parlour goes below the search floor to -4.5.
+# Studio applies these stops directly. Per-zone exposure is impossible (no
 # spare stock vision name is left), so one exposure family fits all and the lights are balanced at the source, like sets lit by a crew.
 # platform_a: k = 0 (its clipping is lamps in the frame, not a level). boneyard and exchange: p5 and the clip cannot both be met (fire / lamps in frame): the black floor is kept,
 # a small k takes the clip down. terminus: k = 0 on purpose: its vision is AUTO exposure (terminus.py, tonemapAutoExposureAdjust -0.8, mean 0.45 by design), which would undo any
 # change of light; a zone in no entry (and light in no zone) is k = 0. Applied by Studio (Doc.expand -> expand.scale_lights_by_zone): only lights, never emissive surfaces,
 # lit models, fx, sun or sky.
 ZONE_LIGHT_LEVEL = {
-    'arcade': 2.875, 'boneyard': -0.25, 'breach': -3.0, 'car_barn': 1.875, 'converter_hall': -2.125, 'cordon': 1.5, 'esc_east': 0.75,
-    'exchange': -0.25, 'fare_annex': 0.875, 'parlour': -4.0, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 1.5, 'signal_cabin': 0.875,
-    'staff_stair': -2.625, 'stair_a': 1.0, 'sump': 2.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -1.625,
+    'arcade': 3.0, 'boneyard': -0.625, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.0, 'cordon': 1.5, 'esc_east': 0.75,
+    'exchange': -0.375, 'fare_annex': 0.875, 'parlour': -4.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.625, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
 }
 
 

@@ -305,7 +305,7 @@ def lights(m):
     # dead bulkheads on the long walls (the off model of the lamp), one lit caged bulkhead in the stair pocket over the tool cabinet
     for k, (x, y, fc) in enumerate(((X0, 4290.0, 0.0), (X0, 4470.0, 0.0), (X1, 4380.0, 180.0), (-3640.0, Y1, 270.0))):
         B.prop(m, 'cs_cargoship_wall_light_off', (x, y, F + 150.0), yaw=fc + 90.0, layer='sh_lights', id='sh_dead_bulkhead_%d' % k)
-    B.fixture(m, 'bulkhead', (-3130.0, Y0, F + 150.0), 90.0, kelvin=5000, intensity=BULK_I, radius=BULK_R, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_bulkhead_pocket')
+    B.fixture(m, 'bulkhead', (-3130.0, Y0, F + 150.0), 90.0, kelvin=3400, intensity=BULK_I, radius=BULK_R, group='emergency', bake='baked', zone='shelter7', layer='sh_lights', id='sh_bulkhead_pocket')
     # the warden's desk lamp: the warm key. Bounce mode: the engine draws its pool and shadows (the radio, the chair, the locker), the lightmap keeps the bounce
     B.fixture(m, 'desk_lamp', (-3752.0, 3796.0, F + 31.0), 0.0, kelvin=2500, intensity=KEY_I, radius=KEY_R, group='emergency', bake='bounce', zone='shelter7', layer='sh_lights', id='sh_desk_lamp')
     for lid in ('sh_desk_lamp_l1',):
@@ -318,7 +318,7 @@ def lights(m):
 
 def gameplay(m):
     K.layer(m, 'gameplay')
-    B.zone(m, 'shelter7', [X0, Y0, F - 16.0, X1, Y1, CS + 14.0], probe=[0.14, 0.133, 0.119, 0.175], layer='sh_gameplay', id='zone_shelter7')
+    B.zone(m, 'shelter7', [X0, Y0, F - 16.0, X1, Y1, CS + 14.0], probe=[0.147, 0.132, 0.105, 0.175], layer='sh_gameplay', id='zone_shelter7')
     B.door(m, 'd_arcade_shelter', [X1, DOOR[0], 0.0, X1 + WT, DOOR[1], DOOR[3]], 1250, zones=['arcade', 'shelter7'], layer='sh_gameplay', id='door_D7')
     B.wheel(m, (-3400.0, Y0 + 24.0, F), 90.0, layer='sh_gameplay', id='wheel_shelter7')
     B.wallbuy(m, (X0 + 6.0, 3830.0, F), 'heavy_shotgun', 1500, 0.0, layer='sh_gameplay', id='sh_buy_heavy_shotgun')

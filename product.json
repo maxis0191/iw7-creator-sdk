@@ -1002,6 +1002,7 @@
     "tools-source/iwzmap/station_zero/film/terminus_tiles.py",
     "tools-source/iwzmap/station_zero/film/terminus_tiles2.py",
     "tools-source/iwzmap/station_zero/film/test_clearance.py",
+    "tools-source/iwzmap/station_zero/film/test_light_levels.py",
     "tools-source/iwzmap/station_zero/film/tiles.py",
     "tools-source/iwzmap/station_zero/film/top_band.py",
     "tools-source/iwzmap/station_zero/film/train_open.py",

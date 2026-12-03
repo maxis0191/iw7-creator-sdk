@@ -413,7 +413,7 @@ def lights(m):
 # two runtime omnis a car (cars 1 to 4 keep them) flooded the silver interior and, by bounce through the windows and door bays, the whole tunnel roof (integ9: party_car p50 0.37, tunnel roof burnt).
 PARTY_TUBES = {5: ((-165.0, 'dead'), (-55.0, 'on'), (55.0, 'on'), (165.0, 'on')),
                6: ((-165.0, 'on'), (-55.0, 'flicker'), (55.0, 'dead'), (165.0, 'on'))}
-TUBE_I, TUBE_R, TUBE_K = 1.2, 0.55, 3000            # catalogue intensity x, radius x, colour temperature of a strip light
+TUBE_I, TUBE_R, TUBE_K = 0.56, 0.62, 3000            # catalogue intensity x, radius x, colour temperature of a strip light
 
 
 def lights_tunnel_cars(m):
@@ -424,8 +424,10 @@ def lights_tunnel_cars(m):
         for k, (dx, st) in enumerate(PARTY_TUBES[n]):
             if st == 'dead':
                 continue
-            B.fixture(m, 'ceiling_tube', (c + dx, Y, -205.0), 0.0, kelvin=TUBE_K, intensity=TUBE_I * (0.6 if st == 'flicker' else 1.0), radius=TUBE_R,
-                      group='flicker' if st == 'flicker' else 'emergency', bake='baked', layer='train_lights', id='train_tube_c%d_%d' % (n, k))
+            # Keep each pool over its own row of seats and off the gangway end walls.
+            ids = B.fixture(m, 'ceiling_tube', (c + dx, Y, -205.0), 0.0, kelvin=TUBE_K, intensity=TUBE_I * (0.6 if st == 'flicker' else 1.0), radius=TUBE_R,
+                            group='flicker' if st == 'flicker' else 'emergency', bake='baked', layer='train_lights', id='train_tube_c%d_%d' % (n, k))
+            m.update(ids[1], inner=25.0, outer=60.0, shadows=True)
             out.append((n, c + dx, st))
     REPORT['tunnel_cars_tubes'] = out
 

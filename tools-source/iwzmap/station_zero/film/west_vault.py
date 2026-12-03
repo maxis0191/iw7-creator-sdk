@@ -573,7 +573,7 @@ def wheel_floor(m):
 def lights(m):
     """warm work lamps in pools (hung below the truss line so the beams do not smear the floor), a key on the drum"""
     K.layer(m, 'lights')
-    pools = [(-4010.0, 2500.0, 2300, 1.3, 1.3, 'bv_lamp_desk'), (-4250.0, 2480.0, 2300, 2.6, 1.6, 'bv_lamp_lever'), (-4600.0, 3120.0, 2400, 2.0, 1.6, 'bv_lamp_bay_w'),
+    pools = [(-4010.0, 2500.0, 2300, 1.3, 1.3, 'bv_lamp_desk'), (-4600.0, 3120.0, 2400, 2.0, 1.6, 'bv_lamp_bay_w'),
              (-3990.0, 2800.0, 2300, 2.2, 1.6, 'bv_lamp_door'), (-4180.0, 3380.0, 2500, 1.2, 1.3, 'bv_lamp_organ'), (-3900.0, 3150.0, 2300, 1.9, 1.5, 'bv_lamp_bench'),
              (-4800.0, 2600.0, 2400, 1.0, 1.3, 'bv_lamp_sw'), (-4750.0, 3250.0, 2400, 1.0, 1.3, 'bv_lamp_nw')]
     for x, y, kelvin, inten, rad, idn in pools:
@@ -583,6 +583,19 @@ def lights(m):
     B.fixture(m, 'beacon_wall', (LEVER_X + 110.0, Y0 + 1.0, F + 120.0), 90.0, group='emergency', bake='baked', zone='vault', layer='bv_lights', id='bv_beacon_lever')
     B.fixture(m, 'bulkhead', (-4700.0, Y1 - 1.0, GAL_Z + 120.0), 270.0, kelvin=3200, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='vault', layer='bv_lights', id='bv_bulk_gallery')
     B.fixture(m, 'wall_sconce', (X1 - 1.0, 2960.0, F + 150.0), 270.0, kelvin=2500, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='vault', layer='bv_lights', id='bv_sconce_door')
+    # A bracket-mounted service spot rakes across the reverser handle and its brass frame.
+    lever_mount = (LEVER_X - 62.0, Y0 + 92.0, F + 225.0)
+    lever_target = (LEVER_X, Y0 + 12.0, F + 76.0)
+    d = [v - a for v, a in zip(lever_target, lever_mount)]
+    yaw = math.degrees(math.atan2(d[1], d[0]))
+    tilt = math.degrees(math.atan2(math.hypot(d[0], d[1]), -d[2]))
+    ids = B.fixture(m, 'track_spot', lever_mount, facing=yaw, kelvin=3000, intensity=2.2, radius=1.35,
+                    group='emergency', bake='baked', zone='vault', layer='bv_lights', id='bv_lever_key')
+    m.update(ids[0], angles=[-round(tilt, 1), round(yaw, 1), 0.0])
+    dx = [v - a for v, a in zip(lever_target, m.get(ids[1])['origin'])]
+    ln = math.sqrt(sum(v * v for v in dx))
+    m.update(ids[1], dir=[round(v / ln, 4) for v in dx], inner=18.0, outer=33.0, shadows=True)
+    rod((lever_mount[0], Y0, lever_mount[2]), lever_mount, 1.25, S['iron'])
     # the key: a track spot on a rod above the door lane, aimed at the drum's east face (as the Terminus' machine key, bake 'bounce')
     top = (-4090.0, 2900.0, 170.0)
     aim = (SPOKE_FACE, DRUM[1], DRUM[2] - 20.0)

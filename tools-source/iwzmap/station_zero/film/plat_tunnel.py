@@ -12,7 +12,7 @@ another at x 3000, with a rubble heap in it and no navigation (the base's `pit` 
   (d) the cess: a raised walkway on the south side, top -320, y 1216..1407, x 2592..3500, a kerb and a yellow edge line, four steps of 16 (the stock stair construction: step solids,
       the exporter adds the clip ramp) from the pit floor at its west end;
   (e) the roller door at x 3500 (closed, a stock shutter material, guides, hood), a signal head with a red lens at the far end;
-  (f) zone `tunnel_e` (open link to platform_a), baked bulkhead lamps on the south wall (two lit), cable runs, dressing, three spawners (cess ground, track-bed ground, wall vent), cameras.
+  (f) zone `tunnel_e` (open link to platform_a), baked bulkhead lamps on the south wall (two walkway pools and two window fills), cable runs, dressing, three spawners (cess ground, track-bed ground, wall vent), cameras.
 Coordinates as plat_west: yaw 0 = +x, 90 = +y; eye = floor + 62.
 """
 import math
@@ -292,13 +292,20 @@ def door(m):
 def lights(m):
     m.use('plat_tunnel')
     xs = [2520.0 + 240.0 * k for k in range(5)]
-    lit = (1, 4)
+    walkway_lamps = (1, 4)
+    window_lamps = (0, 2)
     for k, x in enumerate(xs):
-        if k in lit:
+        if k in walkway_lamps:
             B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.45, radius=1.6, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
+        elif k in window_lamps:
+            # Faint cross-light from the cess wall catches the glazing and frames of cars 5 and 6.
+            ids = B.fixture(m, 'bulkhead', (x, Y0, -240.0), 90.0, kelvin=3400, intensity=0.28, radius=1.55,
+                            group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_window_fill_%d' % k)
+            m.update(ids[1], dir=[0.0, 0.9988, -0.05], inner=16.0, outer=40.0, shadows=True)
         else:
             B.prop(m, 'cs_cargoship_wall_light_off', (x, Y0, -258.0), yaw=180.0, layer='plat_tunnel', id='tun_lamp_%d_off' % k)
-    REPORT['lights'] = {'lamps_x': xs, 'lit': [xs[i] for i in lit], 'kind': 'cs_cargoship_wall_light, baked, 2700 K, no shadows', 'signal_lens': 'red, baked at the lens'}
+    REPORT['lights'] = {'lamps_x': xs, 'lit': [x for k, x in enumerate(xs) if k in walkway_lamps + window_lamps],
+                        'kind': 'baked bulkheads: 2700 K walkway pools, 3400 K shadowed window fill', 'signal_lens': 'red, baked at the lens'}
 
 
 # ------------------------------------------------------------------------------------------------ dressing

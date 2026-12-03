@@ -243,6 +243,11 @@ def ceiling(m):
             B.prop(m, 'cp_disco_fluorescent_light_off', (x, COL_Y + 100.0, GRID_Z - 1.0), yaw=0.0, layer='ceiling', id='tube_dead_%d' % k)
     for k, x in enumerate((-2620.0, -1810.0)):
         B.prop(m, 'cp_disco_fluorescent_light_off', (x, 4120.0, GRID_Z - 1.0), yaw=0.0, layer='ceiling', id='tube_dead_n_%d' % k)
+    # Low-output fluorescent fill over the west bench and centre seating. The south-wall sconce grazes the ceiling edge.
+    for name, x, y, strength in (('west', -2750.0, 3818.0, 0.13), ('island', SH.ISLANDS[1], SH.ISLAND_Y, 0.16)):
+        ids = fix(m, 'ceiling_tube', (x, y, GRID_Z - 3.0), kelvin=3900, intensity=strength, radius=0.95, id='arc_seating_' + name)
+        m.update(ids[1], inner=28.0, outer=58.0, shadows=True)
+    fix(m, 'wall_sconce', (-1690.0, YS + 0.5, GRID_Z - 56.0), 90.0, kelvin=3400, intensity=0.09, radius=0.9, id='arc_ceiling_sconce')
 
 
 # ================================================================================================ the shop row
