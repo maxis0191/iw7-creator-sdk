@@ -538,7 +538,7 @@ def cameras(m):
     K.layer(m, 'cams')
     cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3560.0, 2420.0, ZD + 62.0), 60.0, 4.0),
             ('east_hall_board', (3850.0, 2400.0, ZD + 62.0), 20.0, -10.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
-            ('east_hall_conv', (3760.0, 2450.0, ZD + 62.0), 190.0, 3.0), ('east_hall_crane', (3400.0, 2800.0, ZD + 62.0), 15.0, 14.0)]
+            ('east_hall_conv', (3650.0, 2500.0, ZD + 62.0), 213.0, 2.0), ('east_hall_crane', (3400.0, 2800.0, ZD + 62.0), 15.0, 14.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
     REPORT['cameras'] = [c[0] for c in cams]
