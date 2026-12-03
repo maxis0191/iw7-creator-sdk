@@ -131,12 +131,12 @@ def furnish(m, WP):
     f.rug(-3060.0, 2662.0, -2760.0, 2760.0, outer='walnut', inner='carpet_r', border=5.0)
 
     # ---- table groups: the passengers' waiting islands (two tipped chairs, a tea set, a lamp on each)
-    f.table_group(-2440.0, 2850.0, yaw=90.0, chairs=4, tipped=(1,), tag='g1')
+    f.table_group(-2440.0, 2850.0, yaw=90.0, chairs=4, tag='g1')
     f.table_group(-2640.0, 3225.0, yaw=0.0, chairs=4, tag='g3')
-    f.table_group(-3170.0, 3215.0, yaw=0.0, chairs=4, tipped=(2,), tag='g4')
+    f.table_group(-3170.0, 3215.0, yaw=0.0, chairs=4, tag='g4')
     f.table_group(-2880.0, 3255.0, yaw=90.0, chairs=3, tea=True, tag='g5')
     f.table_group(-3400.0, 3180.0, yaw=0.0, chairs=3, tag='g6')
-    f.table_group(-3400.0, 2790.0, yaw=90.0, chairs=4, tipped=(3,), tag='g7')
+    f.table_group(-3400.0, 2790.0, yaw=90.0, chairs=4, tag='g7')
 
     # ---- banquettes along the south wall (walnut frame, red patterned seat and back), a frame and a sconce bay over each
     def banquette(x0, x1, y_wall, depth, face_y, tag, back_h=44.0, seat_h=17.0):
@@ -176,6 +176,8 @@ def furnish(m, WP):
         put('mil_sandbag_desert_long', bx + 44.0, by - 8.0 + 4.0 * k, z=F + 11.0 * k, yaw=90.0, clip=True if k == 0 else False, keep=False, tag='pa_barr_bag_%d' % k)
     put('cp_town_wood_plank_old_96_splintered', bx - 6.0, by + 18.0, z=F + 50.0, yaw=8.0, angles=[0.0, 8.0, 40.0], keep=False, tag='pa_barr_plank_a')
     put('cp_town_wood_plank_old_96_splintered', bx + 14.0, by + 22.0, z=F + 44.0, yaw=84.0, angles=[0.0, 84.0, 55.0], keep=False, tag='pa_barr_plank_b')
+    for k, (ox, oy, yw, ro) in enumerate(((-96.0, 6.0, 140.0, 82.0), (-30.0, -14.0, 20.0, 88.0), (58.0, -2.0, 300.0, 78.0), (-66.0, 30.0, 250.0, 84.0))):
+        put('p7_cai_chair_wood', bx + ox, by + oy, z=F + 6.0, yaw=yw, angles=[0.0, yw, ro], keep=False, tag='pa_barr_tipped_%d' % k)
     put('com_restaurantchair_1', bx - 80.0, by - 4.0, z=F + 6.0, yaw=200.0, angles=[0.0, 200.0, 80.0], keep=False, tag='pa_barr_chair')
 
     # ---- the parcel wall on the east wall (y 2740..2990): a walnut pigeonhole case, parcels in the cells
@@ -190,9 +192,9 @@ def furnish(m, WP):
         K.rbox([cx0, cy0 - 4.0, z0 + r * ch, cx1, cy0 + cols * cw + 4.0, z0 + r * ch + 2.0], MAT['walnut2'], c=0.2)
     for c in range(cols + 1):
         K.rbox([cx0, cy0 + c * cw - 1.0, z0, cx1, cy0 + c * cw + 1.0, z0 + rows * ch], MAT['walnut2'], c=0.2)
-    K.rbox([cx1 - 1.0, cy0 - 4.0, z0, cx1, cy0 + cols * cw + 4.0, z0 + rows * ch], MAT['black'], c=0.1)
+    K.rbox([cx1 - 1.0, cy0 - 4.0, z0, cx1, cy0 + cols * cw + 4.0, z0 + rows * ch], MAT['walnut2'], c=0.1)
     K.clip(m, [cx0 - 3.0, cy0 - 8.0, F, cx1, cy0 + cols * cw + 8.0, F + 120.0], id='pa_parcel_clip', layer='pa_joinery')
-    pk = ['p7_box_cardboard_c_closed', 'p7_box_cardboard_d_closed', 'p7_box_cardboard_b_closed', 'p7_box_cardboard_a_closed', 'p7_crate_wood_01_short', 'crate_wood_closed_iw6']
+    pk = ['p7_box_cardboard_c_closed', 'p7_box_cardboard_d_closed', 'p7_box_cardboard_b_closed', 'p7_box_cardboard_d_open01', 'p7_crate_wood_01_short', 'crate_wood_closed_iw6']
     for r in range(rows):
         for c in range(cols):
             if (r * 5 + c * 3) % 7 in (2, 5):
@@ -200,6 +202,41 @@ def furnish(m, WP):
             put(pk[(r + c * 2) % len(pk)], cx0 + 10.0, cy0 + c * cw + cw / 2.0, z=z0 + r * ch + 2.0, yaw=R.choice((0.0, 90.0)) + R.uniform(-8, 8), keep=False, scale=0.75, tag='pa_parcel_%d_%d' % (r, c))
     B.sign(m, text=WP.copy_get('pa_parcels', 'PARCELS - WEIGH BEFORE ADDRESSING'), at=(cx0 - 3.5, cy0 + cols * cw / 2.0, z0 + rows * ch + 20.0), normal=(-1.0, 0.0, 0.0), size=(170.0, 11.0), font='bahnschrift',
            color=[0.1, 0.07, 0.03], background=[0.88, 0.78, 0.45], layer='pa_joinery', id='pa_sign_parcels')
+
+
+    # ---- the central island: a round velvet banquette (the ring seat) round a brass-capped column and a palm, under its own chandelier; runner rugs on the lanes
+    icx, icy, ir = -2740.0, 2830.0, 52.0
+    f.rug(icx - 105.0, icy - 105.0, icx + 105.0, icy + 105.0)
+    import math as _m
+    segs = 14
+    for k in range(segs):
+        a0, a1 = 2 * _m.pi * k / segs, 2 * _m.pi * (k + 0.82) / segs
+        pa = (icx + ir * _m.cos(a0), icy + ir * _m.sin(a0)); pb = (icx + ir * _m.cos(a1), icy + ir * _m.sin(a1))
+        mx, my = (pa[0] + pb[0]) / 2.0, (pa[1] + pb[1]) / 2.0
+        ang = _m.degrees(_m.atan2(pb[1] - pa[1], pb[0] - pa[0]))
+        WP.W.obox(K.soup, MAT['walnut'], (mx, my, F + 7.0), (_m.cos(_m.radians(ang)), _m.sin(_m.radians(ang)), 0.0), (-_m.sin(_m.radians(ang)), _m.cos(_m.radians(ang)), 0.0), (0.0, 0.0, 1.0), 23.0, 15.0, 7.0)
+        WP.W.obox(K.soup, MAT['carpet_r'], (mx, my, F + 19.0), (_m.cos(_m.radians(ang)), _m.sin(_m.radians(ang)), 0.0), (-_m.sin(_m.radians(ang)), _m.cos(_m.radians(ang)), 0.0), (0.0, 0.0, 1.0), 22.0, 14.0, 5.0)
+    K.soup.add(MAT['walnut'], WP.lathe(icx, icy, F, [(12.0, 0.0), (10.0, 30.0), (9.0, 100.0), (14.0, 112.0)], sides=16))
+    put('foliage_dub_potted_palm_01', icx, icy, z=F + 112.0 - 112.0 + 0.0, keep=False, scale=0.0001, tag='pa_island_dummy') if False else None
+    K.clip(m, [icx - 70.0, icy - 70.0, F, icx + 70.0, icy + 70.0, F + 40.0], id='pa_island_clip', layer='pa_joinery')
+    put('p7_light_hurricane_lamp', icx + 0.0, icy + 0.0, z=F + 112.0, keep=False, tag='pa_island_lamp')
+    for ang, mdl in ((0.0, 'misc_luxury_bag_01'), (130.0, 'misc_luxury_bag_03'), (250.0, 'misc_duffelbag_02')):
+        put(mdl, icx + 40.0 * _m.cos(_m.radians(ang)), icy + 40.0 * _m.sin(_m.radians(ang)), z=F + 24.0, yaw=ang + 40.0, keep=False, tag='pa_island_bag_%d' % int(ang))
+    f.rug(-2290.0, 3175.0, -2064.0, 3245.0, border=5.0)                      # the runners
+    f.rug(-3600.0, 2738.0, -3440.0, 2788.0, border=5.0)
+    f.rug(-2560.0, 2652.0, -2456.0, 2740.0, border=5.0)
+    f.rug(-3650.0, 2640.0, -3520.0, 2742.0, border=5.0)
+    f.rug(-3060.0, 3112.0, -2700.0, 3150.0, border=5.0)
+    # luggage on and by the benches, hat boxes, trunks, suitcases; a porter's cart by the parcel wall
+    for k, (x, y, z, mdl, yw) in enumerate(((-3430.0, 2622.0, F + 17.0, 'misc_luxury_bag_01', 90.0), (-3390.0, 2622.0, F + 17.0, 'p7_box_cardboard_c_closed', 80.0), (-2400.0, 2622.0, F + 17.0, 'misc_duffelbag_01', 100.0),
+                                              (-2340.0, 2622.0, F + 17.0, 'misc_luxury_bag_02', 70.0), (-3250.0, 3372.0, F + 17.0, 'misc_luxury_bag_03', 20.0), (-3170.0, 3372.0, F + 17.0, 'p7_box_cardboard_d_closed', 10.0),
+                                              (-3445.0, 2668.0, F, 'p7_crate_wood_01_short', 20.0), (-3340.0, 2668.0, F, 'misc_duffelbag_03', 60.0), (-2320.0, 2668.0, F, 'p7_crate_wood_01_tall', 0.0),
+                                              (-2290.0, 2672.0, F, 'misc_luxury_bag_01_blue', 30.0), (-3140.0, 3340.0, F, 'p7_crate_wood_01_short', 70.0), (-3115.0, 3350.0, F + 31.0, 'p7_box_cardboard_c_closed', 30.0),
+                                              (-2200.0, 3270.0, F, 'ch_crate24x36', 15.0), (-2180.0, 3245.0, F + 24.0, 'misc_luxury_bag_02', 45.0))):
+        put(mdl, x, y, z=z, yaw=yw, keep=False, clip=True if (z == F and 'crate' in mdl) else None, tag='pa_lug2_%d' % k)
+    put('crr_industrial_cart_sm', -2300.0, 2995.0, yaw=0.0, clip=True, tag='pa_porter_cart')
+    for k, (dx, dy, mdl, yw) in enumerate(((-18.0, -10.0, 'crate_wood_closed_iw6', 5.0), (14.0, 8.0, 'misc_duffelbag_02', 70.0), (-6.0, 14.0, 'misc_luxury_bag_01', 20.0), (20.0, -14.0, 'p7_box_cardboard_d_closed', 15.0))):
+        put(mdl, -2300.0 + dx, 2995.0 + dy, z=F + 30.0, yaw=yw, keep=False, tag='pa_porter_load_%d' % k)
 
     # ---- luggage waiting for the Post: a flatbed trolley by the capsule, trunks, the heap at the hatch
     put('crr_industrial_cart_sm', -3700.0, 2950.0, yaw=90.0, clip=True, tag='pa_trolley')

@@ -24,6 +24,7 @@ K = NC.Kit('pa', None)
 MAT['carpet_r'] = 'w/carpet_pattern_05_red'
 MAT['carpet_g'] = 'w/carpet_pattern_03'
 MAT['carpet_b'] = 'w/carpet_office_01'
+MAT['copper'] = 'w/metal_bare_copper_ribbed_01'
 REPORT = K.report
 LAYERS = ('pa_shell', 'pa_joinery', 'pa_dress', 'pa_lights', 'pa_gameplay', 'pa_cams')
 
@@ -155,7 +156,8 @@ def horn(m):
     K.layer(m, 'joinery')
     hx, hy = -3300.0, 2900.0
     K.rbox([hx - 40.0, hy - 28.0, F, hx + 36.0, hy + 28.0, F + 22.0], MAT['walnut'], c=1.2)
-    K.soup.add(MAT['brass'], lathe(hx - 30.0, hy, F + 66.0, [(8.0, 0.0), (14.0, 40.0), (30.0, 100.0), (54.0, 160.0)], sides=20, axis='x'))
+    K.soup.add(MAT['copper'], lathe(hx - 30.0, hy, F + 66.0, [(8.0, 0.0), (11.0, 40.0), (16.0, 80.0), (27.0, 115.0), (54.0, 160.0)], sides=20, axis='x'))
+    K.soup.add(MAT['black'], lathe(hx + 130.4, hy, F + 66.0, [(44.0, 0.0), (44.0, 6.2)], sides=20, axis='x'))
     K.soup.add(MAT['bronze'], lathe(hx + 128.0, hy, F + 66.0, [(54.0, 0.0), (56.0, 4.0), (56.0, 8.0)], sides=20, axis='x'))
     for dy in (-20.0, 20.0):
         K.rbox([hx - 4.0, hy + dy - 3.0, F + 22.0, hx + 4.0, hy + dy + 3.0, F + 66.0], MAT['brass'], c=0.4)
@@ -312,7 +314,7 @@ def lights(m):
     """P1: motivated warm light. Chandeliers (omni) over every island, a lamp on every table (pools on the floor), the wall sconces turned down (the hard cones read painted),
     a spill into the Vault doorway so the far end is not a black void, a soft wash on the fork wall and the parcel wall."""
     K.layer(m, 'lights')
-    ch = ((-3450.0, 2900.0), (-3040.0, 2900.0), (-2650.0, 3060.0), (-3660.0, 3170.0), (-3620.0, 2790.0), (-3640.0, 2980.0), (-2130.0, 2900.0), (-2150.0, 2700.0), (-2910.0, 2730.0), (-3200.0, 2640.0), (-2330.0, 3000.0), (-3250.0, 3250.0), (-2850.0, 3230.0), (-2430.0, 2860.0), (-2200.0, 3180.0), (-3300.0, 2730.0))
+    ch = ((-3450.0, 2900.0), (-3040.0, 2900.0), (-2650.0, 3060.0), (-3660.0, 3170.0), (-3620.0, 2790.0), (-3640.0, 2980.0), (-2130.0, 2900.0), (-2150.0, 2700.0), (-2910.0, 2730.0), (-2740.0, 2830.0), (-3200.0, 2640.0), (-2330.0, 3000.0), (-3250.0, 3250.0), (-2850.0, 3230.0), (-2430.0, 2860.0), (-2200.0, 3180.0), (-3300.0, 2730.0))
     for k, (x, y) in enumerate(ch):
         B.fixture(m, 'chandelier', (x, y, C), 0.0, kelvin=2700, intensity=0.95, radius=1.25, group='power', bake='baked', zone='parlour', layer='pa_lights', id='pa_chandelier_%d' % k)
     for k, (x, y, face) in enumerate(((-3720.0, Y0 + 12.0, 90.0), (-3090.0, Y0 + 12.0, 90.0), (-2350.0, Y0 + 12.0, 90.0), (-3330.0, Y1 - 12.0, 270.0), (-2950.0, Y1 - 12.0, 270.0), (-2550.0, Y1 - 12.0, 270.0))):
@@ -331,6 +333,8 @@ def lights(m):
     B.light(m, (X1 + 70.0, 3210.0, F + 110.0), color=(1.0, 0.78, 0.5), radius=420.0, intensity=1.8, group='power', type='omni', name='pa_mouth_glow', zone='parlour', layer='pa_lights', id='pa_mouth_glow')
     B.light(m, (-2910.0, 2700.0, F + 120.0), color=(1.0, 0.8, 0.52), radius=200.0, intensity=0.8, group='power', type='omni', name='pa_ticket_wash', zone='parlour', layer='pa_lights', id='pa_ticket_wash')
     B.light(m, (-3520.0, 3340.0, F + 240.0), color=(1.0, 0.8, 0.52), radius=170.0, intensity=0.55, group='power', type='omni', name='pa_fork_wash', zone='parlour', layer='pa_lights', id='pa_fork_wash')
+    B.light(m, (-2125.0, 2780.0, F + 235.0), color=(1.0, 0.8, 0.5), radius=230.0, intensity=1.0, group='power', type='omni', name='pa_parcel_top_a', zone='parlour', layer='pa_lights', id='pa_parcel_top_a')
+    B.light(m, (-2125.0, 2960.0, F + 235.0), color=(1.0, 0.8, 0.5), radius=230.0, intensity=1.0, group='power', type='omni', name='pa_parcel_top_b', zone='parlour', layer='pa_lights', id='pa_parcel_top_b')
     B.light(m, (-2100.0, 2865.0, F + 200.0), color=(1.0, 0.8, 0.52), radius=190.0, intensity=0.55, group='power', type='omni', name='pa_parcel_wash', zone='parlour', layer='pa_lights', id='pa_parcel_wash')
 
 
