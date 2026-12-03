@@ -179,3 +179,13 @@ Blind panel review_map2 (same 39 cameras as review_map1, same 15 anchors; key `c
 | arcade | 7.43 | 7.57 |
 
 Order of work from this baseline: Vault (V1 rebuilding), Breach, Converter Hall, Parlour, Sump, Staff Stair, Exchange, Tunnel E (party car: rows of shoes on seats and floating ceiling debris read as odd; flat light). Density is the weakest axis in 9 of the 10 lowest zones.
+
+### 6.3 integ8 (Vault + Breach rebuilt, door-bay nav fix): blind panel review_map3 (3 Dec 2026, lead)
+
+Build integ8 at bcb31db (W2.md in `C:\studio-data\sz\film\station\integ8`). Panel review_map3: same cameras as map1/map2, same 15 anchors; platform_a, stair_a and ticket_hall cameras missing from the integ8 shoot (unchanged zones). Anchors scored ~0.4 higher than in map2 (stock 7.94 vs 7.56, r8 7.75 vs 7.08).
+
+- Vault 2.73 -> 5.57 (+2.8). Reviewers: final bake reads murky, low-contrast sepia; floor still empty in door frame. Next: zone grade/contrast and key light on the final bake.
+- Breach 4.00 -> 5.70 (+1.7). Reviewers: stretched, smeared texture on the stair treads (concrete_curb_dry_01 on long tread boxes); dark destination at the foot. Next: tread material scale/UV.
+- Converter Hall 4.50 and Parlour 4.83: these frames are the OLD zones (sz-conv1 and sz-parlour1 merged after integ8); their rebuilds go into integ9.
+- Terminus 5.60 (6.37 in map2): pixel-mosaic tile and brick textures (known, 6.1); panel-to-panel noise on a parked zone.
+- Arcade 7.97 now level with stock 7.94.
