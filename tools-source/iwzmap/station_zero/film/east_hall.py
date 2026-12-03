@@ -340,7 +340,6 @@ def density2(m):
     put(m, 'com_barrel_black_dirt_havok', 3420.0, 2625.0, clip=True)
     put(m, 'equipment_oil_barrel_military_01_blue_dustable', 3440.0, 2640.0, clip=True)
     put(m, 'com_barrel_green_dirt', 3410.0, 2650.0, clip=True)
-    put(m, 'mp_dart_workbench_01', 3090.0, 2830.0, yaw=0.0, clip=True)
     put(m, 'sign_wet_floor', 3560.0, 2470.0, yaw=30.0)
     put(m, 'ctl_light_spotlight_generator_on', 4075.0, 2335.0, yaw=0.0, clip=True)
     put(m, 'p7_cai_work_table_metal_03_red', 3250.0, 2430.0, yaw=0.0, clip=True)
