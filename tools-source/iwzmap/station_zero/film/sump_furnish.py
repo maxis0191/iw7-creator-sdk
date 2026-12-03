@@ -40,6 +40,9 @@ KEEP = {
 }
 
 
+CLIP_DEEP = 28.0          # catwalk props: the solid is at most this deep against the wall (see Furn._catwalk_clip)
+
+
 class Furn:
     def __init__(self, m, SH):
         self.m, self.SH, self.B = m, SH, SH.B
@@ -47,6 +50,25 @@ class Furn:
         self.skipped = []
         self.placed = 0
         self.unknown = []
+
+    def _catwalk_clip(self, cl, ox, oy):
+        """a clip on the catwalk ring (96 wide) is cut to the outer CLIP_DEEP units against its wall: the walkway keeps 68 free. Navigation is a 32 lattice eroded by the agent radius 16, so a
+        gap under 64 closes it (S1 integ9, 3 Dec 2026: crates, barrels and the ammo box left 27 to 56 units and the whole Sump lost its navigation: 1285 cells to 83, SPAWNER_NO_NAV_FLOOR on 6).
+        The model keeps its look; only the solid is shallower"""
+        SH = self.SH
+        x0, y0, x1, y1 = ox + cl[0], oy + cl[1], ox + cl[3], oy + cl[4]
+        px0, py0, px1, py1 = SH.POOL
+        if x1 <= px0 + 1.0:                                   # west strip: wall at IX0
+            x0, x1 = max(x0, SH.IX0), min(x1, SH.IX0 + CLIP_DEEP)
+        elif x0 >= px1 - 1.0:                                 # east strip: wall at IX1
+            x0, x1 = max(x0, SH.IX1 - CLIP_DEEP), min(x1, SH.IX1)
+        elif y0 >= py1 - 1.0:                                 # north strip: wall at IY1
+            y0, y1 = max(y0, SH.IY1 - CLIP_DEEP), min(y1, SH.IY1)
+        elif y1 <= py0 + 1.0:                                 # south strip: wall at IY0
+            y0, y1 = max(y0, SH.IY0), min(y1, SH.IY0 + CLIP_DEEP)
+        if x1 <= x0 or y1 <= y0:
+            return [0.0, 0.0, cl[2], 0.1, 0.1, cl[2] + 0.1]
+        return [round(x0 - ox, 1), round(y0 - oy, 1), cl[2], round(x1 - ox, 1), round(y1 - oy, 1), cl[5]]
 
     def put(self, model, x, y, z, yaw=0.0, scale=1.0, clip=None, keep=True, angles=None, layer='sump_dress', tag=None):
         """a stock model with the middle of its footprint at (x, y), its lowest point on z (before any tilt), yaw about the middle; clip True = footprint to 72 high"""
@@ -69,6 +91,8 @@ class Furn:
         if clip:
             h = clip if isinstance(clip, (int, float)) and clip is not True else min(mx[2] - mn[2], 72.0)
             cl = [round(dx0, 1), round(dy0, 1), round(mn[2], 1), round(dx1, 1), round(dy1, 1), round(mn[2] + h, 1)]
+            if abs(z - self.SH.CAT) < 1.0:
+                cl = self._catwalk_clip(cl, ox, oy)
         self.n[model] = self.n.get(model, 0) + 1
         self.placed += 1
         ang = angles
