@@ -19,9 +19,6 @@ import shellparts as P  # noqa: E402
 import hall_body as HB  # noqa: E402
 from north_common import MAT, Kit as _Kit  # noqa: E402
 
-_p = os.path.join(HERE, 'parts_east.json')
-if os.path.isfile(_p):
-    NC.PARTS.update(json.load(open(_p, encoding='utf-8')))
 PARTS = NC.PARTS
 
 MAT = dict(MAT)

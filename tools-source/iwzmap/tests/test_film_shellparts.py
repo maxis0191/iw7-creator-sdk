@@ -1,17 +1,75 @@
 """station_zero/film/shellparts.py (AC1): the authoring library of the Arcade's architecture. Convex solids come out closed and facing outward (by their own centroid), the stock
 column's numbers (K1-CONSTRUCTION 2.4) are in the parts, a strip is its profile along a segment, a wall face leaves its openings out."""
+import json
 import os
+import subprocess
 import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', 'station_zero', 'film'))
+FILM = os.path.join(HERE, '..', 'station_zero', 'film')
+sys.path.insert(0, FILM)
 sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 
 try:
     import shellparts as P
 except ImportError:                                   # no Studio on this machine: the library imports its build module
     P = None
+
+
+SCATTER_PROBE = """
+import importlib
+import json
+import sys
+
+import north_common
+from studio.doc import Map
+
+catalog = dict(north_common.PARTS)
+dressing = {}
+for name in sys.argv[1:]:
+    module = importlib.import_module(name)
+    if name == 'east_common':
+        continue
+    m = Map()
+    if name == 'exch_stair':
+        module.flight(m)
+    else:
+        module.holes(m)
+    module.dressing(m)
+    dressing[name] = {
+        'layers': m.layers,
+        'triangles': module.K.soup.t,
+        'report': module.REPORT,
+    }
+
+print(json.dumps({
+    'catalog_unchanged': catalog == north_common.PARTS,
+    'dressing': dressing,
+}, sort_keys=True))
+"""
+
+
+@unittest.skipIf(P is None, 'Studio is not on this machine')
+class FilmScatter(unittest.TestCase):
+    def test_staff_stair_and_breach_dressing_is_independent_of_import_order(self):
+        order = ('exch_stair', 'west_breach')
+        orders = (order, order[::-1], ('east_common', *order))
+        outputs = [
+            subprocess.check_output(
+                [sys.executable, '-B', '-c', SCATTER_PROBE, *modules], cwd=FILM, timeout=30
+            )
+            for modules in orders
+        ]
+        self.assertTrue(outputs[0] == outputs[1], 'film dressing differs between import orders')
+        self.assertTrue(outputs[0] == outputs[2], 'importing east_common changes film dressing')
+        result = json.loads(outputs[0])
+        self.assertTrue(result['catalog_unchanged'])
+        for name, prefix in zip(order, ('ss', 'br')):
+            with self.subTest(section=name):
+                section = result['dressing'][name]
+                self.assertTrue(section['triangles'])
+                self.assertTrue(any(obj['kind'] == 'prop' for obj in section['layers'][prefix + '_dress']))
 
 
 def volume6(tris):

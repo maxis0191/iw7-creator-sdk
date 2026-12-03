@@ -353,7 +353,6 @@ def rubble_boxes(x, y, n, R, spread=26.0, big=14.0):
 def dressing(m):
     K.layer(m, 'dress')
     R = NC.rng(1983)
-    rubble = [p for p in ('debris_concrete_rubble_sm_11', 'com_asphalt_rubble_debris_01', 'p7_debris_asphalt_and_dirt_pile') if p in NC.PARTS]
     for k in range(9):
         x = R.uniform(FOOT[1] + 30.0, -1380.0)
         side = Y0 + R.uniform(36.0, 70.0) if k % 2 else Y1 - R.uniform(40.0, 74.0)

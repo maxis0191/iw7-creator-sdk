@@ -14,13 +14,7 @@ sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
 from studio import build as B  # noqa: E402
 import shellparts as P  # noqa: E402
 import hall_body as HB  # noqa: E402
-import north_common as NC  # noqa: E402
 from north_common import MAT as _MAT  # noqa: E402
-
-for _f in ('parts_r9.json', 'parts_esc.json', 'parts_e3.json'):
-    _p = os.path.join(HERE, _f)
-    if os.path.isfile(_p):
-        NC.PARTS.update({k: v for k, v in json.load(open(_p, encoding='utf-8')).items() if k not in NC.PARTS})
 
 MAT = dict(_MAT)
 MAT.update({'parquet': 'w/wood_tile_herringbone_glossy_01', 'walnut': 'w/wood_antique_flat_trim_darkbrown_01', 'walnut2': 'w/wood_antique_panel_trim_01', 'green': 'w/plaster_wall_04_green_light',

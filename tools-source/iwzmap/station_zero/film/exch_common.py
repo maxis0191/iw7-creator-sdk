@@ -1,7 +1,6 @@
-r"""exch_common: helpers of the Exchange section (worker S-X, 2 Dec 2026): materials, the Neon copy (exch_copy.json) and the stock parts' bounds (parts_exch.json, parts_east.json) added to
-the north_common table. The two modules (exch_stair, exch_hall) each own a north_common.Kit. Coordinates in inches, x east, y north, z up, yaw 0 = +x.
+r"""exch_common: materials and Neon copy (exch_copy.json) for the Exchange section (worker S-X, 2 Dec 2026).
+The two modules (exch_stair, exch_hall) each own a north_common.Kit. Coordinates in inches, x east, y north, z up, yaw 0 = +x.
 """
-import glob
 import json
 import os
 import sys
@@ -9,10 +8,6 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import west_common as W  # noqa: E402
-import north_common as NC  # noqa: E402
-
-for _f in sorted(glob.glob(os.path.join(HERE, 'parts_*.json'))):
-    NC.PARTS.update({k: v for k, v in json.load(open(_f, encoding='utf-8')).items() if k not in NC.PARTS})
 
 MAT = dict(W.MAT)
 MAT.update({'stair': 'w/concrete_trim_stairs_01_light', 'dado': 'w/plaster_wall_04_green_light', 'cream': 'w/metal_panel_painted_01_white', 'tile_f': 'w/concrete_tiles_01',

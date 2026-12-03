@@ -18,19 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import west_common as W  # noqa: E402
 from west_common import B, P, lathe, obox  # noqa: E402
-from exch_common import MAT  # noqa: E402
+from exch_common import MAT, copy_get  # noqa: E402
 import north_common as NC  # noqa: E402
-import hall_body as HB  # noqa: E402
-import exch_common as XC  # noqa: E402
-from exch_common import copy_get  # noqa: E402
-
-import json  # noqa: E402
-for _f in ('shop_parts.json', 'plat_density_parts.json', 'barn_parts.json'):          # more stock bounds (the Sump's list): a bucket, a boot
-    _p = os.path.join(HERE, _f)
-    if os.path.isfile(_p):
-        for _k, _v in json.load(open(_p, encoding='utf-8')).items():
-            if isinstance(_v, dict) and 'mins' in _v:
-                NC.PARTS.setdefault(_k, _v)
 
 K = NC.Kit('ss', None)
 REPORT = K.report

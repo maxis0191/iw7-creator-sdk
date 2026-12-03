@@ -8,6 +8,7 @@ import json
 import math
 import os
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -16,11 +17,35 @@ from studio import build as B  # noqa: E402
 import shellparts as P  # noqa: E402
 import hall_body as HB  # noqa: E402
 
-PARTS = {}
-for _f in ('parts_final.json', 'parts_fare.json', 'parts_north.json'):
-    _p = os.path.join(HERE, _f)
-    if os.path.isfile(_p):
-        PARTS.update(json.load(open(_p, encoding='utf-8')))
+def _load_parts():
+    """Load stock bounds in the same precedence as the assembled Station Zero."""
+    root = Path(HERE)
+    parts = {}
+    for name in ('parts_final.json', 'parts_fare.json', 'parts_north.json'):
+        path = root / name
+        if path.is_file():
+            parts.update(json.loads(path.read_text(encoding='utf-8')))
+
+    west = (root / name for name in ('parts_r9.json', 'parts_esc.json', 'parts_e3.json'))
+    for path in (*west, *sorted(root.glob('parts_*.json'))):
+        if path.is_file():
+            for model, bounds in json.loads(path.read_text(encoding='utf-8')).items():
+                parts.setdefault(model, bounds)
+
+    # East bounds take precedence over the shared catalog; dressing catalogs only fill gaps.
+    east = root / 'parts_east.json'
+    if east.is_file():
+        parts.update(json.loads(east.read_text(encoding='utf-8')))
+    for name in ('shop_parts.json', 'plat_density_parts.json', 'barn_parts.json'):
+        path = root / name
+        if path.is_file():
+            for model, bounds in json.loads(path.read_text(encoding='utf-8')).items():
+                if isinstance(bounds, dict) and 'mins' in bounds:
+                    parts.setdefault(model, bounds)
+    return parts
+
+
+PARTS = _load_parts()
 
 MAT = {
     'tile': 'w/dt_tile_ceramic_white', 'tile_dmg': 'w/dt_tile_ceramic_white_dmg', 'dark': 'w/fac_tile_black_01', 'slab': 'w/plaster_wall_04_grey_dark_02',

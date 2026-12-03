@@ -14,7 +14,6 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import exch_common  # noqa: E402,F401  (loads every parts_*.json into north_common.PARTS)
 import north_common as NC  # noqa: E402
 from studio import build as B  # noqa: E402
 
