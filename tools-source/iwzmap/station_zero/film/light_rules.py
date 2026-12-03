@@ -49,16 +49,21 @@ LIT_VISION = {
 # converter_hall -0.875, parlour -1.0): these are the lead's smaller steps, to land near p50 0.115 without overshooting with the 4th bounce added in the same build.
 # integ15: lift the Arcade shadows and cut the Boneyard highlights and the median in Exchange, Converter Hall and Parlour.
 # Sump keeps its level. Only the hoist and bench lanterns are dimmed in sump_furnish.py.
+# integ16 (3 Dec 2026, integ15 LEVELS.md: 17/22): the last three misses get a small nudge and the 17 passing zones keep their k.
+# exchange +0.125 (-1.75 -> -1.625) lifts p5 0.0148 to at least 0.015 (p50 0.126). boneyard -0.125 (-1.25 -> -1.375) brings clip 0.514 % down
+# to at most 0.45 % (p50 0.112). sump -0.25 (3.125 -> 2.875) brings clip 0.756 % down to at most 0.45 % (p50 0.104, p5 0.019).
 ZONE_LIGHT_LEVEL = {
-    'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
-    'exchange': -1.75, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
-    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 3.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
+    'arcade': 3.75, 'boneyard': -1.375, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+    'exchange': -1.625, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
 }
 
 # integ14 (3 Dec 2026): indirect bounces of the station's bake, 3 -> 4. The bounces that reach lmbake are the BUILD RECIPE's (the base's build.json `bake.bounces`, 3; Studio's
 # bake.recipe_job puts it in the job and lmbake takes it over layout.json `lighting.bounces`), so the document sets settings['build']['bake']['bounces'] (Studio emit.write_recipe
 # merges settings.build over the base's build.json key by key: rays 256, denoise 1 and lights 'dark' stay). Cost: the gather/indirect stage was 1153 s of integ13's 1462 s bake.
 BAKE_BOUNCES = 4
+# integ16 (3 Dec 2026): 512 rays per texel instead of the base's 256. The RTX 3080 CuPy/NVRTC backend (IWZ_RT_BACKEND=gpu) makes the doubled gather affordable.
+BAKE_RAYS = 512
 
 
 def apply_zone_levels(settings, levels=None):
@@ -75,11 +80,12 @@ def apply_zone_levels(settings, levels=None):
     return zl
 
 
-def apply_bake_bounces(settings, bounces=BAKE_BOUNCES):
-    """set the bake's indirect bounces in the document's build recipe (settings['build']['bake']['bounces'], merged over the base's build.json) -> the bake section"""
+def apply_bake_bounces(settings, bounces=BAKE_BOUNCES, rays=BAKE_RAYS):
+    """set the bake's indirect bounces and rays in the document's build recipe (settings['build']['bake'], merged over the base's build.json) -> the bake section"""
     b = settings.setdefault('build', {})
     bk = b.setdefault('bake', {})
     bk['bounces'] = int(bounces)
+    bk['rays'] = int(rays)
     return bk
 
 

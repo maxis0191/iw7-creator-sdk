@@ -46,24 +46,25 @@ class LightLevels(unittest.TestCase):
         self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -5.5, places=6)
         self.assertEqual(fl.lights[2]['intensity'], 1.0)
 
-    def test_integ15_only_the_five_zone_levels_moved(self):
-        # integ14 passed 14/22. Sump keeps its level because the two fixtures are tuned locally.
-        integ14 = {'arcade': 3.5, 'boneyard': -1.0, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.625, 'cordon': 1.5, 'esc_east': 0.75,
-                   'exchange': -1.25, 'fare_annex': 0.875, 'parlour': -5.25, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+    def test_integ16_only_the_three_zone_levels_moved(self):
+        # integ15 passed 17/22. Only exchange (p5), boneyard (clip) and sump (clip) move.
+        integ15 = {'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+                   'exchange': -1.75, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
                    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 3.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625}
-        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ14.get(z) != k}
-        self.assertEqual(moved, {'arcade': 3.75, 'boneyard': -1.25, 'exchange': -1.75, 'converter_hall': -3.875, 'parlour': -5.5})
-        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ14))
+        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ15.get(z) != k}
+        self.assertEqual(moved, {'exchange': -1.625, 'boneyard': -1.375, 'sump': 2.875})
+        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ15))
 
     def test_bake_bounces_go_to_the_build_recipe(self):
         s = {'build': {'bake': {'texel': 10.0}}}
         bk = LR.apply_bake_bounces(s)
         self.assertEqual(LR.BAKE_BOUNCES, 4)
-        self.assertEqual(s['build']['bake'], {'texel': 10.0, 'bounces': 4})
+        self.assertEqual(LR.BAKE_RAYS, 512)
+        self.assertEqual(s['build']['bake'], {'texel': 10.0, 'bounces': 4, 'rays': 512})
         self.assertIs(bk, s['build']['bake'])
         s2 = {}
         LR.apply_bake_bounces(s2)
-        self.assertEqual(s2, {'build': {'bake': {'bounces': 4}}})
+        self.assertEqual(s2, {'build': {'bake': {'bounces': 4, 'rays': 512}}})
 
     @unittest.skipIf(X is None, 'studio not importable')
     def test_bounces_survive_the_recipe_merge_over_the_base(self):
@@ -75,7 +76,7 @@ class LightLevels(unittest.TestCase):
         s = {}
         LR.apply_bake_bounces(s)
         out = R.merge(base, dict({'version': R.VERSION}, **s['build']))
-        self.assertEqual(out['bake'], {'lights': 'dark', 'rays': 256, 'bounces': 4, 'denoise': 1})
+        self.assertEqual(out['bake'], {'lights': 'dark', 'rays': 512, 'bounces': 4, 'denoise': 1})
 
 
 if __name__ == '__main__':
