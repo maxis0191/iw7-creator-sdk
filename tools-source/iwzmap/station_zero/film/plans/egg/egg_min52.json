@@ -1,0 +1,225 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min52",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q3 minute 23:52, the Police Post: Pell's punch lies on the duty desk (a stand-in: the Inspector boss does not exist); needs the token and a hold; board NOW 23:52.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_notoken",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "u0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_tap",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "u1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_hold",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "u2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:u0.punch",
+   "eq": "loose",
+   "why": "the punch lies on the desk and does nothing without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u0.has_punch",
+   "eq": 1,
+   "why": "the punch is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u1.punch",
+   "eq": "loose",
+   "why": "a tap does not punch"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u2.punch",
+   "eq": "punched",
+   "why": "a hold punches the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u2.m52",
+   "eq": 1,
+   "why": "the minute 23:52 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u2.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:52",
+   "why": "the board shows NOW 23:52"
+  },
+  {
+   "do": "expect",
+   "that": "probe:u2.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line"
+  }
+ ]
+}

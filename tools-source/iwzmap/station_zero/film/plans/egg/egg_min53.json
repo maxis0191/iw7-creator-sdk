@@ -1,0 +1,328 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min53",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q3 minute 23:53, the Car Barn: the foreman's pay phone is dead on a normal round and rings only on a round's last zombie (a lab dvar answers for the round); lift, listen 3 s, hang up; board NOW 23:53.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "phone"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_dead",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "phone"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_tap",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "use",
+   "name": "phone_lift",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_hang",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "p5"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:p0.rings",
+   "eq": 0,
+   "why": "the phone does not ring without the token even on a last zombie"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p0.phone",
+   "eq": "silent",
+   "why": "silent"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p0.has_phone",
+   "eq": 1,
+   "why": "the pay phone is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p1.phone",
+   "eq": "silent",
+   "why": "on a normal round the line is dead"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p1.rings",
+   "eq": 0,
+   "why": "no ring"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p1.refused",
+   "ge": 1,
+   "why": "using the dead line is refused"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p2.phone",
+   "eq": "ringing",
+   "why": "it rings on the round's last zombie"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p2.rings",
+   "eq": 1,
+   "why": "one ring"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p3.phone",
+   "eq": "ringing",
+   "why": "a tap does not lift it"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p4.phone",
+   "eq": "heard",
+   "why": "lifted and listened to for 3 s"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p4.listened",
+   "eq": 1,
+   "why": "the call was heard out"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p4.m53",
+   "eq": 0,
+   "why": "not done until it is hung up"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p5.phone",
+   "eq": "done",
+   "why": "hung up"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p5.m53",
+   "eq": 1,
+   "why": "the minute 23:53 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p5.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p5.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:53",
+   "why": "the board shows NOW 23:53"
+  },
+  {
+   "do": "expect",
+   "that": "probe:p5.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line"
+  }
+ ]
+}

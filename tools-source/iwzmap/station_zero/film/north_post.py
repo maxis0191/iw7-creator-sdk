@@ -410,6 +410,10 @@ def gameplay(m):
     K.rbox([XW + 0.3, 4220.0, 4.0, XW + 1.4, 4280.0, 50.0], MAT['black'], c=0.3)                        # the lobby's west wall vent (post_spawn_vent_w)
     K.rbox([2010.0, YS + 0.3, 4.0, 2070.0, YS + 1.4, 50.0], MAT['black'], c=0.3)                       # the second south vent (post_spawn_vent_s2)
     REPORT['spawners'] = [s[0] for s in sp]
+    # Q3 minute 23:52 (docs/station-zero/zones/police_post.md, modules/egg.gsc): Pell's brass punch on the duty desk (x 1624..1656, y 4082..4178, top 35), at its north end clear of the typewriter (1646, 4130), the
+    # clipboard (1630, 4150) and the lamp; the card's (1650, 4120) is the typewriter's place. STAND-IN: the Night Inspector (boss) does not exist yet, so the punch lies on the desk; the module spawns it (stock pliers).
+    B.marker(m, 'egg_punch', (1648.0, 4162.0, 0.0), name='pell_punch', yaw=0.0, layer='post_gameplay', id='post_marker_egg_punch')
+    REPORT['egg_punch'] = [1648.0, 4162.0, 0.0]
 
 
 def cameras(m):

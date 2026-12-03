@@ -37,6 +37,25 @@ szegg_vol( p )
     return "none";
 }
 
+// how many ribbon pieces lie on the floor (the visible effect of the cut, read from the entities), and the bunting's height
+szegg_down()
+{
+    n = 0;
+    foreach ( e in level.iwz_q2.ribbonparts )
+    {
+        if ( isdefined( e ) && e.origin[2] < 40 )
+            n++;
+    }
+    return n;
+}
+
+szegg_buntz()
+{
+    if ( !isdefined( level.iwz_q2.buntingent ) )
+        return "none";
+    return int( level.iwz_q2.buntingent.origin[2] );
+}
+
 // the whole state of Q2 and what it reads of the others, one line, plus the tested player's place
 szegg_state( name )
 {
@@ -55,15 +74,18 @@ szegg_state( name )
     {
         line += " open=" + q.opened + " token=" + q.token + " count=" + q.count + " now=" + q.now + " board=" + szegg_us( q.board ) + " order=" + szegg_us( q.order )
             + " report=" + q.report + " ribbon=" + q.ribbon + " bunting=" + q.bunting + " lever47=" + q.lever47 + " refused=" + q.refused + " qevents=" + q.events
+            + " key=" + q.key + " keyvis=" + q.keyvis + " punch=" + q.punch + " phone=" + q.phone + " rings=" + q.rings + " listened=" + q.listened + " tag=" + q.tag + " bypass=" + q.bypass + " lit=" + q.lit
+            + " ribparts=" + q.ribbonparts.size + " ribdown=" + szegg_down() + " buntz=" + szegg_buntz()
             + " tab=" + szegg_us( q.tab );
         foreach ( l in q.labels )
             line += " m" + getsubstr( l, 3, 5 ) + "=" + q.done[l];
-        line += " has_token=" + isdefined( q.tokenent ) + " has_report=" + isdefined( q.reportent ) + " has_ribbon=" + isdefined( q.ribbonent ) + " has_lever=" + isdefined( q.leverent );
+        line += " has_token=" + isdefined( q.tokenent ) + " has_report=" + isdefined( q.reportent ) + " has_ribbon=" + isdefined( q.ribbonent ) + " has_lever=" + isdefined( q.leverent )
+            + " has_hatch=" + isdefined( q.hatchent ) + " has_punch=" + isdefined( q.punchent ) + " has_phone=" + isdefined( q.phoneent ) + " has_tag=" + isdefined( q.tagent ) + " has_breaker=" + isdefined( q.breakerent );
     }
     print( line );
 }
 
-// the tested player to the front of an object of the module (on the floor, facing it); which: token, report, ribbon, lever
+// the tested player to the front of an object of the module (on the floor, facing it); which: token, report, ribbon, lever, hatch, punch, phone, tag, breaker
 szegg_go( which )
 {
     q = level.iwz_q2;
@@ -76,6 +98,16 @@ szegg_go( which )
         e = q.ribbonent;
     else if ( which == "lever" )
         e = q.leverent;
+    else if ( which == "hatch" )
+        e = q.hatchent;
+    else if ( which == "punch" )
+        e = q.punchent;
+    else if ( which == "phone" )
+        e = q.phoneent;
+    else if ( which == "tag" )
+        e = q.tagent;
+    else if ( which == "breaker" )
+        e = q.breakerent;
     if ( !isdefined( e ) )
     {
         print( "[IWZ local] GL PROBE name=go_" + which + " found=0" );
@@ -84,7 +116,9 @@ szegg_go( which )
     // 56 in front of it along its yaw (the object's own facing is where a player stands to use it)
     yaw = e.angles[1];
     if ( which == "ribbon" )
-        yaw = yaw + 90;                         // the ribbon runs along its yaw: stand beside it, on the hall side (north of the gate line)
+        yaw = yaw + 90;
+    if ( which == "tag" && isdefined( q.tagent ) )
+        yaw = q.tagent.angles[1];                         // the ribbon runs along its yaw: stand beside it, on the hall side (north of the gate line)
     spot = e.origin + anglestoforward( ( 0, yaw, 0 ) ) * 56;
     g = playerphysicstrace( spot + ( 0, 0, 32 ), spot - ( 0, 0, 120 ) );
     self setvelocity( ( 0, 0, 0 ) );

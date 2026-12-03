@@ -1,0 +1,327 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min54",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q3 minute 23:54, the Converter Hall: G-2's tag is taken (hold), the breaker refuses without it, the tag is pinned on the bypass breaker and the bypass lamps go dark; board NOW 23:54.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_notoken",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "b0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "breaker"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker_notag",
+   "ent": "iwz_q2_breaker",
+   "near": [
+    4146.0,
+    2750.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "b1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_tap",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "b2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_hold",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "b3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "breaker"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker_hold",
+   "ent": "iwz_q2_breaker",
+   "near": [
+    4146.0,
+    2750.0,
+    -320.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "b4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:b0.tag",
+   "eq": "g2",
+   "why": "the tag stays on G-2 without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b0.has_tag",
+   "eq": 1,
+   "why": "the tag is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b0.has_breaker",
+   "eq": 1,
+   "why": "the breaker is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b0.lit",
+   "eq": 3,
+   "why": "three bypass lamps are lit"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b0.bypass",
+   "eq": "live",
+   "why": "the bypass is live"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b1.bypass",
+   "eq": "live",
+   "why": "the breaker needs the tag first"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b1.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b2.tag",
+   "eq": "g2",
+   "why": "a tap does not take the tag"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b3.tag",
+   "eq": "carried",
+   "why": "a hold takes the tag off G-2"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b3.m54",
+   "eq": 0,
+   "why": "not done until it is pinned"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.tag",
+   "eq": "breaker",
+   "why": "the tag is pinned on the bypass breaker"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.bypass",
+   "eq": "dark",
+   "why": "the bypass feed is isolated"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.lit",
+   "eq": 0,
+   "why": "the bypass lamps are dark"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.m54",
+   "eq": 1,
+   "why": "the minute 23:54 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:54",
+   "why": "the board shows NOW 23:54"
+  },
+  {
+   "do": "expect",
+   "that": "probe:b4.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line"
+  }
+ ]
+}

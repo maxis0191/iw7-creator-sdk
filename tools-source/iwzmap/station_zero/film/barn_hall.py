@@ -516,6 +516,11 @@ def gameplay(m):
         S.add(MAT['black'], _box(x - h - 4.0, y - h - 4.0, -184.0, x + h + 4.0, y + h + 4.0, -178.0, c=0.6, top=0.6))
         ids.append(_spawn(m, (x, y, FZ + 128.0), 270.0, kind='ceiling', layer='barn_gameplay', id='barn_spawn_ceiling_%d' % k))
     REPORT['spawners'] = ids
+    # Q3 minute 23:53 (docs/station-zero/zones/car_barn.md, modules/egg.gsc): the foreman's pay phone. The card's (3640, 2100) is the tunnel end; the glass office is the NE corner (x 4980..5284, y 1960..2184):
+    # the phone is on the office's north wall (inner face y 2184), x 5090, west of the desk (5180, 2090) and clear of the door in the south wall. The module stands the stock wall phone 58 above the marker, flush to the wall.
+    # (RECORDS['pay_phone'] at the west wall is the quest package's reservation; the card wins for this minute.)
+    B.marker(m, 'egg_phone', (5090.0, 2183.0, FZ), name='foreman_phone', yaw=270.0, layer='barn_gameplay', id='barn_marker_egg_phone')
+    REPORT['egg_phone'] = [5090.0, 2183.0, FZ]
 
 
 CAMS = [('barn_door', (3540.0, 1400.0, -258.0), 0.0, 0.0), ('barn_long', (3560.0, 1100.0, -258.0), 12.0, 1.0), ('barn_pit', (4000.0, 1040.0, -258.0), 60.0, -14.0),

@@ -32,6 +32,11 @@
    "value": "0"
   },
   {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
    "do": "call",
    "fn": "sz_power_direct",
    "args": [
@@ -182,6 +187,42 @@
    "that": "probe:r3.bunting",
    "eq": "fallen",
    "why": "the gala bunting falls"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.ribparts",
+   "eq": 4,
+   "why": "the ribbon is four script models across the gate"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.ribdown",
+   "eq": 0,
+   "why": "the ribbon hangs from the posts"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r0.buntz",
+   "ge": 100,
+   "why": "the gala bunting hangs above the gate"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r2.ribdown",
+   "eq": 0,
+   "why": "a bullet moves nothing"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.ribdown",
+   "eq": 4,
+   "why": "the cut drops all four pieces to the floor (read from the entities)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:r3.buntz",
+   "le": 60,
+   "why": "the bunting came down"
   },
   {
    "do": "expect",

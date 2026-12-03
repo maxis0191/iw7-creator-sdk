@@ -32,6 +32,11 @@
    "value": "0"
   },
   {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
    "do": "call",
    "fn": "sz_power_direct",
    "args": [

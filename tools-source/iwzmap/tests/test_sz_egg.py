@@ -31,12 +31,18 @@ MARKERS = [
     {'kind': 'egg_typewriter', 'id': '', 'zone': 'cordon', 'origin': [-930, 5168, 192], 'yaw': 270},
     {'kind': 'egg_ribbon', 'id': '', 'zone': 'fare_hall', 'origin': [-600, 3276, 0], 'yaw': 0},
     {'kind': 'egg_lever', 'id': '', 'zone': 'signal_cabin', 'origin': [2784, 2372, -160], 'yaw': 270},
+    {'kind': 'egg_hatch', 'id': '', 'zone': 'arcade', 'origin': [-1400, 4296, 0], 'yaw': 270},
+    {'kind': 'egg_punch', 'id': '', 'zone': 'police_post', 'origin': [1648, 4162, 0], 'yaw': 0},
+    {'kind': 'egg_phone', 'id': '', 'zone': 'car_barn', 'origin': [5090, 2183, -320], 'yaw': 270},
+    {'kind': 'egg_g2tag', 'id': '', 'zone': 'converter_hall', 'origin': [3520, 2930, -320], 'yaw': 0},
+    {'kind': 'egg_bypass', 'id': '', 'zone': 'converter_hall', 'origin': [4146, 2750, -320], 'yaw': 180},
 ]
 UTIL = ("is_true( v ) { return isdefined( v ) && v; }\n"
         "flag_exist( n ) { return isdefined( level.flags ) && isdefined( level.flags[n] ); }\n"
         "flag( n ) { return level.flags[n]; }\n")
 SETUP = ("none_yet() { level.flags = []; }\n"
          "terminus( s ) { level.iwz_terminus = spawnstruct(); level.iwz_terminus.state = s; }\n"
+         "enemies( n ) { level.test_enemies = []; for ( i = 0; i < n; i++ ) level.test_enemies[i] = i; }\n"
          "q1( armed, road ) { level.iwz_q1 = spawnstruct(); level.iwz_q1.armed = armed; level.iwz_q1.road_set = road; level.iwz_q1.visits = 0; }\n")
 
 
@@ -52,6 +58,7 @@ def make_vm(markers=MARKERS, melee_held=None):
     vm.load_source(src, r'scripts\cp\maps\cp_iwz\cp_iwz_egg')
     vm.load_source(UTIL, r'scripts\engine\utility')
     vm.load_source(SETUP, r'test\setup')
+    vm.load_source("getaliveagentsofteam( team ) { return level.test_enemies; }\n", r'scripts\cp\cp_agent_utils')
     lib = open(os.path.join(HERE, 'gamelab_lib', 'szegg.gsc'), encoding='utf-8').read()
     vm.load_source(lib, r'test\szegg')
     vm.dvars.update({'mapname': 'cp_iwz', 'gamelab': '1', 'iwz_test_hold': '1', 'iwz_test_melee': '0'})
@@ -73,6 +80,10 @@ def make_vm(markers=MARKERS, melee_held=None):
     B['setvelocity'] = lambda vm_, o, *a: None
     B['setplayerangles'] = lambda vm_, o, *a: o.f.__setitem__('angles', a[0])
     B['istouching'] = lambda vm_, o, *a: 0
+    B['moveto'] = lambda vm_, o, p, *a: o.f.__setitem__('origin', tuple(p))
+    B['rotateroll'] = lambda vm_, o, *a: None
+    B['hide'] = lambda vm_, o, *a: o.f.__setitem__('hidden', 1)
+    B['show'] = lambda vm_, o, *a: o.f.__setitem__('hidden', 0)
     B['setdvar'] = lambda vm_, o, k, v: vm_.dvars.__setitem__(str(k).lower(), str(v))
 
     def dodamage(vm_, o, amount, point, attacker, inflictor, mod):
@@ -121,7 +132,7 @@ class Tables(unittest.TestCase):
                 if s.get('do') == 'expect':
                     self.assertIn(s['that'].split(':', 1)[1].split('.')[0], probes, (pl['name'], s['that']))
             json.dumps(pl)
-        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min51', 'egg_three'])
+        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min50', 'egg_min51', 'egg_min52', 'egg_min53', 'egg_min54', 'egg_three', 'egg_all7'])
 
     def test_plan_places_follow_a_layout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -133,7 +144,8 @@ class Tables(unittest.TestCase):
 
     def test_film_markers_are_written(self):
         film = os.path.join(HERE, 'station_zero', 'film')
-        for f, kinds in (('north_cordon.py', ['egg_typewriter']), ('fare_hall.py', ['egg_token', 'egg_ribbon']), ('east_cabin.py', ['egg_lever'])):
+        for f, kinds in (('north_cordon.py', ['egg_typewriter']), ('fare_hall.py', ['egg_token', 'egg_ribbon']), ('east_cabin.py', ['egg_lever']), ('arcade_shell.py', ['egg_hatch']),
+                         ('north_post.py', ['egg_punch']), ('barn_hall.py', ['egg_phone']), ('east_hall.py', ['egg_g2tag', 'egg_bypass'])):
             src = open(os.path.join(film, f), encoding='utf-8').read()
             for k in kinds:
                 self.assertIn("B.marker(m, '%s'" % k, src)
@@ -146,6 +158,7 @@ class Logic(unittest.TestCase):
     def setUp(self):
         self.vm = make_vm()
         self.p = self.vm.world.add_player('Alice')
+        self.vm.call(r'test\setup', 'enemies', [0])
         self.vm.call(r'scripts\cp\maps\cp_iwz\cp_iwz_egg', 'init')
         self.vm.run_for(2.5)
 
@@ -275,6 +288,121 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'order'), '23:51,23:49,23:48')
         self.assertEqual(q2(self.vm, 'now'), '23:48')
         self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 3/12')
+        self.assertEqual(self.vm.errors, [])
+
+    def test_ribbon_and_bunting_are_script_models_that_drop(self):
+        self.open_and_token()
+        parts = [e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_ribbon_part']
+        self.assertEqual(len(parts), 4)
+        bunt = usable(self.vm, 'iwz_q2_bunting')
+        z0 = bunt.f['origin'][2]
+        self.vm.notify(usable(self.vm, 'iwz_q2_ribbon'), 'damage', [100, self.p, (0, 0, 0), (0, 0, 0), 'MOD_MELEE'])
+        self.vm.run_for(0.3)
+        self.assertTrue(all(e.f['origin'][2] < 40 for e in parts))
+        self.assertLess(bunt.f['origin'][2], z0)
+        self.assertEqual(q2(self.vm, 'bunting'), 'fallen')
+
+    def test_minute_2350_hatch(self):
+        self.open_and_token()
+        self.vm.dvars['iwz_test_hold'] = '0'
+        use(self.vm, 'iwz_q2_hatch', self.p)
+        self.assertEqual(q2(self.vm, 'key'), 'unclaimed')
+        self.vm.dvars['iwz_test_hold'] = '1'
+        use(self.vm, 'iwz_q2_hatch', self.p)
+        self.vm.run_for(1.2)
+        self.assertEqual(q2(self.vm, 'key'), 'handed')
+        self.assertEqual(q2(self.vm, 'keyvis'), 0)
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:50')
+
+    def test_minute_2352_punch(self):
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_punch', self.p)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'punch'), 'punched')
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:52')
+
+    def test_minute_2353_phone_rings_only_on_the_last_zombie(self):
+        self.vm.call(r'test\setup', 'enemies', [4])
+        self.power_on()
+        use(self.vm, 'iwz_q2_token', self.p)
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'phone'), 'silent')              # four zombies alive: no ring
+        use(self.vm, 'iwz_q2_phone', self.p)
+        self.assertEqual(q2(self.vm, 'phone'), 'silent')
+        self.assertGreaterEqual(q2(self.vm, 'refused'), 1)
+        self.vm.call(r'test\setup', 'enemies', [1])                   # the field had four: the last one is alive
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'phone'), 'ringing')
+        self.assertEqual(q2(self.vm, 'rings'), 1)
+        use(self.vm, 'iwz_q2_phone', self.p)                          # lift
+        self.assertEqual(q2(self.vm, 'phone'), 'lifted')
+        self.vm.run_for(3.2)                                           # listen 3 s
+        self.assertEqual(q2(self.vm, 'phone'), 'heard')
+        self.assertEqual(q2(self.vm, 'listened'), 1)
+        use(self.vm, 'iwz_q2_phone', self.p)                          # hang up
+        self.assertEqual(q2(self.vm, 'phone'), 'done')
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:53')
+
+    def test_phone_without_token_or_a_single_zombie_does_not_ring(self):
+        self.vm.call(r'test\setup', 'enemies', [1])                   # one zombie, the peak never reached three (round 1's first spawn)
+        self.open_and_token()
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'rings'), 0)
+
+    def test_phone_missed_goes_silent_and_rings_again_after_the_field_empties(self):
+        self.vm.call(r'test\setup', 'enemies', [4])
+        self.open_and_token()
+        self.vm.run_for(1)
+        self.vm.call(r'test\setup', 'enemies', [1])
+        self.vm.run_for(27)
+        self.assertEqual(q2(self.vm, 'phone'), 'silent')              # nobody answered in 25 s
+        self.assertEqual(q2(self.vm, 'rings'), 1)
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'rings'), 1)                     # the same round does not ring twice
+        self.vm.call(r'test\setup', 'enemies', [0])
+        self.vm.run_for(1)
+        self.vm.call(r'test\setup', 'enemies', [5])
+        self.vm.run_for(1)
+        self.vm.call(r'test\setup', 'enemies', [1])
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'rings'), 2)
+
+    def test_minute_2354_tag_to_the_bypass_breaker(self):
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_breaker', self.p)                         # no tag yet
+        self.assertEqual(q2(self.vm, 'bypass'), 'live')
+        self.assertEqual(q2(self.vm, 'lit'), 3)
+        use(self.vm, 'iwz_q2_g2tag', self.p)
+        self.assertEqual(q2(self.vm, 'tag'), 'carried')
+        use(self.vm, 'iwz_q2_breaker', self.p)
+        self.vm.run_for(2)
+        self.assertEqual(q2(self.vm, 'tag'), 'breaker')
+        self.assertEqual(q2(self.vm, 'bypass'), 'dark')
+        self.assertEqual(q2(self.vm, 'lit'), 0)
+        self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:54')
+
+    def test_all_seven_in_a_mixed_order(self):
+        self.vm.call(r'test\setup', 'enemies', [4])
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_g2tag', self.p)
+        use(self.vm, 'iwz_q2_breaker', self.p)
+        self.vm.run_for(1.5)
+        use(self.vm, 'iwz_q2_hatch', self.p)
+        self.vm.run_for(1)
+        self.vm.call(r'test\setup', 'enemies', [1])
+        self.vm.run_for(1)
+        use(self.vm, 'iwz_q2_phone', self.p)
+        self.vm.run_for(3.5)
+        use(self.vm, 'iwz_q2_phone', self.p)
+        self.vm.notify(usable(self.vm, 'iwz_q2_ribbon'), 'damage', [100, self.p, (0, 0, 0), (0, 0, 0), 'MOD_MELEE'])
+        self.vm.run_for(0.3)
+        use(self.vm, 'iwz_q2_punch', self.p)
+        self.vm.run_for(1)
+        use(self.vm, 'iwz_q2_report', self.p)
+        use(self.vm, 'iwz_q2_lever47', self.p)
+        self.assertEqual(q2(self.vm, 'count'), 7)
+        self.assertEqual(q2(self.vm, 'order'), '23:54,23:50,23:53,23:49,23:52,23:48,23:51')
+        self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 7/12')
         self.assertEqual(self.vm.errors, [])
 
     def test_library_state_line(self):

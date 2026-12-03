@@ -515,19 +515,8 @@ def gates(m):
     # D3's roll shutter, rolled up in its housing over the doorway (the door itself is the base's debris)
     place(m, 'roll_up_door_top_02', -600.0, YS + 20.0, yaw=90.0, z=224.0, scale=0.67, id='fare_shutter_housing', layer='fare_joinery')
     # D3's roll shutter is NOT drawn here: it is the door's own moving part (script models iwz_doorshutter_pf7_auto209 of the base, fare_base.py; raised when the door is bought)
-    # the ribbon across the wide gate: sagging red band, a bow, one cut end hanging
-    rib = []
-    n = 14
-    for i in range(n + 1):
-        t = i / float(n)
-        x = -696.0 + 192.0 * t
-        rib.append((x, gy - 14.0, 64.0 - 9.0 * math.sin(math.pi * t) + (0 if i < n else -30.0)))
-    for (ax, ay, az), (bx, by, bz) in zip(rib, rib[1:]):
-        SOUP.add(MAT['cloth'], P.quad((ax, ay, az), (bx, by, bz), (bx, by, bz + 6.0), (ax, ay, az + 6.0)))
-        SOUP.add(MAT['cloth'], P.quad((ax, ay, az + 6.0), (bx, by, bz + 6.0), (bx, by, bz), (ax, ay, az)))
-    bow = G.merge(G.torus((-640.0, gy - 14.0, 66.0), (0.0, 1.0, 0.0), 7.0, 1.6, 14, 6), G.torus((-624.0, gy - 14.0, 66.0), (0.0, 1.0, 0.0), 7.0, 1.6, 14, 6),
-                  G.cylinder((-633.0, gy - 14.0, 62.0), (-633.0, gy - 14.0, 70.0), 2.6, 8))
-    mesh(m, 'fare_ribbon_bow', MAT['cloth'], bow)
+    # the ribbon across the wide gate is NOT baked any more (Q3, 3 Dec 2026): the Thirteen Minutes module (modules/egg.gsc, minute 23:49) spawns it as script models at the egg_ribbon marker below
+    # (four pieces of the stock queue rope between the posts, y 3276, z 66 down to 44, and the gala bunting above it) and drops them when the players cut it. A build without the module has no ribbon.
     # ---- the board: housing, rods, face
     cx, fy, z0, z1 = BOARD
     rbox([cx - 119.0, fy - 14.0, z0 - 4.0, cx + 119.0, fy, z1 + 4.0], MAT['black'], c=2.5)

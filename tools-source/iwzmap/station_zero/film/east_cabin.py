@@ -34,6 +34,7 @@ WIN = (1936.0, 2376.0, -112.0, -16.0)  # the long window: y range, z range
 D12 = (2216.0, 2376.0, ZC, 0.0)        # east wall (x 2992..3008), y range, z range
 LEVER_X0, LEVER_PITCH, LEVERS = 2480.0, 8.0, 40
 WORKING = (2, 7, 11, 16, 21, 26, 31, 36)    # indices of the eight working levers in the frame
+EGG_SLOT = 38                                     # the dead slot of lever 47 (the egg's marker egg_lever): no baked stick there
 YN = 2384.0                                 # the north wall's inner face
 
 
@@ -112,6 +113,8 @@ def frame(m):
     for i in range(LEVERS):
         x = LEVER_X0 + LEVER_PITCH * i
         w = i in WORKING
+        if i == EGG_SLOT:
+            continue                  # slot 38 is lever 47's (modules/egg.gsc, Q3): the module's script model stands there, thrown over; a baked stick in the same place would overlap it
         K.rbox([x - 1.2, YN - 12.0, ZC + 14.0, x + 1.2, YN - 9.5, ZC + 64.0], MAT['steel2'], c=0.2)                                         # the stick
         K.rbox([x - 1.6, YN - 12.5, ZC + 58.0, x + 1.6, YN - 9.0, ZC + 70.0], MAT['brass'] if w else MAT[bands[(i // 4) % 5]], c=0.4)      # the handle
         if w:
@@ -221,7 +224,7 @@ def gameplay(m):
     REPORT['spawners'] = [s[0] for s in sp]
     # Q2 minute 23:51 (docs/station-zero/zones/signal_cabin.md, modules/egg.gsc): lever 47, a ninth lever in a dead slot of the frame (slot 38 of 40, x = LEVER_X0 + 8 * 38, neither a working slot nor next to the
     # diagram's plates); the frame's own levers are drawn (render only), this marker is the floor point in front of the slot, the module's usable stands 40 above it. The film's frame carries no Q1 lever markers.
-    lx = LEVER_X0 + LEVER_PITCH * 38
+    lx = LEVER_X0 + LEVER_PITCH * EGG_SLOT
     B.marker(m, 'egg_lever', (lx, YN - 12.0, ZC), name='lever_47', yaw=270.0, layer='cab_gameplay', id='cab_marker_egg_lever47')
     REPORT['egg_lever47'] = [lx, YN - 12.0, ZC]
 
