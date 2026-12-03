@@ -468,7 +468,7 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:56')
         use(self.vm, 'iwz_q2_corecard', self.p)
         self.assertEqual(q2(self.vm, 'card'), 'carried')
-        self.assertEqual(q2(self.vm, 'items'), 'CORE CARD')
+        self.assertEqual(q2(self.vm, 'items'), 'ZERO CORE CARD')
         self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 1/12')            # the carried item is its own Tab line, the minutes line keeps its text
         self.assertEqual(self.vm.errors, [])
 
@@ -505,7 +505,7 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'refused'), 1)
         use(self.vm, 'iwz_q2_can', self.p)
         self.assertEqual(q2(self.vm, 'can'), 'carried')
-        self.assertEqual(q2(self.vm, 'items'), "KINGS' CYAN CAN")
+        self.assertEqual(q2(self.vm, 'items'), "KINGS' CYAN PAINT CAN")
         use(self.vm, 'iwz_q2_can', self.p)                                           # the can is gone: a second use changes nothing
         use(self.vm, 'iwz_q2_crown', self.p)
         self.vm.run_for(1.5)
@@ -565,7 +565,7 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:59')
         use(self.vm, 'iwz_q2_tape', bob)
         self.assertEqual(q2(self.vm, 'tape'), 'taken')
-        self.assertEqual(q2(self.vm, 'items'), "STRAND'S EIGHTH TAPE")
+        self.assertEqual(q2(self.vm, 'items'), "DR. STRAND'S TAPE 8")
         self.assertEqual(self.vm.errors, [])
 
     def test_capsule_lid_opens_when_the_unclaimed_player_is_gone(self):
@@ -623,7 +623,7 @@ class Logic(unittest.TestCase):
         self.sign_and_take()
         self.vm.call(r'test\szegg', 'szegg_state', ['y'], self_obj=self.p)
         line = [t for k, t in self.vm.output if k == 'print' and 'GL PROBE name=y' in t][-1]
-        for want in ('log=clear', 'drawer=open', 'drawout=26', 'card=carried', 'items=CORE_CARD', 'm56=1', 'm55=0', 'has_log=1', 'has_stops=6', 'sheets=3', 'sheetsout=0', 'tape=none', 'lidang=0'):
+        for want in ('log=clear', 'drawer=open', 'drawout=26', 'card=carried', 'items=ZERO_CORE_CARD', 'm56=1', 'm55=0', 'has_log=1', 'has_stops=6', 'sheets=3', 'sheetsout=0', 'tape=none', 'lidang=0'):
             self.assertIn(want, line)
 
     def test_library_state_line(self):

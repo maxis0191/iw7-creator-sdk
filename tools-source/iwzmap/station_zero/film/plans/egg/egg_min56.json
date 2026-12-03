@@ -291,7 +291,7 @@
   {
    "do": "expect",
    "that": "probe:g3.items",
-   "eq": "CORE_CARD",
+   "eq": "ZERO_CORE_CARD",
    "why": "the Tab screen lists the core card"
   },
   {

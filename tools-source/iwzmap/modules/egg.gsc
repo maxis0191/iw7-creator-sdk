@@ -408,18 +408,18 @@ q2_items()
     q = level.iwz_q2;
     t = "";
     if ( q.card == "carried" )
-        t += "CORE CARD";
+        t += "ZERO CORE CARD";
     if ( q.can == "carried" )
     {
         if ( t != "" )
             t += ", ";
-        t += "KINGS' CYAN CAN";
+        t += "KINGS' CYAN PAINT CAN";
     }
     if ( q.tape == "taken" )
     {
         if ( t != "" )
             t += ", ";
-        t += "STRAND'S EIGHTH TAPE";
+        t += "DR. STRAND'S TAPE 8";
     }
     q.items = t;
     q2_log( "ITEMS " + t );
@@ -1211,7 +1211,7 @@ q2_log_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO SIGN THE LOG", 1.5 );
+            q2_msg( p, "HOLD USE TO SIGN THE WARDEN'S LOG: ALL CLEAR", 1.5 );
             continue;
         }
         q.log = "clear";
@@ -1237,7 +1237,7 @@ q2_drawer_open()
     wait 0.8;
     q.card = "found";
     q.cardent makeusable();
-    q.cardent sethintstring( "Hold Use to take the core card" );
+    q.cardent sethintstring( "Hold Use to take ZERO's core card" );
     q2_log( "DRAWER open: the core card lies in it" );
 }
 
@@ -1263,7 +1263,7 @@ q2_card_use()
         q2_local_sound( p, "zmb_item_pickup" );
         q2_items();
         // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "CORE CARD TAKEN: ZERO'S MISSING BAY", 3 );
+        q2_msg_all( "CORE CARD TAKEN: SEATS IN ZERO'S EMPTY BAY", 3 );
         q2_log( "CARD taken by=" + p.name );
     }
 }
@@ -1312,7 +1312,7 @@ q2_core_use()
         if ( q.card != "carried" )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nocard", "THE BAY IS EMPTY. ZERO'S CORE CARD IS NOT WITH YOU" );
+            q2_refuse( p, "nocard", "RACK BAY EMPTY. ZERO'S CORE CARD REQUIRED" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1323,7 +1323,7 @@ q2_core_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO SEAT THE CORE CARD", 1.5 );
+            q2_msg( p, "HOLD USE TO SEAT ZERO'S CORE CARD", 1.5 );
             continue;
         }
         q.core = "seated";
@@ -1405,7 +1405,7 @@ q2_can_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO TAKE THE CAN", 1.5 );
+            q2_msg( p, "HOLD USE TO TAKE THE PAINT CAN", 1.5 );
             continue;
         }
         q.can = "carried";
@@ -1415,7 +1415,7 @@ q2_can_use()
         q2_items();
         q2_log( "CAN taken by=" + p.name );
         // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "THE KINGS' LAST CAN: CYAN", 3 );
+        q2_msg_all( "CYAN PAINT TAKEN: ZERO KINGS' LAST CAN", 3 );
         q2_refresh_hints();
     }
 }
@@ -1434,7 +1434,7 @@ q2_crown_use()
         if ( q.can != "carried" )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nocan", "THE STENCIL NEEDS PAINT. THE KINGS' LAST CAN IS IN THEIR STASH" );
+            q2_refuse( p, "nocan", "STENCIL NEEDS PAINT. KINGS' LAST CAN: BONEYARD STASH" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1445,7 +1445,7 @@ q2_crown_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "KEEP HOLDING USE TO FINISH THE CROWN", 1.5 );
+            q2_msg( p, "HOLD USE UNTIL THE CROWN STENCIL IS COMPLETE", 1.5 );
             continue;
         }
         q.crown = "done";
@@ -1521,7 +1521,7 @@ q2_stop_use()
         if ( !q2_power_on() )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nopower", "THE CONSOLE IS DEAD. THE VAULT HAS NO POWER" );
+            q2_refuse( p, "nopower", "BELLOWS CONSOLE DEAD. NO POWER TO THE VAULT" );
             continue;
         }
         if ( q.stopset[self.iwz_k] == 1 || q.stops >= 6 )
@@ -1539,7 +1539,7 @@ q2_stop_use()
             q.stopfails++;
             q2_stops_reset( "wrong stop " + ( self.iwz_k + 1 ) + " (wanted " + ( want + 1 ) + ")" );
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "THE STOPS SLIP BACK. WRONG ORDER", 2.5 );
+            q2_msg( p, "STOP KNOBS SLIP BACK. WRONG ORDER", 2.5 );
             q2_local_sound( p, "purchase_deny" );
             continue;
         }
@@ -1580,13 +1580,13 @@ q2_play_use()
             continue;
         if ( !q2_power_on() )
         {
-            q2_refuse( p, "nopower", "THE CONSOLE IS DEAD. THE VAULT HAS NO POWER" );
+            q2_refuse( p, "nopower", "BELLOWS CONSOLE DEAD. NO POWER TO THE VAULT" );
             continue;
         }
         if ( q.stops < 6 )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "stops", "THE NOTE NEEDS ALL SIX STOPS SET" );
+            q2_refuse( p, "stops", "SET ALL SIX STOP KNOBS TO SOUND THE NOTE" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1597,7 +1597,7 @@ q2_play_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO PLAY THE DEPARTURE NOTE", 1.5 );
+            q2_msg( p, "HOLD USE TO SOUND THE DEPARTURE NOTE", 1.5 );
             continue;
         }
         q.note = "played";
@@ -1679,7 +1679,7 @@ q2_capsule_use()
                 continue;
             }
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "YOUR NUMBER IS ALREADY ON THE GLASS", 2 );
+            q2_msg( p, "YOUR PASSENGER NUMBER IS ALREADY ON THE GLASS", 2 );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1690,14 +1690,14 @@ q2_capsule_use()
         if ( !ok )
         {
             // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO CLAIM YOUR NUMBER", 1.5 );
+            q2_msg( p, "HOLD USE TO CLAIM YOUR PASSENGER NUMBER", 1.5 );
             continue;
         }
         q.claims[p.name] = 1;
         q.claimed++;
         q2_local_sound( p, "zmb_item_pickup" );
         // PLACEHOLDER COPY (Neon)
-        q2_msg( p, "YOUR NUMBER IS ON THE GLASS", 3 );
+        q2_msg( p, "YOUR PASSENGER NUMBER IS MARKED ON THE GLASS", 3 );
         q2_log( "CLAIM by=" + p.name + " claimed=" + q.claimed );
         if ( !q2_all_claimed() )
             continue;
@@ -1721,7 +1721,7 @@ q2_capsule_open( ent, p )
     q.tapevis = 1;
     q.tape = "inside";
     q.tapeent makeusable();
-    q.tapeent sethintstring( "Hold Use to take Strand's eighth tape" );
+    q.tapeent sethintstring( "Hold Use to take Dr. Strand's Tape 8" );
     q2_minute( "23:59", "Each rider claimed their number on the inside glass of Capsule No. 12. The lid opened to reveal Dr. Imogen Strand's eighth tape.", "CAPSULE NO. 12 OPENED", p );
 }
 

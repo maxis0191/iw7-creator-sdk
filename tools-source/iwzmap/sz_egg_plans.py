@@ -346,7 +346,7 @@ def egg_min56(P):
          exp('probe:g1.log', 'eq', 'standing', 'a tap does not sign'), exp('probe:g1.drawer', 'eq', 'shut', 'a tap does not open the drawer'),
          exp('probe:g2.log', 'eq', 'clear', 'a hold signs ALL CLEAR'), exp('probe:g2.pagevis', 'eq', 1, 'the signed page lies on the ledger'),
          exp('probe:g2.drawer', 'eq', 'open', 'the drawer slides out'), exp('probe:g2.drawout', 'eq', 26, 'the tray is 26 out (read from the entity)'), exp('probe:g2.cardvis', 'eq', 1, 'the core card lies in the drawer'),
-         exp('probe:g2.card', 'eq', 'found', 'the card waits to be taken'), exp('probe:g3.card', 'eq', 'carried', 'a hold takes the card (a carried item)'), exp('probe:g3.items', 'eq', 'CORE_CARD', 'the Tab screen lists the core card')]
+         exp('probe:g2.card', 'eq', 'found', 'the card waits to be taken'), exp('probe:g3.card', 'eq', 'carried', 'a hold takes the card (a carried item)'), exp('probe:g3.items', 'eq', 'ZERO_CORE_CARD', 'the Tab screen lists the core card')]
     e += minute_expect(56, 'g2', '23:56', 1, '23:56')
     return plan('egg_min56', 'Q4 minute 23:56, Shelter 7: the warden\'s log is not signed without the token or by a tap; a hold signs ALL CLEAR, the drawer slides out with the core card, the card is taken and listed on the Tab; board NOW 23:56.', s + e)
 
