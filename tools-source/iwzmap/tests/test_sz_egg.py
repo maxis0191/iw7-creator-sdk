@@ -41,7 +41,7 @@ MARKERS = [
     {'kind': 'egg_printer', 'id': '', 'zone': 'exchange', 'origin': [4040, 3878, -320], 'yaw': 270},
     {'kind': 'egg_can', 'id': '', 'zone': 'boneyard', 'origin': [-3052, 2514, -384], 'yaw': 270},
     {'kind': 'egg_crown', 'id': '', 'zone': 'tunnel_e', 'origin': [3330, 1421, -226], 'yaw': 270},
-    {'kind': 'egg_organ', 'id': '', 'zone': 'vault', 'origin': [-4180, 3422, -384], 'yaw': 270},
+    {'kind': 'egg_organ', 'id': '', 'zone': 'vault', 'origin': [-4180, 3406, -384], 'yaw': 270},
     {'kind': 'egg_blower', 'id': '', 'zone': 'vault', 'origin': [-4302, 3000, -110], 'yaw': 0},
     {'kind': 'egg_capsule', 'id': '', 'zone': 'parlour', 'origin': [-3706, 3170, -384], 'yaw': 0},
 ]
@@ -483,14 +483,14 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'core'), 'empty')
         self.vm.dvars['iwz_test_hold'] = '1'
         sheets = [e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_manifest']
-        z0 = [e.f['origin'][2] for e in sheets]
+        y0 = [e.f['origin'][1] for e in sheets]
         use(self.vm, 'iwz_q2_core', self.p)
         self.vm.run_for(3)
         self.assertEqual(q2(self.vm, 'core'), 'seated')
         self.assertEqual(q2(self.vm, 'card'), 'seated')
         self.assertEqual(q2(self.vm, 'seatvis'), 1)
         self.assertEqual(q2(self.vm, 'manifest'), 'torn')
-        self.assertTrue(all(e.f['origin'][2] < z - 20 for e, z in zip(sheets, z0)))      # the paper dropped at the printer
+        self.assertTrue(all(e.f['origin'][1] < y - 20 for e, y in zip(sheets, y0)))      # the paper came out of the slot and onto the heap
         self.assertEqual(q2(self.vm, 'items'), '')
         self.assertEqual(q2(self.vm, 'order'), '23:56,23:55')
         self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:55')
@@ -566,6 +566,29 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'tape'), 'taken')
         self.assertEqual(q2(self.vm, 'items'), "STRAND'S EIGHTH TAPE")
         self.assertEqual(self.vm.errors, [])
+
+    def test_capsule_lid_opens_when_the_unclaimed_player_is_gone(self):
+        bob = self.vm.world.add_player('Bob')
+        self.open_and_token()
+        use(self.vm, 'iwz_q2_capsule', self.p)
+        self.assertEqual(q2(self.vm, 'capsule'), 'sealed')
+        bob.f['inlaststand'] = 1                                                     # Bob went down: he no longer counts as a living player
+        use(self.vm, 'iwz_q2_capsule', self.p)                                       # Alice uses it again: the lid opens
+        self.vm.run_for(3)
+        self.assertEqual(q2(self.vm, 'capsule'), 'open')
+        self.assertEqual(q2(self.vm, 'tape'), 'inside')
+
+    def test_stop_knobs_pull_out_and_back(self):
+        self.open_and_token()
+        self.vm.call(r'test\setup', 'power', [1])
+        knobs = [e for e in self.vm.world.entities if e.f.get('targetname') == 'iwz_q2_stopknob']
+        y0 = [k.f['origin'][1] for k in knobs]
+        self.stops([4])
+        self.vm.run_for(0.5)
+        self.assertEqual(knobs[3].f['origin'][1], y0[3] - 6)                         # pulled 6 toward the player (south)
+        self.stops([1])                                                              # wrong: all back in
+        self.vm.run_for(0.5)
+        self.assertEqual(knobs[3].f['origin'][1], y0[3])
 
     def test_all_twelve_in_a_mixed_order(self):
         self.vm.call(r'test\setup', 'enemies', [4])

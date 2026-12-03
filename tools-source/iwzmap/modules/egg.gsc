@@ -1290,7 +1290,7 @@ q2_spawn_core()
         // the fan-fold manifest: three sheets come out of the printer's front slot when it tears off and fall in folds to the floor
         for ( k = 0; k < 3; k++ )
         {
-            e = q2_prop( "vfx_debris_paper_torn_a_01", mp[3] + ( -14 + 14 * k, 0, 28 ), ( 0, mp[4] + 90, 0 ), "iwz_q2_manifest" );
+            e = q2_prop( "vfx_debris_paper_torn_a_01", mp[3] + ( -14 + 14 * k, -2, 29 ), ( 0, mp[4] + 90, 0 ), "iwz_q2_manifest" );
             e.iwz_start = e.origin;
             e hide();
             q.sheets[q.sheets.size] = e;
@@ -1348,7 +1348,8 @@ q2_manifest_tear()
     foreach ( e in q.sheets )
     {
         e show();
-        e moveto( ( e.origin[0], e.origin[1] - 10 - randomint( 8 ), e.origin[2] - 26 ), 0.6 + randomfloat( 0.3 ), 0.1, 0.3 );
+        // out of the slot and onto the heap of fan-fold that lies round the printer (21 to 24 high there: the sheets end on top of it, not under it)
+        e moveto( ( e.origin[0], e.origin[1] - 30 - randomint( 8 ), e.origin[2] - 3 ), 0.6 + randomfloat( 0.3 ), 0.1, 0.3 );
         e rotateroll( -30 + randomint( 60 ), 0.7 );
         wait 0.4;
     }
@@ -1473,19 +1474,22 @@ q2_spawn_organ()
     mb = q2_marker( "egg_blower" );
     if ( isdefined( m ) )
     {
-        // the console's keyboard front (the marker, on the floor, facing the player): six stop knobs (a stock key model each, STAND-IN) in a row at z +66 and the play key after them;
-        // a knob pulls out toward the player when its stop is set; an indicator lamp over each lights with it
+        // the marker is the console's clip face (y 3408 less 2, on the floor, facing the player): the six stops' use points are invisible, in front of the clip (a use point behind it draws no
+        // prompt), at z +66; the knobs are six props (a stock key model each, STAND-IN) on the keyboard 16 behind them. A knob pulls out toward the player when its stop is set;
+        // an indicator lamp on the back housing over each lights with it
         fwd = anglestoforward( ( 0, m[4], 0 ) );
         run = anglestoforward( ( 0, m[4] + 90, 0 ) );
         for ( k = 0; k < 6; k++ )
         {
             o = m[3] + run * ( -45 + 15 * k ) + ( 0, 0, 66 );
-            e = q2_usable( "cp_disco_subway_locker_key", o, m[4], "iwz_q2_stop" + ( k + 1 ), "Needs the Zero token (Fare Hall token booth)" );
+            e = q2_usable( "tag_origin", o, m[4], "iwz_q2_stop" + ( k + 1 ), "Needs the Zero token (Fare Hall token booth)" );
             e.iwz_k = k;
-            e.iwz_base = o;
-            e.iwz_pull = o + fwd * 6;
+            kn = q2_prop( "cp_disco_subway_locker_key", o - fwd * 16, ( 0, m[4], 0 ), "iwz_q2_stopknob" );
+            kn.iwz_base = kn.origin;
+            kn.iwz_pull = kn.origin + fwd * 6;
+            q.knobs[q.knobs.size] = kn;
             q.stopents[q.stopents.size] = e;
-            l = q2_prop( "mp_dart_lightfluo", m[3] + run * ( -45 + 15 * k ) - fwd * 26 + ( 0, 0, 112 ), ( 0, m[4], 0 ), "iwz_q2_stoplamp" );
+            l = q2_prop( "mp_dart_lightfluo", m[3] + run * ( -45 + 15 * k ) - fwd * 44 + ( 0, 0, 112 ), ( 0, m[4], 0 ), "iwz_q2_stoplamp" );
             q.stoplamps[q.stoplamps.size] = l;
             e thread q2_stop_use();
         }
@@ -1541,7 +1545,7 @@ q2_stop_use()
         }
         q.stopset[self.iwz_k] = 1;
         q.stops++;
-        self moveto( self.iwz_pull, 0.25 );
+        q.knobs[self.iwz_k] moveto( q.knobs[self.iwz_k].iwz_pull, 0.25 );
         q.stoplamps[self.iwz_k] setmodel( "mp_dart_lightfluo_on" );
         q2_sound( self, "zmb_wheel_spin_tick" );
         q2_log( "STOP " + ( self.iwz_k + 1 ) + " set (" + q.stops + "/6)" );
@@ -1555,7 +1559,7 @@ q2_stops_reset( why )
     for ( i = 0; i < 6; i++ )
     {
         if ( q.stopset[i] == 1 )
-            q.stopents[i] moveto( q.stopents[i].iwz_base, 0.25 );
+            q.knobs[i] moveto( q.knobs[i].iwz_base, 0.25 );
         q.stopset[i] = 0;
         q.stoplamps[i] setmodel( "mp_dart_lightfluo" );
     }
@@ -1622,13 +1626,14 @@ q2_spawn_capsule()
     if ( !isdefined( m ) )
         return;
     // capsule No. 12 on its cradle (the baked copper pill; its middle is the use point, z +56, on the room side of the marker). The lid is a script model on the pill's top (STAND-IN: a brass tray),
-    // hinged along the capsule's axis: it turns up when every living player has claimed a number; Strand's eighth tape (a film can, STAND-IN) lies inside, shown when the lid is open.
+    // hinged along the capsule's axis: it turns up when every living player has claimed a number; Strand's eighth tape (a film can, STAND-IN) lies where the lid was (the baked pill is
+    // solid, a tape inside it would be buried), shown when the lid is open.
     c = q2_usable( "tag_origin", m[3] + ( 0, 0, 56 ), m[4], "iwz_q2_capsule", "Needs the Zero token (Fare Hall token booth)" );
     q.capent = c;
     lid = q2_prop( "metal_serving_tray_01", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 86 ), ( 0, m[4], 0 ), "iwz_q2_lid" );
     lid.iwz_ang = lid.angles;
     q.lident = lid;
-    t = q2_usable( "cp_disco_film_reel_case", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 76 ), m[4], "iwz_q2_tape", "Needs the Zero token (Fare Hall token booth)" );
+    t = q2_usable( "cp_disco_film_reel_case", m[3] + anglestoforward( ( 0, m[4], 0 ) ) * -30 + ( 0, 0, 90 ), m[4], "iwz_q2_tape", "Needs the Zero token (Fare Hall token booth)" );
     t makeunusable();
     t hide();
     q.tapeent = t;
@@ -1665,6 +1670,12 @@ q2_capsule_use()
             continue;
         if ( isdefined( q.claims[p.name] ) )
         {
+            // a player who claimed and uses it again: if the others have left or fallen since, the lid opens now
+            if ( q2_all_claimed() )
+            {
+                q2_capsule_open( self, p );
+                continue;
+            }
             // PLACEHOLDER COPY (Neon)
             q2_msg( p, "YOUR NUMBER IS ALREADY ON THE GLASS", 2 );
             continue;
@@ -1688,20 +1699,28 @@ q2_capsule_use()
         q2_log( "CLAIM by=" + p.name + " claimed=" + q.claimed );
         if ( !q2_all_claimed() )
             continue;
-        q.capsule = "open";
-        q.lid = "open";
-        self makeunusable();
-        q.lident rotatepitch( -105, 1.4 );
-        q2_sound( self, "trap_waterfall_valve" );
-        q2_log( "LID opens: every living player claimed (" + q.claimed + ")" );
-        wait 1.5;
-        q.tapeent show();
-        q.tapevis = 1;
-        q.tape = "inside";
-        q.tapeent makeusable();
-        q.tapeent sethintstring( "Hold Use to take Strand's eighth tape" );
-        q2_minute( "23:59", "Each rider claimed their number on the inside glass of Capsule No. 12. The lid opened to reveal Dr. Imogen Strand's eighth tape.", "CAPSULE NO. 12 OPENED", p );
+        q2_capsule_open( self, p );
     }
+}
+
+q2_capsule_open( ent, p )
+{
+    q = level.iwz_q2;
+    if ( q.capsule == "open" )
+        return;
+    q.capsule = "open";
+    q.lid = "open";
+    ent makeunusable();
+    q.lident rotatepitch( -105, 1.4 );
+    q2_sound( ent, "trap_waterfall_valve" );
+    q2_log( "LID opens: every living player claimed (" + q.claimed + ")" );
+    wait 1.5;
+    q.tapeent show();
+    q.tapevis = 1;
+    q.tape = "inside";
+    q.tapeent makeusable();
+    q.tapeent sethintstring( "Hold Use to take Strand's eighth tape" );
+    q2_minute( "23:59", "Each rider claimed their number on the inside glass of Capsule No. 12. The lid opened to reveal Dr. Imogen Strand's eighth tape.", "CAPSULE NO. 12 OPENED", p );
 }
 
 q2_tape_use()

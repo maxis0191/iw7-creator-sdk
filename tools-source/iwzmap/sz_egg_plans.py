@@ -45,7 +45,7 @@ DEFAULTS = {            # kind: origin (the floor point the module reads), as th
     'egg_printer': [4040.0, 3878.0, -320.0],          # the line printer's output slot (south face), print room
     'egg_can': [-3052.0, 2514.0, -384.0],             # the stash's footlocker lid (z +21), north-east corner of the camp
     'egg_crown': [3330.0, 1421.0, -226.0],            # car 6's door side (south skin y 1421), beside the door bay
-    'egg_organ': [-4180.0, 3422.0, -384.0],           # the organ console's keyboard (x -4230..-4130, y 3410..3434)
+    'egg_organ': [-4180.0, 3406.0, -384.0],           # the organ console's clip face is y 3408: the use points stand 2 in front of it (the keyboard is y 3410..3434, x -4230..-4130)
     'egg_blower': [-4302.0, 3000.0, -110.0],          # the blower drum's east face (x -4308), over its middle
     'egg_capsule': [-3706.0, 3170.0, -384.0],         # capsule No. 12's room side (the pill at x -3738, y 3094..3246, z -328)
 }

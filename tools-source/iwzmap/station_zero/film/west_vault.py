@@ -599,8 +599,8 @@ def lights(m):
 def gameplay(m):
     K.layer(m, 'gameplay')
     B.zone(m, 'vault', [X0, Y0, F - 16.0, X1 + WT, Y1, C + 14.0], layer='bv_gameplay', id='zone_vault')
-    # minute 23:58 (modules/egg.gsc): the organ console's keyboard front (the console stands at -4180, 3440; its keyboard y 3410..3434, the players face north) and the blower drum's east face (the lamps)
-    B.marker(m, 'egg_organ', (-4180.0, 3422.0, F), name='organ_console', yaw=270.0, layer='bv_gameplay', id='bv_marker_egg_organ')
+    # minute 23:58 (modules/egg.gsc): the organ console's keyboard front (the console stands at -4180, 3440; its clip face is y 3408 and its keyboard y 3410..3434: the use points stand 2 in front of the clip, the players face north) and the blower drum's east face (the lamps)
+    B.marker(m, 'egg_organ', (-4180.0, 3406.0, F), name='organ_console', yaw=270.0, layer='bv_gameplay', id='bv_marker_egg_organ')
     B.marker(m, 'egg_blower', (SPOKE_FACE + 6.0, DRUM[1], DRUM[2] + 14.0), name='blower_lamps', yaw=0.0, layer='bv_gameplay', id='bv_marker_egg_blower')
     sp = [('bv_spawn_intake', (INTAKE[0], INTAKE[1], F), 0.0, 'ground'), ('bv_spawn_sw', (-4700.0, 2480.0, F), 90.0, 'ground'), ('bv_spawn_ne', (-4150.0, 3380.0, F), 270.0, 'ground'),
           ('bv_spawn_nw', (-4800.0, 3380.0, F), 270.0, 'ground'), ('bv_spawn_chase_n', (-4700.0, Y1 - 54.0, F), 270.0, 'wall'), ('bv_spawn_tube', (X0 + 54.0, 3470.0, F), 0.0, 'wall'),
