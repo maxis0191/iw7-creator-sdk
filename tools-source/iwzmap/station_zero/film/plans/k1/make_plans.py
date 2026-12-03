@@ -16,7 +16,7 @@ P = [
     ('k1_barn_floor_w', 'Car Barn: the wheel bay floor', (4700, 1500, -319, 180), (3950, 1550, -320), 70, ['doors']),
     ('k1_barn_ceiling_2', 'Car Barn: the third roof light', (4700, 1500, -319, 180), (4250, 1650, -192), 70, ['doors']),
     ('k1_plat_ballast_3', 'Platform A West: pit ballast heap x -2050 to the deck above well_w', (-1700, 1850, -319, 90), (-2050, 1300, -383), 80, []),
-    ('k1_plat_ballast_4', 'Platform A West: pit ballast heap x -500 to the deck above well_w', (-1700, 1850, -319, 90), (-500, 1300, -383), 80, []),
+    ('k1_plat_ballast_4', 'Platform A West: pit ballast heap x -2200 to the deck above well_w', (-1700, 1850, -319, 90), (-2200, 1300, -383), 80, []),
     ('k1_plat_vent_3', 'Platform A West: north wall vent x -2300', (-500, 2380, -319, 90), (-2300, 2352, -319), 80, []),
     ('k1_plat_vent_4', 'Platform A West: north wall vent x -250', (-1700, 2250, -319, 0), (-250, 2352, -319), 80, []),
 ]
