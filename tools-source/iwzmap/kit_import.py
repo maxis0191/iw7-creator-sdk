@@ -189,7 +189,10 @@ def main(argv=None):
         for r in dumps.get(zone or '', []):
             d = os.path.join(r, sub, os.path.dirname(stem))
             if d not in listing:
-                listing[d] = os.listdir(d) if os.path.isdir(d) else []
+                try:
+                    listing[d] = os.listdir(d) if os.path.isdir(d) else []
+                except OSError:                 # a string with a blank or trailing-space part is no folder (a model's stray string); P1 3 Dec 2026
+                    listing[d] = []
             b = os.path.basename(stem)
             hit = [f for f in listing[d] if f == b or f.startswith(b + '.')]
             if hit:
