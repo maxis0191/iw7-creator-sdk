@@ -24,6 +24,14 @@ import hall_body as HB  # noqa: E402
 import exch_common as XC  # noqa: E402
 from exch_common import copy_get  # noqa: E402
 
+import json  # noqa: E402
+for _f in ('shop_parts.json', 'plat_density_parts.json', 'barn_parts.json'):          # more stock bounds (the Sump's list): a bucket, a boot
+    _p = os.path.join(HERE, _f)
+    if os.path.isfile(_p):
+        for _k, _v in json.load(open(_p, encoding='utf-8')).items():
+            if isinstance(_v, dict) and 'mins' in _v:
+                NC.PARTS.setdefault(_k, _v)
+
 K = NC.Kit('ss', None)
 REPORT = K.report
 LAYERS = ('ss_shell', 'ss_joinery', 'ss_dress', 'ss_lights', 'ss_gameplay', 'ss_cams')
@@ -40,6 +48,8 @@ HW = 56.0                # half width of the flight: 112
 STEPS = 40
 D17_EX = (3790.0, 3910.0, F, F + 224.0)       # the cage door in the east wall (y range, z range)
 CEIL_APRON = -32.0
+MAT = dict(MAT)
+MAT.update({'stair': 'w/concrete_wall_12_lined_dirty', 'band': 'w/dt_tile_ceramic_blue_01'})     # SS1: the stock trim-sheet stair had no UVs (black blocks, a grille on the riser); the lined concrete projects by world size
 
 
 def floor_z(x):
@@ -87,34 +97,37 @@ def shell(m):
     B.wall(m, [XF, YS - 16.0, F - 16.0, XE + 16.0, YS, CEIL_APRON + 8.0], MAT['concrete_d'], axis='x', mode='collision', id='ss_wall_s')
     B.wall(m, [XF, YN, F - 16.0, XE + 16.0, YN + 16.0, CEIL_APRON + 8.0], MAT['concrete_d'], axis='x', mode='collision', id='ss_wall_n')
     B.wall(m, [XE, YS, F - 16.0, XE + 16.0, YN, CEIL_APRON + 8.0], MAT['concrete_d'], axis='y', mode='collision', openings=[(D17_EX[0], D17_EX[1], D17_EX[2], D17_EX[3])], id='ss_wall_e')
-    # render faces. Bare concrete, a painted dado (dark green gloss to 96 above the treads, Lodestar's yellow stencil band over it), the soffit and the apron
+    # render faces (SS1, 3 Dec 2026): a staff stair of an old Paris metro. Stock stone plinth, glazed white bevelled tile to 1.6 m with a blue band, painted plaster above, a painted soffit with iron ribs.
     S = K.soup
     for plane, sg, back in ((YC - HW, 1.0, YC - HW - 40.0), (YC + HW, -1.0, YC + HW + 40.0)):
-        _face_slope(S, MAT['concrete_d'], plane, sg, XT, XF, back)
-        # dado band: a bevel box along the wall at 0..96 above the tread, in 64 long pieces
-        for x in range(int(XT), int(XF), 64):
-            za, zb = floor_z(x), floor_z(x + 64.0)
-            tri = []
-            q = [(x, plane - sg * 0.6, za), (x + 64.0, plane - sg * 0.6, zb), (x + 64.0, plane - sg * 0.6, zb + 52.0), (x, plane - sg * 0.6, za + 52.0)]
-            tri += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
-            S.add(MAT['dado'], P._outward(tri, (x + 32.0, plane - sg * 40.0, za - 20.0)))
-            q2 = [(x, plane - sg * 0.6, za + 52.0), (x + 64.0, plane - sg * 0.6, zb + 52.0), (x + 64.0, plane - sg * 0.6, zb + 60.0), (x, plane - sg * 0.6, za + 60.0)]
-            S.add(MAT['yellow'], P._outward([[q2[0], q2[1], q2[2]], [q2[0], q2[2], q2[3]]], (x + 32.0, plane - sg * 40.0, za - 20.0)))
-    # the soffit: a plain concrete strip from the landing to the apron's ceiling
+        for lo, hi, mat in WALL_BANDS:
+            _strip(S, mat, plane, XT, XF, lo, hi, back)
+    # the treads' iron nosings (render only, 1 unit proud of the tread): the stock stair draws bare steps
+    for k in range(STEPS):
+        xf = XF - 16.0 * k
+        zt = F + 8.0 * (k + 1)
+        K.rbox([xf - 3.2, YC - HW, zt - 0.1, xf + 0.3, YC + HW, zt + 0.9], MAT['girder'], c=0.2)
+    # the soffit: painted plaster with iron ribs every 128, from the landing to the apron's ceiling
     xs = [XW + i * 64.0 for i in range(0, 11)] + [2856.0]
     tris = []
     for xa, xb in zip(xs, xs[1:]):
         za, zb = soffit_z(xa), soffit_z(xb)
         q = [(xa, YC - HW, za), (xb, YC - HW, zb), (xb, YC + HW, zb), (xa, YC + HW, za)]
         tris += [[q[0], q[2], q[1]], [q[0], q[3], q[2]]]
-    S.add(MAT['concrete'], tris)
-    # the landing's end faces: the hall's west jog (x 2232 between y 3770..3794 and 3906..3930), the walls beside the landing at y 3770 and 3930
-    S.add(MAT['concrete_d'], P.wall_face('x', 3770.5, XW, XT, 0.0, 200.0, +1))
-    S.add(MAT['concrete_d'], P.wall_face('x', 3929.5, XW, XT, 0.0, 200.0, -1))
-    S.add(MAT['concrete_d'], P.wall_face('y', XT + 0.5, 3770.0, YC - HW, -2.0, 200.0, -1))
-    S.add(MAT['concrete_d'], P.wall_face('y', XT + 0.5, YC + HW, 3930.0, -2.0, 200.0, -1))
+    S.add(MAT['white'], tris)
+    sa_ = math.atan2(soffit_z(2300.0) - soffit_z(2200.0), 100.0)
+    for x in range(2260, 2860, 128):
+        z = soffit_z(float(x))
+        obox(S, MAT['girder'], (float(x), YC, z - 3.0), (math.cos(sa_), 0.0, math.sin(sa_)), (0.0, 1.0, 0.0), (-math.sin(sa_), 0.0, math.cos(sa_)), 3.5, HW, 3.0)
+    # the landing's end faces: the hall's west jog (x 2232 between y 3770..3794 and 3906..3930), the walls beside the landing at y 3770 and 3930 (stone plinth, tile, band, plaster)
+    for lo, hi, mat in FLAT_BANDS:
+        zl, zh = lo, (hi if hi is not None else 200.0)
+        S.add(mat, P.wall_face('x', 3770.5, XW, XT, zl, zh, +1))
+        S.add(mat, P.wall_face('x', 3929.5, XW, XT, zl, zh, -1))
+        S.add(mat, P.wall_face('y', XT + 0.5, 3770.0, YC - HW, zl - 2.0 if lo == 0.0 else zl, zh, -1))
+        S.add(mat, P.wall_face('y', XT + 0.5, YC + HW, 3930.0, zl - 2.0 if lo == 0.0 else zl, zh, -1))
     # the apron: south and north walls, the east wall (the Exchange's west wall) with the door's opening, the north mass's end face (the clock wall)
-    bands = [(F, F + 60.0, MAT['dado']), (F + 60.0, F + 66.0, MAT['yellow']), (F + 66.0, CEIL_APRON, MAT['concrete_d'])]
+    bands = [(F, F + 8.0, MAT['curb']), (F + 8.0, F + 62.0, MAT['tile']), (F + 62.0, F + 68.0, MAT['band']), (F + 68.0, CEIL_APRON, MAT['concrete'])]
     W.strata_face(S, 'x', YS + 0.5, XF, XE, F, CEIL_APRON, +1, bands)
     W.strata_face(S, 'x', YN - 0.5, XF, XE, F, CEIL_APRON, -1, bands)
     for lo, hi, mat in bands:
@@ -124,43 +137,119 @@ def shell(m):
     # floor markings: yellow lane edges of the apron, the walking lane to the cage door
     for yy in (3786.0, 3914.0):
         K.rbox([XF, yy - 1.5, F, XE, yy + 1.5, F + 0.5], MAT['yellow'], c=0.1)
-    # steel plates along the tread nosing? no: the stock stair draws its own treads. A dado plate at the flight's foot
+    # a hazard plate at the flight's foot
     K.rbox([XF - 2.0, YC - HW, F, XF + 2.0, YC + HW, F + 1.0], MAT['hazard'], c=0.2)
+
+
+def _strip(soup, mat, plane_y, x0, x1, lo_off, hi_off, back_y):
+    """a strip of the flight's wall at y = plane_y from lo_off to hi_off above the riser line (hi_off None = up to the soffit), clipped to the soffit"""
+    xs = [x0 + (x1 - x0) * i / 10.0 for i in range(11)]
+    xs = sorted(set(xs + ([2856.0] if x0 < 2856.0 < x1 else [])))
+    tris = []
+    for xa, xb in zip(xs, xs[1:]):
+        def zt(x):
+            z = soffit_z(x)
+            return z if hi_off is None else min(z, floor_z(x) + hi_off)
+        a, b = (xa, plane_y, floor_z(xa) + lo_off), (xb, plane_y, floor_z(xb) + lo_off)
+        c, d = (xb, plane_y, zt(xb)), (xa, plane_y, zt(xa))
+        if zt(xa) - a[2] < 0.4 and zt(xb) - b[2] < 0.4:
+            continue
+        tris += [[a, b, c], [a, c, d]]
+    if tris:
+        soup.add(mat, P._outward(tris, [(x0 + x1) / 2.0, back_y, F + 100.0]))
+
+
+WALL_BANDS = [(-16.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['concrete'])]
+FLAT_BANDS = [(0.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['concrete'])]
+
+
+def put(m, model, x, y, z, yaw=0.0, scale=1.0, angles=None, clip=None, tag=None, layer='ss_dress'):
+    """a stock model, the middle of its footprint on (x, y), its lowest point on z (the Sump's put); a footprint that touches a keep-out is refused and reported"""
+    p = NC.PARTS.get(model)
+    if not p:
+        REPORT.setdefault('unknown_models', []).append(model)
+        return None
+    mn, mx = [v * scale for v in p['mins']], [v * scale for v in p['maxs']]
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    pts = [(a * c - b * s_, a * s_ + b * c) for a in (mn[0], mx[0]) for b in (mn[1], mx[1])]
+    dx0, dx1, dy0, dy1 = min(q[0] for q in pts), max(q[0] for q in pts), min(q[1] for q in pts), max(q[1] for q in pts)
+    ox, oy = x - (dx0 + dx1) / 2.0, y - (dy0 + dy1) / 2.0
+    bx0, by0, bx1, by1 = ox + dx0, oy + dy0, ox + dx1, oy + dy1
+    if clip:
+        for nm, (kx0, ky0, kx1, ky1) in KEEP.items():
+            if bx0 < kx1 and bx1 > kx0 and by0 < ky1 and by1 > ky0:
+                REPORT.setdefault('skipped', []).append((model, round(x), round(y), nm))
+                return None
+    cl = None
+    if clip:
+        h = clip if isinstance(clip, (int, float)) and clip is not True else min(mx[2] - mn[2], 72.0)
+        cl = [round(dx0, 1), round(dy0, 1), round(mn[2], 1), round(dx1, 1), round(dy1, 1), round(mn[2] + h, 1)]
+    REPORT.setdefault('placed', []).append(tag or model)
+    return B.prop(m, model, (round(ox, 2), round(oy, 2), round(z - mn[2], 2)), yaw=yaw, scale=scale, angles=angles, clip=cl, layer=layer, id=tag or K.nid('ss_f_' + model[:16]))
+
+
+def tread_top(x):
+    """the top of the tread under x (x 2232..2872): the stepped surface, 8 above the riser base at its front edge"""
+    k = min(STEPS - 1, max(0, int((XF - x) // 16.0)))
+    return F + 8.0 * (k + 1)
+
+
+# keep-outs (x0, y0, x1, y1): spawners (radius 40), D17's threshold, the walking lane of the apron, the flight's walking width; a SOLID prop (clip) may touch none of them
+KEEP = {'sp_dock': (2884.0, 3796.0, 2964.0, 3876.0), 'sp_shutter': (2898.0, YS + 40.0, 2978.0, YS + 120.0), 'sp_chase': (2910.0, YN - 94.0, 2990.0, YN - 14.0),
+        'door': (XE - 40.0, 3786.0, XE + 16.0, 3914.0), 'flight': (XT, YC - HW, XF, YC + HW), 'landing': (XPOST, 3770.0, XT, 3930.0)}
+
 
 
 # ------------------------------------------------------------------------------------------------ the flight's dressing
 def flight(m):
     K.layer(m, 'joinery')
-    # handrails: a yellow steel tube on posts along both walls, 34 above the treads (the stock exporter adds the clip rails; these are the render of a Lodestar rail), parallel to the slope
-    sl = math.atan2(-320.0, 640.0)          # the rail runs down eastward: dz/dx = -0.5
+    S = K.soup
+    # iron handrails on wall brackets, parallel to the slope: a round-ish iron bar 42 above the riser line, 6 off the wall, a bracket (backplate and arm) every 64
+    sl = math.atan2(-320.0, 640.0)
     ux, uz = math.cos(sl), math.sin(sl)
-    for plane, sg in ((YC - HW + 3.0, 1.0), (YC + HW - 3.0, -1.0)):
-        n = 10
-        L = 640.0
-        c = (XT + L / 2.0, plane, floor_z(XT + L / 2.0) + 38.0)
-        obox(K.soup, MAT['yellow'], c, (ux, 0.0, uz), (0.0, 1.0, 0.0), (-uz, 0.0, ux), L / 2.0 / math.cos(sl) * math.cos(sl) + 0.0, 1.6, 1.6)
-        for i in range(n + 1):
-            x = XT + L * i / n
-            K.rbox([x - 1.0, plane - 1.0 * sg - 1.0, floor_z(x) - 2.0, x + 1.0, plane + 1.0 * sg + 1.0, floor_z(x) + 38.0], MAT['yellow'], c=0.1)
-    # stencils on the walls (Neon copy): at the top, and the level mark halfway
-    B.sign(m, text=copy_get('st_top', 'HRT POST - STAFF STAIR'), at=(XT + 14.0, YC + HW, 80.0), normal=(0.0, -1.0, 0.0), size=(96.0, 12.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
-           background=[0.1, 0.1, 0.12], layer='ss_joinery', id='ss_sign_top')
-    B.sign(m, text=copy_get('st_rail', 'LOADING DOCK BELOW'), at=(2480.0, YC - HW, floor_z(2480.0) + 84.0), normal=(0.0, 1.0, 0.0), size=(80.0, 10.0), font='impact', color=[0.08, 0.08, 0.08],
-           background=[0.95, 0.78, 0.1], layer='ss_joinery', id='ss_sign_rail')
-    # level marks painted on the north wall: -1 at the landing, -2 at the foot (stencil plates)
-    for x, t in ((2260.0, 'LVL 0'), (2800.0, 'LVL -2')):
-        B.sign(m, text=t, at=(x, YC + HW, floor_z(x) + 72.0), normal=(0.0, -1.0, 0.0), size=(32.0, 9.0), font='impact', color=[0.95, 0.78, 0.1], background=[0.12, 0.12, 0.12], layer='ss_joinery',
+    L = 640.0
+    for plane, sg in ((YC - HW, 1.0), (YC + HW, -1.0)):
+        yr = plane + sg * 6.0
+        obox(S, MAT['girder'], (XT + L / 2.0, yr, floor_z(XT + L / 2.0) + 42.0), (ux, 0.0, uz), (0.0, 1.0, 0.0), (-uz, 0.0, ux), L / 2.0 / math.cos(sl), 1.3, 1.3)
+        for x in range(int(XT) + 32, int(XF) - 16, 64):
+            zr = floor_z(x) + 42.0
+            K.rbox([x - 1.5, min(plane, plane + sg * 6.0), zr - 3.0, x + 1.5, max(plane, plane + sg * 6.0), zr - 0.8], MAT['girder'], c=0.1)        # the arm
+            K.rbox([x - 2.2, min(plane, plane + sg * 0.8), zr - 5.0, x + 2.2, max(plane, plane + sg * 0.8), zr + 3.0], MAT['girder'], c=0.1)       # the backplate
+    # signs: cream enamel plates (the first draft's dark plates read as black holes)
+    B.sign(m, text=copy_get('st_top', 'HRT POST - STAFF STAIR'), at=(XT + 14.0, YC + HW, 96.0), normal=(0.0, -1.0, 0.0), size=(72.0, 10.0), font='bahnschrift', color=[0.1, 0.1, 0.12],
+           background=[0.93, 0.92, 0.86], layer='ss_joinery', id='ss_sign_top')
+    B.sign(m, text=copy_get('st_rail', 'LOADING DOCK BELOW'), at=(2480.0, YC - HW, floor_z(2480.0) + 84.0), normal=(0.0, 1.0, 0.0), size=(64.0, 9.0), font='impact', color=[0.1, 0.1, 0.12],
+           background=[0.93, 0.92, 0.86], layer='ss_joinery', id='ss_sign_rail')
+    for x, t in ((2276.0, 'LVL 0'), (2800.0, 'LVL -2')):
+        B.sign(m, text=t, at=(x, YC + HW, floor_z(x) + 88.0), normal=(0.0, -1.0, 0.0), size=(26.0, 8.0), font='impact', color=[0.1, 0.1, 0.12], background=[0.93, 0.92, 0.86], layer='ss_joinery',
                id='ss_lvl_%d' % x)
-    # conduit and a tray under the soffit along the south wall, a cable clip every 64: the stair is wired to the Exchange
-    for off, mat in ((6.0, 'steel2'), (15.0, 'black')):
+    # ceiling: two conduits and a cable tray along the south and north soffit, a clip every 64
+    for off, mat, wall in ((8.0, 'steel2', 0), (17.0, 'black', 0), (-12.0, 'steel', 1)):
         for x in range(int(XT), int(XF) - 64, 64):
             za, zb = soffit_z(x), soffit_z(x + 64.0)
-            c = (x + 32.0, YC - HW + off, (za + zb) / 2.0 - 8.0)
+            yy = (YC - HW + off) if wall == 0 else (YC + HW + off)
+            hz = 1.7 if wall == 0 else 1.0
             ang = math.atan2(zb - za, 64.0)
-            obox(K.soup, MAT[mat], c, (math.cos(ang), 0.0, math.sin(ang)), (0.0, 1.0, 0.0), (-math.sin(ang), 0.0, math.cos(ang)), 32.5, 1.6, 1.6)
-    # a fire-bucket rack at the foot of the flight's north wall? no: a bracket with the red extinguisher mid-flight (a real stair has one)
-    K.rbox([2640.0, YC - HW, floor_z(2640.0) + 40.0, 2644.0, YC - HW + 3.0, floor_z(2640.0) + 50.0], MAT['steel2'], c=0.2)
-    K.soup.add(MAT['redp'], lathe(2646.0, YC - HW + 7.0, floor_z(2646.0) + 14.0, [(4.2, 0.0), (4.2, 20.0), (2.4, 24.0)], sides=10, axis='z'))
+            obox(S, MAT[mat], (x + 32.0, yy, (za + zb) / 2.0 - 10.0), (math.cos(ang), 0.0, math.sin(ang)), (0.0, 1.0, 0.0), (-math.sin(ang), 0.0, math.cos(ang)), 32.5, 1.7 if wall == 0 else 7.0, hz)
+    for x in range(int(XT) + 16, int(XF) - 64, 64):
+        K.rbox([x, YC - HW + 4.0, soffit_z(x) - 12.0, x + 2.0, YC - HW + 20.0, soffit_z(x) - 8.0], MAT['steel2'], c=0.2)
+    # the fuse cabinets: a stock sorting-machine fuse set on the south wall and a control box on the north wall (above the tile band)
+    put(m, 'fac_sort_machine_fuse_box_set_01', 2410.0, YC - HW, floor_z(2410.0) + 52.0, yaw=0.0, scale=0.9, tag='ss_fuse_s')
+    put(m, 'electrical_control_box_03', 2720.0, YC + HW - 7.0, floor_z(2720.0) + 60.0, yaw=270.0, scale=1.0, tag='ss_ctl_n')
+    put(m, 'electrical_control_box_01', 2330.0, YC + HW - 7.0, floor_z(2330.0) + 66.0, yaw=270.0, scale=0.9, tag='ss_ctl_n2')
+    # the staff notice board with pinned notices (north wall), a fire-bucket rack on a sloped shelf (south wall)
+    bx = 2610.0
+    put(m, 'ch_corkboard_metaltrim_4x8', bx, YC + HW - 0.5, floor_z(bx) + 98.0, yaw=0.0, scale=0.9, tag='ss_board')
+    R = NC.rng(33)
+    for k in range(5):
+        px = bx - 30.0 + k * 14.0 + R.uniform(-2, 2)
+        K.rbox([px, YC + HW - 2.2, floor_z(bx) + 104.0 + R.uniform(-2, 8), px + 8.0, YC + HW - 1.9, floor_z(bx) + 118.0 + R.uniform(-2, 6)], MAT['cream'] if k != 2 else MAT['yellow'], c=0.05)
+    ra = math.atan2(-0.5, 1.0)
+    rx = 2570.0
+    obox(S, MAT['redp'], (rx, YC - HW + 5.0, floor_z(rx) + 74.0), (math.cos(ra), 0.0, math.sin(ra)), (0.0, 1.0, 0.0), (-math.sin(ra), 0.0, math.cos(ra)), 28.0, 5.0, 1.2)
+    K.rbox([rx - 30.0, YC - HW, floor_z(rx) + 74.0, rx - 28.0, YC - HW + 8.0, floor_z(rx) + 96.0], MAT['redp'], c=0.1)
+    for k, bx_ in enumerate((rx - 18.0, rx, rx + 18.0)):
+        put(m, 'zmb_bucket_01_rusty', bx_, YC - HW + 6.0, floor_z(bx_) + 75.0, tag='ss_bucket_%d' % k)
 
 
 # ------------------------------------------------------------------------------------------------ the dock apron
@@ -238,24 +327,32 @@ def dressing(m):
     K.place(m, 'equipment_moving_dolly_01', 2972.0, 3735.0, yaw=100.0, z=F, id='ss_dolly', clip=True)
     K.place(m, 'com_barrel_tan_rust', 2790.0, 3980.0, yaw=0.0, z=F, id='ss_barrel_a', clip=True)
     K.place(m, 'fac_trash_bin', 2888.0, 3772.0, yaw=0.0, z=F, id='ss_bin', clip=True)
-    # rubbish of a shift change: paper in the bin's corner, a clipboard on the pallet's stack
-    K.place(m, 'com_debris_paper_iw6_01', 2888.0, 3730.0, yaw=R.uniform(0, 360), z=F, id='ss_paper_a', layer='ss_dress')
     K.place(m, 'hjk_clipboard_wpaper', 2862.0, 3750.0, yaw=30.0, z=F + 33.0, id='ss_clipboard', layer='ss_dress')
-    # a chalk board of the shift's loads leaning on the south wall between the bin and the plate: Lodestar's manifest of the day
-    # on the stair: a dropped time card and a glove on the mid-flight tread
-    K.place(m, 'office_paper_piece01_iw6', 2560.0, 3846.0, yaw=R.uniform(0, 360), z=floor_z(2560.0) + 0.5, id='ss_card_a', layer='ss_dress') if 'office_paper_piece01_iw6' in NC.PARTS else None
+    # the flight, render only (no collision, nothing solid on the treads): staff fled down here. A cap, a boot, a clipboard, a dropped lantern with its light, scuffs
+    put(m, 'medical_bag_supply', 2792.0, YC + 16.0, tread_top(2792.0), yaw=40.0, scale=1.5, tag='ss_satchel')
+    put(m, 'hjk_clipboard_wpaper', 2760.0, YC + 6.0, tread_top(2760.0), yaw=65.0, tag='ss_card')
+    B.fixture(m, 'lantern', (2424.0, YC - HW + 12.0, tread_top(2424.0)), 0.0, group='flicker', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_lantern_dropped', intensity=0.22, radius=0.35)
+    for k, (x, dy, rot) in enumerate(((2268.0, -6.0, 10.0), (2380.0, 12.0, 70.0), (2490.0, -22.0, 120.0), (2574.0, 14.0, 20.0), (2664.0, -10.0, 150.0), (2744.0, 26.0, 60.0), (2820.0, -14.0, 100.0))):
+        B.decal(m, material='w/dirt_water_stain_01', at=(XF - 16.0 * int((XF - x) // 16.0) - 8.0, YC + dy, tread_top(x) + 0.4), normal=(0.0, 0.0, 1.0), size=(10.0, 12.0), rot=rot, id='ss_scuff_%d' % k)
+    # the dock: a toppled chair near the south wall, a wedge jammed under the cage door
+    wedge = NC.prism_xz(3848.0, 3862.0, [(XE - 12.0, F), (XE - 1.0, F), (XE - 1.0, F + 2.6), (XE - 11.6, F + 0.3)])
+    K.soup.add(MAT['wood'], wedge)
 
 
 # ------------------------------------------------------------------------------------------------ lights
 def lights(m):
     K.layer(m, 'lights')
-    for k, x in enumerate((2300.0, 2470.0, 2640.0, 2790.0)):
-        B.fixture(m, 'bare_bulb', (x, YC, soffit_z(x) + 0.0), 0.0, kelvin=2400, intensity=1.0, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulb_%d' % k)
+    # caged bulkhead lamps on the walls (cool and warm pools down the flight, darker between): south wall, north wall, south wall; one on the landing
+    for k, (x, wall, kel) in enumerate(((2330.0, 0, 2700), (2400.0, 1, 4300), (2690.0, 1, 4000), (2800.0, 0, 4000))):
+        y = YC - HW if wall == 0 else YC + HW
+        B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=1.0, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
+                  id='ss_bulkhead_%d' % k)
+    B.fixture(m, 'bulkhead', (2790.0, YC + HW, floor_z(2790.0) + 54.0), 270.0, kelvin=4000, intensity=1.2, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_foot')
+    B.fixture(m, 'bulkhead', (2216.0, 3770.5, 120.0), 90.0, kelvin=4000, intensity=0.7, radius=0.8, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_landing')
     B.fixture(m, 'caged_bar', (2880.0, 3740.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
     B.fixture(m, 'caged_bar', (2930.0, 3760.0, CEIL_APRON), 90.0, kelvin=3300, intensity=0.9, radius=1.1, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_b')
     B.fixture(m, 'bulkhead', (XE - 0.5, 3770.0, F + 150.0), 180.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulk_door')
     B.fixture(m, 'beacon_wall', (2938.0, YS + 1.0, F + 168.0), 90.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_beacon_shutter')
-    B.fixture(m, 'bare_bulb', (2236.0, YC, 190.0), 0.0, kelvin=3000, intensity=0.9, radius=1.0, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulb_landing')
 
 
 # ------------------------------------------------------------------------------------------------ gameplay
