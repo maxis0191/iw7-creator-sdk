@@ -175,6 +175,7 @@ def build(base=BASE, name=NAME):
     pcams = post_cams.build(m)                                        # P3: a camera per Capsule Post hatch and the lever
     post = _post_kit(m, base)                                        # CP3: the Capsule Post's models (a base that carries the post dump root)
     zl = zone_light.apply(m)                                           # Q1: the ambient room of every zone that has none, the lamps over the dark hatches (after every section: it updates their zone objects)
+    light_rules.apply_zone_levels(m.settings)                         # X2: per-zone light level (Studio scales fl.lights by zone at expand); a zone is never graded by exposure alone
     tx = os.environ.get('SZ_BAKE_TEXEL')                              # opt-in, default unset: a coarser texel for DRAFT frames while the map's lightmap atlas is full (LM1 packs it properly); named in every report that uses it
     if tx:
         b = dict(m.settings.get('build') or {})

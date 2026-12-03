@@ -13,7 +13,10 @@ LIT_VISION = {
     'veilStrength': '0.04',
     'fogMaxOpacity': '0.65',   # R7: 0.95 -> 0.65 (R7-LOOK: fog was the haze; 0.65 puts all_ps 43 and floor_ps 12.7 at stock's 37-40 / 9-12)
     'fogDensity': '30',
-    'tonemapAutoExposureAdjust': '-1.5',   # R7: with the thinner fog the frame is brighter; -1.5 keeps lum 0.068 (stock 0.057-0.065)
+    # W5 (3 Dec 2026): exposure LOCKED (finding X1: auto exposure re-exposes every view to the same mean, p50 0.17-0.18, so a lighting pass cannot show; locked at -2 the
+    # Arcade's bright and dim views split to 0.128 / 0.070, no clipping). The old auto adjust -1.5 (R7: lum 0.068) is inert once tonemapAuto is 0 and is dropped.
+    'tonemapAuto': '0',
+    'tonemapExposureAdjust': '-2.0',
     'tonemapGrainStrength': '0',           # R7: cp_zmb's 0.08 doubled the frame's high-frequency noise (grain_hp 0.0076 against stock 0.0035); stock cp_disco is 0
     'volumetricAmbientBrightness': '0.2',
     'volumetricAirDensity': '0.02',
@@ -28,6 +31,35 @@ LIT_VISION = {
     'fogSkyMaxAngle': '80',
     'r_hdrSkyIntensity': '0.15',
 }
+
+
+# X2 (3 Dec 2026): the light level of each zone, in stops (a light's intensity x 2^k). Source: C:/studio-data/sz/film/station/integ12/proof/k_choose.py + LEVELS.md, the W5
+# model (integ11/proof/exposure.py: pooled luma of the integ11 frames -> linear scene value through sRGB and iwz_tonemap's curve, x 2^k, back) at each zone's CURRENT locked
+# section exposure. Priority: p5 >= 0.015 and share over 0.95 <= 0.5 % first; then p50 nearest 0.11; k clamped to [-4, +3] in 1/8 steps. Per-zone exposure is impossible (no
+# spare stock vision name is left), so one exposure family fits all and the lights are balanced at the source, like sets lit by a crew.
+# platform_a: k = 0 (its clipping is lamps in the frame, not a level). boneyard and exchange: p5 and the clip cannot both be met (fire / lamps in frame): the black floor is kept,
+# a small k takes the clip down. terminus: k = 0 on purpose: its vision is AUTO exposure (terminus.py, tonemapAutoExposureAdjust -0.8, mean 0.45 by design), which would undo any
+# change of light; a zone in no entry (and light in no zone) is k = 0. Applied by Studio (Doc.expand -> expand.scale_lights_by_zone): only lights, never emissive surfaces,
+# lit models, fx, sun or sky.
+ZONE_LIGHT_LEVEL = {
+    'arcade': 2.875, 'boneyard': -0.25, 'breach': -3.0, 'car_barn': 1.875, 'converter_hall': -2.125, 'cordon': 1.5, 'esc_east': 0.75,
+    'exchange': -0.25, 'fare_annex': 0.875, 'parlour': -4.0, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 1.5, 'signal_cabin': 0.875,
+    'staff_stair': -2.625, 'stair_a': 1.0, 'sump': 2.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -1.625,
+}
+
+
+def apply_zone_levels(settings, levels=None):
+    """put the zone light levels in the document's settings (light_rules.zone_level, read by Studio's Doc.expand); only non-zero entries -> the dict"""
+    try:
+        from studio import expand as _X
+        ok = hasattr(_X, 'scale_lights_by_zone')
+    except ImportError:
+        ok = True                      # Studio not importable here (a unit run); the build's Studio is checked by the layout.json read-back
+    if not ok:
+        raise SystemExit('light_rules.apply_zone_levels: this Studio has no expand.scale_lights_by_zone (use the claude/sz-integ12 Studio): the levels would be ignored')
+    zl = {z: float(k) for z, k in (levels if levels is not None else ZONE_LIGHT_LEVEL).items() if k}
+    settings.setdefault('light_rules', {})['zone_level'] = zl
+    return zl
 
 
 def apply_lit(settings, keys=None):
