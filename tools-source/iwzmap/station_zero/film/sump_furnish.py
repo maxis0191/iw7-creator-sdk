@@ -239,10 +239,11 @@ def furnish(m, SH):
             d = [4440.0 - o[0], ry - o[1], SH.WATER - o[2]]
             n = math.sqrt(sum(c * c for c in d))
             m.update(lid, dir=[round(c / n, 4) for c in d])
-    # integ14: the bench lantern (2200 K omni, 24 off the west wall) is the warm hot patch at the right edge of `sump_pool` (pixel ~1246,307): 1.0 -> 0.55 and a shorter reach,
-    # so with the zone's +0.5 stop it is 0.78 of before
-    B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench', intensity=0.55, radius=0.8)
-    B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.4)
+    # integ14: the integ13 clip of the Sump (0.41 %, limit 0.5 %) sits in two frames. `sump_pool` 1.19 %: its hot core (x 1120-1280, y 160-400) is the bench lantern
+    # (2200 K omni 24 off the west wall, projected at 1250,294): 1.0 -> 0.35 and a shorter reach, with the zone's +0.5 stop 0.49 of before (-1 stop).
+    # `sump_door` 0.60 %: the work table under the desk lamp (projected at 145,400; hot x 80-320, y 400-560): 0.4 -> 0.18, with the zone's +0.5 stop 0.64 of before (-0.65 stop)
+    B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench', intensity=0.35, radius=0.7)
+    B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.18)
     B.fixture(m, 'hanging_lantern', (tx, -150.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.22)   # integ14: 0.3 -> 0.22, the hot oval on the vault over the hoist (zone +0.5 stop)
     SH.REPORT['furnish'] = {'placed': F.placed, 'skipped': F.skipped, 'unknown': sorted(set(F.unknown)), 'by_model': F.n}
     return F
