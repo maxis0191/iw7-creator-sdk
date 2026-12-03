@@ -328,7 +328,7 @@ def machines(m):
     B.sign(m, text=EC.copy('hall_conv_a', 'CONVERTER 1'), at=(gx, gy + 59.5, ZD + 30.0), normal=(0.0, 1.0, 0.0), size=(40.0, 8.0), font='bahnschrift', color=[0.95, 0.94, 0.88],
            background=[0.1, 0.1, 0.12], layer='conv_joinery', id='conv_sign_rot_a')
     # the stair's open east side: a sloped panelled cladding with a handrail so the stepped block reads as a built stair (z along the slope: 8 per 16)
-    pts = [(2392.0, ZD), (2392.0, ZC), (2712.0, ZD)]
+    pts = [(2392.0, ZD), (2712.0, ZD), (2712.0, ZD + 0.5), (2392.0, ZC)]
     K.soup.add(MAT['girder'], EC.NC.prism_yz(3184.0, 3188.0, pts))
     K.clip(m, [3184.0, 2392.0, ZD, 3188.0, 2712.0, ZC], layer='conv_joinery', id='conv_stair_clad_clip')
     for t in (0.0, 0.25, 0.5, 0.75, 1.0):
