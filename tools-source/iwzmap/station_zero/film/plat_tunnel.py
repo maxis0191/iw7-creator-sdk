@@ -295,7 +295,7 @@ def lights(m):
     lit = (1, 4)
     for k, x in enumerate(xs):
         if k in lit:
-            B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.55, radius=2.2, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
+            B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.55, radius=1.6, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
         else:
             B.prop(m, 'cs_cargoship_wall_light_off', (x, Y0, -258.0), yaw=180.0, layer='plat_tunnel', id='tun_lamp_%d_off' % k)
     REPORT['lights'] = {'lamps_x': xs, 'lit': [xs[i] for i in lit], 'kind': 'cs_cargoship_wall_light, baked, 2700 K, no shadows', 'signal_lens': 'red, baked at the lens'}

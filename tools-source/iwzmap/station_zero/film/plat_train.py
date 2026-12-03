@@ -52,6 +52,7 @@ K4500 = (1.0, 0.93, 0.84)                         # about 4500 K
 K4000 = (1.0, 0.88, 0.72)                         # about 4000 K, warm white
 BOTTLE = 'misc_bottle_wine_01'
 FLUO = 'iwz_fluo_subway_broken'
+TUNNEL_CARS_N = (5, 6)                            # LP-tunnel_e: the cars standing in the tunnel (car 5 from x 2334, car 6 the Party Car): their inside light is lights_tunnel_cars
 
 
 LIGHT_Y = {True: 1640.0, False: 1330.0}            # the lighting origin of a car lies outside its body on its open (door) side: +y on the platform, -y on the cess
@@ -359,6 +360,8 @@ def car4(m, c=CARS_ALL[3]):
     B.box(m, [x0, 1581.5, -303.0, x1, 1582.5, -300.0], MAT['chrome'], mode='render', layer='train_dress', id='train_car4_tape_chrome')
     REPORT['car4'] = {'cordon_posts_x': [x0, x1]}
     for cc in [x for x in CARS if x >= c]:
+        if CARS_ALL.index(cc) + 1 in TUNNEL_CARS_N:            # LP-tunnel_e: cars 5 and 6 have their own strip lights (lights_tunnel_cars), not the broken tubes
+            continue
         for k, dx in enumerate((-120.0, 120.0)):
             B.prop(m, FLUO, (cc + dx, Y, -205.01), angles=[0.0, 90.0, 0.0], layer='train_dress', id='train_car%d_tube_%d' % (CARS_ALL.index(cc) + 1, k))
 
@@ -378,6 +381,8 @@ def lights(m):
     m.use('train_lights')
     added = []
     for ci, c in enumerate(CARS):
+        if ci + 1 in TUNNEL_CARS_N:
+            continue
         for tag, dx in (('a', -200.0), ('b', -100.0), ('c', 0.0), ('d', 100.0), ('e', 200.0)):      # radius 120: the baked omnis stay inside the car (the baker's occluders skip a model over 200 units: a radius 300 lit the pit wall at y 1200)
             B.light(m, (c + dx, Y, -235.0), color=K4000, radius=120.0, intensity=LIGHT_I, group='emergency', shadows=False, layer='train_lights',
                     id='train_light_c%d%s' % (ci + 1, tag))
@@ -385,6 +390,8 @@ def lights(m):
     # R3: the car glows from inside: two RUNTIME omnis per car (unnamed: no network record; the engine lights the stock models per pixel and the light spills through the windows
     # and door bays), at car-local x +-130, z -240; bake=False so they are not also baked (the baked rows above stay: they feed the grid and the bounce)
     for ci, c in enumerate(CARS):
+        if ci + 1 in TUNNEL_CARS_N:
+            continue
         if not RUNTIME_INSIDE:                       # isolation round (30 Nov): with the runtime inside omnis the side shell renders black, without them dark steel with grain
             continue
         for tag, dx in (('rw', -130.0), ('re', 130.0)):
@@ -399,6 +406,28 @@ def lights(m):
     B.light(m, (184.0, Y, -318.0), color=(1.0, 0.72, 0.45), radius=60.0, intensity=0.2, group='emergency', shadows=False, layer='train_lights', id='train_light_bottle')
     REPORT['lights_added'] = added + [('bottle', 184.0)]
     REPORT['runtime_lights'] = 8 if RUNTIME_INSIDE else 0
+
+
+# LP-tunnel_e (3 Dec 2026): the 23:47 stopped in the tunnel, the story light of zone tunnel_e. Cars 5 and 6 (the Party Car) are lit by their own strip lights only: the stock subway
+# ceiling tube (a lit model, so every light has a visible source) in a row down the aisle, dimmed, warm, one dead (no model), one stuttering (group flicker). The five baked omnis and the
+# two runtime omnis a car (cars 1 to 4 keep them) flooded the silver interior and, by bounce through the windows and door bays, the whole tunnel roof (integ9: party_car p50 0.37, tunnel roof burnt).
+PARTY_TUBES = {5: ((-165.0, 'dead'), (-55.0, 'on'), (55.0, 'on'), (165.0, 'on')),
+               6: ((-165.0, 'on'), (-55.0, 'flicker'), (55.0, 'dead'), (165.0, 'on'))}
+TUBE_I, TUBE_R, TUBE_K = 0.8, 0.55, 3000            # catalogue intensity x, radius x, colour temperature of a strip light
+
+
+def lights_tunnel_cars(m):
+    m.use('train_lights')
+    out = []
+    for n in TUNNEL_CARS_N:
+        c = CARS_ALL[n - 1]
+        for k, (dx, st) in enumerate(PARTY_TUBES[n]):
+            if st == 'dead':
+                continue
+            B.fixture(m, 'ceiling_tube', (c + dx, Y, -205.0), 0.0, kelvin=TUBE_K, intensity=TUBE_I * (0.6 if st == 'flicker' else 1.0), radius=TUBE_R,
+                      group='flicker' if st == 'flicker' else 'emergency', bake='baked', layer='train_lights', id='train_tube_c%d_%d' % (n, k))
+            out.append((n, c + dx, st))
+    REPORT['tunnel_cars_tubes'] = out
 
 
 CAMS = [('train_cab', (-60.0, 1488.0, -322.0), 0.0, 2.0),          # the cab end from the pit
@@ -425,5 +454,6 @@ def build(m, A=None):
     car4(m)
     bottle(m)
     lights(m)
+    lights_tunnel_cars(m)
     cameras(m)
     return {'layers': ['train_dress', 'train_lights'], 'report': REPORT}
