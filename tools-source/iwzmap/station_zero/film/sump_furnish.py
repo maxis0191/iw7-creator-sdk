@@ -131,7 +131,7 @@ def furnish(m, SH):
     put('p7_crate_wood_01_short', tx, -150.0, rz - 26.0 - 78.0 * 1.2 - 31.0 * 1.0, yaw=25.0, scale=1.0, keep=False, tag='sump_hoist_crate')
     # ------------------------------------------------------------------ east wall: the manifold, the gauge boards and the control cabinet
     ex = IX1 - 6.0
-    put('electrical_control_panel_02', ex - 12.0, 255.0, CAT, yaw=180.0, scale=1.25, clip=True, tag='sump_ctl_a')
+    put('electrical_fuse_box_cables_dangle', ex - 8.0, 255.0, CAT, yaw=180.0, scale=1.5, clip=True, tag='sump_ctl_a')
     put('fac_sort_machine_fuse_box_set_01', ex - 8.0, 395.0, CAT, yaw=180.0, scale=1.3, clip=True, tag='sump_fuse_a')
     put('electrical_fuse_box_cables_dangle', ex - 4.0, 30.0, CAT + 8.0, yaw=180.0, scale=1.4, tag='sump_fuse_b')
     put('machinery_reciever_tank_pipe_topper_01', ex - 20.0, 600.0, CAT, yaw=0.0, scale=1.5, clip=True, tag='sump_receiver')
@@ -143,7 +143,7 @@ def furnish(m, SH):
     bx, by = ex - 3.0, 300.0
     S.add(SH.MAT['plinth'], SH._box(bx - 5.0, by - 52.0, CAT + 56.0, bx, by + 52.0, CAT + 118.0, c=0.3, top=0.3))
     for k in range(5):
-        put('machinery_wall_mounted_gauge_01', bx - 7.0, by - 40.0 + 20.0 * k, CAT + 84.0, yaw=180.0, scale=3.0, keep=False, tag='sump_gauge_%d' % k)
+        put('cp_town_pipes_guage', bx - 7.0, by - 40.0 + 20.0 * k, CAT + 84.0, yaw=180.0, scale=3.0, keep=False, tag='sump_gauge_%d' % k)
         put('cp_town_pipes_guage', bx - 6.0, by - 40.0 + 20.0 * k, CAT + 62.0, yaw=180.0, scale=2.0, keep=False, tag='sump_gauge2_%d' % k)
     # the pumps' manifold: a header pipe along the east wall at 96 high with a stock valve every 110 (the three discharge risers come down into it)
     for y in range(-300, 700, 64):
