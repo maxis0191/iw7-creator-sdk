@@ -53,7 +53,7 @@ def water(name='sump_water', gain=1.0, seed=11):
     sheen = np.clip(_noise(seed + 3, SIZE, 1.3, cutoff=0.12) - 0.6, 0.0, 1.0)[..., None] * np.array([10.0, 4.0, 22.0])
     col = np.clip((col + sheen) * gain, 0, 255).astype(np.uint8)
     Image.fromarray(col, 'RGB').save(pc)
-    gl = np.clip(0.9 - 0.55 * scum - 0.15 * fine, 0.05, 1.0)
+    gl = np.clip(0.98 - 0.3 * scum - 0.08 * fine, 0.05, 1.0)
     Image.fromarray((gl * 255).astype(np.uint8), 'L').save(pg)
     h = _noise(seed + 4, SIZE, 1.4, cutoff=0.25)
     gx = np.roll(h, -1, 1) - np.roll(h, 1, 1)

@@ -102,11 +102,11 @@ def water(m):
     x0, y0, x1, y1 = POOL
     z = WATER
     mats = {}
-    for nm in ('sump_water', 'sump_water_hi'):
-        c, g, n = SA.water(nm, 1.0 if nm == 'sump_water' else 1.9)
+    for nm in ('sump_water3',):
+        c, g, n = SA.water(nm, 0.42)
         mats[nm] = B.material(m, nm, color=c, normal=n, gloss=g, tile=192.0, layer='sump_dress', id='mat_' + nm)
     w = (x1 - x0) / 4.0
-    parts = [(mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False), (mats['sump_water'], False)]
+    parts = [(mats['sump_water3'], False), (mats['sump_water3'], False), (mats['sump_water3'], False), (mats['sump_water3'], False)]
     w = (x1 - x0) / 4.0
     for k, (mat, sheen) in enumerate(parts):
         xa, xb = x0 + w * k, x0 + w * (k + 1)
@@ -192,7 +192,7 @@ def pumps(m):
         B.box(m, [x - 90.0, y - 50.0, FLOOR, x + 90.0, y + 50.0, FLOOR + 90.0], MAT['steel'], mode='collision', id='sump_pump_clip_%d' % k)
         zc = FLOOR + 48.0 + 26.0
         mot, _u = G.cylinder((x - 80.0, y, zc), (x + 20.0, y, zc), 24.0, segs=20)
-        S.add(MAT['red'] if k != 1 else MAT['yellow'], mot)
+        S.add('w/metal_rusted_01' if k != 1 else MAT['yellow'], mot)
         S.add(MAT['black'], G.cylinder((x - 80.0, y, zc), (x - 74.0, y, zc), 26.0, segs=20)[0])
         vol, _u = G.cylinder((x + 20.0, y - 22.0, zc), (x + 20.0, y + 22.0, zc), 38.0, segs=24)
         S.add(MAT['steel_d'], vol)

@@ -86,8 +86,8 @@ def furnish(m, SH):
     ZW = WATER - 1.5          # things afloat sit a little in the water
 
     # ------------------------------------------------------------------ the water: eddies of litter (no collision: the pool is a walking place for the dead)
-    A = [('p7_zm_der_plank_wood_2x12x96', 4128, 70, 15, 1.4), ('com_junktire', 4140, 108, 0, 1.7), ('com_barrel_black_dirt_havok', 4118, 40, 0, 1.5), ('p7_zm_der_plank_wood_2x12x96', 4100, 98, 100, 1.2)]
-    B_ = [('p7_crate_wood_01_short', 4140, 430, 30, 1.4), ('p7_zm_der_plank_wood_2x12x96', 4120, 462, 70, 1.4), ('com_barrel_tan_rust', 4135, 392, 0, 1.5), ('construction_hardhat', 4100, 440, 40, 1.4)]
+    A = [('p7_zm_der_plank_wood_2x12x96', 4128, 150, 15, 1.4), ('com_junktire', 4140, 185, 0, 1.7), ('com_barrel_black_dirt_havok', 4118, 130, 0, 1.5), ('p7_zm_der_plank_wood_2x12x96', 4100, 170, 100, 1.2)]
+    B_ = [('p7_crate_wood_01_short', 4140, 360, 30, 1.4), ('p7_zm_der_plank_wood_2x12x96', 4120, 390, 70, 1.4), ('com_barrel_tan_rust', 4135, 335, 0, 1.5), ('construction_hardhat', 4100, 365, 40, 1.4)]
     C = [('dumpster_ng_closed', 3740, -225, 25, 1.3), ('p7_zm_der_plank_wood_2x12x96', 3690, -250, 5, 1.4), ('dns_sandbag01_singlebent_iw6', 3790, -255, 10, 1.6), ('p7_zm_der_plank_wood_2x12x96', 3700, -200, 95, 1.2)]
     D = []
     for cl in (A, B_, C, D):
@@ -201,10 +201,11 @@ def furnish(m, SH):
     # ------------------------------------------------------------------ light: pools of it on the water. A sagging string of party bulbs across the pool and work lamps at the stations
     # pools on the water: three work lamps hung low over the pool on chains, and one rim light on the back (east) wall
     for k, (lx, ly) in enumerate(((3960.0, 430.0), (3960.0, -80.0), (4470.0, 330.0))):
-        B.fixture(m, 'hanging_lantern', (lx, ly, -170.0), 0.0, kelvin=3600, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=1.3, radius=1.4)
+        B.fixture(m, 'bare_bulb', (lx, ly, -170.0), 0.0, kelvin=3200, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=0.9, radius=1.2)
         ch, _u = SH.G.cylinder((lx, ly, -170.0), (lx, ly, -66.0), 1.2, segs=6)
         S.add(SH.MAT['black'], ch)
-    B.fixture(m, 'wall_led', (ex, 300.0, -250.0), 180.0, kelvin=3800, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_rim_east', intensity=0.8)
+    for k, ry in enumerate((140.0, 300.0, 460.0)):
+        B.fixture(m, 'wall_led', (ex, ry, -290.0), 180.0, kelvin=3000, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_rim_east_%d' % k, intensity=0.3, radius=0.7)
     B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench')
     B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.4)
     B.fixture(m, 'hanging_lantern', (tx, -150.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.3)
