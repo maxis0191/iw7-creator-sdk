@@ -50,6 +50,13 @@ ZONE_LIGHT_LEVEL = {
 
 def apply_zone_levels(settings, levels=None):
     """put the zone light levels in the document's settings (light_rules.zone_level, read by Studio's Doc.expand); only non-zero entries -> the dict"""
+    try:
+        from studio import expand as _X
+        ok = hasattr(_X, 'scale_lights_by_zone')
+    except ImportError:
+        ok = True                      # Studio not importable here (a unit run); the build's Studio is checked by the layout.json read-back
+    if not ok:
+        raise SystemExit('light_rules.apply_zone_levels: this Studio has no expand.scale_lights_by_zone (use the claude/sz-integ12 Studio): the levels would be ignored')
     zl = {z: float(k) for z, k in (levels if levels is not None else ZONE_LIGHT_LEVEL).items() if k}
     settings.setdefault('light_rules', {})['zone_level'] = zl
     return zl
