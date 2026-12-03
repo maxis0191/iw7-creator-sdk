@@ -30,6 +30,10 @@ def lean(m):
             m.remove(o['id'])
         elif o.get('kind') == 'spawner':
             m.remove(o['id'])
+    # the lean copy has no `power` light (they belong to the dropped zones), so there is no bank and the dark vision never releases at power on (TOOL-FAULTS A2): the dark vision is the lit one,
+    # as in arcade_litview.py. The zone vision of the Arcade still grades it on top.
+    a = m.settings['build']['darkness']['args']
+    a[a.index('--dark') + 1] = a[a.index('--lit') + 1].replace('tonemapAdaptSpeed=0.3', 'tonemapAdaptSpeed=1')
     m.name = m.name + '_arcade'
     return len(drop)
 
