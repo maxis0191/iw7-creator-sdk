@@ -1,14 +1,14 @@
 r"""light_shoot_all: every look camera of the whole station, each under the grade of its own zone (Q1, 2 Dec 2026).
 
-    python light_shoot_all.py <frames folder> <doc folder> [--state on] [--only cam,cam] [--no-start] [--keep]
+    python light_shoot_all.py <frames folder> <doc folder> [--state on] [--only cam,cam] [--no-start] [--keep] [--settle-mode first|all]
 
-One live session of <doc> (the baked build). The document's lit vision is the default grade; the section grades (zone_visions.SECTIONS) are the documents
-<doc>_<section> that `station_doc.py --look-section` writes beside it and the Terminus's is <doc>_look (`--look`): each is synced into the session, then the
-cameras of its zones are shot (the camera of `live shot` is no rider, so the grade has to be the lit vision itself: zone_visions.look_copy).
+One live session of <doc> (the baked build). Each section switches to its stock vision slot before its cameras are shot in a batch.
+By default, the first camera per grade waits for exposure to settle. Use --settle-mode all to settle every camera.
 Frames: <frames>/<zone>/<camera>.png (+ .json sidecar). One log: <frames>/shoot_all.json. A frame whose shot is stale or failed is renamed .rejected.
 The cameras are the document's `camera` objects; the zone of a camera is the zone box that holds its origin (smallest box when several).
 The environment: STUDIO_ROOT, STUDIO_CONFIG, IWZ_SDK, IWZ_ZONETOOL_EXE as for light_measure.py.
 """
+import argparse
 import json
 import os
 import sys
@@ -66,16 +66,17 @@ def plan(doc):
 
 
 def main(argv):
-    pos = [a for a in argv if not a.startswith('--')]
-    folder, doc = pos[0], pos[1]
-    state = 'on'
-    only = None
-    start = '--no-start' not in argv
-    for i, a in enumerate(argv):
-        if a == '--state':
-            state = argv[i + 1]
-        if a == '--only':
-            only = set(argv[i + 1].split(','))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('folder')
+    parser.add_argument('doc')
+    parser.add_argument('--state', choices=('on', 'off'), default='on')
+    parser.add_argument('--only', type=lambda cameras: set(cameras.split(',')))
+    parser.add_argument('--no-start', action='store_true')
+    parser.add_argument('--keep', action='store_true')
+    parser.add_argument('--plan', action='store_true')
+    parser.add_argument('--settle-mode', choices=('first', 'all'), default='first')
+    args = parser.parse_args(argv)
+    folder, doc = args.folder, args.doc
     pl = plan(doc)
     import clearance
     allc = sorted(c for g in pl.values() for z in g.values() for c in z)
@@ -85,55 +86,66 @@ def main(argv):
             for z in list(g):
                 g[z] = [c for c in g[z] if not any(b.startswith('BLOCKED %s:' % c) for b in blocked)]
         print('BLOCKED cameras (not shot): ' + '; '.join(blocked))
-    if '--plan' in argv:
+    if args.plan:
         print(json.dumps(pl, indent=1))
         return
-    sys.path.insert(0, os.environ.get('STUDIO_ROOT', r'C:\studio'))
-    sess = LV.session_name(doc)
-    log = {'doc': doc, 't0': time.time(), 'plan': pl}
+    log = {'doc': doc, 't0': time.time(), 'plan': pl,
+           'settle_mode': args.settle_mode, 'power_state': args.state}
     os.makedirs(folder, exist_ok=True)
+    bad = []
     try:
-        if start:
+        if not args.no_start:
             log['start'] = LM.studio('live', 'start', doc, '--idle-min', '90')
             if not (log['start'] or {}).get('ok'):
                 log['aborted'] = 'start failed'
-                return
+                return 1
+        jobs = []
+        omitted_visions = os.environ.get('SZ_NO_VISION', '').split(',')
+        pending_vision = None
         for grade, zones in pl.items():
-            stock = STOCK.get(grade)
-            d = doc                                                    # one document, one baked build: the grade is the vision the zone carries, set by script (`hud studio_vision`), no sync
-            if grade != 'default' and grade not in os.environ.get('SZ_NO_VISION', '').split(','):          # SZ_NO_VISION=gas: that grade is not set (the frames stay under the lit default; the log says so)
-                t = time.time()
-                res = LV._send(LV.attach(Map.load(doc)), ['hud %s %s 0' % (LV.VISION_OP, stock)], timeout=15.0)
-                log['vision_' + grade] = {'stock': stock, 'answer': str(res)[:200], 's': round(time.time() - t, 1)}
-                time.sleep(3)
-            elif not log.get('powered'):
-                pass
-            if not log.get('powered'):
-                log['power'] = LM.studio('live', 'power', d, state)
-                log['powered'] = True
-                time.sleep(10)
-            sa = []
+            if grade in STOCK and grade not in omitted_visions:
+                pending_vision = STOCK[grade]
+            first_job = len(jobs)
             for z, cams in zones.items():
                 os.makedirs(os.path.join(folder, z), exist_ok=True)
                 for c in cams:
-                    if only and c not in only:
+                    if args.only and c not in args.only:
                         continue
-                    if os.path.isfile(os.path.join(folder, z, c + '.png')):          # resumed: a frame that is there is not shot again
+                    out = os.path.join(folder, z, c + '.png')
+                    if os.path.isfile(out):
                         continue
-                    r = LM.studio('live', 'shot', d, '--clean', '--camera', c, '--out', os.path.join(folder, z, c + '.png'), '--allow-stale', *sa)
-                    log['shot_%s_%s' % (z, c)] = dict({x: r.get(x) for x in ('ok', 'settled', 'error', 'stale', 'stderr')}, zone=z, camera=c)
+                    jobs.append({'camera': c, 'out': out, 'group': grade, 'vision': pending_vision, 'zone': z})
+            if len(jobs) > first_job:
+                # With a partial selection, carry forward a vision switch from a skipped grade.
+                log['vision_' + grade] = {'stock': pending_vision}
+                pending_vision = None
+        log['batch_t0'] = time.time()
+        batch = LV.shot_batch(Map.load(doc), jobs, clean=True, allow_stale=True,
+                              power_state=args.state, settle_mode=args.settle_mode, vision_settle=3.0)
+        log['batch_t1'] = time.time()
+        shots = batch['shots']
+        if not batch['ok']:
+            log['aborted'] = batch['error']
+            log['failed_index'] = batch['failed_index']
+            shots = shots + [{'ok': False, 'error': batch['error']}]
+        for job, result in zip(jobs, shots):
+            key = 'shot_%s_%s' % (job['zone'], job['camera'])
+            log[key] = dict({x: result.get(x) for x in
+                             ('ok', 'settled', 'error', 'stale', 'stderr', 'shot_ms', 'stale_why')},
+                            zone=job['zone'], camera=job['camera'])
+            if not result.get('ok') or result.get('stale'):
+                bad.append(key)
+                if os.path.isfile(job['out']):
+                    os.replace(job['out'], job['out'] + '.rejected')
+        return int(not batch['ok'] or bool(bad))
     finally:
-        if start and '--keep' not in argv:
+        if not args.no_start and not args.keep:
             log['stop'] = LM.studio('live', 'stop', doc)
         log['t1'] = time.time()
-        json.dump(log, open(os.path.join(folder, 'shoot_all.json'), 'w', encoding='utf-8'), indent=1, default=str)
-        bad = [k for k, v in log.items() if k.startswith('shot_') and isinstance(v, dict) and (not v.get('ok') or v.get('stale'))]
-        for k in bad:
-            p = os.path.join(folder, log[k]['zone'], log[k]['camera'] + '.png')
-            if os.path.isfile(p):
-                os.replace(p, p + '.rejected')
+        with open(os.path.join(folder, 'shoot_all.json'), 'w', encoding='utf-8') as f:
+            json.dump(log, f, indent=1, default=str)
         print(json.dumps({'folder': folder, 'bad': bad, 'seconds': round(log['t1'] - log['t0'])}, indent=1))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

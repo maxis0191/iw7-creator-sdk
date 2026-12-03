@@ -1,11 +1,12 @@
 #!/bin/sh
 # station_build.sh: the station's whole build chain in one command (T0, 1 Dec 2026). The SDK is the one this script lives in: no worktree path is written here.
 #
-#   sh station_build.sh <data folder> [--final] [--resume] [--root <root emitted base>] [--extra <edit file>]... [--post-models <port root>] [--look-section <s>]... [--keep-going]
+#   sh station_build.sh <data folder> [--final] [--resume] [--root <root emitted base>] [--extra <edit file>]... [--post-models <port root>] [--look-section <s>]... [--keep-going] [--keep-live]
 #
 #   compose (base_compose.py: root base + every section's edits) -> <data>/base
-#   -> doc (station_doc.py) -> <data>/doc -> studio check -> compile (live start --no-bake) -> bake (draft; --final for the release bake)
-#   -> live start (the baked build) -> usermap copy <data>/um/cp_iwz with a staleness check -> live stop
+#   -> doc (station_doc.py) -> <data>/doc -> studio check -> bake (draft; --final for the release bake)
+#   -> live start (the baked build) -> usermap copy <data>/um/cp_iwz with a staleness check
+#   -> live stop (omit with --keep-live to capture immediately with light_shoot_all.py --no-start)
 # Reports: <data>/logs/*.json. A step that fails stops the chain (exit 1) and says which; `studio check` failing stops it too unless --keep-going.
 # Needs: STUDIO_ROOT (default C:/studio), IWZ_ZONETOOL_EXE (the pinned compiler) in the environment, the data root of Studio (default C:/studio-data).
 set -u
@@ -20,6 +21,7 @@ STUDIO_ROOT="${STUDIO_ROOT:-C:/studio}"
 DATA_ROOT="${STUDIO_DATA:-C:/studio-data}"
 BAKE=--draft
 KEEP=0
+KEEP_LIVE=0
 RESUME=0
 SKIPCK=0
 EXTRA=""
@@ -33,9 +35,10 @@ while [ $# -gt 0 ]; do
     --post-models) POST="--post-models $2"; shift ;;
     --look-section) LOOKS="$LOOKS --look-section $2"; shift ;;
     --keep-going) KEEP=1 ;;
+    --keep-live) KEEP_LIVE=1 ;;
     --gate-allow) export IWZ_GATE_ALLOW="$2"; shift ;;      # CODE:zone,... the gate errors an edit breaks on purpose (a removed room): named, never a blanket
     --skip-check) SKIPCK=1 ;;        # the document's studio check was read already (a lab build of an edit that breaks gates on purpose)
-    --resume) RESUME=1 ;;            # compose, doc and check were done by an earlier run of this folder (same inputs): continue at the compile
+    --resume) RESUME=1 ;;            # compose, doc and check were done by an earlier run of this folder (same inputs): continue at the bake
     *) echo "station_build: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -72,9 +75,6 @@ fi
 fi
 cd "$STUDIO_ROOT" || fail "cd studio"
 python -m studio live stop "$D/doc" > "$L/live_stop.json" 2>&1
-say "compile (no bake)"
-python -m studio live start "$D/doc" --no-bake > "$L/compile.json" 2> "$L/compile.err" || { tail -5 "$L/compile.err" >&2; fail compile; }
-python -m studio live stop "$D/doc" > "$L/live_stop2.json" 2>&1
 
 say "bake $BAKE"
 T0=$(date +%s)
@@ -106,5 +106,7 @@ shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(src, dst)
 print('usermap', src, '->', dst, 'ff_bytes', os.path.getsize(ff), 'sha1', hashlib.sha1(open(ff, 'rb').read()).hexdigest()[:16])
 PY
-python -m studio live stop "$D/doc" > "$L/live_stop3.json" 2>&1
+if [ $KEEP_LIVE -eq 0 ]; then
+  python -m studio live stop "$D/doc" > "$L/live_stop3.json" 2>&1
+fi
 say "DONE usermap=$D/um/cp_iwz"
