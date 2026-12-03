@@ -1,0 +1,190 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "f5_vision",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "szaccept",
+  "szi1",
+  "szf2",
+  "g1probe"
+ ],
+ "about": "F5: per-zone vision. Power off: nothing applied. Power on: Arcade lit, Fare Hall and annex the fare vision, Arcade lit again, Fare Hall fare again; the name modules/visions.gsc last sent to the player is read each time.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2000,
+    3900,
+    1
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_dark"
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 8
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_arc1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -100,
+    3880,
+    1
+   ],
+   "yaw": 180,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_fare"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    700,
+    3900,
+    1
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_annex"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -2000,
+    3900,
+    1
+   ],
+   "yaw": 0,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_arc2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -100,
+    3880,
+    1
+   ],
+   "yaw": 180,
+   "snap": true
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "f5_vision",
+   "args": [
+    "v_fare2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_dark.code",
+   "eq": -1,
+   "why": "power off: the module applies nothing (the dark vision is held in every zone)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_arc1.code",
+   "eq": 1,
+   "why": "power on, in arcade: the section vision 'neon' (zone_visions.SECTIONS)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_fare.code",
+   "eq": 1,
+   "why": "power on, in ticket_hall: the section vision 'fare' (zone_visions.SECTIONS)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_annex.code",
+   "eq": 1,
+   "why": "power on, in fare_annex: the section vision 'fare' (zone_visions.SECTIONS)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_arc2.code",
+   "eq": 1,
+   "why": "power on, in arcade: the section vision 'neon' (zone_visions.SECTIONS)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:v_fare2.code",
+   "eq": 1,
+   "why": "power on, in ticket_hall: the section vision 'fare' (zone_visions.SECTIONS)"
+  }
+ ]
+}

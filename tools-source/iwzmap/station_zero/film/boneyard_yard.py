@@ -437,6 +437,17 @@ def east_wall(m):
         K.place(m, mdl, x, y, z=z, yaw=R_yaw(k), id='by_shelf_item_%d' % k, layer='by_dress')
 
 
+# F1 (3 Dec 2026): the litter scatter must not depend on the shared NC.PARTS dict, which every other module grows at import (exch_stair.py's SS1 change added `bucket_plastic` and others:
+# the pool then drew a different scatter, and a clipped barrel stood in z_wall_w's way: by_reach_b 5/5 in integ9, 4/5 in integ10). These are the footprints (x, y mins and maxs) the scatter
+# of integ9 saw; a pool model not listed here (bucket_plastic) is drawn and skipped, as before. The scatter is the same whatever else is imported.
+LITTER_PARTS = {"com_barrel_black_dirt_havok": ((-14.52, -14.52), (14.52, 14.52)), "com_barrel_tan_rust": ((-14.52, -14.52), (14.52, 14.52)), "com_barrel_white_rust": ((-14.52, -14.52), (14.52, 14.52)),
+    "p7_box_cardboard_a_closed": ((-16.22, -20.94), (15.91, 20.95)), "p7_box_cardboard_d_closed": ((-10.35, -13.08), (10.35, 13.02)), "com_cardboardbox02": ((-21.751, -17.455), (21.751, 17.485)),
+    "cp_disco_trash_pile_02": ((0.0, -80.0), (79.0, 80.0)), "com_trashbag2_black": ((-18.24, -15.72), (18.66, 14.84)), "com_trashbag2_green": ((-16.88, -14.7), (16.88, 14.7)),
+    "p7_debris_asphalt_and_dirt_pile": ((-34.083, -30.633), (34.083, 30.633)), "com_asphalt_rubble_debris_01": ((-18.73, -20.1), (18.95, 14.83)), "misc_duffelbag_02": ((-9.55, -9.68), (9.84, 12.47)),
+    "com_janitor_bucket_mop_iw6": ((-9.46, -15.69), (9.46, 11.98)), "p7_food_sack_potato_01": ((-7.583, -14.147), (7.583, 14.147)), "food_trash_bag_chips_01": ((-5.331, -3.187), (4.225, 4.415)),
+    "p7_debris_plywood_4x8_cracked_white": ((-24.0, -48.0), (24.0, 48.0)), "dns_sandbag01_singlebent_iw6": ((-10.62, -7.91), (10.62, 7.91)), "ground_wires_01_multicolored": ((-254.971, -23.31), (4.538, 64.074))}
+
+
 def litter_camp(m):
     """what 22 years of squatters leave: scattered stock props on a seeded scatter, clear of the lanes (the carriage's walkway y 1220..1440, x -3600..-3000, and the door mouths)"""
     K.layer(m, 'dress')
@@ -452,10 +463,10 @@ def litter_camp(m):
         if any(a <= x <= c and b <= y <= d for a, b, c, d in keep_out):
             continue
         mdl = R.choice(pool)
-        p = NC.PARTS.get(mdl)
+        p = LITTER_PARTS.get(mdl)
         if not p:
             continue
-        rad = max(p['maxs'][0] - p['mins'][0], p['maxs'][1] - p['mins'][1]) / 2.0 + 14.0
+        rad = max(p[1][0] - p[0][0], p[1][1] - p[0][1]) / 2.0 + 14.0
         if any((x - qx) ** 2 + (y - qy) ** 2 < (rad + qr) ** 2 for qx, qy, qr in placed + AVOID):
             continue
         if x < XW + 70.0 or x > XE - 70.0 or y > YN - 70.0 or y < 1660.0 or R.random() < 0.15:      # most of it against the walls
