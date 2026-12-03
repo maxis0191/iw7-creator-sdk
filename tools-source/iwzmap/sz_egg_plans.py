@@ -20,6 +20,7 @@
       egg_min59       23:59 the Parlour: capsule No. 12, every living player claims a number, the lid turns, Strand's eighth tape is taken
       egg_min00       00:00 the Terminus: run 047, fare validation, arrival, reward, the quiet round and the next service board
       egg_all12       the token and all twelve minutes in a mixed order (23:56 before 23:55)
+      egg_pages       Vayle's six notebook pages: read without the token, a tap reads nothing, a page counts once, all six -> FOUND PAGES 6/6, the Note is not played by them
   The plans run on the whole-map usermap (forge run <plan> --usermap <folder> --library-dir <this SDK's gamelab_lib>); the library szaccept
   (iw7-paris-server ops/gamelab/lib) powers the generator, szegg (gamelab_lib) reads level.iwz_q2. Marker places are read from the
   layout.json of the emitted map when --layout is given, else the constants of the film files (north_cordon.py, fare_hall.py, east_cabin.py).
@@ -55,21 +56,36 @@ YAWS = {'egg_token': 270, 'egg_typewriter': 270, 'egg_ribbon': 0, 'egg_lever': 2
 ZONES = {'egg_token': 'fare_hall', 'egg_typewriter': 'cordon', 'egg_ribbon': 'fare_hall', 'egg_lever': 'signal_cabin', 'egg_hatch': 'arcade', 'egg_punch': 'police_post', 'egg_phone': 'car_barn',
          'egg_g2tag': 'converter_hall', 'egg_bypass': 'converter_hall', 'egg_log': 'shelter7', 'egg_core': 'exchange', 'egg_printer': 'exchange', 'egg_can': 'boneyard', 'egg_crown': 'tunnel_e',
          'egg_organ': 'vault', 'egg_blower': 'vault', 'egg_capsule': 'parlour'}
+# Vayle's six notebook pages: one marker kind (vayle_page) with six names; the read points are the film's (station_zero/film/vayle_pages.py), keyed 'vayle_page_<n>' in a places dict
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'station_zero', 'film'))
+import vayle_pages as VP  # noqa: E402
+PAGES = {'vayle_page_%d' % n: (list(VP.read_point(n)), VP.marker_yaw(n), VP.PLACES[n]['zone']) for n in range(1, 7)}
 BOARD0 = '047_-_DUE_00:00_-_NOW_'      # a probe has no spaces: the board's spaces are written "_"
 
 
 def places(layout=None):
     out = dict((k, list(v)) for k, v in DEFAULTS.items())
+    out.update((k, list(v[0])) for k, v in PAGES.items())
     if layout:
-        lay = json.load(open(layout, encoding='utf-8'))
+        with open(layout, encoding='utf-8') as f:
+            lay = json.load(f)
         for m in lay.get('markers', []):
-            if m.get('kind') in out and m.get('origin') is not None:
-                out[m['kind']] = [round(float(c), 1) for c in m['origin']]
+            if m.get('origin') is None:
+                continue
+            k = m.get('id') if m.get('kind') == 'vayle_page' else m.get('kind')
+            if k in out:
+                out[k] = [round(float(c), 1) for c in m['origin']]
     return out
 
 
 def markers(P):
-    return [{'kind': k, 'id': '', 'zone': ZONES[k], 'origin': P[k], 'yaw': YAWS[k]} for k in sorted(P)]
+    rows = []
+    for k in sorted(P):
+        if k in PAGES:
+            rows.append({'kind': 'vayle_page', 'id': k, 'zone': PAGES[k][2], 'origin': P[k], 'yaw': PAGES[k][1]})
+        else:
+            rows.append({'kind': k, 'id': '', 'zone': ZONES[k], 'origin': P[k], 'yaw': YAWS[k]})
+    return rows
 
 
 def exp(that, op, v, why):
@@ -278,7 +294,7 @@ def egg_all7(P):
     return plan('egg_all7', 'Q3: the token and all seven minutes in the mixed order 23:54, 23:50, 23:53, 23:49, 23:52, 23:48, 23:51: count n after each, the board NOW, the Tab line and the order kept.', s + e)
 
 
-STOPSEQ = [4, 2, 6, 1, 5, 3]            # the stand-in order of the six stops (modules/egg.gsc q.stopseq): Vayle's notebook pages do not exist in the map yet
+STOPSEQ = VP.STOPSEQ                    # the order of the six stops (modules/egg.gsc q.stopseq): each notebook page's margin mark (vayle_pages.MARKS) gives its knob's place
 
 
 def pick(who, name, P, key, s=2):
@@ -286,11 +302,13 @@ def pick(who, name, P, key, s=2):
     return [go(who), use(name, TARGET[who], P[key], s)]
 
 
-TARGET = {'token': 'iwz_q2_token', 'log': 'iwz_q2_log', 'card': 'iwz_q2_corecard', 'core': 'iwz_q2_core', 'can': 'iwz_q2_can', 'crown': 'iwz_q2_crown', 'play': 'iwz_q2_play', 'capsule': 'iwz_q2_capsule',
-          'tape': 'iwz_q2_tape'}
+TARGET = {'page%d' % _n: 'iwz_q2_page%d' % _n for _n in range(1, 7)}
+TARGET.update({'token': 'iwz_q2_token', 'log': 'iwz_q2_log', 'card': 'iwz_q2_corecard', 'core': 'iwz_q2_core', 'can': 'iwz_q2_can', 'crown': 'iwz_q2_crown', 'play': 'iwz_q2_play', 'capsule': 'iwz_q2_capsule',
+          'tape': 'iwz_q2_tape'})
 for _k in range(1, 7):
     TARGET['stop%d' % _k] = 'iwz_q2_stop%d' % _k
-PLACE = {'log': 'egg_log', 'card': 'egg_log', 'core': 'egg_core', 'can': 'egg_can', 'crown': 'egg_crown', 'play': 'egg_organ', 'capsule': 'egg_capsule', 'tape': 'egg_capsule'}
+PLACE = {'page%d' % _n: 'vayle_page_%d' % _n for _n in range(1, 7)}
+PLACE.update({'log': 'egg_log', 'card': 'egg_log', 'core': 'egg_core', 'can': 'egg_can', 'crown': 'egg_crown', 'play': 'egg_organ', 'capsule': 'egg_capsule', 'tape': 'egg_capsule'})
 for _k in range(1, 7):
     PLACE['stop%d' % _k] = 'egg_organ'
 
@@ -510,9 +528,23 @@ def egg_min00(P):
     return result
 
 
+def egg_pages(P):
+    s = head() + [st('p0')] + act('page4', 'page4_read', P, s=1) + [st('p1')] + act('page4', 'page4_again', P, s=1) + [st('p2'), hold(0)] + act('page6', 'page6_tap', P, s=1) + [st('p3'), hold(1)]
+    for n in (2, 6, 1, 5, 3):
+        s += act('page%d' % n, 'page%d_read' % n, P, s=1)
+    s += [st('p4')]
+    e = [exp('probe:p0.pageplaced', 'eq', 6, 'six page read points are placed'), exp('probe:p0.pagecount', 'eq', 0, 'no page is read yet'), exp('probe:p0.token', 'eq', 'none', 'no token on the way'),
+         exp('probe:p1.pagecount', 'eq', 1, 'page 4 is read without the token'), exp('probe:p1.pageorder', 'eq', '4', 'the journal keeps page 4'),
+         exp('probe:p2.pagecount', 'eq', 1, 'a page read twice counts once'), exp('probe:p2.pagereads', 'eq', 2, 'the second read is still shown'),
+         exp('probe:p3.pagecount', 'eq', 1, 'a tap reads nothing'),
+         exp('probe:p4.pagecount', 'eq', 6, 'all six pages read'), exp('probe:p4.found', 'eq', 'PAGES_6/6', 'the Tab FOUND line'), exp('probe:p4.pageorder', 'eq', '4+2+6+1+5+3', 'the order read is kept'),
+         exp('probe:p4.m58', 'eq', 0, 'the pages do not play the Note'), exp('probe:p4.note', 'eq', 'unplayed', 'the Note is unplayed')]
+    return plan('egg_pages', "Vayle's six notebook pages (lore pickups): read with a hold and no token, once each, in the knob order I..VI; FOUND PAGES 6/6; 23:58 untouched.", s + e)
+
+
 def all_plans(P):
     return [egg_token(P), egg_min48(P), egg_min49(P), egg_min50(P), egg_min51(P), egg_min52(P), egg_min53(P), egg_min54(P), egg_three(P), egg_all7(P),
-            egg_min55(P), egg_min56(P), egg_min57(P), egg_min58(P), egg_min59(P), egg_all12(P), egg_min00(P)]
+            egg_min55(P), egg_min56(P), egg_min57(P), egg_min58(P), egg_min59(P), egg_all12(P), egg_min00(P), egg_pages(P)]
 
 
 def emit_module(out, P):

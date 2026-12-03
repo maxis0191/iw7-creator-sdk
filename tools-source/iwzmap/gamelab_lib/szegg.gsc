@@ -122,6 +122,9 @@ szegg_state( name )
             + " has_play=" + isdefined( q.playent ) + " has_capsule=" + isdefined( q.capent ) + " has_tape=" + isdefined( q.tapeent );
         line += " has_token=" + isdefined( q.tokenent ) + " has_report=" + isdefined( q.reportent ) + " has_ribbon=" + isdefined( q.ribbonent ) + " has_lever=" + isdefined( q.leverent )
             + " has_hatch=" + isdefined( q.hatchent ) + " has_punch=" + isdefined( q.punchent ) + " has_phone=" + isdefined( q.phoneent ) + " has_tag=" + isdefined( q.tagent ) + " has_breaker=" + isdefined( q.breakerent );
+        if ( isdefined( q.pages ) )
+            line += " pagecount=" + q.pagecount + " pageplaced=" + q.pageplaced + " pagereads=" + q.pagereads + " pageorder=" + szegg_us( q.pageorder ) + " found=" + szegg_us( q.found )
+                + " canmodel=" + q.canmodel + " mtseq=" + q.mt_seq + " mtwrites=" + q.mt_writes + " mtlen=" + q.mt_body.size;
     }
     print( line );
 }
@@ -167,6 +170,8 @@ szegg_go( which )
         e = q.tapeent;
     else if ( which == "fare" )
         e = q.fareent;
+    else if ( getsubstr( which, 0, 4 ) == "page" && which.size == 5 && isdefined( q.pageents ) )
+        e = q.pageents[int( getsubstr( which, 4, 5 ) ) - 1];
     else if ( getsubstr( which, 0, 4 ) == "stop" && which.size == 5 )
         e = q.stopents[int( getsubstr( which, 4, 5 ) ) - 1];
     if ( !isdefined( e ) )

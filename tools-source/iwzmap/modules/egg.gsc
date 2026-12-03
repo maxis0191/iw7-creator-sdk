@@ -16,7 +16,13 @@
 //   23:55 the Exchange   the empty ZERO CORE bay: seat the core card from Shelter 7 (hold Use; without the card a refusal); the line printer tears off the manifest (paper drops at the printer)
 //   23:56 Shelter 7      the warden's log on the desk: sign it ALL CLEAR (hold Use); the desk drawer slides out with the core card (a carried item, Tab: ITEMS)
 //   23:57 the Boneyard   the Kings' cyan can in the stash (hold Use takes it), then the crown stencil on car 6 is finished (three painted pieces appear)
-//   23:58 Bellows Vault  with power on: the six stops of the organ console set in Vayle's order (a STAND-IN order: the six notebook pages do not exist in the map), then play the Departure Note: the blower lamps light
+//   23:58 Bellows Vault  with power on: the six stops of the organ console set in Vayle's order, then play the Departure Note: the blower lamps light. The knobs are labelled 1 to 6 for
+//                        his six notebook pages (zones/vault.md); each page carries a drawn ordinal mark in its margin (I..VI, no words) that gives its knob's place in the order:
+//                        q.stopseq [4,2,6,1,5,3] (page 4 is I, page 2 II, ...; the permutation is its own inverse, so page n's mark is also stopseq[n-1]). The pages do not gate the minute.
+// Vayle's six notebook pages (wiki/vayle-notebook.md): lore pickups from the start, no token: markers vayle_page / vayle_page_1..6 (the read point, 12 in front of the leaf); hold Use reads
+// one into the team's journal (q.pages, Tab FOUND PAGES n/6). The Tab channel maxis_t (09-TAB-AND-HUD.md): one stamped payload per player, only on change, at most one write per 5 s,
+// only to a client whose Maxis LUI answered the handshake (p.paris_ui_observed 2) and only while the server dvar iwz_maxis_t is 1 (default off: iw7-mod's setclientdvar crashes a client
+// on a dvar it does not have, and no client Lua registers maxis_t yet).
 //   23:59 the Parlour    capsule No. 12: every living player holds Use on it once, then the lid opens (a script model turns) and Strand's eighth tape lies inside (a pickup)
 // A minute may be done in any order (23:55 needs the core card of 23:56); the board counts them: "047 - DUE 00:00 - NOW 23:xx".
 // "The Terminus is open": level.iwz_q1.armed (the 19-zone line's Q1, modules/quest.gsc: the Handle fitted) or, on the film line that has no
@@ -136,6 +142,24 @@ init()
     q.board_detail = "";
     q.card_title = "";
     q.card_subtitle = "";
+    q.pages = [];
+    q.pagemark = [];
+    for ( i = 0; i < 6; i++ )
+    {
+        q.pages[i] = 0;
+        q.pagemark[q.stopseq[i] - 1] = i + 1;
+    }
+    q.pagecount = 0;
+    q.pageorder = "";
+    q.pageents = [];
+    q.pageplaced = 0;
+    q.pagereads = 0;
+    q.found = "PAGES 0/6";
+    q.canmodel = "food_trash_can_soda_01";
+    q.mt_body = "";
+    q.mt_core = "";
+    q.mt_seq = 0;
+    q.mt_writes = 0;
     q2_tab();
     q2_log( "INIT markers=" + q.markers.size );
     level thread q2_main();
@@ -244,6 +268,7 @@ q2_main()
     names[names.size] = "iwz_terminus_departure_note";
     names[names.size] = "iwz_terminus_arrived";
     names[names.size] = "iwz_strand_tape_08";
+    names[names.size] = "iwz_notebook_page";
     foreach ( n in names )
         q.sounds[n] = soundexists( n );
     q2_spawn_token();
@@ -259,10 +284,12 @@ q2_main()
     q2_spawn_can();
     q2_spawn_organ();
     q2_spawn_capsule();
+    q2_spawn_pages();
     level thread q2_ending_watch();
+    level thread q2_maxis_t();
     q2_log( "PLACED token=" + isdefined( q.tokenent ) + " report=" + isdefined( q.reportent ) + " ribbon=" + isdefined( q.ribbonent ) + " lever=" + isdefined( q.leverent )
         + " hatch=" + isdefined( q.hatchent ) + " punch=" + isdefined( q.punchent ) + " phone=" + isdefined( q.phoneent ) + " tag=" + isdefined( q.tagent ) + " breaker=" + isdefined( q.breakerent )
-        + " log=" + isdefined( q.logent ) + " core=" + isdefined( q.coreent ) + " can=" + isdefined( q.canent ) + " crown=" + isdefined( q.crownent ) + " stops=" + q.stopents.size + " capsule=" + isdefined( q.capent ) );
+        + " log=" + isdefined( q.logent ) + " core=" + isdefined( q.coreent ) + " can=" + isdefined( q.canent ) + " crown=" + isdefined( q.crownent ) + " stops=" + q.stopents.size + " capsule=" + isdefined( q.capent ) + " pages=" + q.pageplaced + " canmodel=" + q.canmodel );
     while ( !q2_terminus_open() )
         wait 0.5;
     q.opened = 1;
@@ -433,6 +460,7 @@ q2_tab()
         t = q.tab_terminus;
     q.tab = t;
     q2_log( "TAB " + t + " items=" + q.items );
+    q2_mt_build();
 }
 
 // the carried items (the Tab screen lists them under the token): the core card, the Kings' can, Strand's eighth tape
@@ -456,6 +484,7 @@ q2_items()
     }
     q.items = t;
     q2_log( "ITEMS " + t );
+    q2_mt_build();
 }
 
 // a script model with no use point
@@ -1408,8 +1437,12 @@ q2_spawn_can()
     mc = q2_marker( "egg_crown" );
     if ( isdefined( m ) )
     {
-        // the Kings' cyan can stands on the stash's footlocker (z +21; the film's baked can is gone: this model is the one that leaves). STAND-IN model: a soda can, not cyan.
-        c = q2_usable( "food_trash_can_soda_01", m[3] + ( 0, 0, 21 ), m[4], "iwz_q2_can", "Needs the Zero token (Fare Hall token booth)" );
+        // the Kings' cyan can stands on the stash's footlocker (z +21; the film's baked can is gone: this model is the one that leaves). The authored can (iwz_post_cyan_can,
+        // station_zero/post/post_models.py) is used only when the map links it into the zone as the parked entity iwz_egg_park_cyan_can (sz_post_place.overlay, when the post port
+        // root holds the model); a model name the zone lacks never reaches setmodel. Otherwise the STAND-IN soda can.
+        c = q2_parked_can( m );
+        if ( !isdefined( c ) )
+            c = q2_usable( "food_trash_can_soda_01", m[3] + ( 0, 0, 21 ), m[4], "iwz_q2_can", "Needs the Zero token (Fare Hall token booth)" );
         q.canent = c;
         c thread q2_can_use();
     }
@@ -1427,6 +1460,21 @@ q2_spawn_can()
         q.crownparts[q.crownparts.size] = e;
     }
     u thread q2_crown_use();
+}
+
+// the parked authored can, moved onto the footlocker and made usable (the parked entity is the script model itself: its model is in the zone because the map places it)
+q2_parked_can( m )
+{
+    e = getent( "iwz_egg_park_cyan_can", "targetname" );
+    if ( !isdefined( e ) )
+        return undefined;
+    e.origin = m[3] + ( 0, 0, 21 );
+    e.angles = ( 0, m[4], 0 );
+    e.targetname = "iwz_q2_can";
+    e makeusable();
+    e sethintstring( "Needs the Zero token (Fare Hall token booth)" );
+    level.iwz_q2.canmodel = "iwz_post_cyan_can";
+    return e;
 }
 
 q2_can_use()
@@ -1802,6 +1850,7 @@ q2_ending_phase( phase )
     q.ending = phase;
     q.ending_order += "," + phase;
     q2_log( "ENDING " + phase );
+    q2_mt_build();
 }
 
 q2_in_terminus( p )
@@ -2189,4 +2238,143 @@ q2_tape_player( lines )
         wait ( 2 + line.size / 16.0 );
     }
     sub destroy();
+}
+
+// ---------------------------------------------------------------------------------------------- Vayle's six notebook pages (lore pickups, no quest)
+
+q2_roman( n )
+{
+    r = [ "I", "II", "III", "IV", "V", "VI" ];
+    return r[n - 1];
+}
+
+// one use point per page marker (kind vayle_page, name vayle_page_1..6; the marker is the read point in front of the leaf); a second marker of the same page is ignored
+q2_spawn_pages()
+{
+    q = level.iwz_q2;
+    foreach ( m in q.markers )
+    {
+        if ( m[0] != "vayle_page" )
+            continue;
+        n = 0;
+        for ( k = 1; k <= 6; k++ )
+        {
+            if ( m[1] == "vayle_page_" + k )
+                n = k;
+        }
+        if ( n == 0 || isdefined( q.pageents[n - 1] ) )
+            continue;
+        // PLACEHOLDER COPY (Neon)
+        e = q2_usable( "tag_origin", m[3], m[4], "iwz_q2_page" + n, "Hold Use to read Vayle's notebook page" );
+        e.iwz_n = n;
+        q.pageents[n - 1] = e;
+        q.pageplaced++;
+        e thread q2_page_use();
+    }
+}
+
+q2_page_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( !isplayer( p ) || q2_downed( p ) || isdefined( self.iwz_busy ) )
+            continue;
+        self.iwz_busy = 1;
+        ok = q2_hold( p, self, 0.5 );
+        self.iwz_busy = undefined;
+        if ( ok )
+            q2_page_read( p, self.iwz_n );
+    }
+}
+
+// a page is read: the team's journal keeps it (once), the reader sees the page and its margin mark (the knob's place in the stop order)
+q2_page_read( p, n )
+{
+    q = level.iwz_q2;
+    q.pagereads++;
+    mark = q2_roman( q.pagemark[n - 1] );
+    if ( q.pages[n - 1] == 0 )
+    {
+        q.pages[n - 1] = 1;
+        q.pagecount++;
+        if ( q.pageorder != "" )
+            q.pageorder += ",";
+        q.pageorder += n;
+        q.found = "PAGES " + q.pagecount + "/6";
+        q2_log( "PAGE " + n + " read by=" + p.name + " pages=" + q.pagecount + "/6 mark=" + mark );
+        q2_mt_build();
+    }
+    if ( isdefined( q.sounds["iwz_notebook_page"] ) && q.sounds["iwz_notebook_page"] )
+        q2_local_sound( p, "iwz_notebook_page" );
+    else
+        q2_local_sound( p, "zmb_item_pickup" );
+    // PLACEHOLDER COPY (Neon)
+    q2_msg( p, "VAYLE'S NOTEBOOK - PAGE " + n + " - MARGIN MARK " + mark + " - PAGES " + q.pagecount + "/6", 4 );
+}
+
+// ---------------------------------------------------------------------------------------------- the Tab channel maxis_t (09-TAB-AND-HUD.md section 2 and the client data row)
+
+// the payload body, rebuilt on every change of the Tab, the items, the ending or the pages (the stamp gettime() + "|" is put in front at the write):
+//   t1|seq|token|minutes 12 bits (23:48..23:59)|count|now|ending|terminus line|clock|pages 6 bits|marks of the read pages (digit or -)|items
+// No field ticks: the station time is the last minute done (23:47 + the minutes, NOW), the clock changes once (00:00:00 at the arrival); the client animates.
+q2_mt_build()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( q.pages ) )
+        return;
+    bits = "";
+    foreach ( l in q.labels )
+        bits += q.done[l];
+    pb = "";
+    pm = "";
+    for ( i = 0; i < 6; i++ )
+    {
+        pb += q.pages[i];
+        if ( q.pages[i] == 1 )
+            pm += q.pagemark[i];
+        else
+            pm += "-";
+    }
+    tok = 0;
+    if ( q.token == "taken" )
+        tok = 1;
+    head = tok + "|" + bits + "|" + q.count + "|" + q.now + "|" + q.ending + "|" + q.tab_terminus + "|" + q.clock + "|" + pb + "|" + pm + "|";
+    core = head + q.items;
+    if ( core.size > 880 )
+        core = head;
+    if ( q.mt_seq > 0 && core == q.mt_core )
+        return;
+    q.mt_seq++;
+    q.mt_core = core;
+    q.mt_body = "t1|" + q.mt_seq + "|" + core;
+}
+
+// one writer: every second, each handshaken player whose last write is older than 5 s and differs gets the current body
+q2_maxis_t()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        wait 1;
+        if ( getdvarint( "iwz_maxis_t" ) != 1 || q.mt_body == "" )
+            continue;
+        now = gettime();
+        foreach ( p in level.players )
+        {
+            if ( !isdefined( p ) || !isdefined( p.paris_ui_observed ) || p.paris_ui_observed != 2 )
+                continue;
+            if ( isdefined( p.iwz_mt_sent ) && p.iwz_mt_sent == q.mt_body )
+                continue;
+            if ( isdefined( p.iwz_mt_at ) && now - p.iwz_mt_at < 5000 )
+                continue;
+            p.iwz_mt_sent = q.mt_body;
+            p.iwz_mt_at = now;
+            q.mt_writes++;
+            p setclientdvar( "maxis_t", now + "|" + q.mt_body );
+        }
+    }
 }

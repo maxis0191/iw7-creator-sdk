@@ -47,6 +47,11 @@ MATS = {
     'iwz_post_lamp_green': dict(kind='glow', map='post_lamp_green'),
     'iwz_post_lamp_red': dict(kind='glow', map='post_lamp_red'),
     'iwz_post_zz_glass': dict(kind='glass', rough=0.05),
+    # the Zero Kings' last can (egg minute 23:57): own colours, no stock swap (stock_materials.FINAL does not name them)
+    'iwz_post_can_cyan': dict(kind='plain', tint=[0.0, 0.5, 0.58], rough=0.35, uv=8.0),
+    'iwz_post_can_tin': dict(kind='plain', tint=[0.62, 0.62, 0.6], rough=0.3, uv=8.0),
+    'iwz_post_can_cap': dict(kind='plain', tint=[0.0, 0.62, 0.7], rough=0.25, uv=8.0),
+    'iwz_post_can_nozzle': dict(kind='plain', tint=[0.85, 0.85, 0.82], rough=0.5),
 }
 from stock_materials import CANDIDATES  # noqa: E402
 for _role, _names in CANDIDATES.items():            # one stand-in per swatch (swatch_doc.py)
@@ -712,7 +717,20 @@ def swatch_models():
     return out
 
 
+def cyan_can(b):
+    """The Zero Kings' last can (modules/egg.gsc minute 23:57): a 1980s aerosol, origin at the centre of its foot, +Z up; 8.2 tall, 3 across.
+    Cyan body with a crimped tin foot and dome, a cyan cap, a white nozzle; a run of cyan dried down from the nozzle (the can was used)."""
+    rev_z(b, 'iwz_post_can_tin', [(0.0, 0.0), (0.0, 1.35), (0.15, 1.5), (0.45, 1.5)], seg=24, uvd=8.0)
+    rev_z(b, 'iwz_post_can_cyan', [(0.45, 1.5), (5.9, 1.5)], seg=24, uvd=8.0)
+    rev_z(b, 'iwz_post_can_tin', [(5.9, 1.5), (6.25, 1.42), (6.7, 1.05), (6.9, 0.62)], seg=24, uvd=8.0)
+    rev_z(b, 'iwz_post_can_cap', [(6.9, 0.62), (6.9, 0.98), (7.75, 0.98), (7.95, 0.8), (7.95, 0.0)], seg=20, uvd=8.0)
+    b.box('iwz_post_can_nozzle', -0.3, 0.3, 0.5, 1.12, 7.25, 7.6, bevel=0.05)
+    b.box('iwz_post_can_cyan', -0.16, 0.16, 1.48, 1.56, 3.6, 5.9)
+    return {'foot': [0.0, 0.0, 0.0], 'height': 7.95, 'radius': 1.5}
+
+
 MODELS = {
+    'iwz_post_cyan_can': cyan_can,
     'iwz_post_hatch_hall': lambda b: hatch_body(b, 0),
     'iwz_post_hatch_old': lambda b: hatch_body(b, 1),
     'iwz_post_hatch_gen': lambda b: hatch_body(b, 2),

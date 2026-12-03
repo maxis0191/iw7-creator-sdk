@@ -65,6 +65,9 @@ SETUP = ("none_yet() { level.flags = []; }\n"
          "quiet_end() { level.wave_num++; level.test_event = [[ level.should_run_event_func ]]( level.wave_num ); }\n")
 
 
+PAGE_MARKERS = sz_egg_plans.markers({k: v[0] for k, v in sz_egg_plans.PAGES.items()})
+
+
 def vec_len(a):
     return math.sqrt(sum(c * c for c in a))
 
@@ -162,7 +165,7 @@ class Tables(unittest.TestCase):
                     self.assertIn(s['that'].split(':', 1)[1].split('.')[0], probes, (pl['name'], s['that']))
             json.dumps(pl)
         self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min50', 'egg_min51', 'egg_min52', 'egg_min53', 'egg_min54', 'egg_three', 'egg_all7',
-                         'egg_min55', 'egg_min56', 'egg_min57', 'egg_min58', 'egg_min59', 'egg_all12', 'egg_min00'])
+                         'egg_min55', 'egg_min56', 'egg_min57', 'egg_min58', 'egg_min59', 'egg_all12', 'egg_min00', 'egg_pages'])
 
     def test_plan_places_follow_a_layout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -191,6 +194,56 @@ class Tables(unittest.TestCase):
             self.assertIn(k, sz_egg_plans.YAWS)
             self.assertIn(k, sz_egg_plans.ZONES)
         self.assertEqual(sorted(m['kind'] for m in MARKERS), sorted(sz_egg_plans.DEFAULTS))
+
+    def test_vayle_pages_text_marks_and_places(self):
+        sys.path.insert(0, os.path.join(HERE, 'station_zero', 'film'))
+        import vayle_pages as VP
+        pg = VP.pages()
+        self.assertEqual(sorted(pg), [1, 2, 3, 4, 5, 6])
+        self.assertEqual(pg[1][0], '12 March 1889')
+        self.assertTrue(pg[6][1].startswith('The main is tuned: to send passengers where the dead go'))
+        # the margin marks are the knob order: the page marked I is the first knob of q.stopseq, and so on (the order is its own inverse)
+        self.assertEqual(VP.STOPSEQ, [4, 2, 6, 1, 5, 3])
+        self.assertEqual([p for p, _ in sorted(VP.MARKS.items(), key=lambda kv: kv[1])], VP.STOPSEQ)
+        self.assertIn('q.stopseq = [ 4, 2, 6, 1, 5, 3 ];', open(os.path.join(HERE, 'modules', 'egg.gsc'), encoding='utf-8').read())
+        self.assertEqual(sorted(VP.PLACES[n]['zone'] for n in VP.PLACES), ['breach', 'fare_hall', 'parlour', 'parlour', 'shelter7', 'vault'])
+        film = os.path.join(HERE, 'station_zero', 'film')
+        for n, p in VP.PLACES.items():
+            self.assertIn('VP.place(m, %d' % n, open(os.path.join(film, p['file']), encoding='utf-8').read(), n)
+            rp = VP.read_point(n)
+            self.assertLessEqual(vec_len([rp[i] - p['at'][i] for i in range(3)]), 12.5, n)
+        self.assertEqual(len(PAGE_MARKERS), 6)
+        self.assertEqual({m['kind'] for m in PAGE_MARKERS}, {'vayle_page'})
+
+    def test_vayle_page_picture_is_deterministic(self):
+        sys.path.insert(0, os.path.join(HERE, 'station_zero', 'film'))
+        import vayle_pages as VP
+        with tempfile.TemporaryDirectory() as d:
+            a = open(VP.page_png(3, d), 'rb').read()
+            b = open(VP.page_png(3, os.path.join(d, 'b')), 'rb').read()
+            self.assertEqual(a, b)
+            f = VP.page_png(1, d)
+            from PIL import Image
+            with Image.open(f) as im:
+                self.assertEqual(im.size, (616, 784))          # page 1 is framed
+
+    def test_parked_cyan_can_only_when_the_port_holds_it(self):
+        import sz_post_place
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(sz_post_place.egg_parked(d), [])
+            os.makedirs(os.path.join(d, 'xmodel'))
+            open(os.path.join(d, 'xmodel', 'iwz_post_cyan_can.xmb'), 'wb').close()
+            self.assertEqual(sz_post_place.egg_parked(d), [('iwz_egg_park_cyan_can', 'iwz_post_cyan_can')])
+        self.assertIn("'iwz_post_cyan_can': cyan_can", open(os.path.join(HERE, 'station_zero', 'post', 'post_models.py'), encoding='utf-8').read())
+
+    def test_plan_page_places_follow_a_layout(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'layout.json')
+            with open(p, 'w') as f:
+                json.dump({'markers': [{'kind': 'vayle_page', 'id': 'vayle_page_3', 'zone': 'breach', 'origin': [1, 2, 3], 'yaw': 90}]}, f)
+            P = sz_egg_plans.places(p)
+            self.assertEqual(P['vayle_page_3'], [1.0, 2.0, 3.0])
+            self.assertEqual(P['vayle_page_4'], sz_egg_plans.PAGES['vayle_page_4'][0])
 
 
 @unittest.skipUnless(HAVE_VM, 'gscvm (C:/forge) not found')
@@ -718,6 +771,132 @@ class Logic(unittest.TestCase):
         line = lines[-1]
         for want in ('token=taken', 'count=1', 'now=23:48', 'board=047_-_DUE_00:00_-_NOW_23:48', 'report=CARRIER', 'm48=1', 'm49=0', 'ribbon=tied', 'tab=ZERO_TOKEN_-_MINUTES_1/12'):
             self.assertIn(want, line)
+
+
+@unittest.skipUnless(HAVE_VM, 'gscvm (C:/forge) not found')
+class PagesAndTab(unittest.TestCase):
+    """Vayle's six pages, the maxis_t channel, the parked cyan can"""
+    def setUp(self, parked=False):
+        self.vm = make_vm(MARKERS + PAGE_MARKERS)
+        self.writes = []
+        self.vm.builtins['setclientdvar'] = lambda vm_, o, k, v: self.writes.append((o.f.get('name'), k, v, vm_.call_builtin_time() if hasattr(vm_, 'call_builtin_time') else None))
+        self.p = self.vm.world.add_player('Alice')
+        if parked:
+            e = self.vm.world.spawn('script_model', (0, 0, -3000))
+            e.f['targetname'] = 'iwz_egg_park_cyan_can'
+            e.f['model'] = 'iwz_post_cyan_can'
+            self.parked = e
+        self.vm.call(r'test\setup', 'enemies', [0])
+        self.vm.call(r'scripts\cp\maps\cp_iwz\cp_iwz_egg', 'init')
+        self.vm.run_for(2.5)
+
+    def test_six_pages_placed_read_without_token_once_each(self):
+        self.assertEqual(q2(self.vm, 'pageplaced'), 6)
+        self.assertEqual(q2(self.vm, 'token'), 'none')
+        use(self.vm, 'iwz_q2_page4', self.p)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'pagecount'), 1)
+        use(self.vm, 'iwz_q2_page4', self.p)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'pagecount'), 1)
+        self.assertEqual(q2(self.vm, 'pagereads'), 2)
+        self.vm.dvars['iwz_test_hold'] = '0'
+        use(self.vm, 'iwz_q2_page6', self.p)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'pagecount'), 1)                 # a tap reads nothing
+        self.vm.dvars['iwz_test_hold'] = '1'
+        for n in (2, 6, 1, 5, 3):
+            use(self.vm, 'iwz_q2_page%d' % n, self.p)
+            self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'pagecount'), 6)
+        self.assertEqual(q2(self.vm, 'found'), 'PAGES 6/6')
+        self.assertEqual(q2(self.vm, 'pageorder'), '4,2,6,1,5,3')
+        self.assertEqual(q2(self.vm, 'done').f['23:58'] if hasattr(q2(self.vm, 'done'), 'f') else 0, 0)
+        self.assertEqual(q2(self.vm, 'note'), 'unplayed')
+        msgs = [t for k, t in self.vm.output if k == 'print' and 'Q2 PAGE ' in t]
+        self.assertEqual(len(msgs), 6)
+        self.assertIn('PAGE 4 read by=Alice pages=1/6 mark=I', msgs[0])
+        self.assertIn('mark=III', [m for m in msgs if 'PAGE 6 ' in m][0])
+        self.assertEqual(self.vm.errors, [])
+
+    def test_maxis_t_is_off_by_default_and_needs_the_handshake(self):
+        use(self.vm, 'iwz_q2_page1', self.p)
+        self.vm.run_for(7)
+        self.assertEqual(self.writes, [])                               # dvar iwz_maxis_t unset
+        self.vm.dvars['iwz_maxis_t'] = '1'
+        self.vm.run_for(7)
+        self.assertEqual(self.writes, [])                               # no handshake (a stock client would crash on an unknown dvar)
+        self.p.f['paris_ui_observed'] = 1
+        self.vm.run_for(7)
+        self.assertEqual(self.writes, [])
+        self.p.f['paris_ui_observed'] = 2
+        self.vm.run_for(2)
+        self.assertEqual(len(self.writes), 1)
+        self.assertEqual(self.vm.errors, [])
+
+    def test_maxis_t_payload_and_rate(self):
+        self.vm.dvars['iwz_maxis_t'] = '1'
+        self.p.f['paris_ui_observed'] = 2
+        self.vm.run_for(2)
+        self.assertEqual(len(self.writes), 1)
+        name, dv, val, _ = self.writes[0]
+        self.assertEqual(dv, 'maxis_t')
+        f = val.split('|')
+        self.assertTrue(f[0].isdigit())                                 # the stamp: gettime()
+        self.assertEqual(f[1:4], ['t1', '1', '0'])                      # version, seq, token
+        self.assertEqual(f[4], '0' * 12)
+        self.assertEqual(f[5:12], ['0', '23:47', 'locked', '00:00 TERMINUS: LOCKED', '23:59:59', '000000', '------'])
+        self.vm.run_for(10)
+        self.assertEqual(len(self.writes), 1)                           # unchanged: no write
+        use(self.vm, 'iwz_q2_page4', self.p)
+        self.vm.run_for(1.5)
+        self.assertEqual(len(self.writes), 2)                           # changed, last write over 5 s old: sent at the next tick
+        use(self.vm, 'iwz_q2_page2', self.p)
+        self.vm.run_for(2.5)
+        self.assertEqual(len(self.writes), 2)                           # changed again, but the last write is under 5 s old
+        self.vm.run_for(4)
+        self.assertEqual(len(self.writes), 3)
+        f = self.writes[2][2].split('|')
+        self.assertEqual(f[10:12], ['010100', '-2-1--'])                # pages 2 and 4 read; their marks II and I
+        self.assertGreaterEqual(int(f[0]) - int(self.writes[1][2].split('|')[0]), 5000)
+        self.assertEqual(self.writes[2][2].split('|')[2], '3')           # seq: one per change
+        self.assertEqual(q2(self.vm, 'mt_writes'), 3)
+        self.assertEqual(self.vm.errors, [])
+
+    def test_maxis_t_tracks_the_minutes_and_stays_small(self):
+        self.vm.call(r'test\setup', 'terminus', ['idle'])
+        self.vm.run_for(1)
+        use(self.vm, 'iwz_q2_token', self.p)
+        use(self.vm, 'iwz_q2_report', self.p)
+        self.vm.run_for(1)
+        body = q2(self.vm, 'mt_body').split('|')
+        self.assertEqual(body[2], '1')
+        self.assertEqual(body[3], '1' + '0' * 11)
+        self.assertEqual(body[4:6], ['1', '23:48'])
+        for n in range(1, 7):
+            use(self.vm, 'iwz_q2_page%d' % n, self.p)
+        self.vm.run_for(1)
+        self.assertEqual(q2(self.vm, 'mt_body').split('|')[9:11], ['111111', '426153'])
+        # worst case: every field at its longest (all items carried, the longest Terminus line) stays far under 1 KB with the stamp
+        self.assertLess(len(q2(self.vm, 'mt_body')) + len("ZERO CORE CARD, KINGS' CYAN PAINT CAN, DR. STRAND'S TAPE 8") + 14, 300)
+
+    def test_parked_cyan_can_is_used_when_the_map_links_it(self):
+        self.setUp(parked=True)
+        self.assertEqual(q2(self.vm, 'canmodel'), 'iwz_post_cyan_can')
+        self.assertEqual(self.parked.f['targetname'], 'iwz_q2_can')
+        self.assertEqual(tuple(round(c) for c in self.parked.f['origin']), (-3052, 2514, -363))
+        self.assertEqual(self.parked.f.get('model'), 'iwz_post_cyan_can')      # the module never calls setmodel on it
+        self.vm.call(r'test\setup', 'terminus', ['idle'])
+        self.vm.run_for(1)
+        use(self.vm, 'iwz_q2_token', self.p)
+        use(self.vm, 'iwz_q2_can', self.p)
+        self.assertEqual(q2(self.vm, 'can'), 'carried')
+        self.assertEqual(self.parked.f.get('hidden'), 1)
+        self.assertEqual(self.vm.errors, [])
+
+    def test_without_the_parked_can_the_stand_in_is_spawned(self):
+        self.assertEqual(q2(self.vm, 'canmodel'), 'food_trash_can_soda_01')
+        self.assertEqual(usable(self.vm, 'iwz_q2_can').f.get('model'), 'food_trash_can_soda_01')
 
 
 if __name__ == '__main__':

@@ -645,6 +645,8 @@ def build(m, A=None):
     hoist(m)
     desk(m)
     organ(m)
+    import vayle_pages as VP
+    REPORT['vayle_page_6'] = VP.place(m, 6, 'bv_joinery', B)           # on the organ console's east panel
     intake(m)
     lever_wall(m)
     gallery(m)

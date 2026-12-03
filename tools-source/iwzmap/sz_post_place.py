@@ -26,6 +26,14 @@ POST_KIT = ['iwz_post_hatch_hall', 'iwz_post_hatch_old', 'iwz_post_hatch_gen', '
 HATCH_MODEL = {'PLAZA': 'iwz_post_hatch_hall', 'EXCHANGE': 'iwz_post_hatch_old', 'BARN': 'iwz_post_hatch_gen', 'PARLOUR': 'iwz_post_hatch_sig'}   # per hatch: its own address plates (the model names are the ring's first to fourth body: P3 kept them, the plates carry the new names)
 PARKED = [('iwz_post_park_door', 'iwz_post_hatch_door'), ('iwz_post_park_needle', 'iwz_post_gauge_needle'), ('iwz_post_park_pointer', 'iwz_post_dial_pointer'), ('iwz_post_park_lamp_red', 'iwz_post_lamp_red'),
           ('iwz_post_park_lever', 'iwz_post_lever_handle'), ('iwz_post_park_capsule', 'iwz_post_capsule'), ('iwz_post_park_lamp_green', 'iwz_post_lamp_green'), ('iwz_post_park_lamp_amber', 'iwz_post_lamp_amber')]
+# the egg's Kings' can (modules/egg.gsc q2_parked_can): linked only when the port root holds its xmodel, so a port without it (int4) builds as before
+EGG_CAN = ('iwz_egg_park_cyan_can', 'iwz_post_cyan_can')
+
+
+def egg_parked(dump_root):
+    return [EGG_CAN] if os.path.isfile(os.path.join(dump_root, 'xmodel', EGG_CAN[1] + '.xmb')) else []
+
+
 OLD_PARKED_MODEL = 'pipe_metal_painted_bend_90_lrg_blue'        # the stand-in capsule of T2, no longer used
 KEY = {'classname': '157', 'targetname': '822', 'model': '497', 'origin': '543', 'angles': '65'}
 
@@ -71,7 +79,8 @@ def overlay(base, out, dump_root, module_src=None, ab=False):
     bad = T.check(T.TUBES, T.hatches_of(lay))
     if bad:
         raise SystemExit('Capsule Post tubes: ' + '; '.join(bad))
-    lay['kit_models'] = sorted(set(lay.get('kit_models', [])) | set(POST_KIT))
+    extra = egg_parked(dump_root)
+    lay['kit_models'] = sorted(set(lay.get('kit_models', [])) | set(POST_KIT) | {m for _, m in extra})
     rows = static_rows()
     if ab:
         lay['kit_models'] = sorted(set(lay['kit_models']) | {r[0] for r in AB_ROWS})
@@ -91,7 +100,7 @@ def overlay(base, out, dump_root, module_src=None, ab=False):
     old = '{\n157 "script_model"\n497 "%s"\n543 "0 0 -3000"\n65 "0 0 0"\n}\n' % OLD_PARKED_MODEL
     if old not in et:
         raise SystemExit('ents.txt: the stand-in capsule parking entity was not found')
-    et = et.replace(old, ''.join(ent_text(t, m) for t, m in PARKED))
+    et = et.replace(old, ''.join(ent_text(t, m) for t, m in PARKED + extra))
     open(ep, 'w', newline='\n').write(et)
     # build.json: the post models' dump root
     bp = os.path.join(out, 'build.json')
@@ -105,7 +114,7 @@ def overlay(base, out, dump_root, module_src=None, ab=False):
     import sz_modules
     vols = lay.get('volumes', [])
     sz_modules.emit(os.path.join(out, 'modules'), lay['markers'], vols, 'cp_iwz', only=lay.get('modules') or ['post'])   # all of the base's modules: Studio rebuilds them with the document's markers only when the base's files are what sz_modules gives
-    return {'static_rows': len(rows), 'models': lay['post_static']['models'], 'parked': PARKED}
+    return {'static_rows': len(rows), 'models': lay['post_static']['models'], 'parked': PARKED + extra}
 
 
 if __name__ == '__main__':

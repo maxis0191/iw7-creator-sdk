@@ -217,7 +217,8 @@ def posters(m):
     B.sign(m, text=wrap('REMAIN BELOW 14 DAYS', 8), at=(X1 - 0.5, 4240.0, F + 112.0), normal=(-1.0, 0.0, 0.0), size=(26.0, 14.0), rot=9.0, font='bahnschrift', color=ink, background=PAPER, layer='sh_joinery', id='sh_poster_f')
     B.sign(m, text=wrap(copy_get('sh_vayle', 'PLANNERS NOTE - THE TUNNEL WAS FOUND IN 1893 - J. VAYLE'), 14), at=(X0 + 0.5, 4350.0, F + 110.0), normal=(1.0, 0.0, 0.0), size=(40.0, 30.0), rot=-1.0, font='georgia',
            color=[0.18, 0.1, 0.05], background=PAPER_V, layer='sh_joinery', id='sh_poster_vayle')
-    B.marker(m, 'vayle_page', (X0 + 12.0, 4350.0, F + 108.0), name='vayle_page_2', yaw=0.0, layer='sh_joinery', id='sh_marker_vayle')
+    import vayle_pages as VP
+    REPORT['vayle_page_2'] = VP.place(m, 2, 'sh_joinery', B)           # the leaf the 1961 poster quotes, pinned beside it; its read point is the marker vayle_page_2
     K.place(m, 'zmb_male_female_signs_01_rusty_male_lod0', X0 + 2.0, 3830.0, yaw=0.0, z=F + 120.0, id='sh_sign_man', layer='sh_dress')
     # the capacity plate over the door: SHELTER 7, 60 persons
     B.sign(m, text=copy_get('sh_door', 'SHELTER 7 - CIVIL DEFENCE - 60 PERSONS'), at=(X1 - 0.5, 3900.0, F + 190.0), normal=(-1.0, 0.0, 0.0), size=(92.0, 12.0), font='bahnschrift', color=[0.05, 0.05, 0.05],

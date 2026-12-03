@@ -41,8 +41,11 @@ def main(argv=None):
     if rep['missing']:
         print('stock material not in the template dump:', rep['missing'])
         return 1
+    bare = {k.split('/')[-1].replace('t7e_', '') for k in mapping}
+    standins = 0                    # materials that look like a stand-in under any prefix: none of them hit means the mapping's prefix is wrong
     for f in sorted(glob.glob(os.path.join(a.port, 'xmodel', '*.xmb'))):
         m = io.parse_xmodel(open(f, 'rb').read())
+        standins += sum(1 for x in m['materials'] if x.split('/')[-1].replace('t7e_', '') in bare)
         hit = {x for x in m['materials'] if x in mapping}
         if not hit:
             continue
@@ -88,7 +91,8 @@ def main(argv=None):
                 rep.setdefault('copied', []).append(rel.replace(os.sep, '/'))
     json.dump(rep, open(os.path.join(a.port, 'stock_swap.json'), 'w'), indent=1)
     print('stock swap:', {k: v for k, v in rep['swapped'].items()}, '; deleted', len(rep['deleted']), 'files')
-    return 0 if rep['swapped'] else 1
+    # a port whose models use only their own materials (the egg's cyan can) swaps nothing and is fine
+    return 0 if rep['swapped'] or standins == 0 else 1
 
 
 if __name__ == '__main__':

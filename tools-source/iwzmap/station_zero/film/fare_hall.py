@@ -893,6 +893,8 @@ def build(m, A=None):
         kiosk(m, tag, k)
     zero_token(m)
     lost_property(m)
+    import vayle_pages as VP
+    REPORT['vayle_page_1'] = VP.place(m, 1, 'fare_joinery', B)          # framed as station history (wiki/vayle-notebook.md)
     announcer(m)
     door_d5(m)
     banquet(m)

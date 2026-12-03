@@ -383,6 +383,8 @@ def build(m, A=None):
     horn(m)
     ticket_desk(m)
     dispatch_desk(m)
+    import vayle_pages as VP
+    REPORT['vayle_pages'] = [VP.place(m, 4, 'pa_joinery', B), VP.place(m, 5, 'pa_joinery', B)]     # page 4 on the dispatch desk, page 5 by the clock
     capsule_arch(m)
     doors(m)
     voyage_bay(m)

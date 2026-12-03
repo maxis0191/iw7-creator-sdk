@@ -1014,6 +1014,7 @@
     "tools-source/iwzmap/station_zero/film/train_silver.py",
     "tools-source/iwzmap/station_zero/film/tunnel_doc.py",
     "tools-source/iwzmap/station_zero/film/vault_doc.py",
+    "tools-source/iwzmap/station_zero/film/vayle_pages.py",
     "tools-source/iwzmap/station_zero/film/west_breach.py",
     "tools-source/iwzmap/station_zero/film/west_common.py",
     "tools-source/iwzmap/station_zero/film/west_copy.json",

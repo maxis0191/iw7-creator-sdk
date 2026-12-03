@@ -466,6 +466,8 @@ def build(m, A=None):
     holes(m)
     hoarding(m)
     strand_desk(m)
+    import vayle_pages as VP
+    REPORT['vayle_page_3'] = VP.place(m, 3, 'br_joinery', B)           # pinned by Strand on the glazed brick at the stair foot
     dressing(m)
     lights(m)
     gameplay(m)

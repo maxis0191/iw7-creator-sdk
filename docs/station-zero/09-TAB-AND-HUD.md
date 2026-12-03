@@ -175,6 +175,17 @@ parallel and reaches players the day their client can load it; nothing in the ma
 get the STATION page and the chat commands above, which carry the same information as text. The designed
 screen exists for them only when their client can load Lua from a download (capability 1, package CF1).
 
+### maxis_t version 1: what the server sends (modules/egg.gsc, 3 Dec 2026)
+
+`gettime()|t1|seq|token|minutes|count|now|ending|terminus|clock|pages|marks|items`: `token` 0/1; `minutes` 12 characters 0/1 for 23:48 to 23:59; `count` 0 to 12; `now` the
+last minute done (23:47 at the start; the station time does not tick in the payload, the client animates it); `ending` locked, armed, boarding, doors_closed, arrived, quiet,
+closed; `terminus` the Tab's 00:00 line (`00:00 TERMINUS: LOCKED`, `00:00 TERMINUS: BOARDING`, `00:00 - SERVICE ARRIVED`); `clock` 23:59:59, then 00:00:00 at the arrival;
+`pages` 6 characters 0/1 for Vayle's pages 1 to 6; `marks` per page its margin mark (1 to 6, the knob's place in the stop order) once read, else `-`; `items` the CARRIED line.
+Written only when the body changes, at most once per player per 5 s, about 110 characters (cap 880: the items are dropped first). Sent only to a player whose Maxis LUI
+answered the handshake (`paris_ui_observed` 2) and only while the server dvar `iwz_maxis_t` is 1. Default off: iw7-mod's `setclientdvar` crashes a client on a dvar it
+does not have, so the client Lua must register `maxis_t` before the dvar is turned on (not done; the Lua lives with Maxis). Tapes, murals and trophies are not counted by
+this module yet and are not in the payload.
+
 ## 5. Proofs
 
 1. Every server-drawn element: a plan that triggers it and reads back the element count per player (the
