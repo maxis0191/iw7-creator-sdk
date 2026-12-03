@@ -127,7 +127,7 @@ def shell(m):
         S.add(mat, P.wall_face('y', XT + 0.5, 3770.0, YC - HW, zl - 2.0 if lo == 0.0 else zl, zh, -1))
         S.add(mat, P.wall_face('y', XT + 0.5, YC + HW, 3930.0, zl - 2.0 if lo == 0.0 else zl, zh, -1))
     # the apron: south and north walls, the east wall (the Exchange's west wall) with the door's opening, the north mass's end face (the clock wall)
-    bands = [(F, F + 8.0, MAT['curb']), (F + 8.0, F + 62.0, MAT['tile']), (F + 62.0, F + 68.0, MAT['band']), (F + 68.0, CEIL_APRON, MAT['beige'])]
+    bands = [(F, F + 8.0, MAT['curb']), (F + 8.0, F + 62.0, MAT['tile']), (F + 62.0, F + 68.0, MAT['band']), (F + 68.0, CEIL_APRON, MAT['concrete'])]
     W.strata_face(S, 'x', YS + 0.5, XF, XE, F, CEIL_APRON, +1, bands)
     W.strata_face(S, 'x', YN - 0.5, XF, XE, F, CEIL_APRON, -1, bands)
     for lo, hi, mat in bands:
@@ -159,8 +159,8 @@ def _strip(soup, mat, plane_y, x0, x1, lo_off, hi_off, back_y):
         soup.add(mat, P._outward(tris, [(x0 + x1) / 2.0, back_y, F + 100.0]))
 
 
-WALL_BANDS = [(-16.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['beige'])]
-FLAT_BANDS = [(0.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['beige'])]
+WALL_BANDS = [(-16.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['concrete'])]
+FLAT_BANDS = [(0.0, 8.0, MAT['curb']), (8.0, 62.0, MAT['tile']), (62.0, 68.0, MAT['band']), (68.0, None, MAT['concrete'])]
 
 
 def put(m, model, x, y, z, yaw=0.0, scale=1.0, angles=None, clip=None, tag=None, layer='ss_dress'):
@@ -332,14 +332,13 @@ def dressing(m):
     put(m, 'construction_hardhat', 2528.0, YC + 14.0, tread_top(2528.0), yaw=40.0, scale=1.2, tag='ss_cap')
     put(m, 'boots_civ_miner_01_static', 2432.0, YC - 20.0, tread_top(2432.0), yaw=-30.0, scale=1.0, tag='ss_boot')
     put(m, 'hjk_clipboard_wpaper', 2696.0, YC + 8.0, tread_top(2696.0), yaw=65.0, tag='ss_card')
-    put(m, 'zmb_bucket_01', 2760.0, YC + 38.0, tread_top(2760.0) + 7.0, angles=[0.0, 20.0, 90.0], tag='ss_bucket_spilt')
-    B.fixture(m, 'lantern', (2300.0, YC - HW + 12.0, tread_top(2300.0)), 0.0, group='flicker', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_lantern_dropped', intensity=0.8, radius=0.7)
+    B.fixture(m, 'lantern', (2424.0, YC - HW + 12.0, tread_top(2424.0)), 0.0, group='flicker', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_lantern_dropped', intensity=0.45, radius=0.7)
     for k, (x, dy, rot) in enumerate(((2268.0, -6.0, 10.0), (2380.0, 12.0, 70.0), (2490.0, -22.0, 120.0), (2574.0, 14.0, 20.0), (2664.0, -10.0, 150.0), (2744.0, 26.0, 60.0), (2820.0, -14.0, 100.0))):
         B.decal(m, material='w/dirt_water_stain_01', at=(XF - 16.0 * int((XF - x) // 16.0) - 8.0, YC + dy, tread_top(x) + 0.4), normal=(0.0, 0.0, 1.0), size=(10.0, 12.0), rot=rot, id='ss_scuff_%d' % k)
     # the dock: a toppled chair near the south wall, a wedge jammed under the cage door
-    put(m, 'p7_cai_chair_wood', 2935.0, 3752.0, F + 11.0, angles=[0.0, 40.0, 90.0], tag='ss_chair_toppled')
-    wedge = NC.prism_xz(3846.0, 3866.0, [(XE - 19.0, F), (XE - 1.0, F), (XE - 1.0, F + 3.2), (XE - 18.6, F + 0.3)])
-    K.soup.add(MAT['wood'], wedge)
+    put(m, 'p7_cai_chair_wood', 2915.0, 3772.0, F + 11.0, angles=[0.0, 40.0, 90.0], tag='ss_chair_toppled')
+    wedge = NC.prism_xz(3848.0, 3862.0, [(XE - 12.0, F), (XE - 1.0, F), (XE - 1.0, F + 2.6), (XE - 11.6, F + 0.3)])
+    K.soup.add(MAT['wood2'], wedge)
 
 
 # ------------------------------------------------------------------------------------------------ lights
@@ -348,7 +347,7 @@ def lights(m):
     # caged bulkhead lamps on the walls (cool and warm pools down the flight, darker between): south wall, north wall, south wall; one on the landing
     for k, (x, wall, kel) in enumerate(((2330.0, 0, 2700), (2490.0, 1, 4300), (2800.0, 0, 2800))):
         y = YC - HW if wall == 0 else YC + HW
-        B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=1.1, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
+        B.fixture(m, 'bulkhead', (x, y, floor_z(x) + 120.0), 90.0 if wall == 0 else 270.0, kelvin=kel, intensity=0.8, radius=0.9, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights',
                   id='ss_bulkhead_%d' % k)
     B.fixture(m, 'bulkhead', (2216.0, 3770.5, 120.0), 90.0, kelvin=3000, intensity=0.7, radius=0.8, group='emergency', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_bulkhead_landing')
     B.fixture(m, 'caged_bar', (2880.0, 3740.0, CEIL_APRON), 0.0, kelvin=3300, intensity=1.0, radius=1.2, group='power', bake='baked', zone='staff_stair', layer='ss_lights', id='ss_cage_a')
