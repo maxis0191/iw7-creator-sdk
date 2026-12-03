@@ -145,7 +145,13 @@ def rectifier(m, cx, cy, tag):
     K.solid(m, [cx - 72.0, cy - 72.0, ZD, cx + 72.0, cy + 72.0, ZD + 10.0], MAT['girder'], clip_h=ZD + 200.0, id='conv_cage_%s_clip' % tag, layer='conv_joinery')
     K.rbox([cx - 30.0, cy - 30.0, ZD + 10.0, cx + 30.0, cy + 30.0, ZD + 14.0], MAT['black'], c=1.0)
     K.soup.add(MAT['glass'], EC.round_body(cx, cy, ZD + 14.0, [(0, 22.0), (6.0, 30.0), (30.0, 36.0), (70.0, 40.0), (110.0, 36.0), (135.0, 22.0), (152.0, 12.0), (170.0, 10.0)], n=14))
-    K.rbox([cx - 24.0, cy - 24.0, ZD + 14.0, cx + 24.0, cy + 24.0, ZD + 16.0], MAT['steel'], c=0.8)                     # the mercury pool
+    K.rbox([cx - 24.0, cy - 24.0, ZD + 14.0, cx + 24.0, cy + 24.0, ZD + 16.0], MAT['black'], c=0.8)                     # the mercury pool (dark: the white slab lit up under the arc)
+    for ix, iy in ((-50.0, -50.0), (50.0, -50.0), (-50.0, 50.0), (50.0, 50.0)):
+        put(m, 'electric_insulator_01', cx + ix, cy + iy, z=ZD + 10.0)                                                  # the porcelain stand-offs of the anode busbars
+    put(m, 'electrical_control_box_04', cx, cy + 56.0, z=ZD + 10.0, yaw=270.0)                                          # the control cabinet on the cage's back
+    for sx in ((-1.0,) if cx < 3800.0 else (1.0,)):
+        put(m, 'com_electrical_transformer', cx + sx * 104.0, cy, yaw=90.0, clip=True)                               # a rectifier transformer each side, outside the bars
+        K.soup.add(MAT['black'], EC.rod((cx + sx * 80.0, cy, ZD + 52.0), (cx + sx * 56.0, cy, ZD + 120.0), 2.2, n=6))  # the lead through the bars
     K.rbox([cx - 11.0, cy - 11.0, ZD + 182.0, cx + 11.0, cy + 11.0, ZD + 196.0], MAT['brass'], c=1.0)                    # the cathode cap
     import math
     for k in range(6):
@@ -322,7 +328,21 @@ def density2(m):
     put(m, 'p7_crate_wood_01_short', 4140.0, 2420.0, clip=True)
     put(m, 'p7_crate_wood_01_tall', 4140.0, 2455.0, clip=True)
     put(m, 'machinery_generator_portable_01', 4110.0, 2380.0, yaw=90.0, clip=True)
-    put(m, 'ctl_light_spotlight_generator_on', 3160.0, 2780.0, yaw=0.0, clip=True)
+    # floor: cable runs in trays from the converters to the cages and the board, warning stands, a parts trolley, oil drums, a second bench
+    for k in range(5):
+        put(m, 'cable_tray_wires_straight', 3390.0 + 80.0 * k, 2395.0, z=ZD + 4.0, yaw=90.0)      # the tray from converter B toward the trench
+    for k in range(3):
+        put(m, 'cable_tray_wires_straight', 3640.0, 2560.0 + 80.0 * k - 20.0, z=ZD + 4.0, yaw=0.0)
+    for x, y, yaw in ((3590.0, 2560.0, 90.0), (3764.0, 2740.0, 0.0), (3990.0, 2560.0, 0.0), (3340.0, 2410.0, 0.0)):
+        put(m, 'barrier_pedestrian_01', x, y, yaw=yaw)
+    put(m, 'cp_disco_street_barricade', 3960.0, 2380.0, yaw=0.0, clip=True)
+    put(m, 'crr_industrial_cart_sm', 3560.0, 2610.0, yaw=90.0, clip=True)
+    put(m, 'com_barrel_black_dirt_havok', 3420.0, 2625.0, clip=True)
+    put(m, 'equipment_oil_barrel_military_01_blue_dustable', 3440.0, 2640.0, clip=True)
+    put(m, 'com_barrel_green_dirt', 3410.0, 2650.0, clip=True)
+    put(m, 'mp_dart_workbench_01', 3090.0, 2830.0, yaw=0.0, clip=True)
+    put(m, 'sign_wet_floor', 3560.0, 2470.0, yaw=30.0)
+    put(m, 'ctl_light_spotlight_generator_on', 4075.0, 2335.0, yaw=0.0, clip=True)
     put(m, 'p7_cai_work_table_metal_03_red', 3250.0, 2430.0, yaw=0.0, clip=True)
     put(m, 'veh_parts_large_toolbox', 3250.0, 2420.0, z=ZD + 36.0)
     put(m, 'equipment_industrial_toolbox_01', 3250.0, 2445.0, z=ZD + 36.0)
@@ -503,7 +523,7 @@ def gameplay(m):
 def cameras(m):
     K.layer(m, 'cams')
     cams = [('east_hall_gantry', (3030.0, 2300.0, ZC + 62.0), 0.0, 6.0), ('east_hall_long', (3050.0, 2780.0, ZD + 62.0), 0.0, 2.0), ('east_hall_cages', (3560.0, 2420.0, ZD + 62.0), 60.0, 4.0),
-            ('east_hall_board', (3900.0, 2540.0, ZD + 62.0), 0.0, -14.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
+            ('east_hall_board', (3850.0, 2400.0, ZD + 62.0), 20.0, -10.0), ('east_hall_g2', (3600.0, 2480.0, ZD + 62.0), 121.0, 4.0), ('east_hall_stub', (3096.0, 3040.0, ZD + 62.0), 90.0, 0.0),
             ('east_hall_conv', (3760.0, 2450.0, ZD + 62.0), 190.0, 3.0), ('east_hall_crane', (3400.0, 2800.0, ZD + 62.0), 15.0, 14.0)]
     for nm, eye, yaw, pitch in cams:
         B.camera(m, nm, eye, yaw, pitch=pitch, id=nm)
