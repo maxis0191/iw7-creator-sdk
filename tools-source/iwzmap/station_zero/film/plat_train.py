@@ -413,7 +413,7 @@ def lights(m):
 # two runtime omnis a car (cars 1 to 4 keep them) flooded the silver interior and, by bounce through the windows and door bays, the whole tunnel roof (integ9: party_car p50 0.37, tunnel roof burnt).
 PARTY_TUBES = {5: ((-165.0, 'dead'), (-55.0, 'on'), (55.0, 'on'), (165.0, 'on')),
                6: ((-165.0, 'on'), (-55.0, 'flicker'), (55.0, 'dead'), (165.0, 'on'))}
-TUBE_I, TUBE_R, TUBE_K = 0.8, 0.55, 3000            # catalogue intensity x, radius x, colour temperature of a strip light
+TUBE_I, TUBE_R, TUBE_K = 1.2, 0.55, 3000            # catalogue intensity x, radius x, colour temperature of a strip light
 
 
 def lights_tunnel_cars(m):

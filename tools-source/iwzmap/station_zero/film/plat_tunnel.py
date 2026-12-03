@@ -295,7 +295,7 @@ def lights(m):
     lit = (1, 4)
     for k, x in enumerate(xs):
         if k in lit:
-            B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.55, radius=1.6, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
+            B.fixture(m, 'bulkhead', (x, Y0, -258.0), 90.0, kelvin=2700, intensity=0.45, radius=1.6, group='emergency', bake='baked', zone='tunnel_e', layer='plat_tunnel', id='tun_lamp_%d' % k)
         else:
             B.prop(m, 'cs_cargoship_wall_light_off', (x, Y0, -258.0), yaw=180.0, layer='plat_tunnel', id='tun_lamp_%d_off' % k)
     REPORT['lights'] = {'lamps_x': xs, 'lit': [xs[i] for i in lit], 'kind': 'cs_cargoship_wall_light, baked, 2700 K, no shadows', 'signal_lens': 'red, baked at the lens'}
@@ -435,6 +435,17 @@ def density(m):
     REPORT['density'] = {'props': n[0], 'lamp': 'tun_lantern_2 (baked) + zmb_lantern at (2812, 1262)'}
 
 
+def party_spill(m):
+    """LP-tunnel_e: the Rollers got off in a hurry at the door bay of car 6 (the bay faces the cess, x 3205..3293): a gala stanchion pair at the cess edge and street shoes shed on the cess
+    (card plat_east: stanchions before car 6 beside the shoes). Render only, nothing on the walking line."""
+    m.use('plat_tunnel_dress')
+    for k, x in enumerate((3196.0, 3302.0)):
+        B.prop(m, 'queue_pole_iw6', (x, 1398.0, CESS_Z), layer='plat_tunnel_dress', id='tun_party_pole_%d' % k)
+    B.prop(m, 'queue_pole_rope_b_iw6', (3199.0, 1398.0, CESS_Z + 31.0), yaw=0.0, scale=round((3302.0 - 3196.0 - 6.0) / 44.0, 3), layer='plat_tunnel_dress', id='tun_party_rope')
+    for k, (x, y, yw) in enumerate(((3224.0, 1380.0, 70.0), (3232.0, 1366.0, 255.0), (3262.0, 1372.0, 110.0), (3270.0, 1352.0, 20.0), (3250.0, 1330.0, 200.0), (3288.0, 1384.0, 310.0))):
+        B.prop(m, 'p7_54i_gear_shoes', (x, y, CESS_Z), yaw=yw, layer='plat_tunnel_dress', id='tun_party_shoes_%d' % k)
+
+
 # ------------------------------------------------------------------------------------------------ gameplay
 def spawners(m):
     m.use('plat_tunnel_gameplay')
@@ -492,6 +503,7 @@ def build(m, A=None):
     lights(m)
     dressing(m)
     density(m)
+    party_spill(m)
     spawners(m)
     m.use('plat_cams')
     for nm, eye, yaw, pitch in CAMS:
