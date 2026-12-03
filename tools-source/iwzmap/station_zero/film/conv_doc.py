@@ -18,7 +18,7 @@ BASE = r'C:\studio-data\sz\film\station\integ6\st\base'
 KEEP_EXACT = ('room_cuts', 'zone_visions')
 
 
-LOOK_KEEP = ('arcade_door', 'shell', 'ceiling', 'fronts', 'south', 'hall', 'gameplay', 'cameras', 'zone_visions', 'cab_shell', 'cab_joinery', 'cab_dress', 'cab_lights', 'cab_gameplay', 'cab_cams', 'barn_shell', 'barn_pits', 'barn_gameplay', 'ex_shell', 'room_cuts', 'post_hall')
+LOOK_KEEP = ('arcade_door', 'shell', 'ceiling', 'fronts', 'south', 'hall', 'gameplay', 'cameras', 'zone_visions', 'cab_shell', 'cab_joinery', 'cab_dress', 'cab_lights', 'cab_gameplay', 'cab_cams', 'barn_shell', 'ex_shell', 'room_cuts', 'post_hall')
 
 
 def lean(m):
@@ -26,6 +26,13 @@ def lean(m):
     drop = [n for n in m.order if not (n.startswith('conv_') or n in LOOK_KEEP)]
     for n in drop:
         m.remove_layer(n)
+    have = {o.get('name') for o in m.objects() if o.get('kind') == 'zone'}
+    for o in list(m.objects()):
+        zs = list(o.get('zones') or []) + ([o['zone']] if o.get('zone') else [])
+        if o.get('kind') == 'door' and any(z not in have for z in zs):
+            m.remove(o['id'])
+    if 'conv_spawn_vestibule' in m:
+        m.remove('conv_spawn_vestibule')                      # its nav floor is the Exchange's, dropped here
     m.name = m.name + '_conv'
     return len(drop)
 
