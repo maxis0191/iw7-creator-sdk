@@ -47,12 +47,22 @@ MARKERS = [
 ]
 UTIL = ("is_true( v ) { return isdefined( v ) && v; }\n"
         "flag_exist( n ) { return isdefined( level.flags ) && isdefined( level.flags[n] ); }\n"
-        "flag( n ) { return level.flags[n]; }\n")
+        "flag( n ) { return level.flags[n]; }\n"
+        "getstructarray( value, key ) { return level.test_structs; }\n")
 SETUP = ("none_yet() { level.flags = []; }\n"
          "terminus( s ) { level.iwz_terminus = spawnstruct(); level.iwz_terminus.state = s; }\n"
          "enemies( n ) { level.test_enemies = []; for ( i = 0; i < n; i++ ) level.test_enemies[i] = i; }\n"
          "power( v ) { level.flags[\"power_on\"] = v; }\n"
-         "q1( armed, road ) { level.iwz_q1 = spawnstruct(); level.iwz_q1.armed = armed; level.iwz_q1.road_set = road; level.iwz_q1.visits = 0; }\n")
+         "q1( armed, road ) { level.iwz_q1 = spawnstruct(); level.iwz_q1.armed = armed; level.iwz_q1.road_set = road; level.iwz_q1.visits = 0; }\n"
+         "fare_setup() { level.iwz_terminus.term_lo = ( -300, -300, 0 ); level.iwz_terminus.term_hi = ( 300, 300, 300 );"
+         " pap = spawnstruct(); pap.origin = ( 0, 0, 40 ); pap.angles = ( 0, 180, 0 ); level.test_structs = [ pap ];"
+         " level.wave_num = 4; level.current_enemy_deaths = 4; level.desired_enemy_deaths_this_wave = 10;"
+         " level.should_run_event_func = ::next_event; level.coop_perk_callbacks = [];"
+         " cb = spawnstruct(); cb.set = ::next_event; level.coop_perk_callbacks[\"perk_machine_tough\"] = cb; }\n"
+         "next_event( wave ) { return 1; }\n"
+         "equip( weapon, tier ) { self.test_weapon = weapon; self.pap = []; self.pap[\"fhr\"] = spawnstruct(); self.pap[\"fhr\"].lvl = tier; }\n"
+         "quiet_begin() { level.wave_num++; level.test_event = [[ level.should_run_event_func ]]( level.wave_num ); level.desired_enemy_deaths_this_wave = 30; }\n"
+         "quiet_end() { level.wave_num++; level.test_event = [[ level.should_run_event_func ]]( level.wave_num ); }\n")
 
 
 def vec_len(a):
@@ -67,15 +77,23 @@ def make_vm(markers=MARKERS, melee_held=None):
     vm.load_source(src, r'scripts\cp\maps\cp_iwz\cp_iwz_egg')
     vm.load_source(UTIL, r'scripts\engine\utility')
     vm.load_source(SETUP, r'test\setup')
+    vm.load_source('getrawbaseweaponname( w ) { return "fhr"; } _giveweapon( w ) { self.test_weapon = w; }', r'scripts\cp\utility')
+    vm.load_source('get_weapon_level( w ) { return self.pap["fhr"].lvl; }', r'scripts\cp\cp_weapon')
+    vm.load_source('give_zombies_perk_immediate( perk, show ) { self.test_perk = perk; }', r'scripts\cp\zombies\zombies_perk_machines')
     vm.load_source("getaliveagentsofteam( team ) { return level.test_enemies; }\n", r'scripts\cp\cp_agent_utils')
     lib = open(os.path.join(HERE, 'gamelab_lib', 'szegg.gsc'), encoding='utf-8').read()
     vm.load_source(lib, r'test\szegg')
-    vm.dvars.update({'mapname': 'cp_iwz', 'gamelab': '1', 'iwz_test_hold': '1', 'iwz_test_melee': '0'})
+    vm.dvars.update({'dedicated': '2', 'mapname': 'cp_iwz', 'gamelab': '1', 'iwz_test_hold': '1', 'iwz_test_melee': '0'})
     B = vm.builtins
     B['makeusable'] = lambda vm_, o, *a: None
     B['makeunusable'] = lambda vm_, o, *a: vm_.calls.append(('makeunusable', o, a))
     B['sethintstring'] = lambda vm_, o, *a: o.f.__setitem__('hint', a[0])
-    B['soundexists'] = lambda vm_, o, *a: 1
+    B['soundexists'] = lambda vm_, o, name: not name.startswith('iwz_')
+    B['getcurrentweapon'] = lambda vm_, o: o.f.get('test_weapon', 'none')
+    B['getweaponbasename'] = lambda vm_, o, w: w.split('+')[0]
+    B['getweaponammostock'] = lambda vm_, o, w: 120
+    B['getweaponammoclip'] = lambda vm_, o, w: 30
+    B['takeweapon'] = lambda vm_, o, w: o.f.__setitem__('test_weapon', 'none')
     B['setcandamage'] = lambda vm_, o, *a: o.f.__setitem__('candamage', a[0])
     B['rotatepitch'] = lambda vm_, o, *a: vm_.calls.append(('rotatepitch', o, a))
     B['rotateto'] = lambda vm_, o, *a: o.f.__setitem__('angles', a[0])
@@ -138,13 +156,13 @@ class Tables(unittest.TestCase):
             self.assertEqual(pl['schema'], 'iw7.gamelab-plan/1')
             self.assertEqual(pl['libraries'], ['szaccept', 'szegg'])
             self.assertTrue(any(s.get('do') == 'expect' for s in pl['steps']))
-            probes = set(s['args'][0] for s in pl['steps'] if s.get('do') == 'call' and s['fn'] == 'szegg_state')
+            probes = set(s['args'][0] for s in pl['steps'] if s.get('do') == 'call' and s['fn'] in ('szegg_state', 'szegg_ending'))
             for s in pl['steps']:
                 if s.get('do') == 'expect':
                     self.assertIn(s['that'].split(':', 1)[1].split('.')[0], probes, (pl['name'], s['that']))
             json.dumps(pl)
         self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min50', 'egg_min51', 'egg_min52', 'egg_min53', 'egg_min54', 'egg_three', 'egg_all7',
-                         'egg_min55', 'egg_min56', 'egg_min57', 'egg_min58', 'egg_min59', 'egg_all12'])
+                         'egg_min55', 'egg_min56', 'egg_min57', 'egg_min58', 'egg_min59', 'egg_all12', 'egg_min00'])
 
     def test_plan_places_follow_a_layout(self):
         with tempfile.TemporaryDirectory() as d:
@@ -565,6 +583,7 @@ class Logic(unittest.TestCase):
         self.assertEqual(q2(self.vm, 'board'), '047 - DUE 00:00 - NOW 23:59')
         use(self.vm, 'iwz_q2_tape', bob)
         self.assertEqual(q2(self.vm, 'tape'), 'taken')
+        self.assertEqual(q2(self.vm, 'tape_segment'), 1)
         self.assertEqual(q2(self.vm, 'items'), "DR. STRAND'S TAPE 8")
         self.assertEqual(self.vm.errors, [])
 
@@ -613,9 +632,73 @@ class Logic(unittest.TestCase):
         self.vm.call(r'test\setup', 'enemies', [1]); self.vm.run_for(1)
         use(self.vm, 'iwz_q2_phone', self.p); self.vm.run_for(3.5); use(self.vm, 'iwz_q2_phone', self.p); done('23:53')
         self.assertEqual(q2(self.vm, 'order'), ','.join(order))
-        self.assertEqual(q2(self.vm, 'tab'), 'ZERO TOKEN - MINUTES 12/12')
+        self.assertEqual(q2(self.vm, 'tab'), '00:00 TERMINUS: BOARDING')
+        self.assertEqual(q2(self.vm, 'board_detail'), 'PROCEED TO FARE VALIDATION')
         self.assertEqual(q2(self.vm, 'refused'), 0)
         self.assertLess(order.index('23:56'), order.index('23:55'))
+        self.assertEqual(self.vm.errors, [])
+
+    def test_midnight_requires_every_passenger_and_returns_each_fare_unpacked(self):
+        self.open_and_token()
+        self.vm.call(r'test\setup', 'fare_setup')
+        bob = self.vm.world.add_player('Bob')
+        bob.f['origin'] = (400, 0, 10)
+        self.p.f['origin'] = (0, 0, 10)
+        for label in sz_egg_plans.ORDER12:
+            if label != '23:59':
+                self.vm.call(r'scripts\cp\maps\cp_iwz\cp_iwz_egg', 'q2_minute', [label, '', '', self.p])
+        use(self.vm, 'iwz_q2_capsule', self.p)
+        use(self.vm, 'iwz_q2_capsule', bob)
+        self.vm.run_for(2)
+        self.assertEqual(q2(self.vm, 'board'), '047 - TERMINUS')
+        for p in (self.p, bob):
+            self.vm.call(r'test\setup', 'equip', ['iw7_fhr_zm+doubletap', 2], self_obj=p)
+        use(self.vm, 'iwz_q2_fare', self.p)
+        self.assertEqual(q2(self.vm, 'fares'), 0)  # Bob is outside.
+        bob.f['origin'] = (0, 20, 10)
+        bob.f['inlaststand'] = 1
+        use(self.vm, 'iwz_q2_fare', self.p)
+        self.assertEqual(q2(self.vm, 'fares'), 0)
+        bob.f['inlaststand'] = 0
+        self.vm.dvars['iwz_test_hold'] = '0'
+        use(self.vm, 'iwz_q2_fare', self.p)
+        self.assertEqual(q2(self.vm, 'fares'), 0)
+        self.vm.dvars['iwz_test_hold'] = '1'
+        use(self.vm, 'iwz_q2_fare', self.p)
+        self.assertEqual(self.p.f['test_weapon'], 'none')
+        self.assertEqual(q2(self.vm, 'fares'), 1)
+        self.assertEqual(q2(self.vm, 'ending'), 'boarding')
+        self.p.f['origin'] = (400, 0, 10)
+        self.vm.run_for(0.5)
+        self.assertEqual(self.p.f['test_weapon'], 'iw7_fhr_zm+doubletap')  # refund between trips
+        self.p.f['origin'] = (0, 0, 10)
+        use(self.vm, 'iwz_q2_fare', self.p)
+        use(self.vm, 'iwz_q2_fare', bob)
+        self.assertEqual(q2(self.vm, 'board'), '047 - DOORS CLOSED')
+        self.vm.run_for(4)
+        self.assertEqual(q2(self.vm, 'board'), '047 - ARRIVED 00:00')
+        self.assertEqual(q2(self.vm, 'clock'), '00:00:00')
+        self.vm.run_for(4)
+        self.assertEqual(q2(self.vm, 'board'), '047 - PLATFORM CLEAR')
+        self.assertEqual(q2(self.vm, 'complete'), 1)
+        self.assertEqual(q2(self.vm, 'returned_fares'), 2)
+        self.assertEqual(q2(self.vm, 'card_title'), 'ARRIVED')
+        for p in (self.p, bob):
+            self.assertEqual(p.f['test_weapon'], 'iw7_fhr_zm')
+            self.assertEqual(p.f['test_perk'], 'perk_machine_tough')
+            self.assertEqual(self.vm.call(r'scripts\cp\cp_weapon', 'get_weapon_level', ['iw7_fhr_zm'], self_obj=p), 1)
+        self.vm.call(r'test\setup', 'quiet_begin')
+        self.vm.run_for(0.1)
+        self.assertEqual(self.vm.level.f['test_event'], 0)
+        self.assertEqual(self.vm.level.f['desired_enemy_deaths_this_wave'], 0)
+        self.assertEqual(q2(self.vm, 'quiet_peak'), 0)
+        self.assertEqual(self.vm.level.f['zombies_paused'], 0)
+        self.vm.call(r'test\setup', 'quiet_end')
+        self.vm.run_for(0.2)
+        self.assertEqual(self.vm.level.f['test_event'], 1)  # stock selector restored
+        self.assertEqual(q2(self.vm, 'board'), 'NEXT SERVICE: NONE SCHEDULED')
+        self.assertEqual(q2(self.vm, 'tab'), '00:00 - SERVICE ARRIVED')
+        self.assertEqual(q2(self.vm, 'ending_order'), 'locked,armed,boarding,doors_closed,arrived,quiet,closed')
         self.assertEqual(self.vm.errors, [])
 
     def test_library_state_line_slice3(self):

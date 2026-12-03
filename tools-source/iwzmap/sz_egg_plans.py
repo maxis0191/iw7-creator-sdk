@@ -18,6 +18,7 @@
       egg_min57       23:57 the Boneyard: the Kings' cyan can taken, the crown on car 6 finished (three painted pieces appear)
       egg_min58       23:58 Bellows Vault: power on, the six stops in the stand-in order, the Departure Note, the blower lamps light
       egg_min59       23:59 the Parlour: capsule No. 12, every living player claims a number, the lid turns, Strand's eighth tape is taken
+      egg_min00       00:00 the Terminus: run 047, fare validation, arrival, reward, the quiet round and the next service board
       egg_all12       the token and all twelve minutes in a mixed order (23:56 before 23:55)
   The plans run on the whole-map usermap (forge run <plan> --usermap <folder> --library-dir <this SDK's gamelab_lib>); the library szaccept
   (iw7-paris-server ops/gamelab/lib) powers the generator, szegg (gamelab_lib) reads level.iwz_q2. Marker places are read from the
@@ -332,8 +333,13 @@ def capsule_steps(P, tag):
 
 def minute_expect(n, p, lab, count, order=None):
     e = [exp('probe:%s.m%s' % (p, lab[3:5]), 'eq', 1, lab + ' is filled'), exp('probe:%s.count' % p, 'eq', count, 'MINUTES %d/12' % count),
-         exp('probe:%s.now' % p, 'eq', lab, 'NOW ' + lab), exp('probe:%s.board' % p, 'eq', BOARD0 + lab, 'the board shows NOW ' + lab),
-         exp('probe:%s.tab' % p, 'eq', 'ZERO_TOKEN_-_MINUTES_%d/12' % count, 'the Tab line reads %d/12' % count)]
+         exp('probe:%s.now' % p, 'eq', lab, 'NOW ' + lab)]
+    if count == 12:
+        e += [exp('probe:%s.board' % p, 'eq', '047_-_DUE_00:00_-_TERMINUS', 'the board directs the team to Terminus'),
+              exp('probe:%s.tab' % p, 'eq', '00:00_TERMINUS:_BOARDING', 'the Tab line shows boarding')]
+    else:
+        e += [exp('probe:%s.board' % p, 'eq', BOARD0 + lab, 'the board shows NOW ' + lab),
+              exp('probe:%s.tab' % p, 'eq', 'ZERO_TOKEN_-_MINUTES_%d/12' % count, 'the Tab line reads %d/12' % count)]
     if order:
         e.append(exp('probe:%s.order' % p, 'eq', order, 'the order they were done in is kept'))
     return e
@@ -444,16 +450,66 @@ def egg_all12(P):
         s += block12(lab, P) + [wait(0.5), st(n)]
         e += minute_expect(i, n, lab, i + 1, None)
     e += [exp('probe:q12.order', 'eq', '+'.join(ORDER12), 'the order they were done in is kept (23:56 before 23:55)'), exp('probe:q12.refused', 'eq', 0, 'nothing was refused on the way'),
-          exp('probe:q12.count', 'eq', 12, 'MINUTES 12/12'), exp('probe:q12.tab', 'eq', 'ZERO_TOKEN_-_MINUTES_12/12', 'the Tab line reads 12/12'),
+          exp('probe:q12_ending.ending', 'eq', 'armed', 'all twelve minutes arm the Terminus'),
           exp('probe:q12.lit', 'eq', 0, 'the bypass lamps are dark'), exp('probe:q12.blowlit', 'eq', 3, 'the blower lamps are lit'), exp('probe:q12.crownshown', 'eq', 3, 'the crown is finished'),
           exp('probe:q12.sheetsout', 'eq', 3, 'the manifest tore off'), exp('probe:q12.drawout', 'eq', 26, 'the drawer is out'), exp('probe:q12.tape', 'eq', 'taken', 'the tape is taken'),
           exp('probe:q12.ribdown', 'eq', 4, 'the ribbon lies on the floor'), exp('probe:q12.keyvis', 'eq', 0, 'the key is in the hatch')]
-    return plan('egg_all12', 'Q4: the token and all twelve minutes in a mixed order (23:56 before 23:55, the rest shuffled): count, board NOW, Tab n/12 and the order kept after each minute.', s + e)
+    s.append({'do': 'call', 'fn': 'szegg_ending', 'args': ['q12_ending'], 's': 1})
+    return plan('egg_all12', 'Q4: all twelve minutes in a mixed order, with the Terminus armed on the last notch.', s + e)
+
+
+def egg_min00(P):
+    def ending(name):
+        return {'do': 'call', 'fn': 'szegg_ending', 'args': [name], 's': 1}
+
+    pap = [-10210.0, -4640.0, 40.0]
+    fare = [-10210.0, -4688.0, 74.0]
+    # Finish the capsule last, with the real pick-ups and interactions used by egg_all12.
+    s = head() + power() + take_token(P) + [ending('locked')]
+    for label in [label for label in ORDER12 if label != '23:59'] + ['23:59']:
+        s += block12(label, P)
+    s += [ending('armed'), {'do': 'tp', 'at': [pap[0] - 64, pap[1], 8], 'yaw': 0}, wait(1), ending('boarding'),
+          {'do': 'take', 'give': 'iw7_fhr_zm'}, use('base_refused', 'iwz_q2_fare', fare, s=1), ending('base_refused'),
+          {'do': 'call', 'fn': 'szegg_fare_fixture', 's': 1}, hold(0), use('fare_tap', 'iwz_q2_fare', fare, s=1), ending('tap'),
+          {'do': 'waves', 'on': True}, hold(1), use('fare_paid', 'iwz_q2_fare', fare, s=1), ending('doors'),
+          wait(3), ending('arrival'), wait(4), ending('clear'), wait(55), ending('closed')]
+    expected = [
+        ('locked', 'ending', 'eq', 'locked', 'Terminus starts locked'),
+        ('armed', 'ending', 'eq', 'armed', 'the last capsule notch arms Terminus'),
+        ('armed', 'tape_segment', 'ge', 1, 'taking tape 8 starts its timed text'),
+        ('boarding', 'board', 'eq', '047_-_TERMINUS', 'the team arrives at the platform'),
+        ('boarding', 'detail', 'eq', 'FARE_VALIDATION_REQUIRED', 'the gate calls for fare'),
+        ('boarding', 'gate', 'eq', 1, 'the fare use point is at Pack-a-Punch'),
+        ('base_refused', 'tier', 'eq', 1, 'a base weapon stays in hand'),
+        ('base_refused', 'fare', 'eq', 0, 'a base weapon cannot pay'),
+        ('tap', 'tier', 'eq', 2, 'the player is holding a PaP weapon'),
+        ('tap', 'fare', 'eq', 0, 'a tap cannot pay'),
+        ('doors', 'fare', 'eq', 1, 'the gate holds the surrendered weapon'),
+        ('doors', 'weapon', 'ne', 'iw7_fhr_zm', 'the paid weapon left the inventory'),
+        ('doors', 'board', 'eq', '047_-_DOORS_CLOSED', 'everyone paid and the doors closed'),
+        ('arrival', 'board', 'eq', '047_-_ARRIVED_00:00', 'the board records the arrival'),
+        ('arrival', 'clock', 'eq', '00:00:00', 'the clock strikes midnight'),
+        ('arrival', 'tab', 'eq', '00:00_-_SERVICE_ARRIVED', 'Tab records the arrival'),
+        ('clear', 'board', 'eq', '047_-_PLATFORM_CLEAR', 'the platform clears'),
+        ('clear', 'returned', 'eq', 1, 'the gate returns the surrendered weapon'),
+        ('clear', 'perks', 'ge', 1, 'the reward grants perks'),
+        ('clear', 'weapon', 'eq', 'iw7_fhr_zm', 'the FHR is back in hand'),
+        ('clear', 'tier', 'eq', 1, 'the returned weapon is unpacked'),
+        ('clear', 'complete', 'eq', 1, 'the team completed the egg'),
+        ('clear', 'card', 'eq', 'ARRIVED', 'calling-card state is set'),
+        ('closed', 'board', 'eq', 'NEXT_SERVICE:_NONE_SCHEDULED', 'the native quiet round has ended'),
+        ('closed', 'quiet_peak', 'eq', 0, 'no native wave enemies spawned during the quiet round'),
+        ('closed', 'ending_order', 'eq', 'locked+armed+boarding+doors_closed+arrived+quiet+closed', 'each ending phase ran once in order'),
+    ]
+    s += [exp('probe:%s.%s' % (name, key), op, v, why) for name, key, op, v, why in expected]
+    result = plan('egg_min00', 'Q5: all twelve notches, tape 8, Terminus fare and rewards, then the native empty round and closure.', s)
+    result['conditions'] = {'zombies': 'ignore', 'damage': 'off', 'kick': 'off', 'rounds': 'run'}
+    return result
 
 
 def all_plans(P):
     return [egg_token(P), egg_min48(P), egg_min49(P), egg_min50(P), egg_min51(P), egg_min52(P), egg_min53(P), egg_min54(P), egg_three(P), egg_all7(P),
-            egg_min55(P), egg_min56(P), egg_min57(P), egg_min58(P), egg_min59(P), egg_all12(P)]
+            egg_min55(P), egg_min56(P), egg_min57(P), egg_min58(P), egg_min59(P), egg_all12(P), egg_min00(P)]
 
 
 def emit_module(out, P):

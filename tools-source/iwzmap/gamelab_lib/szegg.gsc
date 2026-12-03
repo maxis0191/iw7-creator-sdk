@@ -165,6 +165,8 @@ szegg_go( which )
         e = q.capent;
     else if ( which == "tape" )
         e = q.tapeent;
+    else if ( which == "fare" )
+        e = q.fareent;
     else if ( getsubstr( which, 0, 4 ) == "stop" && which.size == 5 )
         e = q.stopents[int( getsubstr( which, 4, 5 ) ) - 1];
     if ( !isdefined( e ) )
@@ -185,6 +187,36 @@ szegg_go( which )
     self setplayerangles( ( 0, yaw + 180, 0 ) );
     wait 0.3;
     print( "[IWZ local] GL PROBE name=go_" + which + " found=1 dist=" + int( distance( self.origin, e.origin ) ) );
+}
+
+szegg_ending( name )
+{
+    q = level.iwz_q2;
+    weapon = self getcurrentweapon();
+    tier = 0;
+    if ( weapon != "none" )
+        tier = self scripts\cp\cp_weapon::get_weapon_level( weapon );
+    detail = "none";
+    if ( q.board_detail != "" )
+        detail = szegg_us( q.board_detail );
+    card = "none";
+    if ( q.card_title != "" )
+        card = szegg_us( q.card_title );
+    print( "[IWZ local] GL PROBE name=" + name + " ending=" + q.ending + " ending_order=" + szegg_us( q.ending_order )
+        + " board=" + szegg_us( q.board ) + " detail=" + detail + " tab=" + szegg_us( q.tab_terminus )
+        + " clock=" + q.clock + " complete=" + q.complete + " card=" + card + " gate=" + isdefined( q.fareent )
+        + " fare=" + isdefined( self.iwz_q2_fare ) + " fares=" + q.fares + " returned=" + q.returned_fares + " tape_segment=" + q.tape_segment
+        + " tier=" + tier + " weapon=" + weapon + " perks=" + self gl_perks()
+        + " quiet_wave=" + q.quiet_wave + " quiet_peak=" + q.quiet_peak + " wave=" + level.wave_num );
+}
+
+// Set the normal per-weapon PaP level for the FHR given by the plan. Fare validation still uses the real inventory and PaP getter.
+szegg_fare_fixture()
+{
+    if ( getdvar( "gamelab" ) == "" || !self hasweapon( "iw7_fhr_zm" ) || !isdefined( self.pap ) )
+        return;
+    self.pap["fhr"] = spawnstruct();
+    self.pap["fhr"].lvl = 2;
 }
 
 // the knife: a melee blow on the ribbon's model through the stock damage path

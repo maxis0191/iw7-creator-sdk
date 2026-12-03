@@ -7,7 +7,7 @@
   "szaccept",
   "szegg"
  ],
- "about": "Q4: the token and all twelve minutes in a mixed order (23:56 before 23:55, the rest shuffled): count, board NOW, Tab n/12 and the order kept after each minute.",
+ "about": "Q4: all twelve minutes in a mixed order, with the Terminus armed on the last notch.",
  "steps": [
   {
    "do": "waves",
@@ -799,6 +799,14 @@
    "s": 1
   },
   {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "q12_ending"
+   ],
+   "s": 1
+  },
+  {
    "do": "expect",
    "that": "probe:q01.m52",
    "eq": 1,
@@ -1149,14 +1157,14 @@
   {
    "do": "expect",
    "that": "probe:q12.board",
-   "eq": "047_-_DUE_00:00_-_NOW_23:53",
-   "why": "the board shows NOW 23:53"
+   "eq": "047_-_DUE_00:00_-_TERMINUS",
+   "why": "the board directs the team to Terminus"
   },
   {
    "do": "expect",
    "that": "probe:q12.tab",
-   "eq": "ZERO_TOKEN_-_MINUTES_12/12",
-   "why": "the Tab line reads 12/12"
+   "eq": "00:00_TERMINUS:_BOARDING",
+   "why": "the Tab line shows boarding"
   },
   {
    "do": "expect",
@@ -1172,15 +1180,9 @@
   },
   {
    "do": "expect",
-   "that": "probe:q12.count",
-   "eq": 12,
-   "why": "MINUTES 12/12"
-  },
-  {
-   "do": "expect",
-   "that": "probe:q12.tab",
-   "eq": "ZERO_TOKEN_-_MINUTES_12/12",
-   "why": "the Tab line reads 12/12"
+   "that": "probe:q12_ending.ending",
+   "eq": "armed",
+   "why": "all twelve minutes arm the Terminus"
   },
   {
    "do": "expect",

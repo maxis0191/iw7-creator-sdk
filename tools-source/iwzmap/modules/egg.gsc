@@ -32,7 +32,7 @@
 
 init()
 {
-    if ( getdvar( "mapname" ) != "cp_iwz" || isdefined( level.iwz_q2 ) )
+    if ( !getdvarint( "dedicated" ) || getdvar( "mapname" ) != "cp_iwz" || isdefined( level.iwz_q2 ) )
         return;
     q = spawnstruct();
     level.iwz_q2 = q;
@@ -122,6 +122,20 @@ init()
     q.capent = undefined;
     q.lident = undefined;
     q.tapeent = undefined;
+    q.ending = "locked";
+    q.ending_order = "locked";
+    q.tab_terminus = "00:00 TERMINUS: LOCKED";
+    q.fareent = undefined;
+    q.fares = 0;
+    q.returned_fares = 0;
+    q.complete = 0;
+    q.clock = "23:59:59";
+    q.quiet_wave = -1;
+    q.quiet_peak = -1;
+    q.tape_segment = 0;
+    q.board_detail = "";
+    q.card_title = "";
+    q.card_subtitle = "";
     q2_tab();
     q2_log( "INIT markers=" + q.markers.size );
     level thread q2_main();
@@ -225,6 +239,11 @@ q2_main()
     wait 1;
     q.sounds = [];
     names = [ "zmb_item_pickup", "purchase_deny", "zmb_challenge_complete", "zmb_wheel_spin_tick", "trap_waterfall_valve", "zmb_shooting_gal_bell", "zmb_shooting_gal_buzz" ];
+    names[names.size] = "zmb_packapunch_machine_on";
+    names[names.size] = "iwz_terminus_boarding";
+    names[names.size] = "iwz_terminus_departure_note";
+    names[names.size] = "iwz_terminus_arrived";
+    names[names.size] = "iwz_strand_tape_08";
     foreach ( n in names )
         q.sounds[n] = soundexists( n );
     q2_spawn_token();
@@ -240,6 +259,7 @@ q2_main()
     q2_spawn_can();
     q2_spawn_organ();
     q2_spawn_capsule();
+    level thread q2_ending_watch();
     q2_log( "PLACED token=" + isdefined( q.tokenent ) + " report=" + isdefined( q.reportent ) + " ribbon=" + isdefined( q.ribbonent ) + " lever=" + isdefined( q.leverent )
         + " hatch=" + isdefined( q.hatchent ) + " punch=" + isdefined( q.punchent ) + " phone=" + isdefined( q.phoneent ) + " tag=" + isdefined( q.tagent ) + " breaker=" + isdefined( q.breakerent )
         + " log=" + isdefined( q.logent ) + " core=" + isdefined( q.coreent ) + " can=" + isdefined( q.canent ) + " crown=" + isdefined( q.crownent ) + " stops=" + q.stopents.size + " capsule=" + isdefined( q.capent ) );
@@ -332,7 +352,7 @@ q2_player_hud()
     b.alpha = 0.9;
     b.sort = 2;
     b.hidewheninmenu = 1;
-    b settext( level.iwz_q2.board );
+    b settext( q2_board_text() );
     self.iwz_q2_board = b;
     m = newclienthudelem( self );
     m.x = 0;
@@ -350,14 +370,25 @@ q2_player_hud()
     self.iwz_q2_msg = m;
 }
 
-q2_board( text )
+q2_board_text()
+{
+    q = level.iwz_q2;
+    if ( q.board_detail != "" )
+        return q.board + "\n" + q.board_detail;
+    return q.board;
+}
+
+q2_board( text, detail )
 {
     level.iwz_q2.board = text;
+    level.iwz_q2.board_detail = "";
+    if ( isdefined( detail ) )
+        level.iwz_q2.board_detail = detail;
     q2_log( "BOARD " + text );
     foreach ( p in level.players )
     {
         if ( isdefined( p.iwz_q2_board ) )
-            p.iwz_q2_board settext( text );
+            p.iwz_q2_board settext( q2_board_text() );
     }
 }
 
@@ -398,6 +429,8 @@ q2_tab()
         t = "ZERO TOKEN - MINUTES " + q.count + "/12";
     else
         t = "ZERO TOKEN - NOT TAKEN - MINUTES " + q.count + "/12";
+    if ( q.ending != "locked" )
+        t = q.tab_terminus;
     q.tab = t;
     q2_log( "TAB " + t + " items=" + q.items );
 }
@@ -453,9 +486,19 @@ q2_minute( label, tabline, boardline, p )
     q.order += label;
     q.now = label;
     q2_tab();
-    q2_log( "MINUTE " + label + " by=" + p.name + " minutes=" + q.count + "/12 tab=" + tabline );
+    who = "disconnected";
+    if ( isdefined( p ) )
+        who = p.name;
+    q2_log( "MINUTE " + label + " by=" + who + " minutes=" + q.count + "/12 tab=" + tabline );
     q2_board( "047 - DUE 00:00 - NOW " + label );
     q2_msg_all( boardline, 4 );
+    if ( q.count == q.labels.size )
+    {
+        q2_ending_phase( "armed" );
+        q.tab_terminus = "00:00 TERMINUS: BOARDING";
+        q2_tab();
+        q2_board( "047 - DUE 00:00 - TERMINUS", "PROCEED TO FARE VALIDATION" );
+    }
 }
 
 // ---------------------------------------------------------------------------------------------- the Zero token (H10)
@@ -1747,5 +1790,403 @@ q2_tape_use()
         q2_local_sound( p, "zmb_item_pickup" );
         q2_items();
         q2_log( "TAPE Strand's eighth tape taken by=" + p.name );
+        level thread q2_tape_subtitles();
     }
+}
+
+// ---------------------------------------------------------------------------------------------- 00:00 Terminus: run 047
+
+q2_ending_phase( phase )
+{
+    q = level.iwz_q2;
+    q.ending = phase;
+    q.ending_order += "," + phase;
+    q2_log( "ENDING " + phase );
+}
+
+q2_in_terminus( p )
+{
+    q = level.iwz_q2;
+    at = p.origin;
+    return at[0] >= q.term_lo[0] && at[0] <= q.term_hi[0] && at[1] >= q.term_lo[1] && at[1] <= q.term_hi[1]
+        && at[2] >= q.term_lo[2] && at[2] <= q.term_hi[2];
+}
+
+q2_ending_watch()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    while ( q.ending == "locked" )
+        wait 0.25;
+
+    term = level.iwz_terminus;
+    if ( !isdefined( term ) )
+        term = level.iwz_q1;
+    if ( !isdefined( term ) || !isdefined( term.term_lo ) || !isdefined( term.term_hi ) )
+    {
+        q2_log( "ENDING missing Terminus bounds" );
+        return;
+    }
+    q.term_lo = term.term_lo;
+    q.term_hi = term.term_hi;
+    foreach ( pap in scripts\engine\utility::getstructarray( "weapon_upgrade", "script_noteworthy" ) )
+    {
+        if ( !q2_in_terminus( pap ) )
+            continue;
+        // Put the fare use point on the slot side of the machine. The stock upgrade stays available on the other side.
+        yaw = pap.angles[1];
+        slot = pap.origin + anglestoforward( ( 0, yaw + 90, 0 ) ) * 48 + ( 0, 0, 34 );
+        q.fareent = q2_usable( "tag_origin", slot, yaw + 90, "iwz_q2_fare", "Hold Use to surrender upgraded weapon" );
+        q.fareent makeunusable();
+        q.fareent thread q2_fare_use();
+        break;
+    }
+    if ( !isdefined( q.fareent ) )
+    {
+        q2_log( "ENDING missing Terminus Pack-a-Punch" );
+        return;
+    }
+
+    while ( q.ending == "armed" )
+    {
+        foreach ( p in level.players )
+        {
+            if ( !isdefined( p ) || !isalive( p ) || !q2_in_terminus( p ) )
+                continue;
+            q2_ending_phase( "boarding" );
+            q2_board( "047 - TERMINUS", "FARE VALIDATION REQUIRED" );
+            q.fareent makeusable();
+            q2_sound( q.fareent, "iwz_terminus_boarding" );
+            q2_msg_all( "The 23:47 Zero Line service is now boarding. The time is 23:47. The time is 23:47.", 5 );
+            break;
+        }
+        wait 0.25;
+    }
+
+    // Re-evaluate the live roster even without another use (disconnect or revive after the last payment).
+    while ( q.ending == "boarding" )
+    {
+        q.fares = 0;
+        foreach ( p in level.players )
+        {
+            if ( !isdefined( p ) || !isdefined( p.iwz_q2_fare ) )
+                continue;
+            if ( isalive( p ) && !q2_downed( p ) && !q2_in_terminus( p ) )
+                q2_return_fare( p, 0 );
+            if ( isdefined( p.iwz_q2_fare ) )
+                q.fares++;
+        }
+        if ( q.fares > 0 && q2_fare_ready() == "" && q2_all_paid() )
+            break;
+        wait 0.25;
+    }
+    q2_arrive();
+}
+
+q2_fare_ready()
+{
+    outside = 0;
+    foreach ( p in level.players )
+    {
+        if ( !isdefined( p ) )
+            continue;
+        if ( q2_downed( p ) )
+            return "Fare validation paused: revive the downed passenger to close the doors.";
+        if ( isalive( p ) && !q2_in_terminus( p ) )
+            outside = 1;
+    }
+    if ( outside )
+        return "All living passengers must stand at the Terminus before fare validation.";
+    return "";
+}
+
+q2_all_paid()
+{
+    living = 0;
+    foreach ( p in level.players )
+    {
+        if ( !isdefined( p ) || !isalive( p ) )
+            continue;
+        if ( !isdefined( p.iwz_q2_fare ) )
+            return 0;
+        living++;
+    }
+    return living > 0;
+}
+
+q2_fare_base( weapon )
+{
+    base = getweaponbasename( weapon );
+    // Standard PaP uses attachments. The wonder weapons with separate assets use _pap1 / _pap2.
+    if ( base.size > 5 )
+    {
+        tail = getsubstr( base, base.size - 5, base.size );
+        if ( tail == "_pap1" || tail == "_pap2" )
+        {
+            base = getsubstr( base, 0, base.size - 5 );
+            key = scripts\cp\utility::getrawbaseweaponname( base );
+            if ( !isdefined( level.pap ) || !isdefined( level.pap[key] ) )
+                return undefined;
+        }
+    }
+    return base;
+}
+
+q2_fare_use()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    for ( ;; )
+    {
+        self waittill( "trigger", p );
+        if ( q.ending != "boarding" || !isplayer( p ) || !isalive( p ) || !q2_in_terminus( p ) || isdefined( p.iwz_q2_fare ) )
+            continue;
+        why = q2_fare_ready();
+        if ( why != "" )
+        {
+            q2_refuse( p, "fare_roster", why );
+            continue;
+        }
+        weapon = p getcurrentweapon();
+        if ( weapon == "none" || !isdefined( p.pap ) || p scripts\cp\cp_weapon::get_weapon_level( weapon ) <= 1 )
+        {
+            q2_refuse( p, "fare_weapon", "Hold Use to surrender upgraded weapon" );
+            continue;
+        }
+        base = q2_fare_base( weapon );
+        if ( !isdefined( base ) || !q2_hold( p, self, 1 ) || !isdefined( p ) || !q2_in_terminus( p ) || p getcurrentweapon() != weapon )
+            continue;
+        why = q2_fare_ready();
+        if ( why != "" )
+        {
+            q2_refuse( p, "fare_roster", why );
+            continue;
+        }
+        fare = spawnstruct();
+        fare.weapon = weapon;
+        fare.base = base;
+        fare.stock = p getweaponammostock( weapon );
+        fare.clip = p getweaponammoclip( weapon );
+        fare.key = scripts\cp\utility::getrawbaseweaponname( weapon );
+        p.iwz_q2_fare = fare;
+        p takeweapon( weapon );
+        q2_local_sound( p, "zmb_wheel_spin_tick" );
+        q2_msg( p, "FARE VALIDATED", 3 );
+        q2_log( "FARE VALIDATED" );
+    }
+}
+
+q2_return_fare( p, unpack )
+{
+    fare = p.iwz_q2_fare;
+    p.iwz_q2_fare = undefined;
+    if ( unpack )
+    {
+        if ( isdefined( p.pap[fare.key] ) )
+            p.pap[fare.key].lvl = 1;
+        if ( isdefined( p.pap[fare.weapon] ) )
+            p.pap[fare.weapon].lvl = 1;
+        p scripts\cp\utility::_giveweapon( fare.base );
+        p givemaxammo( fare.base );
+        p switchtoweapon( fare.base );
+        p notify( "weapon_level_changed" );
+        level.iwz_q2.returned_fares++;
+        return;
+    }
+    p scripts\cp\utility::_giveweapon( fare.weapon );
+    p setweaponammoclip( fare.weapon, fare.clip );
+    p setweaponammostock( fare.weapon, fare.stock );
+}
+
+q2_arrive()
+{
+    q = level.iwz_q2;
+    q2_ending_phase( "doors_closed" );
+    q.fareent makeunusable();
+    q2_board( "047 - DOORS CLOSED" );
+    level notify( "iwz_q2_doors_closed" );
+    q2_sound( q.fareent, "zmb_packapunch_machine_on" );
+    wait 2;
+    q2_sound( q.fareent, "iwz_terminus_departure_note" );
+    wait 2;
+
+    q2_ending_phase( "arrived" );
+    q2_board( "047 - ARRIVED 00:00" );
+    q.clock = "00:00:00";
+    if ( isdefined( level.iwz_q1 ) && isdefined( level.iwz_q1.term_clock ) )
+        level.iwz_q1.term_clock sethintstring( q.clock );
+    q.tab_terminus = "00:00 - SERVICE ARRIVED";
+    q2_tab();
+    level thread q2_midnight_clocks( q.fareent.origin );
+    level notify( "iwz_q2_arrived" );
+    q2_sound( q.fareent, "iwz_terminus_arrived" );
+    q2_msg_all( "This service has now arrived.", 4 );
+    wait 4;
+
+    q2_quiet_arm();
+    foreach ( p in level.players )
+    {
+        if ( !isdefined( p ) || !isdefined( p.iwz_q2_fare ) )
+            continue;
+        p.iwz_q2_arrived = 1;
+        p thread q2_arrival_reward();
+    }
+    q2_ending_phase( "quiet" );
+    q2_board( "047 - PLATFORM CLEAR" );
+    level notify( "iwz_q2_platform_clear" );
+    machine = getent( "pap_machine", "targetname" );
+    if ( isdefined( machine ) )
+        machine setscriptablepartstate( "reels", "neutral" );
+    q.card_title = "ARRIVED";
+    q.card_subtitle = "Run 047 logged at Halcyon Plaza, 00:00.";
+    q.complete = 1;
+    foreach ( p in level.players )
+    {
+        if ( isdefined( p ) && isdefined( p.iwz_q2_arrived ) )
+            q2_msg( p, q.card_title + "\n" + q.card_subtitle, 6 );
+    }
+}
+
+q2_arrival_reward()
+{
+    self endon( "disconnect" );
+    level endon( "game_ended" );
+    while ( !isalive( self ) || q2_downed( self ) )
+        wait 0.25;
+    q2_return_fare( self, 1 );
+    if ( isdefined( level.coop_perk_callbacks ) )
+    {
+        foreach ( perk, callbacks in level.coop_perk_callbacks )
+        {
+            if ( isdefined( callbacks.set ) )
+                self scripts\cp\zombies\zombies_perk_machines::give_zombies_perk_immediate( perk, 1 );
+        }
+    }
+}
+
+q2_midnight_clocks( start )
+{
+    level endon( "game_ended" );
+    if ( !isdefined( level.iwz_zstud ) || !isdefined( level.iwz_zstud.clocks ) || level.iwz_zstud.alias == "" )
+        return;
+    foreach ( at in level.iwz_zstud.clocks )
+        level thread q2_midnight_tick( at, distance( start, at ) / 4000, level.iwz_zstud.alias );
+}
+
+q2_midnight_tick( at, delay, alias )
+{
+    if ( delay > 0 )
+        wait delay;
+    playsoundatpos( at, alias );
+}
+
+q2_quiet_arm()
+{
+    q = level.iwz_q2;
+    if ( !isdefined( level.wave_num ) )
+        return;
+    // Let an active event finish normally. In a regular wave, retire only ordinary wave enemies and consume its remaining spawn budget.
+    if ( !scripts\engine\utility::is_true( level.spawn_event_running ) && isdefined( level.current_enemy_deaths ) )
+    {
+        level.desired_enemy_deaths_this_wave = level.current_enemy_deaths;
+        if ( isdefined( level.spawned_enemies ) )
+        {
+            foreach ( z in level.spawned_enemies )
+            {
+                if ( !isdefined( z ) || !isalive( z ) || isdefined( z.dont_scriptkill ) || !isdefined( z.agent_type ) || z.agent_type != "generic_zombie" )
+                    continue;
+                z.died_poorly = 1;
+                z dodamage( z.health + 970, z.origin, z, z, "MOD_SUICIDE" );
+            }
+        }
+    }
+    // The next native wave is the empty wave. Select the regular path once, then restore the stock event selector.
+    q.quiet_wave = level.wave_num + 1;
+    q.previous_event_selector = level.should_run_event_func;
+    level.should_run_event_func = ::q2_quiet_event;
+}
+
+q2_quiet_event( wave )
+{
+    q = level.iwz_q2;
+    level.should_run_event_func = q.previous_event_selector;
+    q.previous_event_selector = undefined;
+    if ( wave == q.quiet_wave )
+        level thread q2_quiet_round();
+    return 0;
+}
+
+q2_quiet_round()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    // This runs before stock initializes its regular-wave budget. Hold the spawner for the first frame.
+    owned = !scripts\engine\utility::is_true( level.zombies_paused );
+    if ( owned )
+        level.zombies_paused = 1;
+    wait 0.05;
+    level.desired_enemy_deaths_this_wave = 0;
+    if ( owned )
+        level.zombies_paused = 0;
+    q.quiet_peak = 0;
+    while ( level.wave_num == q.quiet_wave )
+    {
+        if ( isdefined( level.current_num_spawned_enemies ) && level.current_num_spawned_enemies > q.quiet_peak )
+            q.quiet_peak = level.current_num_spawned_enemies;
+        wait 0.05;
+    }
+    q2_ending_phase( "closed" );
+    q2_board( "NEXT SERVICE: NONE SCHEDULED" );
+    level notify( "iwz_q2_closed" );
+}
+
+q2_tape_subtitles()
+{
+    level endon( "game_ended" );
+    q = level.iwz_q2;
+    lines = [ "Dr. Imogen Strand. Tape eight. Cab of run 047. I rode up front to keep a hand on it.",
+        "In October 1983 I sent a memo to Lodestar. The old Atmospheric tube lies directly beneath the Zero Line.",
+        "When we put the Carrier on the track, the tube answered it at Ambrose Vayle's Departure Note, low C, felt rather than heard.",
+        "I logged the fault. Lodestar kept the bypass to save eleven months on the schedule.",
+        "ZERO cannot record a failed run. There is no code for one.",
+        "Until the train logs an arrival, ZERO keeps re-issuing the 23:47 departure and holds the station on boarding.",
+        "Every layer here refused to let something end. Vayle would not let death close his line.",
+        "Dellinger insisted on a railway that is never late. Lodestar would not move its schedule.",
+        "And I climbed into this cab because I would not give up control.",
+        "The run cannot complete while anyone on board is still holding on.",
+        "ZERO needs a fare surrendered at the gate before it can clear the run.",
+        "Whoever finds this tape, put down what you are carrying, because the doors are closing and I-" ];
+    foreach ( p in level.players )
+    {
+        if ( isdefined( p ) )
+            p thread q2_tape_player( lines );
+    }
+    foreach ( line in lines )
+    {
+        q.tape_segment++;
+        wait ( 2 + line.size / 16.0 );
+    }
+}
+
+q2_tape_player( lines )
+{
+    self endon( "disconnect" );
+    level endon( "game_ended" );
+    q2_local_sound( self, "iwz_strand_tape_08" );
+    sub = newclienthudelem( self );
+    sub.x = 0;
+    sub.y = -62;
+    sub.alignx = "center";
+    sub.aligny = "middle";
+    sub.horzalign = "center";
+    sub.vertalign = "bottom";
+    sub.fontscale = 0.9;
+    sub.alpha = 1;
+    sub.hidewheninmenu = 1;
+    foreach ( line in lines )
+    {
+        sub settext( line );
+        wait ( 2 + line.size / 16.0 );
+    }
+    sub destroy();
 }

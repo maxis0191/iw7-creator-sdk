@@ -1,0 +1,972 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min00",
+ "map": "cp_iwz",
+ "conditions": {
+  "zombies": "ignore",
+  "damage": "off",
+  "kick": "off",
+  "rounds": "run"
+ },
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q5: all twelve notches, tape 8, Terminus fare and rewards, then the native empty round and closure.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "locked"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "punch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "punch_hold",
+   "ent": "iwz_q2_punch",
+   "near": [
+    1648.0,
+    4162.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_hold",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x56a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "card"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "card_hold",
+   "ent": "iwz_q2_corecard",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x56b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "report"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "report_hold",
+   "ent": "iwz_q2_report",
+   "near": [
+    -930.0,
+    5168.0,
+    192.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "core"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "core_hold",
+   "ent": "iwz_q2_core",
+   "near": [
+    3549.0,
+    3595.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x55"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop4"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop4",
+   "ent": "iwz_q2_stop4",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop2",
+   "ent": "iwz_q2_stop2",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop6"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop6",
+   "ent": "iwz_q2_stop6",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop1",
+   "ent": "iwz_q2_stop1",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop5"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop5",
+   "ent": "iwz_q2_stop5",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "stop3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "stop3",
+   "ent": "iwz_q2_stop3",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x58a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "play"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "play_hold",
+   "ent": "iwz_q2_play",
+   "near": [
+    -4180.0,
+    3406.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x58b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "lever"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "lever_hold",
+   "ent": "iwz_q2_lever47",
+   "near": [
+    2784.0,
+    2372.0,
+    -160.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "hatch"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "hatch_hold",
+   "ent": "iwz_q2_hatch",
+   "near": [
+    -1400.0,
+    4296.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "can"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "can_hold",
+   "ent": "iwz_q2_can",
+   "near": [
+    -3052.0,
+    2514.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x57a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "crown"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "crown_hold",
+   "ent": "iwz_q2_crown",
+   "near": [
+    3330.0,
+    1421.0,
+    -226.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x57b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tag"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tag_hold",
+   "ent": "iwz_q2_g2tag",
+   "near": [
+    3520.0,
+    2930.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "breaker"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "breaker_hold",
+   "ent": "iwz_q2_breaker",
+   "near": [
+    4146.0,
+    2750.0,
+    -320.0
+   ],
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "ribbon"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_swing",
+   "s": 2
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "1"
+  },
+  {
+   "do": "wait",
+   "s": 1.5
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "pha"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "phone"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_lift",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 5
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phb"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "phone_hang",
+   "ent": "iwz_q2_phone",
+   "near": [
+    5090.0,
+    2183.0,
+    -320.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "phc"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "capsule"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "capsule_hold",
+   "ent": "iwz_q2_capsule",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 3
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x59a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tape"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tape_hold",
+   "ent": "iwz_q2_tape",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "x59b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "armed"
+   ],
+   "s": 1
+  },
+  {
+   "do": "tp",
+   "at": [
+    -10274.0,
+    -4640.0,
+    8
+   ],
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "boarding"
+   ],
+   "s": 1
+  },
+  {
+   "do": "take",
+   "give": "iw7_fhr_zm"
+  },
+  {
+   "do": "use",
+   "name": "base_refused",
+   "ent": "iwz_q2_fare",
+   "near": [
+    -10210.0,
+    -4688.0,
+    74.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "base_refused"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_fare_fixture",
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "use",
+   "name": "fare_tap",
+   "ent": "iwz_q2_fare",
+   "near": [
+    -10210.0,
+    -4688.0,
+    74.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "tap"
+   ],
+   "s": 1
+  },
+  {
+   "do": "waves",
+   "on": true
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "use",
+   "name": "fare_paid",
+   "ent": "iwz_q2_fare",
+   "near": [
+    -10210.0,
+    -4688.0,
+    74.0
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "doors"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "arrival"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 4
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "clear"
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 55
+  },
+  {
+   "do": "call",
+   "fn": "szegg_ending",
+   "args": [
+    "closed"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:locked.ending",
+   "eq": "locked",
+   "why": "Terminus starts locked"
+  },
+  {
+   "do": "expect",
+   "that": "probe:armed.ending",
+   "eq": "armed",
+   "why": "the last capsule notch arms Terminus"
+  },
+  {
+   "do": "expect",
+   "that": "probe:armed.tape_segment",
+   "ge": 1,
+   "why": "taking tape 8 starts its timed text"
+  },
+  {
+   "do": "expect",
+   "that": "probe:boarding.board",
+   "eq": "047_-_TERMINUS",
+   "why": "the team arrives at the platform"
+  },
+  {
+   "do": "expect",
+   "that": "probe:boarding.detail",
+   "eq": "FARE_VALIDATION_REQUIRED",
+   "why": "the gate calls for fare"
+  },
+  {
+   "do": "expect",
+   "that": "probe:boarding.gate",
+   "eq": 1,
+   "why": "the fare use point is at Pack-a-Punch"
+  },
+  {
+   "do": "expect",
+   "that": "probe:base_refused.tier",
+   "eq": 1,
+   "why": "a base weapon stays in hand"
+  },
+  {
+   "do": "expect",
+   "that": "probe:base_refused.fare",
+   "eq": 0,
+   "why": "a base weapon cannot pay"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tap.tier",
+   "eq": 2,
+   "why": "the player is holding a PaP weapon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:tap.fare",
+   "eq": 0,
+   "why": "a tap cannot pay"
+  },
+  {
+   "do": "expect",
+   "that": "probe:doors.fare",
+   "eq": 1,
+   "why": "the gate holds the surrendered weapon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:doors.weapon",
+   "ne": "iw7_fhr_zm",
+   "why": "the paid weapon left the inventory"
+  },
+  {
+   "do": "expect",
+   "that": "probe:doors.board",
+   "eq": "047_-_DOORS_CLOSED",
+   "why": "everyone paid and the doors closed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:arrival.board",
+   "eq": "047_-_ARRIVED_00:00",
+   "why": "the board records the arrival"
+  },
+  {
+   "do": "expect",
+   "that": "probe:arrival.clock",
+   "eq": "00:00:00",
+   "why": "the clock strikes midnight"
+  },
+  {
+   "do": "expect",
+   "that": "probe:arrival.tab",
+   "eq": "00:00_-_SERVICE_ARRIVED",
+   "why": "Tab records the arrival"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.board",
+   "eq": "047_-_PLATFORM_CLEAR",
+   "why": "the platform clears"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.returned",
+   "eq": 1,
+   "why": "the gate returns the surrendered weapon"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.perks",
+   "ge": 1,
+   "why": "the reward grants perks"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.weapon",
+   "eq": "iw7_fhr_zm",
+   "why": "the FHR is back in hand"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.tier",
+   "eq": 1,
+   "why": "the returned weapon is unpacked"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.complete",
+   "eq": 1,
+   "why": "the team completed the egg"
+  },
+  {
+   "do": "expect",
+   "that": "probe:clear.card",
+   "eq": "ARRIVED",
+   "why": "calling-card state is set"
+  },
+  {
+   "do": "expect",
+   "that": "probe:closed.board",
+   "eq": "NEXT_SERVICE:_NONE_SCHEDULED",
+   "why": "the native quiet round has ended"
+  },
+  {
+   "do": "expect",
+   "that": "probe:closed.quiet_peak",
+   "eq": 0,
+   "why": "no native wave enemies spawned during the quiet round"
+  },
+  {
+   "do": "expect",
+   "that": "probe:closed.ending_order",
+   "eq": "locked+armed+boarding+doors_closed+arrived+quiet+closed",
+   "why": "each ending phase ran once in order"
+  }
+ ]
+}
