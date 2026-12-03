@@ -1,0 +1,334 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min56",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q4 minute 23:56, Shelter 7: the warden's log is not signed without the token or by a tap; a hold signs ALL CLEAR, the drawer slides out with the core card, the card is taken and listed on the Tab; board NOW 23:56.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_notoken",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "g0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_tap",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "g1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "log"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "log_hold",
+   "ent": "iwz_q2_log",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "g2"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "card"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "card_hold",
+   "ent": "iwz_q2_corecard",
+   "near": [
+    -3770.0,
+    3770.0,
+    -96.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "g3"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.log",
+   "eq": "standing",
+   "why": "the log stands by without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.has_log",
+   "eq": 1,
+   "why": "the log is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.drawer",
+   "eq": "shut",
+   "why": "the drawer is shut"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.drawout",
+   "eq": 0,
+   "why": "the drawer tray has not moved"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g0.pagevis",
+   "eq": 0,
+   "why": "no signed page yet"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g1.log",
+   "eq": "standing",
+   "why": "a tap does not sign"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g1.drawer",
+   "eq": "shut",
+   "why": "a tap does not open the drawer"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.log",
+   "eq": "clear",
+   "why": "a hold signs ALL CLEAR"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.pagevis",
+   "eq": 1,
+   "why": "the signed page lies on the ledger"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.drawer",
+   "eq": "open",
+   "why": "the drawer slides out"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.drawout",
+   "eq": 26,
+   "why": "the tray is 26 out (read from the entity)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.cardvis",
+   "eq": 1,
+   "why": "the core card lies in the drawer"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.card",
+   "eq": "found",
+   "why": "the card waits to be taken"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g3.card",
+   "eq": "carried",
+   "why": "a hold takes the card (a carried item)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g3.items",
+   "eq": "ZERO_CORE_CARD",
+   "why": "the Tab screen lists the core card"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.m56",
+   "eq": 1,
+   "why": "23:56 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.now",
+   "eq": "23:56",
+   "why": "NOW 23:56"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:56",
+   "why": "the board shows NOW 23:56"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line reads 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:g2.order",
+   "eq": "23:56",
+   "why": "the order they were done in is kept"
+  }
+ ]
+}

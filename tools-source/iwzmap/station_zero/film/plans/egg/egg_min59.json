@@ -1,0 +1,328 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "egg_min59",
+ "map": "cp_iwz",
+ "conditions": "ignored",
+ "libraries": [
+  "szaccept",
+  "szegg"
+ ],
+ "about": "Q4 minute 23:59, the Parlour: the capsule needs the token and a hold from every living player (one player here); the lid turns, the tape lies inside and is taken; board NOW 23:59.",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "ignore",
+   "on": true
+  },
+  {
+   "do": "money",
+   "value": 20000
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_melee",
+   "value": "0"
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_lastzombie",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "sz_power_direct",
+   "args": [
+    "power",
+    20
+   ],
+   "s": 1
+  },
+  {
+   "do": "wait",
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "capsule"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "cap_notoken",
+   "ent": "iwz_q2_capsule",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "z0"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "token"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "token",
+   "ent": "iwz_q2_token",
+   "near": [
+    -516.0,
+    4372.0,
+    0.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "tok"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "0"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "capsule"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "cap_tap",
+   "ent": "iwz_q2_capsule",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "z1"
+   ],
+   "s": 1
+  },
+  {
+   "do": "dvar",
+   "name": "iwz_test_hold",
+   "value": "1"
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "capsule"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "capsule_hold",
+   "ent": "iwz_q2_capsule",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 3
+  },
+  {
+   "do": "wait",
+   "s": 3
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "z2a"
+   ],
+   "s": 1
+  },
+  {
+   "do": "call",
+   "fn": "szegg_go",
+   "args": [
+    "tape"
+   ],
+   "s": 1
+  },
+  {
+   "do": "use",
+   "name": "tape_hold",
+   "ent": "iwz_q2_tape",
+   "near": [
+    -3706.0,
+    3170.0,
+    -384.0
+   ],
+   "s": 2
+  },
+  {
+   "do": "call",
+   "fn": "szegg_state",
+   "args": [
+    "z2b"
+   ],
+   "s": 1
+  },
+  {
+   "do": "expect",
+   "that": "probe:z0.capsule",
+   "eq": "sealed",
+   "why": "the capsule stays sealed without the token"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z0.has_capsule",
+   "eq": 1,
+   "why": "the capsule is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z0.has_tape",
+   "eq": 1,
+   "why": "the tape is placed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z0.refused",
+   "ge": 1,
+   "why": "the refusal is counted"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z0.tapevis",
+   "eq": 0,
+   "why": "the tape is not shown"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z1.claimed",
+   "eq": 0,
+   "why": "a tap does not claim a number"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z1.capsule",
+   "eq": "sealed",
+   "why": "still sealed"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.claimed",
+   "eq": 1,
+   "why": "the one living player claimed his number"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.capsule",
+   "eq": "open",
+   "why": "the lid is open"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.lid",
+   "eq": "open",
+   "why": "lid state"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.lidang",
+   "ne": 0,
+   "why": "the lid model turned (read from the entity)"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.tape",
+   "eq": "inside",
+   "why": "the tape lies inside"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.tapevis",
+   "eq": 1,
+   "why": "the tape is shown"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2b.tape",
+   "eq": "taken",
+   "why": "a hold takes the tape"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2b.items",
+   "eq": "DR._STRAND'S_TAPE_8",
+   "why": "the Tab screen lists the tape"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.m59",
+   "eq": 1,
+   "why": "23:59 is filled"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.count",
+   "eq": 1,
+   "why": "MINUTES 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.now",
+   "eq": "23:59",
+   "why": "NOW 23:59"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.board",
+   "eq": "047_-_DUE_00:00_-_NOW_23:59",
+   "why": "the board shows NOW 23:59"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.tab",
+   "eq": "ZERO_TOKEN_-_MINUTES_1/12",
+   "why": "the Tab line reads 1/12"
+  },
+  {
+   "do": "expect",
+   "that": "probe:z2a.order",
+   "eq": "23:59",
+   "why": "the order they were done in is kept"
+  }
+ ]
+}
