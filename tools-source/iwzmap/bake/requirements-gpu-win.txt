@@ -1,0 +1,6 @@
+# Optional CUDA 13.3 wheels for Windows x86-64, CPython 3.12.
+# Install the base requirements.txt first, then use pip --require-hashes -r this file.
+cupy-cuda13x==14.2.0 --hash=sha256:9e8bc8a7693c5c212cd1450d728f47e1f05aa07ae003de30415893d0daf7d243
+cuda-pathfinder==1.9.1 --hash=sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d
+nvidia-cuda-nvrtc==13.3.33 --hash=sha256:7d2af818851c0c224d5f92221e9226e51ee23c236df4b51f9194563979c888be
+nvidia-cuda-runtime==13.3.29 --hash=sha256:0667ec61c3d897388efa305ed4f7609ace88849a753ba9c6311d06dca55fff4f

@@ -283,6 +283,19 @@ Light baker environment: `pwsh bake\New-BakeEnv.ps1` makes `<IWZ_RUNTIME>\iwzmap
 pillow at the versions of `bake\requirements.txt`, 22 s) and prints its python; `machine.ps1 BakePython` names it;
 texconv is `IWZ_TEXCONV` or `<Documents>\IW7-Tools\texconv-may2026\texconv.exe`.
 
+On a Windows x64 machine with a CUDA 13.3-compatible NVIDIA driver, the bake Python can also run the ray tracer
+through NVRTC. Use Python 3.12 and install the base requirements before the optional CUDA wheels.
+
+`<bake-python> -m pip install --require-hashes -r bake\requirements-gpu-win.txt`
+
+Set `IWZ_BAKE_VENV` to that environment's root when invoking Studio. The default `IWZ_RT_BACKEND=auto` uses CUDA
+when available and falls back to Numba. Use `IWZ_RT_BACKEND=cpu` to skip CUDA initialization or
+`IWZ_RT_BACKEND=gpu` to surface any CUDA failure. The CUDA path uses float32 geometry and tracing, so rays on
+shared edges and nearly coincident faces can differ from the CPU path.
+
+Run `<bake-python> bake/bench_rt.py <emit dir> <lights.json>` for a bounded CPU/GPU comparison on an existing
+world. It reports hit agreement, irradiance error, warm tracing throughput and VRAM use.
+
 ## Check before you build (seconds, no game)
 
 The generator output (`colmap.hkx`, `navgraph.bin`, `layout.json`) already
