@@ -85,7 +85,7 @@ class Furn:
                 return False
         return True
 
-    def rug(self, x0, y0, x1, y1, outer='carpet_r', inner='carpet_g', border=12.0):
+    def rug(self, x0, y0, x1, y1, outer='walnut', inner='carpet_r', border=7.0):
         WP, K, F = self.WP, self.K, self.F
         K.soup.add(WP.MAT[outer], WP.P.bevel_box(x0, y0, F + 0.05, x1, y1, F + 0.55, c=1.0, top=0.3))
         K.soup.add(WP.MAT[inner], WP.P.bevel_box(x0 + border, y0 + border, F + 0.5, x1 - border, y1 - border, F + 0.8, c=1.0, top=0.3))
@@ -126,9 +126,9 @@ def furnish(m, WP):
 
     # ---- rugs (flat, no collision): under the horn ring, the two table groups, the queue
     f.rug(-3440.0, 2770.0, -2900.0, 3040.0)
-    f.rug(-2560.0, 2760.0, -2320.0, 2940.0, inner='carpet_b')
-    f.rug(-3470.0, 3090.0, -3290.0, 3260.0, inner='carpet_b')
-    f.rug(-3060.0, 2662.0, -2760.0, 2760.0, outer='carpet_g', inner='carpet_r', border=8.0)
+    f.rug(-2560.0, 2760.0, -2320.0, 2940.0, inner='carpet_r')
+    f.rug(-3470.0, 3090.0, -3290.0, 3260.0, inner='carpet_r')
+    f.rug(-3060.0, 2662.0, -2760.0, 2760.0, outer='walnut', inner='carpet_r', border=5.0)
 
     # ---- table groups: the passengers' waiting islands (two tipped chairs, a tea set, a lamp on each)
     f.table_group(-2440.0, 2850.0, yaw=90.0, chairs=4, tipped=(1,), tag='g1')
