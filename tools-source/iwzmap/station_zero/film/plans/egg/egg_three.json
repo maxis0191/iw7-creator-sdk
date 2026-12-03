@@ -108,8 +108,8 @@
   },
   {
    "do": "call",
-   "fn": "szegg_hit",
-   "s": 1
+   "fn": "szegg_swing",
+   "s": 2
   },
   {
    "do": "call",

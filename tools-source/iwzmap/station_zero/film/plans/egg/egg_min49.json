@@ -7,7 +7,7 @@
   "szaccept",
   "szegg"
  ],
- "about": "Q2 minute 23:49, the Fare Hall: the ribbon is not cut by a bullet or without the token; a melee blow (the damage trigger) with the token cuts it, the bunting falls, board NOW 23:49.",
+ "about": "Q2 minute 23:49, the Fare Hall: the ribbon is not cut by a bullet or without the token; a melee swing (read as the zero stud is) with the token cuts it, the bunting falls, board NOW 23:49.",
  "steps": [
   {
    "do": "waves",
@@ -67,8 +67,8 @@
   },
   {
    "do": "call",
-   "fn": "szegg_hit",
-   "s": 1
+   "fn": "szegg_swing",
+   "s": 2
   },
   {
    "do": "call",
@@ -136,8 +136,8 @@
   },
   {
    "do": "call",
-   "fn": "szegg_hit",
-   "s": 1
+   "fn": "szegg_swing",
+   "s": 2
   },
   {
    "do": "call",

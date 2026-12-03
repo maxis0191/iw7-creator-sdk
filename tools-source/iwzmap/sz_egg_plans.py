@@ -3,8 +3,7 @@
   sz_egg_plans.py plans <out> [--layout <layout.json>]    write the plans to <out> (the film's plans/egg/ folder):
       egg_token       the Zero token: the booth refuses before the Terminus is open, then the token is taken (hold Use; a tap does not take it)
       egg_min48       23:48 the Cordon: the report reprints CARRIER (needs the token, a hold, not a tap), board NOW 23:48
-      egg_min49       23:49 the Fare Hall: the ribbon (a bullet does not cut it, a melee blow does, only with the token), board NOW 23:49
-      egg_min49_swing the same minute through the swing read (the melee button held, as the zero stud is read)
+      egg_min49       23:49 the Fare Hall: the ribbon (a bullet does not cut it, a melee swing does, only with the token), board NOW 23:49
       egg_min51       23:51 the Signal Cabin: lever 47 set back to danger (needs the token and the road), board NOW 23:51
       egg_three       the token and the three minutes in the order 23:51, 23:49, 23:48 (any order): count 3/12, the order kept, the board and the Tab line
   The plans run on the whole-map usermap (forge run <plan> --usermap <folder> --library-dir <this SDK's gamelab_lib>); the library szaccept
@@ -102,9 +101,9 @@ def egg_min48(P):
     return plan('egg_min48', 'Q2 minute 23:48, the Cordon: the typewriter does nothing without the token, a tap does not type, a hold reprints the report CARRIER; board NOW 23:48.', s + e)
 
 
-def egg_min49(P, swing=False):
+def egg_min49(P):
     r = P['egg_ribbon']
-    blow = [{'do': 'call', 'fn': 'szegg_swing', 's': 2}] if swing else [{'do': 'call', 'fn': 'szegg_hit', 's': 1}]
+    blow = [{'do': 'call', 'fn': 'szegg_swing', 's': 2}]       # the swing read: a dodamage on the rope model raises no damage event in the game (measured 3 Dec 2026)
     s = head() + power() + [go('ribbon'), {'do': 'call', 'fn': 'szegg_shoot', 's': 1}, st('r0')] + blow + [st('r1')] + take_token(P) + [go('ribbon'), {'do': 'call', 'fn': 'szegg_shoot', 's': 1}, st('r2')] + [
         go('ribbon')] + blow + [st('r3')]
     e = [exp('probe:r0.ribbon', 'eq', 'tied', 'a bullet does not cut the ribbon'), exp('probe:r1.ribbon', 'eq', 'tied', 'a blow without the token does not cut it'),
@@ -113,8 +112,7 @@ def egg_min49(P, swing=False):
          exp('probe:r3.ribbon', 'eq', 'cut', 'a melee blow with the token cuts the ribbon'), exp('probe:r3.bunting', 'eq', 'fallen', 'the gala bunting falls'),
          exp('probe:r3.m49', 'eq', 1, 'the minute 23:49 is filled'), exp('probe:r3.count', 'eq', 1, 'MINUTES 1/12'),
          exp('probe:r3.board', 'eq', BOARD0 + '23:49', 'the board shows NOW 23:49')]
-    name = 'egg_min49_swing' if swing else 'egg_min49'
-    return plan(name, 'Q2 minute 23:49, the Fare Hall: the ribbon is not cut by a bullet or without the token; a melee %s with the token cuts it, the bunting falls, board NOW 23:49.' % ('swing (the swing read)' if swing else 'blow (the damage trigger)'), s + e)
+    return plan('egg_min49', 'Q2 minute 23:49, the Fare Hall: the ribbon is not cut by a bullet or without the token; a melee swing (read as the zero stud is) with the token cuts it, the bunting falls, board NOW 23:49.', s + e)
 
 
 def egg_min51(P):
@@ -133,7 +131,7 @@ def egg_three(P):
     r, l, w = P['egg_typewriter'], P['egg_lever'], P['egg_ribbon']
     s = head() + power() + take_token(P) + [
         go('lever'), use('lever_hold', 'iwz_q2_lever47', l), st('t1'),
-        go('ribbon'), {'do': 'call', 'fn': 'szegg_hit', 's': 1}, st('t2'),
+        go('ribbon'), {'do': 'call', 'fn': 'szegg_swing', 's': 2}, st('t2'),
         go('report'), use('report_hold', 'iwz_q2_report', r), st('t3')]
     e = [exp('probe:t1.count', 'eq', 1, 'the first minute (any order)'), exp('probe:t1.now', 'eq', '23:51', 'NOW 23:51'),
          exp('probe:t2.count', 'eq', 2, 'the second'), exp('probe:t2.board', 'eq', BOARD0 + '23:49', 'NOW is the last minute filled'),
@@ -144,7 +142,7 @@ def egg_three(P):
 
 
 def all_plans(P):
-    return [egg_token(P), egg_min48(P), egg_min49(P), egg_min49(P, swing=True), egg_min51(P), egg_three(P)]
+    return [egg_token(P), egg_min48(P), egg_min49(P), egg_min51(P), egg_three(P)]
 
 
 def main(argv=None):

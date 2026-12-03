@@ -121,7 +121,7 @@ class Tables(unittest.TestCase):
                 if s.get('do') == 'expect':
                     self.assertIn(s['that'].split(':', 1)[1].split('.')[0], probes, (pl['name'], s['that']))
             json.dumps(pl)
-        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min49_swing', 'egg_min51', 'egg_three'])
+        self.assertEqual(names, ['egg_token', 'egg_min48', 'egg_min49', 'egg_min51', 'egg_three'])
 
     def test_plan_places_follow_a_layout(self):
         with tempfile.TemporaryDirectory() as d:
