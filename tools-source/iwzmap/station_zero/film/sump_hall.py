@@ -250,7 +250,7 @@ def lights(m):
     m.use('sump_lights')
     for k, (x, y) in enumerate(((3700.0, 600.0), (3900.0, 520.0), (4300.0, 700.0), (3700.0, -330.0), (4200.0, -330.0), (4560.0, 260.0), (3560.0, 80.0))):
         B.fixture(m, 'bulkhead', (x, y, CAT + 70.0), 270.0 if y > 400 else 90.0, kelvin=2700, intensity=0.7, radius=1.8, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_%d' % k) if False else \
-            B.fixture(m, 'caged_bar', (x, y, SPRING + 24.0), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_%d' % k)
+            B.fixture(m, 'caged_bar', (x, y, SPRING + 24.0), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_%d' % k, kelvin=4300, intensity=0.6)
     B.fixture(m, 'emergency_beacon', (3530.0, 700.0, LAND), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_beacon_landing')
     B.fixture(m, 'lantern', (4050.0, -330.0, CAT), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_culvert')
     REPORT['lights'] = 9
