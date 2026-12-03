@@ -27,11 +27,12 @@ W, H = 512, 704                                  # a leaf, 11 x 15 units in the 
 
 # n: zone, film file, leaf centre on its surface, surface normal (into the room), size (w, h), rotation, framed
 PLACES = {
-    1: dict(zone='fare_hall', file='fare_hall.py', at=(-724.0, 4584.0, 120.0), normal=(0.0, -1.0, 0.0), size=(22.0, 28.0), rot=0.0, framed=True),        # north wall between Lost Property and the west booth
-    2: dict(zone='shelter7', file='boneyard_shelter.py', at=(-3799.5, 4392.0, 16.0), normal=(1.0, 0.0, 0.0), size=(11.0, 15.0), rot=2.0, framed=False),  # west wall, beside the 1961 poster that quotes it
-    3: dict(zone='breach', file='west_breach.py', at=(-2010.0, 3000.0, -312.0), normal=(0.0, 1.0, 0.0), size=(11.0, 15.0), rot=-3.0, framed=False),      # south wall at the stair foot, on the 1893 glazed brick (under z -250)
+    # the leaf sits 0.5 to 2.5 in front of the real render face (the decal stands 0.4 more in front), at eye height (the read point is 12 out from it, at its height)
+    1: dict(zone='fare_hall', file='fare_hall.py', at=(-724.0, 4581.0, 62.0), normal=(0.0, -1.0, 0.0), size=(22.0, 28.0), rot=0.0, framed=True),      # north wall (face YN - 0.5, the dado up to 2.4 out), between Lost Property and the west booth
+    2: dict(zone='shelter7', file='boneyard_shelter.py', at=(-3799.5, 4392.0, -32.0), normal=(1.0, 0.0, 0.0), size=(11.0, 15.0), rot=2.0, framed=False),  # west wall (the posters' plane), under and beside the 1961 poster that quotes it
+    3: dict(zone='breach', file='west_breach.py', at=(-2010.0, 3001.2, -312.0), normal=(0.0, 1.0, 0.0), size=(11.0, 15.0), rot=-3.0, framed=False),      # south strata face (Y0 + 0.5) at the stair foot (floor -373), on the 1893 glazed brick (under z -250)
     4: dict(zone='parlour', file='west_parlour.py', at=(-2770.0, 3042.0, -344.8), normal=(0.0, 0.0, 1.0), size=(11.0, 15.0), rot=8.0, framed=False),      # the dispatch desk's leather top (F + 39.2), between lamp a and the books
-    5: dict(zone='parlour', file='west_parlour.py', at=(-2812.0, 3400.0, -314.0), normal=(0.0, -1.0, 0.0), size=(11.0, 15.0), rot=-4.0, framed=False),   # north wall beside Vayle's long-case clock (x -2863..-2837)
+    5: dict(zone='parlour', file='west_parlour.py', at=(-2812.0, 3399.0, -314.0), normal=(0.0, -1.0, 0.0), size=(11.0, 15.0), rot=-4.0, framed=False),   # north face (Y1 - 0.5) beside Vayle's long-case clock (x -2863..-2837)
     6: dict(zone='vault', file='west_vault.py', at=(-4130.0, 3432.0, -344.0), normal=(1.0, 0.0, 0.0), size=(11.0, 15.0), rot=0.0, framed=False),          # the organ console's east side panel (F + 40)
 }
 READ_OUT = 12.0

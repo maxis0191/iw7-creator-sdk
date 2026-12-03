@@ -548,10 +548,11 @@ def lights(m):
     B.fixture(m, 'string_bulbs', (-3250.0, 2320.0, F + 210.0), 0.0, kelvin=2400, intensity=1.0, radius=1.1, group='power', bake='baked', zone='boneyard', layer='by_lights', id='by_string_3')
     B.fixture(m, 'string_bulbs', (-3380.0, 2540.0, F + 200.0), 0.0, kelvin=2400, intensity=0.9, radius=1.1, group='power', bake='baked', zone='boneyard', layer='by_lights', id='by_string_4')
     # fires: the barrel in the circle, a second by the booth, a third at the stash (the fire is the light of the room before the power)
-    # integ17 (3 Dec 2026): the barrel fire (k 0) 1.3 -> 0.45 and the stash fire (k 2) 0.7 -> 0.5 while the zone level rises +0.5 stop (light_rules.ZONE_LIGHT_LEVEL boneyard
-    # -1.375 -> -0.875). integ16: by_east clipped 3.76 % of its pixels on the cable spool 40 units from the barrel fire, by_fire 0.52 % on the stash 40 units from fire 2;
-    # the rest of the yard sat at p50 0.089. Model on the integ16 frames (integ16/proof/exposure.py shift): p5 0.029, p50 0.103, clip 0.38 % (pass: 0.09-0.13, <= 0.5 %).
-    FIRE_I = (0.45, 0.7, 0.5)
+    # integ17 (3 Dec 2026): the barrel fire (k 0) 1.3 -> 1.0, the zone level back to integ15's -1.25 (light_rules.ZONE_LIGHT_LEVEL). integ16: by_east clipped 3.76 % on the
+    # cable spool 52 units from this fire (its light there is about 100 times a string bulb's). integ16's p50 drop (0.1178 -> 0.0887) was one frame: by_mural4 0.296 -> 0.046,
+    # shot while this light (group flicker: an unbaked runtime light that stutters) was off; the other nine frames moved as the -1/8 stop predicted (within 8 %). Model from the
+    # integ15 and integ16 frames: clip 0.405 %, p50 0.116 with the fire on in by_mural4, 0.093 with it off (pass: 0.09-0.13, clip <= 0.5 %).
+    FIRE_I = (1.0, 0.7, 0.7)
     for k, (x, y) in enumerate(((-3460.0, 2050.0), (-3680.0, 1700.0), (-3060.0, 2500.0))):
         B.light(m, (x, y, F + 44.0), color=(1.0, 0.52, 0.2), radius=360.0 if k == 0 else 240.0, intensity=FIRE_I[k], group='flicker' if k == 0 else 'emergency', zone='boneyard', layer='by_lights', id='by_fire_light_%d' % k)
     B.fixture(m, 'lantern', (-3355.0, 1700.0, F + 35.0), 0.0, kelvin=2200, intensity=0.9, radius=0.9, bake='baked', zone='boneyard', layer='by_lights', id='by_lantern_trestle')

@@ -52,10 +52,10 @@ LIT_VISION = {
 # integ16 (3 Dec 2026, integ15 LEVELS.md: 17/22): the last three misses get a small nudge and the 17 passing zones keep their k.
 # exchange +0.125 (-1.75 -> -1.625) lifts p5 0.0148 to at least 0.015 (p50 0.126). boneyard -0.125 (-1.25 -> -1.375) brings clip 0.514 % down
 # to at most 0.45 % (p50 0.112). sump -0.25 (3.125 -> 2.875) brings clip 0.756 % down to at most 0.45 % (p50 0.104, p5 0.019).
-# integ17 (3 Dec 2026, integ16 LEVELS.md: 19/22): boneyard only. -0.125 gave p50 0.0887 (floor 0.09) with clip 0.463 %: the k step cannot meet both while the fires clip
-# the near frames, so the level rises +0.5 (-1.375 -> -0.875) and the two fires next to the cameras are dimmed at the source (boneyard_yard.lights FIRE_I).
+# integ17 (3 Dec 2026, integ16 LEVELS.md: 19/22): boneyard back to -1.25 (integ15's measured p50 0.1178) and the barrel fire dimmed 1.3 -> 1.0 at the source
+# (boneyard_yard.lights FIRE_I) for the clip. integ16's p50 miss was one frame shot while the flicker-group fire was off (by_mural4), not the -1/8 stop.
 ZONE_LIGHT_LEVEL = {
-    'arcade': 3.75, 'boneyard': -0.875, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+    'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
     'exchange': -1.625, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
     'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
 }
