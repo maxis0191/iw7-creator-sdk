@@ -548,8 +548,12 @@ def lights(m):
     B.fixture(m, 'string_bulbs', (-3250.0, 2320.0, F + 210.0), 0.0, kelvin=2400, intensity=1.0, radius=1.1, group='power', bake='baked', zone='boneyard', layer='by_lights', id='by_string_3')
     B.fixture(m, 'string_bulbs', (-3380.0, 2540.0, F + 200.0), 0.0, kelvin=2400, intensity=0.9, radius=1.1, group='power', bake='baked', zone='boneyard', layer='by_lights', id='by_string_4')
     # fires: the barrel in the circle, a second by the booth, a third at the stash (the fire is the light of the room before the power)
+    # integ17 (3 Dec 2026): the barrel fire (k 0) 1.3 -> 0.45 and the stash fire (k 2) 0.7 -> 0.5 while the zone level rises +0.5 stop (light_rules.ZONE_LIGHT_LEVEL boneyard
+    # -1.375 -> -0.875). integ16: by_east clipped 3.76 % of its pixels on the cable spool 40 units from the barrel fire, by_fire 0.52 % on the stash 40 units from fire 2;
+    # the rest of the yard sat at p50 0.089. Model on the integ16 frames (integ16/proof/exposure.py shift): p5 0.029, p50 0.103, clip 0.38 % (pass: 0.09-0.13, <= 0.5 %).
+    FIRE_I = (0.45, 0.7, 0.5)
     for k, (x, y) in enumerate(((-3460.0, 2050.0), (-3680.0, 1700.0), (-3060.0, 2500.0))):
-        B.light(m, (x, y, F + 44.0), color=(1.0, 0.52, 0.2), radius=360.0 if k == 0 else 240.0, intensity=1.3 if k == 0 else 0.7, group='flicker' if k == 0 else 'emergency', zone='boneyard', layer='by_lights', id='by_fire_light_%d' % k)
+        B.light(m, (x, y, F + 44.0), color=(1.0, 0.52, 0.2), radius=360.0 if k == 0 else 240.0, intensity=FIRE_I[k], group='flicker' if k == 0 else 'emergency', zone='boneyard', layer='by_lights', id='by_fire_light_%d' % k)
     B.fixture(m, 'lantern', (-3355.0, 1700.0, F + 35.0), 0.0, kelvin=2200, intensity=0.9, radius=0.9, bake='baked', zone='boneyard', layer='by_lights', id='by_lantern_trestle')
     B.fixture(m, 'lantern', (-3700.0, 2470.0, F + 14.0), 0.0, kelvin=2200, intensity=0.8, radius=0.8, bake='baked', zone='boneyard', layer='by_lights', id='by_lantern_bed')
     B.fixture(m, 'emergency_beacon', (-3330.0, 1340.0, F), 0.0, group='emergency', bake='baked', zone='boneyard', layer='by_lights', id='by_beacon_elbow')

@@ -46,14 +46,19 @@ class LightLevels(unittest.TestCase):
         self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -5.5, places=6)
         self.assertEqual(fl.lights[2]['intensity'], 1.0)
 
-    def test_integ16_only_the_three_zone_levels_moved(self):
-        # integ15 passed 17/22. Only exchange (p5), boneyard (clip) and sump (clip) move.
-        integ15 = {'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
-                   'exchange': -1.75, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
-                   'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 3.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625}
-        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ15.get(z) != k}
-        self.assertEqual(moved, {'exchange': -1.625, 'boneyard': -1.375, 'sump': 2.875})
-        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ15))
+    def test_integ17_only_boneyard_moved(self):
+        # integ16 passed 19/22 (boneyard p50 0.0887; platform_a and terminus are the controls). Only boneyard moves, +0.5 stop, with its two near fires dimmed.
+        integ16 = {'arcade': 3.75, 'boneyard': -1.375, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+                   'exchange': -1.625, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+                   'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625}
+        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ16.get(z) != k}
+        self.assertEqual(moved, {'boneyard': -0.875})
+        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ16))
+
+    def test_boneyard_fires_dimmed_at_the_source(self):
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'boneyard_yard.py'), encoding='utf-8').read()
+        self.assertIn('FIRE_I = (0.45, 0.7, 0.5)', src)
+        self.assertIn('intensity=FIRE_I[k]', src)
 
     def test_bake_bounces_go_to_the_build_recipe(self):
         s = {'build': {'bake': {'texel': 10.0}}}
