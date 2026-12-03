@@ -199,21 +199,21 @@ q2_refresh_hints()
 {
     q = level.iwz_q2;
     if ( isdefined( q.reportent ) && q.done["23:48"] == 0 )
-        q.reportent sethintstring( q2_hint( "Type the true cause on the report" ) );
+        q.reportent sethintstring( q2_hint( "Hold Use to type the true cause" ) );
     if ( isdefined( q.ribbonent ) && q.done["23:49"] == 0 )
-        q.ribbonent sethintstring( q2_hint( "Cut the inauguration ribbon" ) );
+        q.ribbonent sethintstring( q2_hint( "Knife the inauguration ribbon" ) );
     if ( isdefined( q.leverent ) && q.done["23:51"] == 0 )
-        q.leverent sethintstring( q2_hint( "Set lever 47 back to danger" ) );
+        q.leverent sethintstring( q2_hint( "Hold Use to return lever 47 to danger" ) );
     if ( isdefined( q.hatchent ) && q.done["23:50"] == 0 )
-        q.hatchent sethintstring( q2_hint( "Return the tagged skate key" ) );
+        q.hatchent sethintstring( q2_hint( "Hold Use to return the tagged skate key" ) );
     if ( isdefined( q.punchent ) && q.done["23:52"] == 0 )
-        q.punchent sethintstring( q2_hint( "Punch the Zero token with Pell's punch" ) );
+        q.punchent sethintstring( q2_hint( "Hold Use to punch the Zero token" ) );
     if ( isdefined( q.phoneent ) && q.done["23:53"] == 0 )
-        q.phoneent sethintstring( q2_hint( "Answer the foreman's pay phone" ) );
+        q.phoneent sethintstring( q2_hint( "Hold Use to answer the foreman's phone" ) );
     if ( isdefined( q.tagent ) && q.done["23:54"] == 0 && q.tag == "g2" )
-        q.tagent sethintstring( q2_hint( "Take the DO NOT RESTART tag off G-2" ) );
+        q.tagent sethintstring( q2_hint( "Hold Use to remove the tag from G-2" ) );
     if ( isdefined( q.breakerent ) && q.done["23:54"] == 0 )
-        q.breakerent sethintstring( q2_hint( "Tag the bypass feed breaker" ) );
+        q.breakerent sethintstring( q2_hint( "Hold Use to tag the bypass feed breaker" ) );
 }
 
 // before the token is taken a minute's object tells what is missing (PLACEHOLDER COPY: Neon)
@@ -373,7 +373,7 @@ q2_token_use()
         if ( !q.opened )
         {
             q.refused++;
-            q2_msg( p, "THE BOOTH IS SHUT: THE TERMINUS IS CLOSED", 2.5 );
+            q2_msg( p, "TOKEN BOOTH CLOSED. TERMINUS OUT OF SERVICE.", 2.5 );
             q2_local_sound( p, "purchase_deny" );
             q2_log( "REFUSED token why=closed by=" + p.name );
             continue;
@@ -391,7 +391,7 @@ q2_token_use()
         q.token = "taken";
         self makeunusable();
         q2_local_sound( p, "zmb_item_pickup" );
-        q2_msg_all( "THE ZERO TOKEN: ITS HOLE IS WHERE THE BAR SHOULD BE", 4 );
+        q2_msg_all( "ZERO TOKEN: A HOLE CUT WHERE THE HRT BAR SHOULD BE", 4 );
         q2_tab();
         q2_log( "TOKEN taken by=" + p.name );
         q2_board( "047 - DUE 00:00 - NOW " + q.now );
@@ -444,14 +444,14 @@ q2_report_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "KEEP HOLDING USE TO TYPE", 1.5 );
+            q2_msg( p, "KEEP HOLDING USE TO TYPE THE REPORT", 1.5 );
             continue;
         }
         q.report = "CARRIER";
         self makeunusable();
         q2_sound( self, "zmb_shooting_gal_bell" );
         q2_log( "REPORT reprinted GAS -> CARRIER by=" + p.name );
-        q2_minute( "23:48", "Reprinted the Transit Cop's report on Lodestar letterhead to read CARRIER, ending Port Halcyon's gas-leak cover story.", "INCIDENT CAUSE - CARRIER", p );
+        q2_minute( "23:48", "Retyped the Transit Cop's report on Lodestar letterhead to read CARRIER, replacing the gas-leak cover story.", "INCIDENT CAUSE: CARRIER", p );
     }
 }
 
@@ -582,7 +582,7 @@ q2_ribbon_cut( p, how )
     }
     q2_sound( q.ribbonent, "zmb_shooting_gal_bell" );
     q2_log( "RIBBON cut how=" + how + " by=" + p.name );
-    q2_minute( "23:49", "Severed the uncut inauguration ribbon at the platform gate, dropping the gala bunting and finishing Dellinger's stalled ceremony.", "INAUGURATION - CONCLUDED", p );
+    q2_minute( "23:49", "Cut the inauguration ribbon at the platform gate and concluded HRT Chairman Dellinger's stalled ceremony.", "INAUGURATION: CONCLUDED", p );
 }
 
 // ---------------------------------------------------------------------------------------------- 23:51 the Signal Cabin: lever 47
@@ -617,7 +617,7 @@ q2_lever_use()
         }
         if ( !q2_road_set() )
         {
-            q2_refuse( p, "road", "THE ROAD IS NOT SET: LEVER 47 WILL NOT MOVE" );
+            q2_refuse( p, "road", "ROAD NOT SET: LEVER 47 WILL NOT MOVE" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -627,7 +627,7 @@ q2_lever_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "HOLD USE TO SET LEVER 47 BACK", 1.5 );
+            q2_msg( p, "HOLD USE TO RETURN LEVER 47 TO DANGER", 1.5 );
             continue;
         }
         q.lever47 = "danger";
@@ -635,7 +635,7 @@ q2_lever_use()
         self makeunusable();
         q2_sound( self, "trap_waterfall_valve" );
         q2_log( "LEVER47 danger by=" + p.name );
-        q2_minute( "23:51", "Lever 47 was returned to danger in the order shown by the eight moving levers. The signal road behind run 047 finally closed.", "LEVER 47 RESTORED TO DANGER", p );
+        q2_minute( "23:51", "Returned lever 47 to danger in the Signal Cabin and closed the signal road behind Run 047.", "LEVER 47: SET TO DANGER", p );
     }
 }
 
@@ -676,14 +676,14 @@ q2_hatch_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "HOLD USE TO HAND THE KEY IN", 1.5 );
+            q2_msg( p, "HOLD USE TO TURN IN THE SKATE KEY", 1.5 );
             continue;
         }
         q.key = "handed";
         self makeunusable();
         q2_sound( self, "zmb_shooting_gal_bell" );
         q2_log( "HATCH key handed in by=" + p.name );
-        q2_minute( "23:50", "Handed the Roller's tagged skate key into Heel & Key's lost property hatch, closing the unclaimed ledger of the 23:47.", "LOST PROPERTY - ACCOUNTED", p );
+        q2_minute( "23:50", "Turned in the Roller's tagged skate key at Heel & Key's hatch to close the 23:47 lost property ledger.", "LOST PROPERTY: ACCOUNTED", p );
         // the key goes into the hatch (north, through the counter's face) and is gone
         self moveto( self.origin + ( 0, 18, 2 ), 0.7, 0.2, 0.2 );
         wait 0.8;
@@ -728,7 +728,7 @@ q2_punch_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "HOLD USE TO PUNCH THE TOKEN", 1.5 );
+            q2_msg( p, "HOLD USE TO PUNCH THE ZERO TOKEN", 1.5 );
             continue;
         }
         q.punch = "punched";
@@ -740,8 +740,8 @@ q2_punch_use()
         wait 0.3;
         self moveto( self.iwz_base, 0.15 );
         // PLACEHOLDER COPY (Neon): the note under the punch, stand-in for the Inspector who does not exist yet
-        q2_msg_all( "A NOTE UNDER THE PUNCH: PELL IS NOT HERE. PUNCH IT YOURSELF.", 4 );
-        q2_minute( "23:52", "Used Horace Pell's brass punch on the Zero token. After 31 years on the Rapid, the Night Inspector finally validated the automated era's first ticket.", "FIRST FARE VALIDATED", p );
+        q2_msg_all( "NOTE UNDER PUNCH: NOT HERE. PUNCH IT YOURSELF. - H. PELL", 4 );
+        q2_minute( "23:52", "Punched the Zero token with Night Inspector Horace Pell's brass punch to validate the first automated fare.", "FIRST FARE: VALIDATED", p );
     }
 }
 
@@ -811,7 +811,7 @@ q2_phone_ring()
     q.ringready = 0;
     q.rings++;
     q2_log( "RING the last zombie: the foreman's phone rings (" + q.rings + ")" );
-    e sethintstring( "Answer the foreman's pay phone" );
+    e sethintstring( "Hold Use to answer the foreman's phone" );
     t = 0;
     k = 0;
     while ( q.phone == "ringing" && t < 25 )
@@ -834,7 +834,7 @@ q2_phone_ring()
     if ( q.phone == "silent" )
     {
         e rotateto( e.iwz_ang, 0.1 );
-        e sethintstring( q2_hint( "Answer the foreman's pay phone" ) );
+        e sethintstring( q2_hint( "Hold Use to answer the foreman's phone" ) );
     }
 }
 
@@ -871,7 +871,7 @@ q2_phone_use()
             self moveto( self.iwz_base + anglestoforward( self.iwz_ang ) * 4, 0.3 );
             q2_log( "PHONE lifted by=" + p.name );
             // PLACEHOLDER COPY (Neon): the foreman's call, heard for three seconds
-            q2_msg_all( "...THE LINE HISSES. A TIRED VOICE: CALL BACK. CALL BACK THE NIGHT FOREMAN.", 3 );
+            q2_msg_all( "THE LINE HISSES: CALL BACK. CALL BACK THE NIGHT FOREMAN.", 3 );
             if ( !q2_listen( p, self, 3 ) )
             {
                 q.phone = "silent";
@@ -881,7 +881,7 @@ q2_phone_use()
             }
             q.phone = "heard";
             q.listened = 1;
-            self sethintstring( "Hang up the foreman's pay phone" );
+            self sethintstring( "Hold Use to hang up the foreman's phone" );
             q2_log( "PHONE heard out (3 s)" );
             continue;
         }
@@ -897,7 +897,7 @@ q2_phone_use()
             self makeunusable();
             q2_sound( self, "zmb_shooting_gal_bell" );
             q2_log( "PHONE hung up by=" + p.name );
-            q2_minute( "23:53", "The foreman's ringing pay phone was lifted, heard out, and hung back up. The Car Barn's last night-shift call finally closed.", "NIGHT FOREMAN CALL COMPLETE", p );
+            q2_minute( "23:53", "Answered, heard out, and hung up the foreman's pay phone, ending the Car Barn's last night-shift call.", "NIGHT FOREMAN: CALL CLOSED", p );
         }
     }
 }
@@ -977,7 +977,7 @@ q2_tag_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "HOLD USE TO TAKE THE TAG OFF G-2", 1.5 );
+            q2_msg( p, "HOLD USE TO REMOVE THE TAG FROM G-2", 1.5 );
             continue;
         }
         q.tag = "carried";
@@ -985,7 +985,7 @@ q2_tag_use()
         self hide();
         q2_local_sound( p, "zmb_item_pickup" );
         // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "G-2'S TAG: DO NOT RESTART. THE BYPASS FEED IS STILL BRIDGED.", 4 );
+        q2_msg_all( "G-2 TAG: DO NOT RESTART. BYPASS FEED REMAINS BRIDGED.", 4 );
         q2_log( "TAG taken off G-2 by=" + p.name );
         q2_refresh_hints();
     }
@@ -1007,7 +1007,7 @@ q2_breaker_use()
         }
         if ( q.tag != "carried" )
         {
-            q2_refuse( p, "notag", "THE BREAKER NEEDS A TAG: TAKE IT OFF G-2" );
+            q2_refuse( p, "notag", "BREAKER REQUIRES A TAG: REMOVE IT FROM G-2" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1017,7 +1017,7 @@ q2_breaker_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            q2_msg( p, "HOLD USE TO PIN THE TAG ON THE BREAKER", 1.5 );
+            q2_msg( p, "HOLD USE TO TAG THE BYPASS FEED BREAKER", 1.5 );
             continue;
         }
         q.tag = "breaker";
@@ -1040,6 +1040,6 @@ q2_breaker_use()
             q.lit--;
         }
         q2_log( "BYPASS lamps dark (" + q.lit + " lit)" );
-        q2_minute( "23:54", "The DO NOT RESTART tag was moved from Generator G-2 onto the bypass feed breaker. Lodestar's shortcut feed finally went dark.", "BYPASS FEED ISOLATED - DARK", p );
+        q2_minute( "23:54", "Moved the DO NOT RESTART tag from Generator G-2 to the bypass breaker and cut Lodestar's shortcut feed.", "BYPASS FEED: DE-ENERGIZED", p );
     }
 }
