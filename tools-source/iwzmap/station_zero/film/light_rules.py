@@ -43,11 +43,20 @@ LIT_VISION = {
 # a small k takes the clip down. terminus: k = 0 on purpose: its vision is AUTO exposure (terminus.py, tonemapAutoExposureAdjust -0.8, mean 0.45 by design), which would undo any
 # change of light; a zone in no entry (and light in no zone) is k = 0. Applied by Studio (Doc.expand -> expand.scale_lights_by_zone): only lights, never emissive surfaces,
 # lit models, fx, sun or sky.
+# integ13 (3 Dec 2026, LEVELS.md: 14/22 pass) -> integ14: only the six real misses move, the 14 passing zones keep their k. arcade +0.5 (3.0 -> 3.5) and sump +0.5 (2.625 ->
+# 3.125), each with motivated fixture fill for the black floor (arcade_shell.py column lamps, sump_hall.py / sump_furnish.py pool reach); boneyard -0.375 (p50 0.146, clip
+# 0.77 %), exchange -0.875 (p50 0.215, clip 0.57 %), converter_hall -0.625 (p50 0.162), parlour -0.75 (p50 0.166). LEVELS.md's model suggested larger cuts (exchange -1.75,
+# converter_hall -0.875, parlour -1.0): these are the lead's smaller steps, to land near p50 0.115 without overshooting with the 4th bounce added in the same build.
 ZONE_LIGHT_LEVEL = {
-    'arcade': 3.0, 'boneyard': -0.625, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.0, 'cordon': 1.5, 'esc_east': 0.75,
-    'exchange': -0.375, 'fare_annex': 0.875, 'parlour': -4.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
-    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.625, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
+    'arcade': 3.5, 'boneyard': -1.0, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.625, 'cordon': 1.5, 'esc_east': 0.75,
+    'exchange': -1.25, 'fare_annex': 0.875, 'parlour': -5.25, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 3.125, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
 }
+
+# integ14 (3 Dec 2026): indirect bounces of the station's bake, 3 -> 4. The bounces that reach lmbake are the BUILD RECIPE's (the base's build.json `bake.bounces`, 3; Studio's
+# bake.recipe_job puts it in the job and lmbake takes it over layout.json `lighting.bounces`), so the document sets settings['build']['bake']['bounces'] (Studio emit.write_recipe
+# merges settings.build over the base's build.json key by key: rays 256, denoise 1 and lights 'dark' stay). Cost: the gather/indirect stage was 1153 s of integ13's 1462 s bake.
+BAKE_BOUNCES = 4
 
 
 def apply_zone_levels(settings, levels=None):
@@ -62,6 +71,14 @@ def apply_zone_levels(settings, levels=None):
     zl = {z: float(k) for z, k in (levels if levels is not None else ZONE_LIGHT_LEVEL).items() if k}
     settings.setdefault('light_rules', {})['zone_level'] = zl
     return zl
+
+
+def apply_bake_bounces(settings, bounces=BAKE_BOUNCES):
+    """set the bake's indirect bounces in the document's build recipe (settings['build']['bake']['bounces'], merged over the base's build.json) -> the bake section"""
+    b = settings.setdefault('build', {})
+    bk = b.setdefault('bake', {})
+    bk['bounces'] = int(bounces)
+    return bk
 
 
 def apply_lit(settings, keys=None):

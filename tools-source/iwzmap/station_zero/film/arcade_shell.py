@@ -248,6 +248,13 @@ def ceiling(m):
         ids = fix(m, 'ceiling_tube', (x, y, GRID_Z - 3.0), kelvin=3900, intensity=strength, radius=0.95, id='arc_seating_' + name)
         m.update(ids[1], inner=28.0, outer=58.0, shadows=True)
     fix(m, 'wall_sconce', (-1690.0, YS + 0.5, GRID_Z - 56.0), 90.0, kelvin=3400, intensity=0.09, radius=0.9, id='arc_ceiling_sconce')
+    # integ14: the floor round the island seating and the colonnade line read near black (arcade 22 % under 0.03, `arc_south_wall`: benches and floor in the lower half).
+    # A caged bulkhead low on the NORTH face of each inner column (z 56), aimed down at the floor 150 north of the colonnade: it lights the benches' floor and the walk, and
+    # faces away from the poster wall (south) so the posters keep their one downlight. Fill, baked; small strength (the zone is at k +3.5).
+    for k, x in enumerate(COLS[1:-1]):
+        ids = fix(m, 'bulkhead', (x, COL_Y + COL_W / 2.0, 56.0), 90.0, role='hall', kelvin=3400, intensity=0.08, radius=0.9, id='arc_col_fill_%d' % k)
+        aim(m, ids, (x, COL_Y + 150.0, 0.0))
+        m.update(ids[1], inner=35.0, outer=80.0)
 
 
 # ================================================================================================ the shop row

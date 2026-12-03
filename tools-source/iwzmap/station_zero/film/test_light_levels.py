@@ -23,7 +23,7 @@ class LightLevels(unittest.TestCase):
     def test_table_names_are_real_zones_and_in_range(self):
         vz = {z for s in zone_visions.SECTIONS for z, _ in s['zones']}
         for z, k in LR.ZONE_LIGHT_LEVEL.items():
-            self.assertTrue(-4.5 <= k <= 3.0, z)
+            self.assertTrue(-5.5 <= k <= 3.5, z)
             self.assertTrue(z in vz or z in ('tunnel_e', 'terminus'), z)
         self.assertEqual(LR.ZONE_LIGHT_LEVEL['platform_a'], 0.0)
 
@@ -31,8 +31,8 @@ class LightLevels(unittest.TestCase):
         s = {}
         zl = LR.apply_zone_levels(s)
         self.assertNotIn('platform_a', zl)
-        self.assertEqual(s['light_rules']['zone_level']['arcade'], 3.0)
-        self.assertEqual(zl['parlour'], -4.5)
+        self.assertEqual(s['light_rules']['zone_level']['arcade'], 3.5)
+        self.assertEqual(zl['parlour'], -5.25)
 
     @unittest.skipIf(X is None, 'studio not importable')
     def test_arcade_and_parlour_lights_scaled_outside_unchanged(self):
@@ -42,9 +42,40 @@ class LightLevels(unittest.TestCase):
                   [{'name': 'arcade', 'box': [-3000, 3736, -16, -1200, 4600, 270]},
                    {'name': 'parlour', 'box': [-3800, 2400, -400, -2050, 3600, 120]}])
         self.assertEqual(X.scale_lights_by_zone(fl, LR.ZONE_LIGHT_LEVEL), {'arcade': 1, 'parlour': 1})
-        self.assertEqual(fl.lights[0]['intensity'], 8.0)
-        self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -4.5, places=6)
+        self.assertAlmostEqual(fl.lights[0]['intensity'], 2.0 ** 3.5, places=5)
+        self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -5.25, places=6)
         self.assertEqual(fl.lights[2]['intensity'], 1.0)
+
+    def test_integ14_only_the_six_misses_moved(self):
+        # integ13 (LEVELS.md) passed 14/22: those 14 keep their k; only the six real misses move
+        integ13 = {'arcade': 3.0, 'boneyard': -0.625, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.0, 'cordon': 1.5, 'esc_east': 0.75,
+                   'exchange': -0.375, 'fare_annex': 0.875, 'parlour': -4.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
+                   'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.625, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625}
+        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ13.get(z) != k}
+        self.assertEqual(moved, {'arcade': 3.5, 'sump': 3.125, 'boneyard': -1.0, 'exchange': -1.25, 'converter_hall': -3.625, 'parlour': -5.25})
+        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ13))
+
+    def test_bake_bounces_go_to_the_build_recipe(self):
+        s = {'build': {'bake': {'texel': 10.0}}}
+        bk = LR.apply_bake_bounces(s)
+        self.assertEqual(LR.BAKE_BOUNCES, 4)
+        self.assertEqual(s['build']['bake'], {'texel': 10.0, 'bounces': 4})
+        self.assertIs(bk, s['build']['bake'])
+        s2 = {}
+        LR.apply_bake_bounces(s2)
+        self.assertEqual(s2, {'build': {'bake': {'bounces': 4}}})
+
+    @unittest.skipIf(X is None, 'studio not importable')
+    def test_bounces_survive_the_recipe_merge_over_the_base(self):
+        try:
+            from compile import recipe as R
+        except ImportError:
+            self.skipTest('studio compile.recipe not importable')
+        base = {'version': R.VERSION, 'bake': {'lights': 'dark', 'rays': 256, 'bounces': 3, 'denoise': 1}}
+        s = {}
+        LR.apply_bake_bounces(s)
+        out = R.merge(base, dict({'version': R.VERSION}, **s['build']))
+        self.assertEqual(out['bake'], {'lights': 'dark', 'rays': 256, 'bounces': 4, 'denoise': 1})
 
 
 if __name__ == '__main__':

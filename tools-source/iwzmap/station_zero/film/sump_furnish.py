@@ -225,13 +225,24 @@ def furnish(m, SH):
     # ------------------------------------------------------------------ light: pools of it on the water. A sagging string of party bulbs across the pool and work lamps at the stations
     # pools on the water: three work lamps hung low over the pool on chains, and one rim light on the back (east) wall
     for k, (lx, ly) in enumerate(((3960.0, 430.0), (3960.0, -80.0))):  # lead 3 Dec: third bulb dropped, bulbs lower and tighter so they pool on the water, not a disc on the vault
-        B.fixture(m, 'bare_bulb', (lx, ly, -240.0), 0.0, kelvin=3200, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=0.9, radius=0.7)
+        # integ14: the baker's reach is the document radius x 2.5 (layout_lights) with window (1 - (d/R)^4)^2. At radius 0.7 (R 221 after the catalogue's 0.55) the water
+        # 168 below got 0.44 of the light under the bulb and nothing past 144 to the side: a small dim pool. 1.25 (R 395): 0.94 under the bulb, the pool reaches 357 to the side
+        B.fixture(m, 'bare_bulb', (lx, ly, -240.0), 0.0, kelvin=3200, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_water_lamp_%d' % k, intensity=0.9, radius=1.25)
         ch, _u = SH.G.cylinder((lx, ly, -240.0), (lx, ly, -66.0), 1.2, segs=6)
         S.add(SH.MAT['black'], ch)
     for k, ry in enumerate((140.0, 300.0, 460.0)):
-        B.fixture(m, 'wall_led', (ex, ry, -290.0), 180.0, kelvin=3000, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_rim_east_%d' % k, intensity=0.3, radius=0.7)
-    B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench')
+        # integ14: the rim LEDs' axis fell 1 in 4 and met the water about 470 away, past their baker reach (R 289): their beams lit the far walls, not the water. Aimed down
+        # at the water's east strip (266 away) with radius 1.1 (R 454)
+        ids = B.fixture(m, 'wall_led', (ex, ry, -290.0), 180.0, kelvin=3000, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_rim_east_%d' % k, intensity=0.3, radius=1.1)
+        for lid in ids[1:]:
+            o = m.get(lid)['origin']
+            d = [4440.0 - o[0], ry - o[1], SH.WATER - o[2]]
+            n = math.sqrt(sum(c * c for c in d))
+            m.update(lid, dir=[round(c / n, 4) for c in d])
+    # integ14: the bench lantern (2200 K omni, 24 off the west wall) is the warm hot patch at the right edge of `sump_pool` (pixel ~1246,307): 1.0 -> 0.55 and a shorter reach,
+    # so with the zone's +0.5 stop it is 0.78 of before
+    B.fixture(m, 'lantern', (wx + 4.0, -330.0, CAT + 44.0 * 1.3), 0.0, group='flicker', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_bench', intensity=0.55, radius=0.8)
     B.fixture(m, 'desk_lamp', (3960.0, ny + 6.0, CAT + 36.0 * 1.3), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_table', intensity=0.4)
-    B.fixture(m, 'hanging_lantern', (tx, -150.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.3)
+    B.fixture(m, 'hanging_lantern', (tx, -150.0, rz - 26.0), 0.0, group='power', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_hoist', intensity=0.22)   # integ14: 0.3 -> 0.22, the hot oval on the vault over the hoist (zone +0.5 stop)
     SH.REPORT['furnish'] = {'placed': F.placed, 'skipped': F.skipped, 'unknown': sorted(set(F.unknown)), 'by_model': F.n}
     return F

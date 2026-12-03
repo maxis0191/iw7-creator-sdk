@@ -246,10 +246,22 @@ def signs(m):
     BH.sign(m, 'HIGH_WATER', (4200.0, IY0 + 0.2, CAT + 90.0), (0.0, 1.0, 0.0), (60.0, 14.0), layer='sump_dress')
 
 
+def _aim(m, ids, target):
+    """point a fixture's spot light(s) at a point (the direction only: the light stays at its model)"""
+    for lid in ids[1:]:
+        o = m.get(lid)['origin']
+        d = [target[i] - o[i] for i in range(3)]
+        n = math.sqrt(sum(c * c for c in d))
+        m.update(lid, dir=[round(c / n, 4) for c in d])
+
+
 def lights(m):
     m.use('sump_lights')
-    for k, (x, y) in enumerate(((3700.0, 600.0), (3900.0, 520.0), (4300.0, 700.0), (3700.0, -330.0), (4200.0, -330.0), (4560.0, 260.0), (3560.0, 80.0))):
-        B.fixture(m, 'caged_bar', (x, y, SPRING + 24.0), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_%d' % k, kelvin=4300, intensity=0.6)
+    # integ14: lamp 3 stood 54 off the south wall and its cone made the hot wall at the right of `sump_pool` (projected at pixel ~1080,164 of that camera; zone clip 0.41 %):
+    # 40 further off the wall and 0.6 -> 0.4, so with the zone's +0.5 stop it gives 0.57 of the old 0.6
+    for k, (x, y, s) in enumerate(((3700.0, 600.0, 0.6), (3900.0, 520.0, 0.6), (4300.0, 700.0, 0.6), (3700.0, -290.0, 0.4), (4200.0, -330.0, 0.6), (4560.0, 260.0, 0.6),
+                                   (3560.0, 80.0, 0.6))):
+        B.fixture(m, 'caged_bar', (x, y, SPRING + 24.0), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lamp_%d' % k, kelvin=4300, intensity=s)
     # Caged maintenance lamps on the dark catwalk returns and the pump-side bay.
     fills = (('west_walk', IX0, 365.0, 0.0, 0.46),
              ('east_return', IX1, -245.0, 180.0, 0.42),
@@ -258,9 +270,16 @@ def lights(m):
         ids = B.fixture(m, 'bulkhead', (x, y, CAT + 105.0), yaw, kelvin=3650, intensity=strength, radius=1.2,
                         group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_fill_' + name)
         m.update(ids[1], inner=26.0, outer=58.0, shadows=True)
+    # integ14: the pool floor in front of `sump_pool` was a black field (31 % of the zone under 0.03). A bulkhead on the west wall over the north-west pool corner, aimed
+    # down at the water: its cone clears the lip (z -322 at the lip's x 3612, lip top -384), baker reach R 465 (radius 1.3 x 0.55 x 2.5) against a 266 throw. The water bulbs and the east rim LEDs
+    # (sump_furnish.py) now light the water too.
+    ids = B.fixture(m, 'bulkhead', (IX0, 560.0, CAT + 96.0), 0.0, kelvin=3650, intensity=0.4, radius=1.3, group='emergency', bake='baked', zone='sump',
+                    layer='sump_lights', id='sump_fill_pool_w')
+    _aim(m, ids, (3760.0, 540.0, WATER))
+    m.update(ids[1], inner=30.0, outer=70.0, shadows=True)
     B.fixture(m, 'emergency_beacon', (3530.0, 700.0, LAND), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_beacon_landing')
     B.fixture(m, 'lantern', (4050.0, -330.0, CAT), 0.0, group='emergency', bake='baked', zone='sump', layer='sump_lights', id='sump_lantern_culvert')
-    REPORT['lights'] = 9 + len(fills)
+    REPORT['lights'] = 10 + len(fills)
 
 
 def gameplay(m):
