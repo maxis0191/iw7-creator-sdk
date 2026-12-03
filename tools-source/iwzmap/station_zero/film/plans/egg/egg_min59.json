@@ -285,7 +285,7 @@
   {
    "do": "expect",
    "that": "probe:z2b.items",
-   "eq": "STRAND'S_EIGHTH_TAPE",
+   "eq": "DR._STRAND'S_TAPE_8",
    "why": "the Tab screen lists the tape"
   },
   {

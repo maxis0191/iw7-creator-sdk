@@ -288,7 +288,7 @@
   {
    "do": "expect",
    "that": "probe:k3a.items",
-   "eq": "KINGS'_CYAN_CAN",
+   "eq": "KINGS'_CYAN_PAINT_CAN",
    "why": "the Tab screen lists the can"
   },
   {
