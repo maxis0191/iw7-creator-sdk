@@ -264,6 +264,15 @@ def gameplay(m):
     ids.append(_spawn(m, (4000.0, 120.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_a'))        # out of the water
     ids.append(_spawn(m, (3900.0, 520.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_b'))
     ids.append(_spawn(m, (4460.0, -100.0, FLOOR), 90.0, layer='sump_gameplay', id='sump_spawn_pool_c'))
+    # S1 (3 Dec 2026): four more for the design conformance (10): two risers from the pool by the north lip and the east end, a third wall vent on the east wall, a ceiling hatch over the north catwalk
+    ids.append(_spawn(m, (3960.0, 640.0, FLOOR), 270.0, layer='sump_gameplay', id='sump_spawn_pool_d'))
+    ids.append(_spawn(m, (4440.0, 560.0, FLOOR), 180.0, layer='sump_gameplay', id='sump_spawn_pool_e'))
+    ids.append(_spawn(m, (IX1 - 48.0, -120.0, CAT), 180.0, kind='wall', layer='sump_gameplay', id='sump_spawn_vent_2'))
+    ids.append(_spawn(m, (4040.0, 744.0, -112.0), 270.0, kind='ceiling', layer='sump_gameplay', id='sump_spawn_hatch'))
+    S.add(MAT['black'], _box(4010.0, 716.0, -118.0, 4070.0, 772.0, -111.0, c=0.4, top=0.4))                 # the hatch's dark frame in the vault
+    x = IX1 - 1.0
+    S.add(MAT['black'], _box(x - 4.0, -156.0, CAT + 10.0, x, -84.0, CAT + 66.0, c=0.4, top=0.4))
+    S.add(MAT['vent'], P.quad((x - 4.2, -152.0, CAT + 13.0), (x - 4.2, -88.0, CAT + 13.0), (x - 4.2, -88.0, CAT + 63.0), (x - 4.2, -152.0, CAT + 13.0 + 50.0)))
     # pump housings: wall vents behind the pumps on the east wall
     for k, y in enumerate((140.0, 460.0)):
         x = IX1 - 1.0

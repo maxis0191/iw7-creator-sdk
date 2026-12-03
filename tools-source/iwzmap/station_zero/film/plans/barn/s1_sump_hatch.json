@@ -1,0 +1,69 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "s1_sump_hatch",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "S1 conformance: Sump spawner hatch at [4040, 744, -112]",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3580,
+    860,
+    -319
+   ],
+   "yaw": 270,
+   "snap": true
+  },
+  {
+   "do": "use",
+   "name": "door",
+   "kind": "debris_1500",
+   "near": [
+    3580,
+    840,
+    -296
+   ]
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_sump_hatch",
+   "at": [
+    4040,
+    744,
+    -112
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_sump_hatch",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_sump_hatch.reached",
+   "why": "zombies from the new Sump spawner hatch reach the player at the catwalk door",
+   "eq": 2
+  }
+ ]
+}

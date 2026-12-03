@@ -1,0 +1,69 @@
+{
+ "schema": "iw7.gamelab-plan/1",
+ "name": "s1_sump_pool_e",
+ "map": "cp_iwz",
+ "conditions": "quiet",
+ "libraries": [
+  "g1probe",
+  "szi1"
+ ],
+ "about": "S1 conformance: Sump spawner pool_e at [4440, 560, -416]",
+ "steps": [
+  {
+   "do": "waves",
+   "on": false
+  },
+  {
+   "do": "money",
+   "value": 30000
+  },
+  {
+   "do": "tp",
+   "at": [
+    3580,
+    860,
+    -319
+   ],
+   "yaw": 270,
+   "snap": true
+  },
+  {
+   "do": "use",
+   "name": "door",
+   "kind": "debris_1500",
+   "near": [
+    3580,
+    840,
+    -296
+   ]
+  },
+  {
+   "do": "wait",
+   "s": 1
+  },
+  {
+   "do": "spawn",
+   "tag": "z_sump_pool_e",
+   "at": [
+    4440,
+    560,
+    -416
+   ],
+   "count": 2,
+   "place": false
+  },
+  {
+   "do": "chase",
+   "tag": "z_sump_pool_e",
+   "s": 90,
+   "reach": 96,
+   "allow_partial": true
+  },
+  {
+   "do": "expect",
+   "that": "chase:z_sump_pool_e.reached",
+   "why": "zombies from the new Sump spawner pool_e reach the player at the catwalk door",
+   "eq": 2
+  }
+ ]
+}
