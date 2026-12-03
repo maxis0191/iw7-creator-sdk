@@ -355,8 +355,8 @@ def upper(m):
     for x, wy, yaw, key, default in boards:
         nrm = (0.0, 1.0, 0.0) if wy == HY0 else (0.0, -1.0, 0.0)
         wy2 = wy + 0.6 * nrm[1]
-        K.rbox([x - 34.0, wy2 - (0.0 if nrm[1] > 0 else 3.0), ZD + 160.0, x + 34.0, wy2 + (3.0 if nrm[1] > 0 else 0.0), ZD + 210.0], MAT['wood'], c=0.5)
-        B.sign(m, text=EC.copy(key, default), at=(x, wy2 + 3.2 * nrm[1], ZD + 183.0), normal=nrm, size=(60.0, 44.0), font='georgia', color=[0.1, 0.08, 0.06],
+        K.rbox([x - 42.0, wy2 - (0.0 if nrm[1] > 0 else 3.0), ZD + 160.0, x + 42.0, wy2 + (3.0 if nrm[1] > 0 else 0.0), ZD + 210.0], MAT['wood'], c=0.5)
+        B.sign(m, text=EC.copy(key, default), at=(x, wy2 + 3.2 * nrm[1], ZD + 183.0), normal=nrm, size=(76.0, 44.0), font='georgia', color=[0.1, 0.08, 0.06],
                background=[0.88, 0.84, 0.7], layer='conv_joinery', id='conv_sign_' + key)
     put(m, 'decor_wall_clock_02', 3017.0 + 0.0, 2870.0, z=ZD + 258.0 - 8.564 * 3, yaw=0.0, scale=3.0)
     put(m, 'decor_wall_clock_02', 4175.0, 2880.0, z=ZD + 258.0 - 8.564 * 3, yaw=180.0, scale=3.0)
