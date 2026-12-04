@@ -176,6 +176,10 @@ What the split would give (**predicted, unmeasured**): the base is built once pe
 assembly key; a map's own build is compile 7 s + a handful of files + a zone step on ~9,000 mostly reference rows and the world
 (guess: under 10 s) + a small ff to copy: **about 20 s**, the T2 target.
 
+### 3b. Reference usermaps: `build-blend.ps1 -Reference`
+
+The map fastfile holds only the map's own assets; `<Map>.base` (`techsets_cp_zmb resident`, `cp_zmb resident`, then `!<type> <name>` lines) makes the game load stock cp_zmb beside it. `reference_zone.py` (classification vendored from Studio's `refbuild.py`) rewrites the zone csv right before `-buildzone`: world types, rows carrying the map name, rows no base zone holds, and stock-named files the build rewrote (one link) stay; the rest become references. The map's lightmaps get names of their own, and rawfile/stringtable/netconststrings assets whose content differs from stock become `!` lines. Never ship a full fastfile next to a `.base` (the game loads the stock zone twice: grey HUD images, dark world); a build without `-Reference` deletes a stale `.base`. Report: `<UmOut>.reference.json`.
+
 ## 4. A map of its own (A7)
 
 `build-blend.ps1` took one fixed identity from Station Zero: every Blender map built as `cp_iwz` with Station Zero's arena file

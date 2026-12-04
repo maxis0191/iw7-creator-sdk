@@ -19,6 +19,8 @@ param(
   [switch]$Incremental,                                                                               # no effect: incremental assembly is the default (kept for old command lines)
   [switch]$QuickKey,                                                                                 # key the stock dumps by a stamp (frozen reference dumps: milliseconds) instead of listing every file (about 15 s)
   [switch]$FullAssemble,                                                                              # assemble everything: ignore the kept tree even when its key matches
+  [switch]$Reference,                                                                                 # REFERENCE usermap (like Studio): <Map>.ff holds only the map's own assets, <Map>.base loads stock cp_zmb resident beside it, `!` lines for stock-named assets the map changed (reference_zone.py)
+  [switch]$BasePlain,                                                                                 # with -Reference: plain zone names in <Map>.base instead of the `resident` lines
   [switch]$GatesOnly,                                                                                 # run the offline gates and stop (no ZoneTool)
   [string]$PerkMachines=(& "$PSScriptRoot\machine.ps1" Runtime 'iwz-stage2\level\p1\machines\port'),   # the four authored new-perk machines (kept: the level script calls the perk module, perks\README.md)
   [string]$DeadeyeImage=(& "$PSScriptRoot\machine.ps1" Runtime 'iwz-stage2\assets\dumps\cp_disco\images\cp_zmb_perk_icon_deadeye.iw7Image'),
@@ -47,6 +49,7 @@ param(
 #                     build_art.py prepares the zone, zonetool -buildzone <Map>_art; <Map>.arena is generated (map_identity.py) unless -Arena
 # Identity: the map name comes from layout.json "map" (the exporter's iwz_map) unless -Map says it; every name below follows it
 #   (docs/MAP-BUILD-LOOP.md lists the places). Two maps built to two usermap dirs sit side by side.
+#   -Reference: reference usermap (see reference_zone.py): own assets only in <Map>.ff, <UmOut><Map>.base, <UmOut>.reference.json (rows kept/referenced, `!` lines). Never mix a full .ff with a .base.
 # Output: <UmOut>\<Map>.ff, <UmOut>\<Map>_art.ff, <UmOut>\<Map>.arena, <UmOut>.build.json (seconds per stage), <UmOut>.volume_check.json, <UmOut>.compile.log.
 $ErrorActionPreference='Stop'
 $S=$PSScriptRoot; $W=$Work; $D=$TemplateDump
@@ -146,8 +149,8 @@ $sub=[ordered]@{}; $ts=Get-Date
 function Mark([string]$Name){ $script:sub[$Name]=[math]::Round(((Get-Date)-$script:ts).TotalSeconds,1); $script:ts=Get-Date }
 $dumpList=@("$D\patch_cp_zmb","$D\techsets_cp_zmb","$D\techsets_global_cp","$D\techsets_global","$D\cp_zmb")
 $mk=if($QuickKey){ '--stamp' } else { '--manifest' }     # every stock dump below: full listing (about 15 s for 136k files) or the quick stamp (see assemble_key.py)
-$kp=@('--text',"map=$Map",'--text',"IWZ_FULL_STOCK=$env:IWZ_FULL_STOCK",'--text',"IWZ_KEEP_STOCK_REFS=$env:IWZ_KEEP_STOCK_REFS",
-  '--file',$ZoneToolExe,'--file',"$S\assemble.py",'--file',"$S\sz2_assemble.py",'--file',"$S\kit_import.py",'--tree',"$S\perks",'--tree',"$S\content")
+$kp=@('--text',"map=$Map",'--text',"reference=$([bool]$Reference)",'--text',"IWZ_FULL_STOCK=$env:IWZ_FULL_STOCK",'--text',"IWZ_KEEP_STOCK_REFS=$env:IWZ_KEEP_STOCK_REFS",
+  '--file',$ZoneToolExe,'--file',"$S\assemble.py",'--file',"$S\reference_zone.py",'--file',"$S\refbuild.py",'--file',"$S\sz2_assemble.py",'--file',"$S\kit_import.py",'--tree',"$S\perks",'--tree',"$S\content")
 foreach($dp in $dumpList){ $kp+=@($mk,$dp) }
 foreach($td in [IO.Directory]::GetDirectories($D,'techsets_*')){ $rcsv=Join-Path $td ((Split-Path $td -Leaf)+'.csv'); if(Test-Path $rcsv){ $kp+=@('--file',$rcsv) } }
 foreach($kd in $KitDumps){ foreach($kpath in (($kd -split '=',2)[-1] -split ';')){ if($kpath -and (Test-Path -LiteralPath $kpath)){ $kp+=@($mk,$kpath) } } }
@@ -198,6 +201,13 @@ if(!(Test-Path "$W\zonetool\$Map\techsets\ps\null.hlsl.cso")){ [IO.File]::WriteA
 $csv="$W\zone_source\$Map.csv"; $lines=Get-Content $csv
 $req=@('techsets_common','techsets_global','techsets_common_core_mp','techsets_global_core_mp','techsets_common_mp','techsets_global_mp','techsets_common_cp','techsets_global_cp','techsets_cp_zmb')|ForEach-Object {"require,$_"}
 Set-Content $csv (@($lines[0])+$req+$lines[1..($lines.Count-1)]) -Encoding ascii
+if($Reference){
+  # reference usermap: classify the csv (own assets stay, stock rows become references to the base zone), rename the lightmaps, write <Map>.base
+  $ra=@("$W",$Map,'--dumps',$D,'--tree',"$W\zonetool\$Map",'--out-base',"$UmOut\$Map.base",'--emit',$Src,'--json',"$UmOut.reference.json")
+  if($BasePlain){ $ra+='--no-resident' }
+  & $py -I -B "$S\reference_zone.py" @ra
+  if($LASTEXITCODE){ throw 'reference_zone failed' }
+}
 foreach($ext in 'ff','sabl','sabs'){ if(Test-Path "$W\zone\$Map.$ext"){ Remove-Item "$W\zone\$Map.$ext" } }
 [IO.File]::WriteAllText($keyFile,$modKey)
 Mark 'modules'
@@ -208,6 +218,7 @@ $b | Select-String -Pattern 'FATAL|TIMEOUT|ERROR|Successfully compiled' | Select
 if(!(Test-Path "$W\zone\$Map.ff")){ $b | Select-Object -Last 30; throw 'buildzone produced no fastfile' }
 New-Item -ItemType Directory $UmOut -Force | Out-Null
 Copy-Item "$W\zone\$Map.ff" "$UmOut\$Map.ff" -Force
+if(-not $Reference -and (Test-Path "$UmOut\$Map.base")){ Remove-Item "$UmOut\$Map.base" -Force }     # a full fastfile next to a .base would make the game load the stock zone twice
 foreach($ext in 'sabl','sabs'){
   if(Test-Path "$UmOut\$Map.$ext"){ Remove-Item "$UmOut\$Map.$ext" -Force }
   if(Test-Path "$W\zone\$Map.$ext"){ Copy-Item "$W\zone\$Map.$ext" "$UmOut\$Map.$ext" -Force }
