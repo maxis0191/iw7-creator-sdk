@@ -225,7 +225,7 @@ if(-not $NoArt){
     if($LASTEXITCODE){ throw 'make_art failed' }
   }
   foreach($n in "image_$Map","image_${Map}_vote"){ if(-not (Test-Path "$artDir\$n.tga")){ throw "art image missing: $artDir\$n.tga" } }
-  $frontend=if($FrontendDump -and (Test-Path "$FrontendDump\xmodel\zmb_poster_dlc1.xmb")){ @($FrontendDump) } else { @() }
+  $frontend=@(if($FrontendDump -and (Test-Path "$FrontendDump\xmodel\zmb_poster_dlc1.xmb")){ $FrontendDump })   # @(if ...) keeps an array: @(x) returned by if() unrolls to a string and @frontend then splats its characters
   if(-not $frontend){ 'no cp_frontend dump with the poster model: the art zone has the list and vote images only' }
   & $py -I "$S\build_art.py" $W $Map "$W\zonetool\$Map" $artDir @frontend | Select-Object -Last 2
   if($LASTEXITCODE){ throw 'build_art failed' }
