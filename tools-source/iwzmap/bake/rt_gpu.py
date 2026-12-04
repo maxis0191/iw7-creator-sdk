@@ -23,7 +23,7 @@ def _source():
     return Path(__file__).with_name("rt_kernels.cu").read_text(encoding="ascii")
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=5)
 def _kernel(name):
     return cp.RawKernel(_source(), name, backend="nvrtc", options=("--std=c++11",))
 
@@ -165,6 +165,32 @@ def visible(p, q, v0, v1, v2, bmin, bmax, left, right, start, count, order):
         result = cp.empty(n, dtype=out.dtype)
         _launch("visible", n, (_float(p[chunk]), _float(q[chunk]), np.int32(n), nodes, triangles, result))
         result.get(out=out[chunk])
+    return out
+
+
+def gather_radiance_mean(radiance, indices):
+    rows, rays = indices.shape
+    out = np.empty((rows, 3), dtype=np.float32)
+    if not rows:
+        return out
+    if not rays:
+        out.fill(np.nan)
+        return out
+
+    # One radiance upload and a reusable index buffer of at most 128 MiB at
+    # 512 rays per texel. Copy directly from the baker's contiguous arrays.
+    capacity = min(rows, MAX_ROWS, max(1, (32 * 1024 * 1024) // rays))
+    device_rad = cp.empty(radiance.shape, dtype=np.float32)
+    device_rad.set(radiance)
+    device_indices = cp.empty((capacity, rays), dtype=np.int32)
+    device_out = cp.empty((capacity, 3), dtype=np.float32)
+    for start in range(0, rows, capacity):
+        chunk = slice(start, min(start + capacity, rows))
+        count = chunk.stop - chunk.start
+        device_indices[:count].set(indices[chunk])
+        _launch("gather_radiance_mean", count * 32,
+                (device_rad, device_indices, np.int32(count), np.int32(rays), device_out))
+        device_out[:count].get(out=out[chunk])
     return out
 
 

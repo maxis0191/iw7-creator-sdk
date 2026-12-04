@@ -530,8 +530,8 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
 
     # material properties
     mats = w['materials']
-    alb = np.array([cfg.get('albedo', {}).get(m, cfg.get('default_albedo', [0.5, 0.5, 0.5])) for m in mats], float)
-    emi = np.array([cfg.get('emissive', {}).get(m, [0, 0, 0]) for m in mats], float)
+    alb = np.array([cfg.get('albedo', {}).get(m, cfg.get('default_albedo', [0.5, 0.5, 0.5])) for m in mats], np.float32)
+    emi = np.array([cfg.get('emissive', {}).get(m, [0, 0, 0]) for m in mats], np.float32)
 
     # lights
     L = []
@@ -576,43 +576,64 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
                                                               np.where((sd < 0) | (tm < 0), -2, h)))
         return out
 
-    sky = np.array(cfg.get('sky', [0, 0, 0]), float)
+    sky = cfg.get('sky', [0, 0, 0])
     amb = cfg.get('ambient', {})
     fill = np.array(amb.get('color', [0, 0, 0]), float)
     # rays traced in texel chunks and reduced at once to hit texel ids (int32: n x rays x 4 bytes is what stays)
-    idx = np.empty((n, nr_), np.int32); ao = np.empty(n)
+    idx = np.empty((n, nr_), np.int32) if bounces > 0 else None
+    ao = np.empty(n)
     for c0 in range(0, n, 65536):
         c1 = min(n, c0 + 65536)
         htri, hu, hv, hdist, hside = rt.gather_rays(p[c0:c1], nn[c0:c1], tu[c0:c1], tv[c0:c1], nr_, 7 + c0, *S_args)
-        hits = hit_texels(htri, hu, hv, hside)        # -1 sky, -2 back face/occluder (black)
-        idx[c0:c1] = np.where(hits == -1, n, np.where(hits == -2, n + 1, np.where(hits <= -3, n + 2 + (-3 - hits), hits)))
+        if idx is not None:
+            hits = hit_texels(htri, hu, hv, hside)    # -1 sky, -2 back face/occluder (black)
+            np.subtract(n - 1, hits, out=hits, where=hits <= -3)
+            np.copyto(hits, n, where=hits == -1)
+            np.copyto(hits, n + 1, where=hits == -2)
+            idx[c0:c1] = hits
+            del hits
         ao[c0:c1] = (hdist > amb.get('ao_radius', 96)).mean(1)
-        del htri, hu, hv, hdist, hside, hits
+        del htri, hu, hv, hdist, hside
     timing['gather_rays'] = time.time() - t0
     a_tex = alb[tx['mat']]; e_tex = emi[tx['mat']]
-    Eind = np.zeros((n, 3))
-    emit_rad = np.array(emitters, float).reshape(-1, 3)
+    Eind = np.zeros((n, 3), np.float32)
+    Lout = np.empty((n + 2 + len(emitters), 3), np.float32)
+    Lout[n] = sky
+    Lout[n + 1] = 0
+    Lout[n + 2:] = np.asarray(emitters, np.float32).reshape(-1, 3)
+    surface_rad = Lout[:n]
+    incident = np.add(Edir, Ebounce, dtype=np.float32)
+    del Ebounce
     # The sun. Its own light on a surface is the engine's at run time (the primary light x the baked visibility S), so it is not stored as direct light. What the sunlit
     # surfaces throw back is baked light like any other bounce: without it a roofed room beside a sunlit yard gets the sky's light only (measured in the game, S7: the
     # floor under a roof at 0.2 of the sky value beside a floor lit 20 times stronger). "sun_bounce": false in the config leaves it out.
-    S = np.zeros(n); Esun = np.zeros((n, 3))
+    S = np.zeros(n)
     if cfg.get('sun'):
         sd = norm(np.array(cfg['sun']['dir'], float))
         far = p + nn * 0.5 - sd[None] * 1e5
         cosn = np.dot(nn, -sd)
         S = rt.visible(p + nn * 0.5, far, *S_args).astype(float) * (cosn > 0)
         if cfg.get('sun_bounce', True) and cfg['sun'].get('color'):
-            Esun = (S * np.maximum(cosn, 0.0))[:, None] * np.array(cfg['sun']['color'], float)[None]
-    for k in range(bounces):
-        Lout = np.vstack([a_tex * (Edir + Ebounce + Esun + Eind) + e_tex, sky[None], np.zeros((1, 3)), emit_rad])
-        Eind = np.concatenate([Lout[idx[r0:r0 + 8192]].mean(1) for r0 in range(0, n, 8192)])
+            incident += (S * np.maximum(cosn, 0.0))[:, None] * np.asarray(cfg['sun']['color'], np.float32)
+    for _ in range(bounces):
+        np.add(incident, Eind, out=surface_rad)
+        surface_rad *= a_tex
+        surface_rad += e_tex
+        Eind = rt.gather_radiance_mean(Lout, idx)
+    del idx
     timing['indirect'] = time.time() - t0
     print('indirect: %d rays/texel, %d bounces, %.1f s; mean AO %.3f' % (nr_, bounces, timing['indirect'], ao.mean()))
 
     # light grid samples (lighting.txt): SH order 1 (constant + vertical) of the radiance around each cell centre
     t0 = time.time()
-    Lfinal = np.vstack([a_tex * (Edir + Ebounce + Esun + Eind + fill * ao[:, None]) + e_tex, sky[None], np.zeros((1, 3)), emit_rad])   # what surfaces throw at the grid's cells: a runtime light's lit floor too
-    light_lines, grid = light_grid(cfg, w, Lfinal, n, grid_scene, grid_world[1], grid_world[2], tid, W, H, L, quick)
+    # Reuse the radiance table: the grid sees ambient fill and runtime lights'
+    # bounced energy as well as baked direct light.
+    A = Eind + fill * ao[:, None]
+    np.add(incident, A, out=surface_rad)
+    surface_rad *= a_tex
+    surface_rad += e_tex
+    light_lines, grid = light_grid(cfg, w, Lout, n, grid_scene, grid_world[1], grid_world[2], tid, W, H, L, quick)
+    del Lout, surface_rad, incident, a_tex, e_tex
     timing['light_grid'] = time.time() - t0
 
     # encode: B along the dominant direction of the direct light, A the rest
@@ -626,7 +647,6 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
     rg = oct_encode(Dt)
     zq = np.maximum(oct_decode(rg)[:, 2], 0.05)
     B = Edir / zq[:, None]
-    A = Eind + fill * ao[:, None]
     if denoise > 0:                                  # indirect light is low frequency: chart-local box filter
         A = chart_filter(A, tx['x'], tx['y'], tx['chart'], W, H, denoise)
     # calibration patches (controlled engine experiments): texels inside a box get chosen A, B and direction

@@ -296,7 +296,7 @@ def _load_gpu():
     return rt_gpu, None
 
 
-def _with_gpu(cpu):
+def _with_gpu(cpu, fallback="Numba"):
     @wraps(cpu)
     def dispatch(*args, **kwargs):
         backend = os.environ.get("IWZ_RT_BACKEND", "auto").strip().lower()
@@ -314,7 +314,7 @@ def _with_gpu(cpu):
             except gpu.CUDA_ERRORS as err:
                 if backend == "gpu":
                     raise
-                warnings.warn(f"CUDA {cpu.__name__} failed; falling back to Numba: {err}",
+                warnings.warn(f"CUDA {cpu.__name__} failed; falling back to {fallback}: {err}",
                               RuntimeWarning, stacklevel=2)
         return cpu(*args, **kwargs)
     return dispatch
@@ -324,3 +324,15 @@ direct_light = _with_gpu(direct_light)
 gather_rays = _with_gpu(gather_rays)
 sphere_rays = _with_gpu(sphere_rays)
 visible = _with_gpu(visible)
+
+
+def gather_radiance_mean(radiance, indices):
+    """Mean RGB per texel from a float32 RGB table and in-range int32 hit IDs."""
+    out = np.empty((len(indices), 3), dtype=np.float32)
+    for start in range(0, len(out), 8192):
+        chunk = slice(start, start + 8192)
+        out[chunk] = radiance[indices[chunk]].mean(axis=1)
+    return out
+
+
+gather_radiance_mean = _with_gpu(gather_radiance_mean, fallback="NumPy")

@@ -142,6 +142,12 @@ class Light(unittest.TestCase):
         # open floor: every ray escapes -> the sky's radiance arrives as indirect light, plus the ambient fill (ao = 1)
         self.assertTrue(np.allclose(a, [0.6, 0.45, 0.3], atol=0.03))
 
+        no_bounce, _, _, report = bake_emit(self.work, floor, ['w/concrete_floor'], lay, extra_cfg={'bounces': 0})
+        self.assertEqual(report['bounces_used'], 0)
+        i = nearest(no_bounce, 128, 128)
+        a = no_bounce['A'][no_bounce['tx_y'][i], no_bounce['tx_x'][i]]
+        np.testing.assert_allclose(a, [0.1, 0.2, 0.3], atol=0.03)
+
     def test_the_sun_bounces_off_what_it_lights(self):
         # a floor and a wall at its west edge facing it; a red sun from the east (the light travels west and down) lights both. The wall's baked (indirect) light must hold
         # what the sunlit floor throws back; the sun's own light is in neither image (the engine adds it with the visibility S)

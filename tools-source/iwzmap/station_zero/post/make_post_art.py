@@ -287,6 +287,36 @@ def stencil_text(draw, box, text, fnt, fill, bridge_col, bridge=3):
     return x, y, w, h
 
 
+def make_can_art(out):
+    """A repeating stencil wrap and a brushed tin finish."""
+    size = 512
+    grain = noise(size, 0.8, 5701)
+    paint = Image.new('RGB', (size, size), (24, 226, 255))
+    draw = ImageDraw.Draw(paint)
+    ink, ivory = (10, 30, 43), (233, 255, 249)
+    draw.rectangle((0, 248, size - 1, 396), fill=ink)
+    for y in (254, 385):
+        draw.rectangle((0, y, size - 1, y + 4), fill=(113, 250, 255))
+    stencil = font('ariblk.ttf', 29)
+    for cx in range(64, size, 128):
+        draw.polygon([(cx - 45, 181), (cx - 53, 106), (cx - 21, 132),
+                      (cx, 80), (cx + 21, 132), (cx + 53, 106), (cx + 45, 181)], fill=ink)
+        draw.rectangle((cx - 44, 191, cx + 44, 201), fill=ink)
+        stencil_text(draw, (cx - 58, 263, cx + 58, 374), 'KINGS', stencil, ivory, ink)
+        draw.line((cx - 53, 321, cx + 53, 321), fill=ink, width=2)
+    diffuse = np.clip(np.asarray(paint, dtype=np.float32) / 255.0 + grain[..., None] * 0.009, 0, 1)
+    rough = np.clip(0.39 + 0.024 * grain, 0, 1)
+    paint_set(out, 'post_can_cyan', diffuse, rough, grain, 0.022)
+    # A low reading level under the Boneyard's warm light. Carry the stencil
+    # into the emission map so its dark ink stays dark.
+    png(os.path.join(out, 'post_can_cyan_e.png'), diffuse * 0.27)
+
+    brush = noise(256, 1.0, 5702, aspect=(1.0, 18.0))
+    tone = np.clip(1 + 0.075 * brush[..., None], 0.70, 1.18)
+    metal_set(out, 'post_can_tin', srgb((91, 98, 102)) * tone, srgb((212, 219, 225)) * tone,
+              np.clip(0.39 + 0.044 * brush, 0.22, 0.58), brush, 0.075, 256)
+
+
 def make_text_atlas(out, copy, seed):
     """1024 x 1024 atlas of everything printed on the hatch, capsule and lever: albedo, roughness, normal, emissive (gauge face
     lamp-less: none). Rects (px, top-left origin): see RECTS."""
@@ -465,6 +495,7 @@ def main(argv=None):
     paint_set(a.out, 'post_leather', alb, rough, h, 6.0)
     alb, rough, h = webbing(N // 2, 900)
     paint_set(a.out, 'post_belt', alb, rough, h, 3.0)
+    make_can_art(a.out)
     atlas = {'text': make_text_atlas(a.out, copy, 1000), 'addr': make_addr_atlas(a.out, copy, 1100)}
     json.dump({'atlas': atlas, 'copy': copy, 'neon': 'not reachable (Antigravity not running): every line except POSTAGE / '
                'INSPECTION CAPSULE / DISPATCH is a placeholder'}, open(os.path.join(a.out, 'atlas.json'), 'w'), indent=1)

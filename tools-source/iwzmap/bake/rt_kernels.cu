@@ -143,6 +143,27 @@ extern "C" __global__ void sphere_rays(
     side[ray] = hit.side;
 }
 
+extern "C" __global__ void gather_radiance_mean(
+    const float3 *radiance, const int *indices, int rows, int rays, float3 *out
+) {
+    // One warp per texel. Adjacent lanes read adjacent hit IDs and reduce
+    // RGB in registers without materializing the gathered rays in memory.
+    const int row = (blockIdx.x * blockDim.x + threadIdx.x) / warpSize;
+    const int lane = threadIdx.x % warpSize;
+    if (row >= rows) return;
+    const int *hits = indices + row * rays;
+    float3 sum = make_float3(0.f, 0.f, 0.f);
+    for (int ray = lane; ray < rays; ray += warpSize) {
+        sum = add(sum, radiance[hits[ray]]);
+    }
+    for (int offset = warpSize / 2; offset > 0; offset /= 2) {
+        sum.x += __shfl_down_sync(0xffffffff, sum.x, offset);
+        sum.y += __shfl_down_sync(0xffffffff, sum.y, offset);
+        sum.z += __shfl_down_sync(0xffffffff, sum.z, offset);
+    }
+    if (lane == 0) out[row] = scale(sum, 1.f / rays);
+}
+
 extern "C" __global__ void visible(
     const float3 *p, const float3 *q, int n,
     const Node *nodes, const Triangle *triangles, bool *out
