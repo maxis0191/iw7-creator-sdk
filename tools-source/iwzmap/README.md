@@ -126,7 +126,7 @@ The table above explains the main pieces. The three tables below list every file
 | `audio/` | sound bank, emitters, music, capture and measurement (see `audio/README.md`) |
 | `bake/` | lightmap and light grid baker and its measurements |
 | `catalog/` | model catalogue and preview booth (see `catalog/README.md`) |
-| `content/cp_iwz/` | one content table of the map (`cp_iwz_playercash_images.csv`) |
+| `content/cp_iwz/` | one content table of the map (`cp_iwz_playercash_images.csv`: the stock portrait table, character rows 0-4 with their image names; a table of just `0,` makes every HUD portrait and card a grey checkerboard) |
 | `darkness/` | dark-until-power chain (see `darkness/README.md`); `darkness/runs/` (launch arguments of dated proof runs) and `darkness/integration/` (a patch for a script outside the repository) are records |
 | `fixtures/` | GSC fixtures for private local runs: `sz2_local.gsc` (views, walk, probes), `sz2_gameplay.gsc`, `sz2_hitch.gsc`, `train_kit.gsc` |
 | `fx/` | effect placement, import, variants and proof; `fx/agent/` holds one agent's run scripts and probes (see its `README.txt`) |
