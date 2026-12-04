@@ -335,7 +335,7 @@ q2_refresh_hints()
         q.capent sethintstring( q2_hint( "Claim your number on the glass" ) );
 }
 
-// before the token is taken a minute's object tells what is missing (PLACEHOLDER COPY: Neon)
+// before the token is taken a minute's object tells what is missing
 q2_hint( text )
 {
     q = level.iwz_q2;
@@ -921,8 +921,8 @@ q2_punch_use()
         self moveto( self.iwz_base + ( 0, 0, 8 ), 0.25 );
         wait 0.3;
         self moveto( self.iwz_base, 0.15 );
-        // PLACEHOLDER COPY (Neon): the note under the punch, stand-in for the Inspector who does not exist yet
-        q2_msg_all( "NOTE UNDER PUNCH: NOT HERE. PUNCH IT YOURSELF. - H. PELL", 4 );
+        // note taped under Pell's brass punch (Neon)
+        q2_msg_all( "SLIP UNDER PUNCH: OFF DUTY. PUNCH YOUR OWN FARE. - H. PELL", 4 );
         q2_minute( "23:52", "Punched the Zero token with Night Inspector Horace Pell's brass punch to validate the first automated fare.", "FIRST FARE: VALIDATED", p );
     }
 }
@@ -1052,8 +1052,8 @@ q2_phone_use()
             self rotateto( self.iwz_ang, 0.1 );
             self moveto( self.iwz_base + anglestoforward( self.iwz_ang ) * 4, 0.3 );
             q2_log( "PHONE lifted by=" + p.name );
-            // PLACEHOLDER COPY (Neon): the foreman's call, heard for three seconds
-            q2_msg_all( "THE LINE HISSES: CALL BACK. CALL BACK THE NIGHT FOREMAN.", 3 );
+            // foreman's night-shift line, heard for three seconds (Neon)
+            q2_msg_all( "STATIC ON THE LINE: HOLD THE LINE... RING BACK NIGHT CONTROL.", 3 );
             if ( !q2_listen( p, self, 3 ) )
             {
                 q.phone = "silent";
@@ -1166,8 +1166,8 @@ q2_tag_use()
         self makeunusable();
         self hide();
         q2_local_sound( p, "zmb_item_pickup" );
-        // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "G-2 TAG: DO NOT RESTART. BYPASS FEED REMAINS BRIDGED.", 4 );
+        // G-2 lockout tag (Neon)
+        q2_msg_all( "G-2 LOCKOUT TAG: DO NOT RESTART. BYPASS FEED STILL LIVE.", 4 );
         q2_log( "TAG taken off G-2 by=" + p.name );
         q2_refresh_hints();
     }
@@ -1282,8 +1282,7 @@ q2_log_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO SIGN THE WARDEN'S LOG: ALL CLEAR", 1.5 );
+            q2_msg( p, "HOLD USE TO SIGN ALL CLEAR IN THE WARDEN'S LOG", 1.5 );
             continue;
         }
         q.log = "clear";
@@ -1334,8 +1333,7 @@ q2_card_use()
         self hide();
         q2_local_sound( p, "zmb_item_pickup" );
         q2_items();
-        // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "CORE CARD TAKEN: SEATS IN ZERO'S EMPTY BAY", 3 );
+        q2_msg_all( "ZERO CORE CARD RECOVERED - SEAT IN EXCHANGE RACK BAY", 3 );
         q2_log( "CARD taken by=" + p.name );
     }
 }
@@ -1383,8 +1381,7 @@ q2_core_use()
             continue;
         if ( q.card != "carried" )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nocard", "RACK BAY EMPTY. ZERO'S CORE CARD REQUIRED" );
+            q2_refuse( p, "nocard", "ZERO CORE BAY EMPTY - CARD REQUIRED FROM SHELTER 7" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1394,8 +1391,7 @@ q2_core_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO SEAT ZERO'S CORE CARD", 1.5 );
+            q2_msg( p, "HOLD USE TO LOCK ZERO'S CORE CARD INTO THE BAY", 1.5 );
             continue;
         }
         q.core = "seated";
@@ -1495,8 +1491,7 @@ q2_can_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE TO TAKE THE PAINT CAN", 1.5 );
+            q2_msg( p, "HOLD USE TO TAKE THE KINGS' CYAN CAN", 1.5 );
             continue;
         }
         q.can = "carried";
@@ -1505,8 +1500,7 @@ q2_can_use()
         q2_local_sound( p, "zmb_item_pickup" );
         q2_items();
         q2_log( "CAN taken by=" + p.name );
-        // PLACEHOLDER COPY (Neon)
-        q2_msg_all( "CYAN PAINT TAKEN: ZERO KINGS' LAST CAN", 3 );
+        q2_msg_all( "ZERO KINGS' LAST CYAN CAN - FINISH THE CROWN ON CAR 6", 3 );
         q2_refresh_hints();
     }
 }
@@ -1524,8 +1518,7 @@ q2_crown_use()
             continue;
         if ( q.can != "carried" )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nocan", "STENCIL NEEDS PAINT. KINGS' LAST CAN: BONEYARD STASH" );
+            q2_refuse( p, "nocan", "CROWN STENCIL UNFINISHED - FIND THE KINGS' CYAN CAN IN BONEYARD" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1535,8 +1528,7 @@ q2_crown_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "HOLD USE UNTIL THE CROWN STENCIL IS COMPLETE", 1.5 );
+            q2_msg( p, "HOLD USE TO FINISH THE CROWN STENCIL", 1.5 );
             continue;
         }
         q.crown = "done";
@@ -1611,8 +1603,7 @@ q2_stop_use()
             continue;
         if ( !q2_power_on() )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "nopower", "BELLOWS CONSOLE DEAD. NO POWER TO THE VAULT" );
+            q2_refuse( p, "nopower", "BELLOWS CONSOLE DEAD - RESTORE VAULT POWER FIRST" );
             continue;
         }
         if ( q.stopset[self.iwz_k] == 1 || q.stops >= 6 )
@@ -1629,8 +1620,7 @@ q2_stop_use()
         {
             q.stopfails++;
             q2_stops_reset( "wrong stop " + ( self.iwz_k + 1 ) + " (wanted " + ( want + 1 ) + ")" );
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "STOP KNOBS SLIP BACK. WRONG ORDER", 2.5 );
+            q2_msg( p, "STOP KNOBS SNAP HOME - CHECK VAYLE'S MARGIN ORDER", 2.5 );
             q2_local_sound( p, "purchase_deny" );
             continue;
         }
@@ -1676,8 +1666,7 @@ q2_play_use()
         }
         if ( q.stops < 6 )
         {
-            // PLACEHOLDER COPY (Neon)
-            q2_refuse( p, "stops", "SET ALL SIX STOP KNOBS TO SOUND THE NOTE" );
+            q2_refuse( p, "stops", "DRAW ALL SIX STOPS BEFORE SOUNDING THE DEPARTURE NOTE" );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1687,7 +1676,6 @@ q2_play_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
             q2_msg( p, "HOLD USE TO SOUND THE DEPARTURE NOTE", 1.5 );
             continue;
         }
@@ -1769,8 +1757,7 @@ q2_capsule_use()
                 q2_capsule_open( self, p );
                 continue;
             }
-            // PLACEHOLDER COPY (Neon)
-            q2_msg( p, "YOUR PASSENGER NUMBER IS ALREADY ON THE GLASS", 2 );
+            q2_msg( p, "PASSENGER NUMBER ALREADY ETCHED ON CAPSULE 12", 2 );
             continue;
         }
         if ( isdefined( self.iwz_busy ) )
@@ -1780,15 +1767,13 @@ q2_capsule_use()
         self.iwz_busy = undefined;
         if ( !ok )
         {
-            // PLACEHOLDER COPY (Neon)
             q2_msg( p, "HOLD USE TO CLAIM YOUR PASSENGER NUMBER", 1.5 );
             continue;
         }
         q.claims[p.name] = 1;
         q.claimed++;
         q2_local_sound( p, "zmb_item_pickup" );
-        // PLACEHOLDER COPY (Neon)
-        q2_msg( p, "YOUR PASSENGER NUMBER IS MARKED ON THE GLASS", 3 );
+        q2_msg( p, "PASSENGER NUMBER ETCHED ON CAPSULE 12", 3 );
         q2_log( "CLAIM by=" + p.name + " claimed=" + q.claimed );
         if ( !q2_all_claimed() )
             continue;
@@ -2264,8 +2249,7 @@ q2_spawn_pages()
         }
         if ( n == 0 || isdefined( q.pageents[n - 1] ) )
             continue;
-        // PLACEHOLDER COPY (Neon)
-        e = q2_usable( "tag_origin", m[3], m[4], "iwz_q2_page" + n, "Hold Use to read Vayle's notebook page" );
+        e = q2_usable( "tag_origin", m[3], m[4], "iwz_q2_page" + n, "Hold Use to examine Vayle's notebook page" );
         e.iwz_n = n;
         q.pageents[n - 1] = e;
         q.pageplaced++;
@@ -2311,8 +2295,7 @@ q2_page_read( p, n )
         q2_local_sound( p, "iwz_notebook_page" );
     else
         q2_local_sound( p, "zmb_item_pickup" );
-    // PLACEHOLDER COPY (Neon)
-    q2_msg( p, "VAYLE'S NOTEBOOK - PAGE " + n + " - MARGIN MARK " + mark + " - PAGES " + q.pagecount + "/6", 4 );
+    q2_msg( p, "VAYLE'S NOTEBOOK - LEAF " + n + " - MARGIN MARK " + mark + " (" + q.pagecount + "/6)", 4 );
 }
 
 // ---------------------------------------------------------------------------------------------- the Tab channel maxis_t (09-TAB-AND-HUD.md section 2 and the client data row)
