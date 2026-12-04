@@ -66,6 +66,34 @@ class Split(unittest.TestCase):
         self.assertNotEqual(v_a, v_b)
         self.assertFalse(np.allclose(lm[v_a], lm[v_b]))
 
+    def test_folded_uv_island_bakes_with_interpolated_shading_frame(self):
+        w = SW.make_world([SW.floor_quad(0, 0, 0, 64, 64)], ['m'])
+        w['verts']['pos'] = [(0, 0, 0), (64, 0, 0), (64, 64, 48), (0, 64, 0)]
+        w['verts']['lm'] = [(-2, 0), (-1, 0), (-1, 1), (-2, 1)]
+        w['verts']['n'][2] = SW.pack_unit((0, -.6, .8))
+        charts, faces = lmbake.build_charts(w, 8, authored=True)
+        self.assertEqual(len(faces), 2)
+        self.assertEqual(len(charts), 1)
+        self.assertIn('uv_min', charts[0])
+        lmbake.split_shared_vertices(w, charts)
+        W, H = lmbake.pack(charts)
+        tx = lmbake.chart_texels(charts, w, W, H)
+        self.assertGreater(tx['pos'][:, 2].max(), 30)
+        self.assertGreater(np.ptp(tx['sn'][:, 1]), .35)
+        self.assertTrue(((w['verts']['lm'] > 0) & (w['verts']['lm'] < 1)).all())
+        self.assertTrue(np.allclose((tx['sn'] * tx['st']).sum(axis=1), 0, atol=1e-6))
+
+    def test_collapsed_authored_uv_uses_local_projection(self):
+        w = SW.make_world([SW.floor_quad(0, 0, 0, 64, 64)], ['m'])
+        w['verts']['lm'] = [(-2, 0), (-1, 0), (-1, 0), (-2, 1)]
+        charts, faces = lmbake.build_charts(w, 8, authored=True)
+        self.assertEqual(len(faces), 2)
+        self.assertEqual(sum(c['uv_override'] is not None for c in charts), 1)
+        lmbake.split_shared_vertices(w, charts)
+        W, H = lmbake.pack(charts)
+        texels = lmbake.chart_texels(charts, w, W, H)
+        self.assertEqual(len(np.unique(texels['chart'])), 2)
+
     def test_u16_limit(self):
         w, charts = two_charts_one_vertex()
         w['surfaces']['vc'][0] = 65535

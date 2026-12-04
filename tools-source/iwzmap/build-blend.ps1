@@ -71,6 +71,10 @@ Run-Gate 'reach' { & $py -I -B "$S\iwz_emitcheck.py" reach $Src --all-spawners }
 $lint=Join-Path (& "$S\machine.ps1" Server) 'ops\iwzmap\iwzmap_ents_lint.py'
 if(Test-Path $lint){ Run-Gate 'ents_lint' { & $py -I -B $lint "$Src\ents.txt" --gsc $lvl } }
 if($GatesOnly){ return }
+if(!$Bake -and !(Test-Path "$Src\lightmap\secondary.dds")){
+  $sourceLayout=Get-Content "$Src\layout.json" -Raw | ConvertFrom-Json
+  if($sourceLayout.lighting.authored_charts){ throw 'This source has authored lightmap UV islands. Rebuild with -Bake.' }
+}
 if($Bake){
   $PY=(& "$S\machine.ps1" BakePython)+'\Scripts\python.exe'
   $build="$Src`_lm"

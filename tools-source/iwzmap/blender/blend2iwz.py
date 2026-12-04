@@ -11,6 +11,8 @@ command line on any Blender 4/5):
   meshes in collection IWZ_World (children included)   material slot name = IW7 world material (w/...)
         obj["iwz_stair"] a stair name on every step mesh of one flight: the exporter adds the stock clip ramp sheet over the nosings
         obj["iwz_mode"]  both (default) | render | collision      obj["iwz_tag"] int (collision surface tag, experts)
+        obj["iwz_normals"] smooth (evaluated corner frames, authored shading UV required)
+        obj["iwz_lm"] charts (nonoverlapping islands in the lightmap UV layer, requires bake)
         obj["iwz_uv"]    auto (default: world aligned at the material's real scale) | authored (the mesh uv map, v flipped)
   objects with obj["iwz_kind"]: zone door start spawner power perk wall_buy pap wheel marker (see README.md)
   objects with obj["iwz_model"]: static props (a stock xmodel placed; location, rotation (roll, pitch, yaw), uniform scale)
@@ -77,6 +79,15 @@ def _all_objects_of(coll):
     return out
 
 
+def triangle_tangent(a, b, c, uvs):
+    """UV derivative fallback for n-gon meshes, which Blender's tangent API refuses."""
+    u, v = uvs[1] - uvs[0], uvs[2] - uvs[0]
+    det = u.x * v.y - u.y * v.x
+    if abs(det) < 1e-12:
+        return (0.0, 0.0, 0.0), 1.0
+    return tuple(((b - a) * v.y - (c - a) * u.y) / det), 1.0 if det > 0 else -1.0
+
+
 def mesh_records(obj, depsgraph):
     """one record per material slot with triangles in world inches"""
     ev = obj.evaluated_get(depsgraph)
@@ -86,30 +97,53 @@ def mesh_records(obj, depsgraph):
         mw = ev.matrix_world
         flip = mw.determinant() < 0
         uvl = me.uv_layers.get('UVMap') or me.uv_layers.active
-        lml = me.uv_layers.get('lightmap') if str(_prop(obj, 'iwz_lm', '')) == 'keep' else None
-        authored = str(_prop(obj, 'iwz_uv', 'auto')) == 'authored' and uvl is not None
+        lm_mode = _prop(obj, 'iwz_lm', '')
+        lml = me.uv_layers.get('lightmap') if lm_mode in ('keep', 'charts') else None
+        # calc_tangents can reallocate loop CustomData. Copy UV vectors before asking for tangents.
+        source_uv = [item.vector.copy() for item in uvl.uv] if str(_prop(obj, 'iwz_uv', 'auto')) == 'authored' and uvl else None
+        light_uv = [tuple(item.vector) for item in lml.uv] if lml else None
         mode = str(_prop(obj, 'iwz_mode', 'both'))
         tag = _prop(obj, 'iwz_tag', None)
         stair = _prop(obj, 'iwz_stair', None)
         stair = None if stair in (None, 0, False, '') else (str(stair) if not isinstance(stair, (int, float)) else 'stair')
         slots = [(s.material.name if s and s.material else None) for s in obj.material_slots] or [None]
+        smooth = _prop(obj, 'iwz_normals') == 'smooth'
+        if smooth:
+            if source_uv is None:
+                raise ValueError(f'{obj.name}: smooth corner frames need an authored UV layer')
+            linear = mw.to_3x3()
+            nmat = linear.inverted().transposed()
+            normals = [tuple(nmat @ corner.vector) for corner in me.corner_normals]
+            use_mikk = all(p.loop_total <= 4 for p in me.polygons)
+            if use_mikk:
+                me.calc_tangents(uvmap=uvl.name)
+                frames = [(normal, tuple(linear @ loop.tangent), loop.bitangent_sign * (-1 if flip else 1))
+                          for normal, loop in zip(normals, me.loops)]
+        if lm_mode == 'charts' and light_uv is None:
+            raise ValueError(f'{obj.name}: iwz_lm=charts requires the lightmap UV layer')
         by = {}
         verts = [mw @ v.co for v in me.vertices]
         for lt in me.loop_triangles:
             name = slots[lt.material_index] if lt.material_index < len(slots) else slots[0]
-            r = by.setdefault(name, {'tris': [], 'uvs': [], 'lms': []})
+            r = by.setdefault(name, {'tris': [], 'uvs': [], 'lms': [], 'frames': []})
             ids = list(lt.vertices)
             lp = list(lt.loops)
             if flip:
                 ids = [ids[0], ids[2], ids[1]]; lp = [lp[0], lp[2], lp[1]]
             r['tris'].append([[_in(verts[i].x), _in(verts[i].y), _in(verts[i].z)] for i in ids])
-            if authored:
-                r['uvs'].append([list(uvl.data[l].uv) for l in lp])
-            if lml is not None:
-                r['lms'].append([list(lml.data[l].uv) for l in lp])
+            if source_uv is not None:
+                r['uvs'].append([tuple(source_uv[l]) for l in lp])
+            if light_uv is not None:
+                du = -2 if lm_mode == 'charts' else 0
+                r['lms'].append([(light_uv[l][0] + du, light_uv[l][1]) for l in lp])
+            if smooth and use_mikk:
+                r['frames'].append([frames[l] for l in lp])
+            elif smooth:
+                tangent, sign = triangle_tangent(*(verts[i] for i in ids), [source_uv[l] for l in lp])
+                r['frames'].append([(normals[l], tangent, sign) for l in lp])
         out = []
         for name, r in by.items():
-            out.append({'name': obj.name, 'material': name or '', 'mode': mode, 'tag': tag, 'stair': stair, 'tris': r['tris'], 'uvs': r['uvs'] or None, 'lms': r['lms'] or None})
+            out.append({'name': obj.name, 'material': name or '', 'mode': mode, 'tag': tag, 'stair': stair, 'tris': r['tris'], 'uvs': r['uvs'] or None, 'lms': r['lms'] or None, 'chart_uv': lm_mode == 'charts', 'frames': r['frames'] or None})
         return out
     finally:
         ev.to_mesh_clear()
@@ -123,6 +157,8 @@ def collect_scene(scene=None, log=print):
     out = {'schema': 'iwz.blend/1', 'map': str(scene.get('iwz_map', 'cp_iwz')), 'source': os.path.basename(bpy.data.filepath) or 'unsaved.blend',
            'meshes': [], 'zones': [], 'starts': [], 'spawners': [], 'doors': [], 'power': [], 'perks': [], 'wall_buys': [], 'pap': [],
            'wheels': [], 'lights': [], 'props': [], 'markers': [], 'links': []}
+    if scene.get('iwz_nav_cell') in (16, 32):
+        out['nav_cell'] = int(scene['iwz_nav_cell'])
     if scene.get('iwz_ambient'):
         out['ambient'] = list(scene['iwz_ambient'].to_list() if hasattr(scene['iwz_ambient'], 'to_list') else scene['iwz_ambient'])
     extra = bpy.data.texts.get('iwz_layout_extra')
@@ -131,6 +167,9 @@ def collect_scene(scene=None, log=print):
             out['extra_layout'] = json.loads(extra.as_string())
         except ValueError as e:
             log('iwz_layout_extra is not JSON: %s' % e)
+    custom = bpy.data.texts.get('iwz_custom_materials')
+    if custom:
+        out['custom_materials'] = json.loads(custom.as_string())
     world = bpy.data.collections.get(WORLD_COLLECTION)
     world_objs = set(o.name for o in _all_objects_of(world)) if world else set()
     views = {}

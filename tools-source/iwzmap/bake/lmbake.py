@@ -3,7 +3,7 @@
 usage: lmbake.py <source dir> <lights.json> <out dir> [--texel 8] [--rays 100] [--bounces 2] [--quick] [--denoise 1]
 
 <source dir> is an iwzcompile source (world.bin, colmap.hkx, ...). The out dir receives a copy of it with
-  world.bin          lightmap coordinates rewritten to the baked atlas (one chart per planar triangle group)
+  world.bin          lightmap coordinates rewritten to the baked atlas (planar groups or authored UV islands)
   lightmap/          primary.dds (BC4), secondary.dds (BC6H, two halves), secondunorm.dds (R8G8): the
                      images the compiler (x64-zt iwzmap_lightmap.cpp) ships as the world lightmap
   lighting.txt       light grid relight boxes computed from the same bake (models match walls)
@@ -156,12 +156,78 @@ def occluder_triangles(cfg):
     return [a[:, 0], a[:, 1], a[:, 2]]
 
 
-def build_charts(w, texel):
+def uv_islands(tris, pos, uv):
+    """Connect only across a complete matching geometric and UV edge."""
+    if not tris:
+        return []
+    used = np.unique(tris)
+    corners = np.column_stack((np.rint(pos[used] * 1000), np.rint(uv[used] * 1e6))).astype(np.int64)
+    keys = dict(zip(used, map(tuple, corners)))
+    parent = list(range(len(tris)))
+    owner = {}
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, (a, b, c) in enumerate(tris):
+        for v1, v2 in ((a, b), (b, c), (c, a)):
+            edge = tuple(sorted((keys[v1], keys[v2])))
+            other = owner.setdefault(edge, i)
+            parent[root(i)] = root(other)
+    groups = {}
+    for i, tri in enumerate(tris):
+        groups.setdefault(root(i), []).append(tri)
+    return groups.values()
+
+
+def uv_charts(tris, pos, uv, texel, surface, mat):
+    """Bake density follows world area; UVs determine shape, seams and interpolation."""
+    if not tris:
+        return []
+    faces = np.asarray(tris)
+    delta = uv[faces[:, 1:]] - uv[faces[:, :1]]
+    area_uv = np.abs(delta[:, 0, 0] * delta[:, 1, 1] - delta[:, 0, 1] * delta[:, 1, 0])
+    valid = area_uv >= 1e-14
+    groups = [(g, None) for g in uv_islands(faces[valid].tolist(), pos, uv)]
+    for face in faces[~valid]:
+        # Smart Project can collapse a thin face when it is nearly edge-on.
+        # Give just that face its own local projection and keep the other islands.
+        p0, p1, p2 = pos[face]
+        e = norm(p1 - p0)
+        n = norm(cross3(p1 - p0, p2 - p0))
+        b = cross3(n, e)
+        groups.append(([tuple(face)], (pos[face] - p0) @ np.stack((e, b), axis=1)))
+    result = []
+    for group, override in groups:
+        faces = np.asarray(group)
+        vs = np.unique(faces)
+        pts_uv = uv[vs] if override is None else override
+        mn, mx = pts_uv.min(axis=0), pts_uv.max(axis=0)
+        extent = mx - mn
+        uv_tri = uv[faces] if override is None else override[None]
+        delta = uv_tri[:, 1:] - uv_tri[:, :1]
+        area_uv = np.abs(delta[:, 0, 0] * delta[:, 1, 1] - delta[:, 0, 1] * delta[:, 1, 0]).sum()
+        e1, e2 = (pos[faces[:, j]] - pos[faces[:, 0]] for j in (1, 2))
+        area_vectors = np.cross(e1, e2)
+        area_world = np.linalg.norm(area_vectors, axis=1).sum()
+        density = math.sqrt(area_world / area_uv) / texel
+        ns, nr = np.maximum(1, np.ceil(extent * density)).astype(int)
+        result.append({'surface': surface, 'mat': mat, 'tris': group, 'verts': vs.tolist(),
+                       'uv_min': mn, 'uv_extent': extent, 'ns': int(ns), 'nr': int(nr),
+                       'n': norm(area_vectors.sum(axis=0)), 'uv_override': override})
+    return result
+
+
+def build_charts(w, texel, authored=False):
     """Planar triangle groups per surface. Double-sided duplicates (same corners, reversed) are baked once."""
     verts = w['verts']
     pos = verts['pos'].astype(np.float64)
     nrm, _ = unpack(verts['n']); nrm = norm(nrm)
     tan, tw = unpack(verts['t'])
+    uv = verts['lm'].astype(np.float64) if authored else None
     charts, front = [], []          # front: (a, b, c, surface) baked triangles (global vertex ids)
     for si, s in enumerate(w['surfaces']):
         if is_sky_material(w['materials'][int(s['mat'])]):
@@ -179,6 +245,12 @@ def build_charts(w, texel):
                     keep[seen[key][0]] = (a, b, c); seen[key] = (seen[key][0], True)
                 continue
             seen[key] = (len(keep), facing); keep.append((a, b, c))
+        if authored and len(tri) and np.all(uv[tri[0], 0] < -0.5):
+            if np.any(uv[tri, 0] >= -0.5):
+                raise ValueError(f'surface {si}: mixed authored and legacy lightmap UVs')
+            charts.extend(uv_charts(keep, pos, uv, texel, si, int(s['mat'])))
+            front.extend((*t, si) for t in keep)
+            continue
         # union-find over shared corners (welded by position: generated meshes are often unindexed, one quad per
         # triangle pair), split by normal direction and plane
         parent = list(range(len(keep)))
@@ -356,12 +428,80 @@ def pack(charts):
     raise SystemExit('atlas does not fit 4096 x 4096 (increase --texel)')
 
 
+def raster_uv_chart(c, source_uv, pos, normal, tangent, hand):
+    """Rasterize each triangle's texel bounds and interpolate its world and shading frames."""
+    ns, nr = c['ns'], c['nr']
+    tris = np.asarray(c['tris'])
+    uv = source_uv[tris] if c['uv_override'] is None else c['uv_override'][None]
+    uv = (uv - c['uv_min']) / c['uv_extent'] * [ns, nr]
+    tri_ids = np.full((nr, ns), -1, dtype=np.int64)
+    weights = np.zeros((nr, ns, 3))
+    for k, (a, b, d) in enumerate(uv):
+        lo = np.maximum(0, np.ceil(np.min((a, b, d), axis=0) - 0.50001).astype(int))
+        hi = np.minimum([ns, nr], np.floor(np.max((a, b, d), axis=0) + 0.50001).astype(int))
+        if np.any(hi <= lo):
+            continue
+        x, y = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
+        ab, ad = b - a, d - a
+        det = ab[0] * ad[1] - ab[1] * ad[0]
+        if abs(det) < 1e-12:
+            continue
+        dx, dy = (x + .5 - a[0]), (y + .5 - a[1])
+        u = (dx * ad[1] - dy * ad[0]) / det
+        v = (ab[0] * dy - ab[1] * dx) / det
+        inside = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+        x, y = x[inside], y[inside]
+        tri_ids[y, x] = k
+        weights[y, x] = np.column_stack((1 - u[inside] - v[inside], u[inside], v[inside]))
+    if (tri_ids < 0).all():
+        # A feature smaller than one texel still needs a sample on the actual surface.
+        candidate = np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]])
+        k = np.linalg.norm(candidate, axis=1).argmax()
+        x, y = np.clip(uv[k].mean(axis=0).astype(int), [0, 0], [ns - 1, nr - 1])
+        tri_ids[y, x], weights[y, x] = k, [1/3, 1/3, 1/3]
+    y, x = np.where(tri_ids >= 0)
+    vtx = tris[tri_ids[y, x]]
+    wt = weights[y, x]
+    p0, p1, p2 = pos[vtx].transpose(1, 0, 2)
+    n = norm(np.cross(p1 - p0, p2 - p0))
+    interp = lambda values: (values[vtx] * wt[..., None]).sum(axis=1)
+    sn = norm(interp(normal))
+    st = interp(tangent)
+    st = norm(st - sn * (sn * st).sum(axis=1)[:, None])
+    sb = np.cross(sn, st) * np.where((hand[vtx] * wt).sum(axis=1) > 0, -1, 1)[:, None]
+    # Sample offsets tangent to the geometry so shadow rays do not start inside it.
+    t = norm(p1 - p0)
+    b = np.cross(n, t)
+    q = uv[tri_ids[y, x]]
+    u, v = q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]
+    det = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+    inv = np.divide(.5, det, out=np.zeros_like(det), where=np.abs(det) > 1e-12)[:, None]
+    tu = ((p1 - p0) * v[:, 1:2] - (p2 - p0) * u[:, 1:2]) * inv
+    tv = ((p2 - p0) * u[:, 0:1] - (p1 - p0) * v[:, 0:1]) * inv
+    return dict(pos=interp(pos), x=x, y=y, n=n, t=t, b=b, sn=sn, st=st, sb=sb, tu=tu, tv=tv)
+
+
 def chart_texels(charts, w, W, H):
     """Texel centres, frames and coverage of every chart; vertex lightmap coordinates."""
     verts = w['verts']
     pos = verts['pos'].astype(np.float64)
-    rows = []
+    rows, parametric = [], []
+    source_uv = verts['lm'].astype(np.float64)
+    normal, _ = unpack(verts['n'])
+    tangent, hand = unpack(verts['t'])
     for ci, c in enumerate(charts):
+        if 'uv_min' in c:
+            r = raster_uv_chart(c, source_uv, pos, normal, tangent, hand)
+            r['x'] += c['x'] + c['px']
+            r['y'] += c['y'] + c['py']
+            r['chart'] = np.full(len(r['x']), ci)
+            r['mat'] = np.full(len(r['x']), c['mat'])
+            parametric.append(r)
+            vs = c['verts'] if c['uv_override'] is None else list(c['tris'][0])
+            src_uv = source_uv[vs] if c['uv_override'] is None else c['uv_override']
+            coords = (src_uv - c['uv_min']) / c['uv_extent'] * [c['ns'], c['nr']]
+            verts['lm'][vs] = (coords + [c['x'] + c['px'], c['y'] + c['py']]) / [W, H]
+            continue
         ii, jj = np.meshgrid(np.arange(c['ns']), np.arange(c['nr']), indexing='xy')
         s = c['s0'] + (ii.ravel() + 0.5) * c['ts']; r = c['r0'] + (jj.ravel() + 0.5) * c['tr']
         p = s[:, None] * c['t'] + r[:, None] * c['b'] + c['d'] * c['n']
@@ -382,19 +522,23 @@ def chart_texels(charts, w, W, H):
             pv = pos[v]
             verts['lm'][v, 0] = (c['x'] + c['px'] + (pv @ c['t'] - c['s0']) / c['ts']) / W
             verts['lm'][v, 1] = (c['y'] + c['py'] + (pv @ c['b'] - c['r0']) / c['tr']) / H
+    if not rows:
+        return {k: np.concatenate([r[k] for r in parametric]) for k in parametric[0]}
     cat = lambda k: np.concatenate([r[k] for r in rows])
     tx = {k: cat(k) for k in ('chart', 'x', 'y', 'pos', 'inside')}
     keep = tx['inside']
     for k in tx: tx[k] = tx[k][keep]
     ch = tx['chart']
-    tx['n'] = np.array([charts[i]['n'] for i in range(len(charts))])[ch]
-    tx['t'] = np.array([charts[i]['t'] for i in range(len(charts))])[ch]
-    tx['b'] = np.array([charts[i]['b'] for i in range(len(charts))])[ch]
-    tx['tu'] = tx['t'] * np.array([charts[i]['ts'] for i in range(len(charts))])[ch, None] * 0.5
-    tx['tv'] = tx['b'] * np.array([charts[i]['tr'] for i in range(len(charts))])[ch, None] * 0.5
-    tx['mat'] = np.array([charts[i]['mat'] for i in range(len(charts))])[ch]
+    tx['n'] = np.array([charts[i].get('n', [0, 0, 0]) for i in range(len(charts))])[ch]
+    tx['t'] = np.array([charts[i].get('t', [0, 0, 0]) for i in range(len(charts))])[ch]
+    tx['b'] = np.array([charts[i].get('b', [0, 0, 0]) for i in range(len(charts))])[ch]
+    tx['tu'] = tx['t'] * np.array([charts[i].get('ts', 0) for i in range(len(charts))])[ch, None] * 0.5
+    tx['tv'] = tx['b'] * np.array([charts[i].get('tr', 0) for i in range(len(charts))])[ch, None] * 0.5
+    tx['mat'] = np.array([charts[i].get('mat', 0) for i in range(len(charts))])[ch]
     for k in ('sn', 'st', 'sb'):
-        tx[k] = np.array([charts[i][k] for i in range(len(charts))])[ch]
+        tx[k] = np.array([charts[i].get(k, [0, 0, 0]) for i in range(len(charts))])[ch]
+    if parametric:
+        tx = {k: np.concatenate([tx[k]] + [r[k] for r in parametric]) for k in tx}
     return tx
 
 
@@ -470,7 +614,7 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
     bounces = bounces if bounces is not None else int(cfg.get('bounces', 2))
     w = read_world(os.path.join(src, 'world.bin'))
     w['bounds'] = room_bounds(w)                 # the room, not its sky box (the light grid is cut over these bounds)
-    charts, front = build_charts(w, texel)
+    charts, front = build_charts(w, texel, authored=cfg.get('authored_charts', False))
     nv0 = len(w['verts'])
     sp = split_shared_vertices(w, charts)
     front = [(a, b, c, ch['surface']) for ch in charts for a, b, c in ch['tris']]
@@ -479,6 +623,7 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
     tx = chart_texels(charts, w, W, H)
     n = len(tx['x'])
     print('charts %d, atlas %d x %d, texels %d (texel %.1f units), triangles %d' % (len(charts), W, H, n, texel, len(front)))
+    print('authored lightmap charts:', sum('uv_min' in c for c in charts))
     timing['charts'] = time.time() - t_start
 
     # scene: baked triangles (+ occluder boxes)
@@ -711,7 +856,7 @@ def bake(src, lights_path, out, texel=None, nrays=100, bounces=None, quick=False
                         tx_pos=p, tx_n=nn, tx_x=x, tx_y=y, tx_mat=tx['mat'], tx_chart=tx['chart'], Edir=Edir, Eind=Eind, ao=ao,
                         grid=grid)
     rep = {'schema': 'iwzmap.lightbake/1', 'atlas': [W, H], 'texel': texel, 'texels': n, 'charts': len(charts),
-           'triangles': len(front), 'occluder_boxes': len(occ), 'emissive_boxes': len(emitters), 'bounces_used': bounces, 'lights': len(L), 'bounce_only_lights': int(len(Lb)), 'rays_per_texel': nr_, 'bounces': bounces,
+           'triangles': len(front), 'authored_charts': sum('uv_min' in c for c in charts), 'occluder_boxes': len(occ), 'emissive_boxes': len(emitters), 'bounces_used': bounces, 'lights': len(L), 'bounce_only_lights': int(len(Lb)), 'rays_per_texel': nr_, 'bounces': bounces,
            'mean': {'A': imgA[valid].mean(0).tolist(), 'B': imgB[valid].mean(0).tolist(), 'E': E_flat[valid].mean(0).tolist(),
                     'ao': float(ao.mean())},
            'encode': enc_err, 'timing_s': {k: round(v, 2) for k, v in timing.items()}, 'total_s': round(time.time() - t_start, 1),

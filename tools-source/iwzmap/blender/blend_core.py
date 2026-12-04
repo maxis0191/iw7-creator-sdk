@@ -313,7 +313,7 @@ def _as_bytes(x):
 
 # ------------------------------------------------------------------------------------------------ world mesh
 class WorldBuilder:
-    """Adds free-form triangles to a mapgen.Mesh: welded vertices, flat shading frame, surfaces of at most 20,000 triangles"""
+    """Adds free-form triangles to a mapgen.Mesh: welded vertices, optional authored corner frames, surfaces of at most 20,000 triangles"""
 
     def __init__(self, mesh, lm, mats):
         self.mesh, self.lm, self.mats = mesh, lm, mats
@@ -344,6 +344,7 @@ class WorldBuilder:
         blend = rec.get('blend') if mode in ('both', 'render') and mat else None
         lay = resolve_blend(rec) if blend else None
         cols_in, layers_in = rec.get('cols'), rec.get('layers')
+        frames = rec.get('frames')
         for ti, tri in enumerate(rec['tris']):
             p = [tuple(float(c) for c in q) for q in tri]
             if is_degenerate(*p):
@@ -378,11 +379,23 @@ class WorldBuilder:
                         layer = _as_bytes(layers_in[ti][qi])
                         if not layer or len(layer) % 4:
                             raise ValueError('mesh %s: a layer record must be a positive multiple of 4 bytes' % rec.get('name'))
-                    wk = (key, tuple(round(c, 3) for c in q), round(u, 5), round(v, 5), tuple(round(c, 4) for c in n), lm, col, layer)
+                    pn, pt = mapgen.pack_unit(n), mapgen.pack_unit(t)
+                    if frames:
+                        cn, ct, sign = frames[ti][qi]
+                        ln = _len(cn)
+                        if ln > 1e-8:
+                            cn = tuple(c / ln for c in cn)
+                            d = _dot(cn, ct)
+                            ct = tuple(a - d * b for a, b in zip(ct, cn))
+                            lt = _len(ct)
+                            if lt > 1e-8:
+                                pn = mapgen.pack_unit(cn)
+                                pt = mapgen.pack_unit(tuple(c / lt for c in ct), w=3 if sign > 0 else 0)
+                    wk = (key, tuple(round(c, 3) for c in q), round(u, 5), round(v, 5), (pn, pt) if frames else tuple(round(c, 4) for c in n), lm, col, layer)
                     vi = self.weld.get(wk)
                     if vi is None:
                         vi = len(verts)
-                        pv = (tuple(round(c, 3) for c in q), u, v, lm, mapgen.pack_unit(n), mapgen.pack_unit(t))
+                        pv = (tuple(round(c, 3) for c in q), u, v, lm, pn, pt)
                         verts.append(pv if col is None and layer is None else pv + (col, layer))
                         self.weld[wk] = vi
                     layered_tri = layered_tri or layer is not None
@@ -886,7 +899,7 @@ def parse_polygons(data):
     return out
 
 
-def try_navgen(col_tris, starts, log):
+def try_navgen(col_tris, starts, log, cell=32):
     """workstream N: navgen.generate(tris, seeds=...) when the module is importable (`IWZ_NAVGEN_DIR`, or iwzmap/ itself); round 2
     makes convex polygon areas on any number of floors, and its bytes are written as navgraph.bin unchanged.
     -> (navgraph bytes, polygons, report) or (None, None, reason)"""
@@ -902,7 +915,7 @@ def try_navgen(col_tris, starts, log):
         # 22 Nov 2026 (testmap1 9/9, zombies climb and descend the stair). Large polygons with corners on straight edges (round 2/3)
         # froze agents in place; IWZ_NAV_AREAS=stock|polygons selects the others.
         mode = os.environ.get('IWZ_NAV_AREAS', 'quads')
-        kw = {'areas': mode, 'cell': 32} if mode == 'quads' else {'areas': mode}
+        kw = {'areas': mode, 'cell': cell} if mode == 'quads' else {'areas': mode}
         data, rep = navgen.generate(col_tris, seeds=[tuple(s) for s in starts] or None, **kw)
         polys = parse_polygons(data)
         if not isinstance(data, (bytes, bytearray)) or not polys:
@@ -1019,7 +1032,7 @@ class BlendEmitter(scenegen.Emitter):
     def build_nav(self):
         col = [tuple(t) for t in self.B.mesh.col]
         starts = [tuple(s['at']) for s in self.scene.get('starts', [])]
-        blob, polys, rep = try_navgen(col, starts, self.log)
+        blob, polys, rep = try_navgen(col, starts, self.log, cell=self.scene.get('nav_cell', 32))
         cells_fb, info_fb = nav_single_layer(col, starts)
         info_fb['steps_error'], info_fb['steps_warn'] = check_steps(col, starts)
         self.polys = None
@@ -1434,7 +1447,8 @@ class BlendEmitter(scenegen.Emitter):
         sc = self.scene
         os.makedirs(self.out, exist_ok=True)
         mats, known_ok = known_materials()
-        issues = validate(sc, mats if known_ok else None, steps=False)
+        custom = sc.get('custom_materials') or {}
+        issues = validate(sc, mats | {m['path'] for m in custom.values()} if known_ok else None, steps=False)
         errs = [m for s, m in issues if s == 'ERROR']
         if errs:
             raise ValueError('scene refused:\n  ' + '\n  '.join(errs))
@@ -1494,7 +1508,9 @@ class BlendEmitter(scenegen.Emitter):
         self.layout['modules'] = self.layout.get('modules', [])
         self.layout['stairs'] = []          # the ramps are in scene_report.json `stairs`
         self.layout['blender'] = {'schema': 'iwz.blend/1', 'meshes': len(sc.get('meshes', [])), 'navigation': self.nav_info}
-        lighting = dict(sc.get('lighting') or {})
+        lighting = dict(sc.get('lighting') or (sc.get('extra_layout') or {}).get('lighting') or {})
+        if any(m.get('chart_uv') for m in sc.get('meshes', [])):
+            lighting['authored_charts'] = True
         if self.emissive_props:
             lighting['emissive_props'] = list(lighting.get('emissive_props') or []) + self.emissive_props
         if lighting:
@@ -1502,11 +1518,11 @@ class BlendEmitter(scenegen.Emitter):
         for k, v in (sc.get('extra_layout') or {}).items():
             self.layout.setdefault(k, v)
         json.dump(self.layout, open(os.path.join(self.out, 'layout.json'), 'w'), indent=1, default=list)
-        json.dump({'custom': {}, 'used': sorted({m['material'] for m in sc.get('meshes', []) if m.get('material')})},
+        json.dump({'custom': custom, 'used': sorted({m['material'] for m in sc.get('meshes', []) if m.get('material')})},
                   open(os.path.join(self.out, 'custom_materials.json'), 'w'), indent=1)
         report = {'schema': 'iw7.blend2iwz/1', 'map': self.sc.map, 'zones': len(sc['zones']), 'volumes': len(self.vols),
                   'doors': len(sc.get('doors', [])), 'spawners': len(self.layout['spawners']),
-                  'world': {'vertices': nv, 'indices': ni, 'surfaces': ns, 'render_triangles': wb.render_tris, 'materials': len(self.B.mesh.materials)},
+                  'world': {'vertices': nv, 'indices': ni, 'surfaces': ns, 'render_triangles': wb.render_tris, 'materials': len({m.split('|', 1)[0] for m in self.B.mesh.materials})},
                   'collision': {'triangles': len(col), 'degenerate_dropped_before': wb.degenerate, 'havok': info, 'bytes': len(blob)},
                   'navigation': self.nav_info, 'stairs': self.ramp_rows, 'entities': self.entity_census(), 'problems': self.problems, 'warnings': self.warnings,
                   'lights': len(self.layout['lights'])}

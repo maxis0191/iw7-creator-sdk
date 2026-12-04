@@ -83,7 +83,11 @@ for key, c in spec.items():
             if im.get('header'):
                 copy_header(im['header'] if os.path.isabs(im['header']) else os.path.join(src, im['header']), im['image'])      # a relative path is the emit folder's
             else:
-                copy_image(im['tga'], im['image'])
+                image_path = im['tga'] if os.path.isabs(im['tga']) else os.path.join(src, im['tga'])
+                copy_image(image_path, im['image'])
+        for const in m.get('constantTable', []):
+            if const['name'] in (c.get('consts') or {}):
+                const['literal'] = [float(v) for v in c['consts'][const['name']]]
         for field, value in (ext.get('set') or {}).items():
             assert field in m, (key, 'the base material has no field', field)
             m[field] = value

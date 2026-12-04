@@ -83,6 +83,9 @@ def build_config(src, power=3.0, radius_scale=2.5, texel=8.0, ambient=0.02, emis
     layout.json "lighting" (all optional; what a map author sets in the document, see docs/IWZ-EMIT-CONTRACT.md):
       prop_shadows        true (default) | false     static models block light in the bake (bake/occluders.py)
       prop_shadow_max_extent  200                      boxes larger than this (units) are not occluders
+      albedo              {world material path: [r, g, b]} (linear diffuse reflectance)
+      texel               world units per lightmap texel
+      authored_charts     true when world.bin carries the Blender source UV marker
       ambient             number | [r,g,b] | {color [r,g,b], level, ao_radius}   fill light (default grey 0.02, blue x 1.1)
       bounces             indirect bounces (written only when set here, or by `bounces_default` / --default-bounces; else lmbake's own default 2)
       sky                 [r,g,b] radiance of the sky seen by escaping rays (default 0: interiors)
@@ -146,8 +149,14 @@ def build_config(src, power=3.0, radius_scale=2.5, texel=8.0, ambient=0.02, emis
     cfg = {'texel': texel, 'probe_cell': 128, 'albedo': albedo, 'default_albedo': [0.45, 0.45, 0.45], 'emissive': emi,
            'sky': _rgb(st.get('sky'), [0, 0, 0]), 'ambient': {'color': [round(c, 5) for c in acol], 'ao_radius': ao},
            'lights': lights}
+    if st.get('authored_charts'):
+        cfg['authored_charts'] = True
     if st.get('bounces') is not None or bounces_default is not None:
         cfg['bounces'] = int(st['bounces'] if st.get('bounces') is not None else bounces_default)
+    if st.get('albedo'):
+        cfg['albedo'].update({m: _rgb(v) for m, v in st['albedo'].items() if m in albedo})
+    if st.get('texel') is not None:
+        cfg['texel'] = float(st['texel'])
     if st.get('sun'):
         cfg['sun'] = st['sun']
     boxes = []

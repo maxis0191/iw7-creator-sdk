@@ -26,7 +26,7 @@ Units are inches (x east, y north, z up), as everywhere in IW7. Workstream E of 
 | `layout.json` | for tools and the level script | see below | `scenegen` itself, `iwz_emitcheck`, `sz_modules`, `bake/layout_lights.py`, `volume_check --layout`, `sz2_plan/navconn/seams/flatness/artlint`, `preview`, `audio_layout`, `darkness` |
 | `plan.json` | for `volume_check --plan`, `sz2_navconn`, preview overlays | `regions [{name, zone, rect}]`, `adj [[regionA, regionB]]`, `cells [[i, j, z, region]]` (32 unit cells), `cell_corners`, `blockers`, `col_tris`, `bounds`, `col_walls` | `build-sz2.ps1` (`volume_check`), `sz2_navconn`, `sz2_plan`, `preview` |
 | `cp_iwz.gsc` | yes | the level script, from `cp_iwz3.gsc` with its `//@...@` markers filled (`scenegen.Emitter.level_script`) | `assemble.py` (copied to `scripts/cp/maps/<map>/<map>.gsc`) |
-| `custom_materials.json` | yes (key `custom` may be empty) | `{"custom": {key: {path, base, tint, tga, ...}}, "used": [...]}`; an entry may carry `"ext": {"base": "concrete_01", "images": {"14": {"image", "tga"}, "15": {...}}}` (the extended route: own packed colour/normal and gloss images on a base that has those semantics; a `.dds` with mips beside a `.tga` is shipped with it); an image entry `{"image": <stock name>, "header": <path of a dumped .iw7Image, relative to the emit folder or absolute>}` is a stock image of another zone (no pixels in the map's zone: the header names the bytes of a stock `imagefile<N>.pak` and the game streams them; S7, 23 Nov: a sky of another map is `{"path": "w/sky_cp_town", "ext": {"base": "sky_cp_zmb", "images": {"2": {"image": "sky_cp_town", "header": "sky/sky_cp_town.iw7Image"}}}}`), and `"set": {field: value}` in `ext` writes fields of the cloned material | `sz2_assemble.py` (reads `custom`; clones the base material and, under the new name, its technique state files `techsets/state/<techset>/w/<name>.{stateinfo,statebits,statebitsmap}` and `techsets/constantbuffer/<techset>/w/<name>.{cbi,cbt}`, which ZoneTool needs: without them the build stops with "statebits for techset ... are missing"), `preview` |
+| `custom_materials.json` | yes (key `custom` may be empty) | `{"custom": {key: {path, base, tint, tga, ...}}, "used": [...]}`; an entry may carry `"ext": {"base": "concrete_01", "images": {"14": {"image", "tga"}, "15": {...}}}` (the extended route: own packed colour/normal and gloss images on a base that has those semantics; a `.dds` with mips beside a `.tga` is shipped with it; relative TGA paths resolve inside the emit, and named `consts` override matching material constants); an image entry `{"image": <stock name>, "header": <path of a dumped .iw7Image, relative to the emit folder or absolute>}` is a stock image of another zone (no pixels in the map's zone: the header names the bytes of a stock `imagefile<N>.pak` and the game streams them; S7, 23 Nov: a sky of another map is `{"path": "w/sky_cp_town", "ext": {"base": "sky_cp_zmb", "images": {"2": {"image": "sky_cp_town", "header": "sky/sky_cp_town.iw7Image"}}}}`), and `"set": {field: value}` in `ext` writes fields of the cloned material | `sz2_assemble.py` (reads `custom`; clones the base material and, under the new name, its technique state files `techsets/state/<techset>/w/<name>.{stateinfo,statebits,statebitsmap}` and `techsets/constantbuffer/<techset>/w/<name>.{cbi,cbt}`, which ZoneTool needs: without them the build stops with "statebits for techset ... are missing"), `preview` |
 | `modules/<map>_<name>.gsc` | no | game script modules; `//@MARKERS@` and `//@VOLUMES@` tables filled from `layout.json` by `sz_modules.py` | `sz2_assemble.py` (rawfiles after the level script) |
 | `scene_report.json` | no | counts, entity census, problems | humans, `scenegen` |
 | `bake.json`, `bake.npz`, `lights_groups.json`, `dark.bake`, `darkness.json`, `surfaces.json`, `plan.png`, `plan_check.json`, `flatness.json`, `fx_manifest.json`, `fxproof.gsc`, `iwzmap_sz2_local.gsc`, `preview_*.png` | no | outputs of the baker and of Station Zero only tools | preview (`bake.npz`), darkness build, humans. A generic map has none |
@@ -44,12 +44,15 @@ The compiler is run by `build-*.ps1` as `zonetool -iwzcompile cp_zmb_tpl cp_zmb 
 * **Degenerate triangles** (two equal corners, or zero area) carry no surface and **crash the dedicated server** in Havok
   (`sub_1410AD7F0`, W1a, 11 Nov 2026). `hkcm_write.encode` drops them; the exporter also drops them from the render mesh and
   counts both in `scene_report.json`.
-* **Lightmap charts.** `bake/lmbake.py build_charts` makes one chart per *planar* group of triangles (same plane, same
-  packed shading frame, welded by position at 1/8 unit). A flat wall is one chart; a curved mesh with per triangle face
-  normals becomes one chart per triangle (each at least 1 texel; atlas size and bake time grow with the triangle count).
-  The exporter always writes the face normal and a face tangent (as the brush generators do), never smoothed normals,
-  because the lightmap direction term is encoded in the vertex shading frame. Authors should keep curved shapes coarse or
-  flat shaded as props. Measured on a synthetic cylinder: see README of `tools-source/iwzmap/blender/`.
+* **Lightmap charts.** The default in `bake/lmbake.py` is one chart per connected planar group sharing a shading
+  frame. For curved Blender meshes, use `iwz_uv="authored"` with a shading UV map, `iwz_normals="smooth"` for
+  evaluated corner normals and tangents, and `iwz_lm="charts"` for a nonoverlapping UV layer named `lightmap`.
+  The exporter marks those source vertices by storing lightmap U minus 2 and sets `lighting.authored_charts`.
+  This intermediate source must be baked before compile. The baker finds UV islands at matching position/UV edges
+  within each surface, runs the same atlas packer, and interpolates world position and shading frame at each
+  covered texel. The baked world retains ordinary atlas UVs and the existing binary format. Compact objects and
+  chart UVs with low distortion give the best density. Surface seams remain chart boundaries. The legacy
+  `iwz_lm="keep"` property continues to pass through raw atlas coordinates without the new marker.
 * **Axis aligned boxes.** Zone volumes (`info_volume` + `triggers.txt` half extents), the light grid `room` boxes, the
   door blockers (copies of the template sub-model `*12`, tiled along x or y) and spawn volume tests are axis aligned
   boxes. A rotated zone or door box is read as its world bounding box. A door must be thin along x or y (thin side <= 48).
@@ -60,7 +63,8 @@ The compiler is run by `build-*.ps1` as `zonetool -iwzcompile cp_zmb_tpl cp_zmb 
   blocks players, bullets and zombies alike. A mesh may carry an explicit integer `iwz_tag` for experiments.
 * **Navigation.** `mapgen.nav_graph` keeps one floor height per 32 unit column. The Blender exporter calls
   `navgen.generate(tris, seeds=starts, detail=True)` (workstream N, any number of floors) when `navgen.py` is importable
-  (`iwzmap/` itself, or the folder in `IWZ_NAVGEN_DIR`); else it builds a single layer height field from the collision triangles
+  (`iwzmap/` itself, or the folder in `IWZ_NAVGEN_DIR`). Blender authors of winding stairs can set
+  `scene["iwz_nav_cell"] = 16` to sample the quads more finely; the default is 32 units. If navgen is unavailable, it builds a single layer height field from the collision triangles
   (`blend_core.nav_single_layer`: the lowest floor reachable from a player start per column), reports every column where a
   second floor was dropped, and does not claim two storey navigation. `plan.json` `cells` then holds one entry per area (a column
   can appear twice); older readers of `plan.json` (`sz2_navconn`) assume one cell per column.
