@@ -2,9 +2,9 @@
 
 Branch `claude/sz-wonder-1`. The mechanic is measured in the game on a stand-in weapon; the weapon itself has not been in the game.
 
-## ⏸ PAUSED BY THE OWNER, 30 Nov 2026 about 05:40: unfinished, must be resumed
+## Unfinished since 30 Nov 2026 about 05:40 (ACTIVE: the session stopped there; the owner did NOT pause it — owner, 5 Dec 2026)
 
-The owner paused this session in the middle of the first-person hands work. Nothing below is done; resume from here.
+The session stopped in the middle of the first-person hands work. Nothing below is done; resumed 5 Dec 2026 from here.
 
 **Where it stands (offline renders and checks only; nothing of it has run in the game):**
 - Right hand: done and checked on all 7 hands models (stock FTL fingers, depth 0.05-0.08 in).
