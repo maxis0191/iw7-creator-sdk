@@ -83,7 +83,10 @@ for key, c in spec.items():
             if im.get('header'):
                 copy_header(im['header'] if os.path.isabs(im['header']) else os.path.join(src, im['header']), im['image'])      # a relative path is the emit folder's
             else:
-                copy_image(im['tga'], im['image'])
+                tga = im['tga']
+                if not os.path.isabs(tga) and not os.path.isfile(tga):
+                    tga = os.path.join(src, tga)      # a relative path is the emit folder's, as for headers (it was the working folder's: cathedral build failed on material_images/)
+                copy_image(tga, im['image'])
         for field, value in (ext.get('set') or {}).items():
             assert field in m, (key, 'the base material has no field', field)
             m[field] = value
