@@ -105,7 +105,7 @@ Merged on `claude/sz-film` (SDK) and on Studio `main`, each lot read by the lead
 | One document (I1) | 9 of 10 plans on the final bake | the tenth is the rifle |
 | Blind review 1 | ours 4.61, stock 7.55; "could ship" 0 of 42 against 41 of 42 ([REVIEW-1](REVIEW-1.md)) | control experiment C1 decides assets against pipeline before any rebuild |
 
-**PAUSED again by the owner (28 Nov 2026):** no worker of this package is running, no `studio live` session is recorded,
+**PAUSED again by the owner (28 Nov 2026):** (correction, owner 5 Dec 2026: "Station Zero hasn't been paused"; the agents stopped, it was not an owner pause; the package is ACTIVE) no worker of this package is running, no `studio live` session is recorded,
 every branch is pushed. The wall-buy and door follow-up of I1 is merged (rifle bought from the hall for 1500, D4 for 1000,
 both on a client). The control C1 was stopped by the owner before its final pairs: its branch `claude/sz-film-control`
 (eea8873, not merged) holds the builder, the draft pairs (`C:\studio-data\sz\film\control\pairs_draft`: the lifted stock
@@ -164,7 +164,7 @@ good enough: the next round of the Arcade and the Terminus is construction (K1).
 Not done: real reflection probes, the copy by Gemini 4 Neon (every sign text is Gemini 4 Hydrogen's or a marked
 placeholder), the seventeen other zones.
 
-### History: PAUSED by the owner (27 Nov 2026, about 22:30)
+### History: PAUSED by the owner (27 Nov 2026, about 22:30) (correction, owner 5 Dec 2026: "Station Zero hasn't been paused"; the agents stopped, it was not an owner pause; the package is ACTIVE)
 
 Every worker is stopped; no `studio live` session is recorded for any document of this package; every branch below is
 pushed (0 unpushed, clean worktrees). One idle Forge cell on `cp_iwz` is the daemon's own. Nothing was reviewed by the
@@ -185,7 +185,7 @@ section), the blind review.
 Then, in the bible's order and one slice at a time: Fare Hall (the board), Escalator Hall, Platform A and the six-car
 train, Converter Hall (rectifiers), Lodestar Exchange, Signal Cabin, the Cordon, and the rest of `02-WORLD.md`.
 
-**PAUSED by the owner (28 Nov 2026, night).** State at the pause, every branch pushed:
+**PAUSED by the owner (28 Nov 2026, night).** (correction, owner 5 Dec 2026: "Station Zero hasn't been paused"; the agents stopped, it was not an owner pause; the package is ACTIVE) State at the pause, every branch pushed:
 - On main: SDK (blend layers, decals baker, world-db mesh resolver, `--argfile`), Studio (foreign world materials, blend
   layers, decals, emit memo keyed on the environment, mesh resolver), serve compiler `claude/zt-serve` 845c90e (world.bin v2
   layer stream, draw classes). Control room at stock blind ([REVIEW-2](REVIEW-2.md)).

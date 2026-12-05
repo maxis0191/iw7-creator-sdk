@@ -157,7 +157,7 @@ pause when all stand in the Terminus, released when one stands outside again, re
 protections off, cooldown refusal, idle after 150 s); a pause of another system never released and taken only once
 it is free; game end mid-visit; nobody aboard. The hint function on the template: the five branches.
 
-In the game: **not proven yet (paused 27 Nov by the owner).** Built: `studio live start b1\doc` (rc 0, 164 s,
+In the game: **not proven yet (paused 27 Nov by the owner).** (correction, owner 5 Dec 2026: "Station Zero hasn't been paused"; the agents stopped, it was not an owner pause; the package is ACTIVE) Built: `studio live start b1\doc` (rc 0, 164 s,
 draft bake 67 s), usermap `C:\studio-data\live\doc-85084890\cp_iwz`; the zone carries both modules
 (`rawfile,scripts/cp/maps/cp_iwz/cp_iwz_terminus.gsc`) and the two `IWZ_INTERACTIONS_VALIDATE_*` strings
 (`zonetool\cp_iwz\localizedstrings\cp_iwz.json`). The session was stopped. The batch
