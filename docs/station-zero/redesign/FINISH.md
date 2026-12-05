@@ -189,3 +189,39 @@ Build integ8 at bcb31db (W2.md in `C:\studio-data\sz\film\station\integ8`). Pane
 - Converter Hall 4.50 and Parlour 4.83: these frames are the OLD zones (sz-conv1 and sz-parlour1 merged after integ8); their rebuilds go into integ9.
 - Terminus 5.60 (6.37 in map2): pixel-mosaic tile and brick textures (known, 6.1); panel-to-panel noise on a parked zone.
 - Arcade 7.97 now level with stock 7.94.
+
+### 6.4 integ18: blind panel review_map4 (5 Dec 2026)
+
+Panel on the golden build integ18 (`C:\studio-data\sz\film\station\integ18`): the same 33 zone cameras as map3 (frames taken from `integ18\frames`, same file names), the 15 anchors byte-identical from review_map3 (10 stock, 5 r8), seed 44, 48 frames, 3 independent Sonnet reviewers (forward, reverse, second-half-first reading orders). Key `control\r2\review_map4_key`, scores `C:\studio-data\sz\film\review_map4\score.txt`. Anchors shifted down: stock 7.44 (map3 7.94, -0.50), r8 7.31 (7.75, -0.44). Panel-to-panel noise is ~0.6, so read zone changes against that shift. Only 1-2 frames per zone: treat as a ranking, not a verdict.
+
+| zone | map4 | map3 | shipped (map4) |
+|---|---|---|---|
+| vault | 5.37 | 5.57 | 0 % |
+| cordon | 5.40 | 5.70 | 0 % |
+| breach | 5.43 | 5.70 | 0 % |
+| police_post | 5.63 | 6.57 | 0 % |
+| exchange | 5.70 | 5.80 | 0 % |
+| shelter7 | 5.74 | 6.60 | 0 % |
+| esc_east | 5.87 | 7.27 | 0 % |
+| staff_stair | 6.27 | 5.27 | 0 % |
+| fare_annex | 6.30 | 7.50 | 0 % |
+| car_barn | 6.43 | 6.80 | 0 % |
+| signal_cabin | 6.47 | 6.23 | 0 % |
+| sump | 6.53 | 4.77 | 33 % |
+| converter_hall | 6.63 | 4.50 | 33 % |
+| terminus | 6.83 | 5.60 | 0 % |
+| tunnel_e | 6.83 | 6.43 | 33 % |
+| boneyard | 7.10 | 6.77 | 33 % |
+| arcade | 7.23 | 7.97 | 50 % |
+| parlour | 7.50 | 4.83 | 83 % |
+| anchor stock | 7.44 | 7.94 | 73 % |
+| anchor r8 | 7.31 | 7.75 | 73 % |
+
+Done (7.3+ bar): none strictly; Parlour 7.50 is the only zone above it. Arcade 7.23 is within panel noise of the bar. Lighting is the weakest axis in the worst zones (Cordon 4.33, Police Post 4.17, Exchange 4.50, Shelter 7 4.67).
+Worst five, reviewers' words:
+- Vault 5.37: "simplistic low-poly props and uniformly flat orange floor tiles"; "flat low-poly blower and cart with flat untextured look" (materials 4.33).
+- Cordon 5.40: "huge dark empty paving, taxis low-res, muddy red smear on the wall"; "nearly unlit, taxis and floor flat and hard to read"; "flat black sky".
+- Breach 5.43: "huge empty repeated concrete steps with a single barrel, nothing to anchor the place"; "foreground beams are black silhouettes and the subject hall is tiny and murky".
+- Police Post 5.63: "almost black room and scratchy flat floor with sparse content"; "very dark, counter looks empty".
+- Exchange 5.70: "cabinets are flat dark boxes, middle is a black void"; "large bare floor and wall with heavy dark gradient and plain stucco".
+Movers vs map3: Parlour +2.67 and Converter Hall +2.13 and Sump +1.76 (map3 had the old zones), Terminus +1.23; Esc East -1.40, Police Post -0.94, Fare Annex -1.20, Shelter 7 -0.86 (1-2 frames each; anchor shift -0.5 explains part).
