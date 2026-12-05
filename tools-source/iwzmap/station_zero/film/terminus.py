@@ -624,7 +624,7 @@ def cameras(m):
 LEAN = os.environ.get('SZ_TERMINUS_LEAN', '1') != '0'
 VISION_NAME, VISION_VARIANT = 'cp_frontend', 'term'
 VISION_KEYS = os.environ.get('SZ_TERMINUS_VISION') or ('fogMaxOpacity=0;volumetricSpotBrightness=0;volumetricAmbientBrightness=0;veilStrength=0;'
-                                                       'tonemapAdaptSpeed=0.3;tonemapAutoExposureAdjust=-0.8')     # pass 3 at 0: mean 0.45, bars p90 0.66
+                                                       'tonemapAdaptSpeed=0.3;tonemapAutoExposureAdjust=-3.05')    # pass 3 at -0.8: mean 0.45, bars p90 0.66 (p50 0.467 in integ18, over stock's 0.157); integ19: -2.25 stops (model p50 0.215, p5 0.047), LEVELS19.md
 
 
 def _dark_args(m):

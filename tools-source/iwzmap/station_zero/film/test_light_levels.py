@@ -23,7 +23,7 @@ class LightLevels(unittest.TestCase):
     def test_table_names_are_real_zones_and_in_range(self):
         vz = {z for s in zone_visions.SECTIONS for z, _ in s['zones']}
         for z, k in LR.ZONE_LIGHT_LEVEL.items():
-            self.assertTrue(-5.5 <= k <= 3.75, z)
+            self.assertTrue(-5.5 <= k <= 4.5, z)
             self.assertTrue(z in vz or z in ('tunnel_e', 'terminus'), z)
         self.assertEqual(LR.ZONE_LIGHT_LEVEL['platform_a'], 0.0)
 
@@ -31,8 +31,8 @@ class LightLevels(unittest.TestCase):
         s = {}
         zl = LR.apply_zone_levels(s)
         self.assertNotIn('platform_a', zl)
-        self.assertEqual(s['light_rules']['zone_level']['arcade'], 3.75)
-        self.assertEqual(zl['parlour'], -5.5)
+        self.assertEqual(s['light_rules']['zone_level']['arcade'], 4.5)
+        self.assertEqual(zl['parlour'], -4.75)
 
     @unittest.skipIf(X is None, 'studio not importable')
     def test_arcade_and_parlour_lights_scaled_outside_unchanged(self):
@@ -42,18 +42,25 @@ class LightLevels(unittest.TestCase):
                   [{'name': 'arcade', 'box': [-3000, 3736, -16, -1200, 4600, 270]},
                    {'name': 'parlour', 'box': [-3800, 2400, -400, -2050, 3600, 120]}])
         self.assertEqual(X.scale_lights_by_zone(fl, LR.ZONE_LIGHT_LEVEL), {'arcade': 1, 'parlour': 1})
-        self.assertAlmostEqual(fl.lights[0]['intensity'], 2.0 ** 3.75, places=5)
-        self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -5.5, places=6)
+        self.assertAlmostEqual(fl.lights[0]['intensity'], 2.0 ** 4.5, places=5)
+        self.assertAlmostEqual(fl.lights[1]['intensity'], 2.0 ** -4.75, places=6)
         self.assertEqual(fl.lights[2]['intensity'], 1.0)
 
-    def test_integ17_only_boneyard_moved(self):
-        # integ16 passed 19/22 (boneyard p50 0.0887; platform_a and terminus are the controls). Only boneyard moves, back to -1.25, with its barrel fire dimmed.
-        integ16 = {'arcade': 3.75, 'boneyard': -1.375, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
+    def test_integ19_stock_target_levels(self):
+        # integ18 passed 20/22 at p50 0.11; integ19 raises every zone to the stock distribution (p50 ~0.15, p5 >= 0.045), except boneyard, sump, platform_a, terminus (light k).
+        integ18 = {'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
                    'exchange': -1.625, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
                    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625}
-        moved = {z: k for z, k in LR.ZONE_LIGHT_LEVEL.items() if integ16.get(z) != k}
-        self.assertEqual(moved, {'boneyard': -1.25})
-        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ16))
+        self.assertEqual(set(LR.ZONE_LIGHT_LEVEL), set(integ18))
+        for z in ('boneyard', 'sump', 'platform_a', 'terminus'):
+            self.assertEqual(LR.ZONE_LIGHT_LEVEL[z], integ18[z], z)
+        for z, k in LR.ZONE_LIGHT_LEVEL.items():
+            if z not in ('boneyard', 'sump', 'platform_a', 'terminus'):
+                self.assertTrue(0.5 <= k - integ18[z] <= 1.4, z)
+
+    def test_terminus_vision_lowered(self):
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'terminus.py'), encoding='utf-8').read()
+        self.assertIn('tonemapAutoExposureAdjust=-3.05', src)
 
     def test_boneyard_fires_dimmed_at_the_source(self):
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'boneyard_yard.py'), encoding='utf-8').read()

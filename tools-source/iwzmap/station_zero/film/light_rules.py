@@ -54,10 +54,14 @@ LIT_VISION = {
 # to at most 0.45 % (p50 0.112). sump -0.25 (3.125 -> 2.875) brings clip 0.756 % down to at most 0.45 % (p50 0.104, p5 0.019).
 # integ17 (3 Dec 2026, integ16 LEVELS.md: 19/22): boneyard back to -1.25 (integ15's measured p50 0.1178) and the barrel fire dimmed 1.3 -> 1.0 at the source
 # (boneyard_yard.lights FIRE_I) for the clip. integ16's p50 miss was one frame shot while the flicker-group fire was off (by_mural4), not the -1/8 stop.
+# integ19 (5 Dec 2026, integ19/LEVELS19.md): target = the STOCK distribution (10 stock anchor frames of review_map4: pooled p5 0.036 / p50 0.157 / p95 0.568 / <0.03 2.9 % / >0.95 0.14 %),
+# not integ12's p50 0.11. k_new = integ18's k + delta, chosen on the integ18 frames (p5 >= 0.045, clip <= 0.5 %, then p50 nearest 0.15) with the model's light gain 0.8 (integ12: measured
+# shift / applied k median 0.69). Light level capped at +4.5. boneyard and sump unchanged (clip limits their p5; boneyard's model step was +0.125 = noise); platform_a / terminus stay 0 here
+# (terminus is lowered through its own vision, terminus.VISION_KEYS tonemapAutoExposureAdjust -0.8 -> -3.05).
 ZONE_LIGHT_LEVEL = {
-    'arcade': 3.75, 'boneyard': -1.25, 'breach': -3.75, 'car_barn': 2.875, 'converter_hall': -3.875, 'cordon': 1.5, 'esc_east': 0.75,
-    'exchange': -1.625, 'fare_annex': 0.875, 'parlour': -5.5, 'platform_a': 0.0, 'police_post': 1.0, 'shelter7': 2.0, 'signal_cabin': 0.875,
-    'staff_stair': -3.25, 'stair_a': 1.5, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 0.75, 'tunnel_e': 0.75, 'vault': -2.625,
+    'arcade': 4.5, 'boneyard': -1.25, 'breach': -2.75, 'car_barn': 4.25, 'converter_hall': -2.625, 'cordon': 2.625, 'esc_east': 1.875,
+    'exchange': -0.75, 'fare_annex': 2.125, 'parlour': -4.75, 'platform_a': 0.0, 'police_post': 2.0, 'shelter7': 3.125, 'signal_cabin': 2.0,
+    'staff_stair': -2.125, 'stair_a': 2.625, 'sump': 2.875, 'terminus': 0.0, 'ticket_hall': 1.625, 'tunnel_e': 1.875, 'vault': -2.125,
 }
 
 # integ14 (3 Dec 2026): indirect bounces of the station's bake, 3 -> 4. The bounces that reach lmbake are the BUILD RECIPE's (the base's build.json `bake.bounces`, 3; Studio's
