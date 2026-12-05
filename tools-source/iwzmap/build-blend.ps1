@@ -8,7 +8,7 @@ param(
   [switch]$NoArt,                                                                                     # no <map>_art.ff (the map is then in the list without pictures)
   [string]$FrontendDump=(& "$PSScriptRoot\machine.ps1" Runtime 'iwz-map-m2-a\dump\cp_frontend'),    # cp_frontend dump with the stock poster model (xmodel, xsurface): without it the art has no theater poster
   [string]$Work=(& "$PSScriptRoot\machine.ps1" Runtime 'iwz-blend\ztwork'),                           # own zonetool work dir (new-work.ps1 + zonetool\cp_zmb_tpl junction), NOT the Station Zero one
-  [string]$ZoneToolExe=(& "$PSScriptRoot\machine.ps1" MapCompiler),                                   # the one pinned compiler of every map build (machine.ps1: IWZ_ZONETOOL_EXE, else zonetool-lightvol-ea60b19)
+  [string]$ZoneToolExe=(& "$PSScriptRoot\machine.ps1" MapCompiler),                                   # the one pinned compiler of every map build (machine.ps1: IWZ_ZONETOOL_EXE, else zonetool-tome-05da98b)
   [string]$TemplateDump=(& "$PSScriptRoot\machine.ps1" TemplateDump),
   [string]$Arena='',                                                                                  # an arena file to copy as <map>.arena; default: generated from the map name and the title
   [int]$Tries=600,

@@ -390,7 +390,7 @@ class OneCompilerTest(unittest.TestCase):
         return pathlib.Path(HERE, name).read_text(encoding='utf-8', errors='replace')
 
     def test_the_pin_is_in_machine_ps1_only(self):
-        self.assertIn('zonetool-lightvol-ea60b19.exe', self.text('machine.ps1'))
+        self.assertIn('zonetool-tome-05da98b.exe', self.text('machine.ps1'))
         for name in ('build-g.ps1', 'build-sz2.ps1', 'build-blend.ps1'):
             t = self.text(name)
             self.assertNotRegex(t, r'compiler-landing', name + ' names a compiler file itself')

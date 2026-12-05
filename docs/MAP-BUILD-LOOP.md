@@ -252,7 +252,9 @@ has not been looked at in the game.
 ## 5. One compiler
 
 `machine.ps1 MapCompiler` is the only place that names it: `IWZ_ZONETOOL_EXE`, else
-`<Runtime>\compiler-landing\zonetool-lightvol-ea60b19.exe` (the compiler of the current Station Zero release; the light culling fix
-of RC4 is in it). `build-g.ps1`, `build-sz2.ps1` and `build-blend.ps1` take their default from it; an explicit `-ZoneToolExe` still
+`<Runtime>\compiler-landing\zonetool-tome-05da98b.exe` (x64-zt 05da98b: the Station Zero compiler plus `tome_keep_materials`; the
+previous pin `zonetool-lightvol-ea60b19.exe` stays beside it as the rollback).
+Opt-in `tome_keep_materials.txt` beside `world.bin` (needs `IWZ_GEN_TOME`): each listed material gets scene-sized Umbra bounds so tiny
+surfaces are not culled; an absent file gives the previous behaviour. `build-g.ps1`, `build-sz2.ps1` and `build-blend.ps1` take their default from it; an explicit `-ZoneToolExe` still
 wins. The three earlier defaults (`playeranim-1dcd449` twice, a worktree build of `x64-zt-iwz-map`) are gone; a test fails if a build
 script names a compiler file again. The compiler is part of the assembly key.

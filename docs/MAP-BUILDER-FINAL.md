@@ -52,7 +52,7 @@ The tool comes first; the sections further down are its demonstration, not the g
    materials, decals, signs, FX and baked lights, authored in Blender with the real meshes and textures in the viewport.
 4. **Proof sections.** New: the Underpass Arcade of the bible (`docs/station-zero/02-WORLD.md`, zone 4: x -3000..-1200,
    y 3500..4300 plus five shop bays, door D4 from the Fare Hall). Remade: the Fare Hall (`ticket_hall`) and Platform A.
-5. **One compiler** for every map build: the one of the current Station Zero release (`zonetool-lightvol-ea60b19.exe`), named in
+5. **One compiler** for every map build: the one of the current Station Zero release (`zonetool-tome-05da98b.exe`, previous `zonetool-lightvol-ea60b19.exe` kept as rollback), named in
    one place.
 
 ## Acceptance of the demonstration (after the tool lines above)
