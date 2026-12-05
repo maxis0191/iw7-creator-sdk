@@ -15,6 +15,7 @@ param(
   [switch]$Bake,                                                                                      # light bake first: layout_lights.py + lmbake.py on $Src -> "$Src`_lm" (the baked copy is then built)
   [int]$Rays=144,
   [switch]$KeepWinding,                                                                               # do not reverse the triangles for the engine (iwz_wind.py): only to reproduce a build made before 22 Nov 2026
+  [switch]$StockBase,                                                                                 # write <Map>.base (techsets_cp_zmb resident, cp_zmb resident): the game loads the stock zone beside the map, which supplies the zombies HUD images (without it the portrait, cash, ammo and card panels are grey checkerboards). EXPERIMENT: the probe of 4 Dec 2026 fixed the HUD but the world came out dark
   [switch]$ReuseCompile,                                                                              # keep the previous iwzcompile output of the same -Src (dump\<map>)
   [switch]$Incremental,                                                                               # no effect: incremental assembly is the default (kept for old command lines)
   [switch]$QuickKey,                                                                                 # key the stock dumps by a stamp (frozen reference dumps: milliseconds) instead of listing every file (about 15 s)
@@ -212,6 +213,7 @@ foreach($ext in 'sabl','sabs'){
   if(Test-Path "$UmOut\$Map.$ext"){ Remove-Item "$UmOut\$Map.$ext" -Force }
   if(Test-Path "$W\zone\$Map.$ext"){ Copy-Item "$W\zone\$Map.$ext" "$UmOut\$Map.$ext" -Force }
 }
+if($StockBase){ [IO.File]::WriteAllText("$UmOut\$Map.base","techsets_cp_zmb resident`ncp_zmb resident`n") } elseif(Test-Path "$UmOut\$Map.base"){ Remove-Item "$UmOut\$Map.base" -Force }
 if($Arena){ if(-not (Test-Path $Arena)){ throw "arena file not found: $Arena" }; Copy-Item $Arena "$UmOut\$Map.arena" -Force }
 else { & $py -I -B "$S\map_identity.py" arena $Map $Title "$UmOut\$Map.arena" --description $Description; if($LASTEXITCODE){ throw 'map_identity arena failed' } }
 Lap 'copy'
